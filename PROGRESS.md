@@ -6,8 +6,8 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 
 ## FASE 0 — Ambiente e fundação
 
-- [~] 0.1 — Repositório remoto e persistência
-- [ ] 0.2 — Instância Nextcloud 35.0.3 na VM (instalação nativa)
+- [x] 0.1 — Repositório remoto e persistência
+- [~] 0.2 — Instância Nextcloud 35.0.3 na VM (instalação nativa)
 - [ ] 0.3 — Dados de exemplo (seed)
 - [ ] 0.4 — Pesquisa obrigatória de base (documentar, sem codar)
 - [ ] 0.5 — Scaffold do app
