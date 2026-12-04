@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sobe os serviços da instância de desenvolvimento (após reinício do container).
-# Uso: dev/start.sh [--only-optional]
+# Uso: dev/start.sh [--only-optional | --no-optional]
 set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEV_HOME=/opt/bimcde-dev
@@ -15,10 +15,12 @@ if [[ "${1:-}" != "--only-optional" ]]; then
   fi
 fi
 
-# Mailpit (opcional): captura e-mails de teste em http://localhost:8025
+[[ "${1:-}" == "--no-optional" ]] && { echo "[start] serviços iniciados (sem opcionais)"; exit 0; }
+
+# E-mail de teste (opcional): Mailpit em http://localhost:8025 ou, se não puder ser baixado, smtp-sink.py
 if ! pgrep -x mailpit >/dev/null; then
   if [[ ! -x "$DEV_HOME/bin/mailpit" ]]; then
-    V=$(curl -sfI https://github.com/axllent/mailpit/releases/latest | grep -i '^location' | sed -E 's#.*/tag/(v[0-9.]+).*#\1#' | tr -d '\r') || true
+    V=$(curl -sfI --max-time 15 https://github.com/axllent/mailpit/releases/latest | grep -i '^location' | sed -E 's#.*/tag/(v[0-9.]+).*#\1#' | tr -d '\r') || true
     if [[ -n "${V:-}" ]]; then
       TMP=$(mktemp -d)
       if curl -sfL -o "$TMP/m.tgz" "https://github.com/axllent/mailpit/releases/download/${V}/mailpit-linux-amd64.tar.gz" \
@@ -33,6 +35,9 @@ if ! pgrep -x mailpit >/dev/null; then
   fi
   if [[ -x "$DEV_HOME/bin/mailpit" ]]; then
     nohup "$DEV_HOME/bin/mailpit" --smtp 127.0.0.1:1025 --listen 127.0.0.1:8025 >"$DEV_HOME/log/mailpit.log" 2>&1 &
+  elif ! pgrep -f "dev/tools/smtp-sink.py" >/dev/null; then
+    # Alternativa sem download: receptor SMTP em Python puro; e-mails em /opt/bimcde-dev/mail (ver dev/tools/mail.py)
+    nohup python3 "$REPO_DIR/dev/tools/smtp-sink.py" --port 1025 --dir "$DEV_HOME/mail" >"$DEV_HOME/log/smtp-sink.log" 2>&1 &
   fi
 fi
 echo "[start] serviços iniciados"

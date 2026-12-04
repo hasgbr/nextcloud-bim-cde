@@ -27,7 +27,9 @@ Instalação **nativa** (o Docker não roda neste container): Apache 2.4 + mod_p
 | Dados | `/var/www/nc-data` |
 | App | symlink `custom_apps/bimcde → <este repositório>` |
 | Credenciais | `~/.nc-dev-credentials` (gerado, `chmod 600`, **fora do git**) |
-| E-mails de teste | Mailpit em http://localhost:8025 (SMTP 127.0.0.1:1025), se disponível |
+| E-mails de teste | SMTP 127.0.0.1:1025 → Mailpit (http://localhost:8025) se puder ser baixado; senão `dev/tools/smtp-sink.py`, que grava `.eml` em `/opt/bimcde-dev/mail` (ler com `dev/tools/mail.py list`) |
+| PHP | 8.3.6 na VM. O NC 35 aceita 8.3–8.5 e marca o 8.3 como obsoleto (aviso esperado) |
+| Cron | `dev/cron-loop.sh` (a cada 5 min), iniciado pelo `dev/start.sh` |
 
 ### Scripts
 | Script | Uso |
@@ -37,6 +39,9 @@ Instalação **nativa** (o Docker não roda neste container): Apache 2.4 + mod_p
 | `dev/occ <comando>` | roda o `occ` como `www-data` (nunca como root) |
 | `dev/logs.sh [app]` | acompanha o `nextcloud.log` formatado |
 | `sudo dev/reset.sh --yes` | **apaga** banco e dados e reinstala |
+
+### Avisos esperados em `dev/occ setupchecks`
+Aceitáveis no ambiente de dev: *Debug mode*, *App directories owner* (o symlink do app pertence ao root), *PHP version* (8.3 obsoleto no NC 35), *HTTP headers* (sem HTTPS). Qualquer outro aviso deve ser investigado.
 
 ### Quando o container é reciclado
 O ambiente cloud é efêmero. Se `/var/www/nextcloud` não existir, rode `dev/setup-nextcloud.sh` de novo. Os dados de dev são descartáveis; o código está no git.

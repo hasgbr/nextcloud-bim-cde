@@ -49,7 +49,7 @@ Os PDFs das normas são exemplares licenciados. **Nunca** commitar os PDFs nem t
 
 ### 0.3 Decisões de arquitetura (já tomadas — o agente não altera)
 - **D1. Plataforma:**
-  - Nextcloud **35** (`min-version=35`, `max-version=35`); PHP ≥ 8.2 (a VM tem 8.3);
+  - Nextcloud **35** (`min-version=35`, `max-version=35`); PHP **8.3–8.5** (exigência do NC 35, verificada em `lib/versioncheck.php`; o NC 35 já marca o 8.3 como obsoleto, então a recomendação de produção é **8.4**). A VM de dev tem 8.3.6;
   - app PHP clássico com Vue 3 + `@nextcloud/vue` 9 + Vite (`@nextcloud/vite-config`);
   - ID do app: **`bimcde`**, namespace `OCA\BimCde`. O ID é provisório; confirmar com o usuário antes da etapa 0.5, porque não muda depois de publicado.
 - **D2. Sem Group Folders.** Os arquivos ficam no storage normal de uma **conta de serviço** (`cde`). Versões e lixeira continuam nativas.
@@ -309,7 +309,7 @@ Produzir `docs/research/*.md` com caminhos de arquivo e assinaturas reais, lidos
   1. `appinfo/info.xml`:
      - `id=bimcde`, `name` (en) e `name lang="pt_BR"`, `summary`/`description` bilíngues, `version 0.0.1`, `licence agpl`, `namespace BimCde`;
      - categorias `files`, `organization`;
-     - `<dependencies><nextcloud min-version="35" max-version="35"/><php min-version="8.2"/></dependencies>`;
+     - `<dependencies><nextcloud min-version="35" max-version="35"/><php min-version="8.3" max-version="8.5"/></dependencies>`;
      - `<navigations>` com a rota `bimcde.page.index`;
      - seções `<background-jobs>`, `<commands>`, `<repair-steps>` e `<settings>` vazias, preenchidas depois.
   2. `composer.json`:

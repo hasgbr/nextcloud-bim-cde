@@ -81,7 +81,7 @@ if [[ ! -f "$NC_DIR/version.php" ]] || ! grep -q "'${NC_VERSION}'" "$NC_DIR/vers
   fi
   log "Verificando SHA-256"
   curl -sfL -o "$TARBALL.sha256" "https://download.nextcloud.com/server/releases/nextcloud-${NC_VERSION}.tar.bz2.sha256"
-  (cd "$CACHE_DIR" && sha256sum -c "$(basename "$TARBALL").sha256")
+  (cd "$CACHE_DIR" && sha256sum --ignore-missing -c "$(basename "$TARBALL").sha256" | grep -q ": OK")
   log "Extraindo em $NC_DIR"
   rm -rf "$NC_DIR"
   tar xjf "$TARBALL" -C /var/www
@@ -89,8 +89,25 @@ fi
 mkdir -p "$NC_DIR/custom_apps" "$NC_DATA"
 chown -R www-data:www-data "$NC_DIR" "$NC_DATA"
 
+# apps_paths em arquivo próprio: definir chave a chave via occ deixa a config
+# inválida no meio do caminho (o NC perde a pasta de apps). Ver LESSONS [0.2].
+if [[ -f "$NC_DIR/config/config.php" ]] && grep -q "'apps_paths'" "$NC_DIR/config/config.php"; then
+  php -r '$f=$argv[1]; require $f; unset($CONFIG["apps_paths"]);
+    file_put_contents($f, "<?php\n\$CONFIG = ".var_export($CONFIG, true).";\n");' "$NC_DIR/config/config.php"
+fi
+cat >"$NC_DIR/config/apps.config.php" <<EOF
+<?php
+\$CONFIG = [
+  'apps_paths' => [
+    ['path' => '${NC_DIR}/apps', 'url' => '/apps', 'writable' => false],
+    ['path' => '${NC_DIR}/custom_apps', 'url' => '/custom_apps', 'writable' => true],
+  ],
+];
+EOF
+chown -R www-data:www-data "$NC_DIR/config"
+
 # --- 6. Instalação -----------------------------------------------------------
-if ! occ status --output=json 2>/dev/null | jq -e '.installed == true' >/dev/null; then
+if ! grep -q "'installed' => true" "$NC_DIR/config/config.php" 2>/dev/null; then
   log "Instalando Nextcloud"
   occ maintenance:install --database pgsql --database-host localhost --database-name nextcloud \
     --database-user nextcloud --database-pass "$DB_PASS" \
@@ -108,12 +125,6 @@ occ config:system:set memcache.local --value='\OC\Memcache\APCu' >/dev/null
 occ config:system:set memcache.locking --value='\OC\Memcache\Redis' >/dev/null
 occ config:system:set redis host --value=localhost >/dev/null
 occ config:system:set redis port --value=6379 --type=integer >/dev/null
-occ config:system:set apps_paths 0 path --value="$NC_DIR/apps" >/dev/null
-occ config:system:set apps_paths 0 url --value=/apps >/dev/null
-occ config:system:set apps_paths 0 writable --value=false --type=boolean >/dev/null
-occ config:system:set apps_paths 1 path --value="$NC_DIR/custom_apps" >/dev/null
-occ config:system:set apps_paths 1 url --value=/custom_apps >/dev/null
-occ config:system:set apps_paths 1 writable --value=true --type=boolean >/dev/null
 occ config:system:set mail_smtpmode --value=smtp >/dev/null
 occ config:system:set mail_smtphost --value=127.0.0.1 >/dev/null
 occ config:system:set mail_smtpport --value=1025 --type=integer >/dev/null
@@ -122,6 +133,9 @@ occ config:system:set mail_domain --value=example.test >/dev/null
 occ config:system:set default_phone_region --value=BR >/dev/null
 occ config:system:set maintenance_window_start --value=1 --type=integer >/dev/null
 occ background:cron >/dev/null
+# Ajustes recomendados pelos setup checks (idempotentes)
+occ db:add-missing-indices >/dev/null
+occ maintenance:repair --include-expensive >/dev/null
 
 # --- 7. PHP e Apache ---------------------------------------------------------
 log "Configurando PHP e Apache"
@@ -165,8 +179,17 @@ ln -sfn "$REPO_DIR" "$NC_DIR/custom_apps/${APP_ID}"
 
 # --- 9. Componentes opcionais ------------------------------------------------
 if [[ "${CI:-0}" != 1 ]]; then
-  "$REPO_DIR/dev/start.sh" --only-optional || true
+  "$REPO_DIR/dev/start.sh" || true
+else
+  "$REPO_DIR/dev/start.sh" --no-optional || true
 fi
 
 log "Pronto: http://localhost:${NC_PORT}  (credenciais em $CRED_FILE)"
-curl -s "http://localhost:${NC_PORT}/status.php" | jq -c '{installed,versionstring,maintenance}'
+STATUS_JSON=$(curl -s "http://localhost:${NC_PORT}/status.php" || true)
+if jq -e '.installed == true' >/dev/null 2>&1 <<<"$STATUS_JSON"; then
+  jq -c '{installed,versionstring,maintenance}' <<<"$STATUS_JSON"
+else
+  echo "ERRO: status.php não respondeu como esperado:" >&2
+  head -c 500 <<<"$STATUS_JSON" >&2; echo >&2
+  exit 1
+fi
