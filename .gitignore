@@ -1,0 +1,36 @@
+# Dependências e build
+/node_modules/
+/vendor/
+/js/
+/css/
+/build/
+/dist/
+*.tsbuildinfo
+
+# Testes
+/playwright-report/
+/test-results/
+/coverage/
+/tests/fixtures/large/
+.phpunit.result.cache
+.php-cs-fixer.cache
+
+# Segredos e dados locais — NUNCA versionar
+.nc-dev-credentials
+*.key
+*.crt
+*.pem
+.env
+.env.*
+config.php
+
+# Normas licenciadas (ABNT/ISO) — NUNCA versionar
+docs/normas/
+*ABNT*.pdf
+*ISO_19650*.pdf
+
+# Editor/SO
+.idea/
+.vscode/
+.DS_Store
+*.swp
