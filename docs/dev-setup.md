@@ -101,3 +101,19 @@ dev/occ app:enable bimcde                        # o app já está ligado por sy
 set -a; source ~/.nc-dev-credentials; set +a     # exporta DEV_USER_PASS
 npx playwright test --trace off                  # e2e contra http://localhost:8080
 ```
+
+## Traduções (etapa 0.7)
+
+Strings-fonte em **inglês**; termos conforme `docs/glossario.md`. Fluxo (ADR-002):
+
+```bash
+npm run l10n            # extrai (.pot), sincroniza translationfiles/pt_BR/bimcde.po e compila l10n/
+# editar translationfiles/pt_BR/bimcde.po (msgstr vazios)
+npm run l10n:compile    # gera l10n/pt_BR.js e .json
+npm run l10n:check      # o mesmo do CI
+```
+
+Regras:
+- `t('bimcde', 'texto literal')` e `n('bimcde', '%n item', '%n itens', count)` no front;
+- `$this->l->t('texto literal', [params])` no PHP;
+- placeholders `{nome}`, nunca concatenar.

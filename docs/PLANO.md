@@ -351,12 +351,12 @@ Produzir `docs/research/*.md` com caminhos de arquivo e assinaturas reais, lidos
 
 ### Etapa 0.7 — Pipeline de i18n
 - **Tarefas:**
-  1. Baixar o `translationtool.phar` do repositório `nextcloud/docker-ci` (pasta `translations/translationtool`) para `dev/tools/`. Registrar a versão.
+  1. ~~Baixar o `translationtool.phar`~~ → **substituído pelo ADR-002**: `dev/tools/l10n.py` (Python, sem dependências) faz extract, merge, compile e check.
   2. Scripts npm:
-     - `l10n:extract` → `php dev/tools/translationtool.phar create-pot-files`, que gera `translationfiles/templates/bimcde.pot`;
-     - `l10n:merge` → `msgmerge` para `translationfiles/pt_BR/bimcde.po` (e `en_GB`);
-     - `l10n:compile` → `translationtool convert-po-files`, que gera `l10n/pt_BR.js` e `l10n/pt_BR.json`.
-  3. `dev/tools/l10n-check.py`: falha se algum `msgid` do `.pot` estiver sem `msgstr` em `pt_BR.po`, ou se houver `t(` ou `->t(` com argumento que não é literal (regex).
+     - `l10n:extract` → `python3 dev/tools/l10n.py extract`, que gera `translationfiles/templates/bimcde.pot`;
+     - `l10n:merge` → `python3 dev/tools/l10n.py merge`, que sincroniza `translationfiles/pt_BR/bimcde.po` (en é o idioma-fonte; não precisa de .po);
+     - `l10n:compile` → `python3 dev/tools/l10n.py compile`, que gera `l10n/pt_BR.js` e `l10n/pt_BR.json`.
+  3. `l10n:check` → `python3 dev/tools/l10n.py check`: falha se algum `msgid` do `.pot` estiver sem `msgstr`, se houver `t(` ou `->t(` com argumento que não é literal, ou se `l10n/` estiver desatualizado.
   4. Glossário em `docs/glossario.md` (en ↔ pt_BR), usado em TODAS as traduções:
 
      | en | pt_BR |
