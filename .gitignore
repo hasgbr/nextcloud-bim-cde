@@ -34,3 +34,6 @@ docs/normas/
 .vscode/
 .DS_Store
 *.swp
+
+# Snapshot do Redis de dev (caso o servidor seja iniciado com cwd no repo)
+dump.rdb

@@ -319,7 +319,7 @@ Produzir `docs/research/*.md` com caminhos de arquivo e assinaturas reais, lidos
   3. `lib/AppInfo/Application.php`: `implements IBootstrap`, com `register()` e `boot()` vazios e a constante `APP_ID='bimcde'`.
   4. `lib/Controller/PageController.php`: `index()` retorna um `TemplateResponse` com `templates/main.php` (um `div#bimcde-app`). Carregar o script com `Util::addScript('bimcde','bimcde-main')`.
   5. Frontend:
-     - `package.json`: vue 3, `@nextcloud/vue` ^9, `@nextcloud/l10n`, `@nextcloud/axios`, `@nextcloud/router`, `@nextcloud/initial-state`, `@nextcloud/files` (versão da pesquisa 0.4.3), `@nextcloud/dialogs`, `vue-router`, `pinia`;
+     - `package.json`: vue 3, `@nextcloud/vue` ^9, `@nextcloud/l10n`, `@nextcloud/axios`, `@nextcloud/router`, `@nextcloud/initial-state`, `@nextcloud/files` ^4.1.1 (faixas iguais às do servidor 35.0.3, ver `nc35-frontend.md` §1), `@nextcloud/dialogs`, `vue-router`, `pinia`;
      - dev: `@nextcloud/vite-config`, `vite`, `vitest`, `@vue/test-utils`, `eslint` + `@nextcloud/eslint-config`, `@playwright/test`, `typescript`;
      - `vite.config.ts` com `createAppConfig({ main: 'src/main.ts' })`;
      - `src/main.ts` monta `App.vue`, que mostra `t('bimcde', 'Common Data Environment')`.
@@ -397,7 +397,7 @@ Produzir `docs/research/*.md` com caminhos de arquivo e assinaturas reais, lidos
      - Regra fixa: para o usuário `ele1`, em mounts `SharedStorage` cujo share tem origem em `cde:/Obras/Obra Legada`, os caminhos fora de `ELE/` ficam `READ` apenas.
      - Sobrescrever: `getPermissions`, `isCreatable`, `isUpdatable`, `isDeletable`, `isSharable`, `getMetaData`, `getCache` (retornar um `CacheWrapper` com `formatCacheEntry` aplicando a máscara em `permissions`), `fopen` (modos w/a/x/c/+), `file_put_contents`, `touch`, `mkdir`, `rmdir`, `unlink`, `rename`, `copy`, `copyFromStorage`, `moveFromStorage`, `writeStream`.
      - Negação → `throw new \OCP\Files\ForbiddenException($l->t('…'), false)`.
-  2. Registro no `boot()` conforme o padrão encontrado na pesquisa.
+  2. Registro via listener de `OCP\Files\Events\BeforeFileSystemSetupEvent` → `addStorageWrapper(SpikeMaskWrapper::class, fn, 0)`: prioridade **0** (mais externa, fora da lixeira=1 e do files_lock=10). Detectar share por `$storage->instanceOfStorage(ISharedStorage::class)`; não depender do 3º argumento do callable. Modelo no core: `OC\Files\Storage\Wrapper\DirPermissionsMask` + `CacheDirPermissionsMask`. Ver `docs/research/nc35-storage-wrappers.md`.
 - **Matriz de testes** (`tests/Integration/Spike/MaskMatrixTest.php`, com resultado em `docs/test-reports/0.9.md`):
 
   | # | Ator/canal | Operação | Esperado |
@@ -420,7 +420,7 @@ Produzir `docs/research/*.md` com caminhos de arquivo e assinaturas reais, lidos
   | 16 | todos | `occ files:scan --all` e `occ files:cleanup` depois dos testes | sem erros; contagem de arquivos igual ao seed |
   | 17 | desempenho | PROPFIND Depth 1 numa pasta com 500 itens, com e sem wrapper (10 execuções, mediana) | overhead ≤ 15% |
   | 18 | ele1 | desabilitar o app (`occ app:disable bimcde`) | permissões voltam às do share; nenhum dado alterado. **Atenção: isso é *fail-open*** (o usuário volta a poder editar `ARQ`). Registrar no ADR. |
-  | 19 | cde desativado (`occ user:disable cde`) | ele1 acessa as obras | **descobrir** se os shares de um dono desativado continuam acessíveis. Define se a conta de serviço pode ficar desativada (anti-login) ou se precisa de outra proteção (etapa 1.9). |
+  | 19 | cde desativado (`occ user:disable cde`) | ele1 acessa as obras | **descobrir** se os shares de um dono desativado continuam acessíveis. Rodar com o appconfig `files_sharing hide_disabled_user_shares` ausente, `yes` e `no` (padrões inconsistentes no 35.0.3, ver `docs/research/nc35-sharing.md` §4). Define se a conta de serviço pode ficar desativada (anti-login) ou se precisa de outra proteção (etapa 1.9). |
   | 20 | ele1 | `occ files:transfer-ownership`, ou admin excluindo `cde` numa cópia descartável da instância | documentar o impacto: excluir a conta de serviço **apaga todos os dados** de todas as obras. Base para a mitigação R-01. |
   | 21 | arq1 com 2 sessões (web + nextcloudcmd) | editar o mesmo arquivo do WIP ao mesmo tempo | o conflito é tratado pelo NC/cliente (arquivo de conflito); nada se perde |
 
@@ -533,7 +533,7 @@ A máscara (camada 2), se aprovada, é usada **apenas** para:
   - Tudo dentro de `IDBConnection->beginTransaction()`. Em caso de falha: **ação compensatória** (apagar shares e grupos criados; as pastas só são apagadas se estiverem vazias) e rethrow.
   - `addMember(projectId, principal, role, teamId?)`: adiciona aos grupos certos conforme o papel (membros → `membros`; reader → `leitores`; team_* → `eq-<EQ>`; admin/lead → `gestao`). `removeMember` / `endParticipation` remove dos grupos, grava `ended_at` e audita.
   - Os grupos `bimcde-*` são **gerenciados**: um listener em `UserAddedEvent`/`UserRemovedEvent` registra na auditoria alterações feitas fora do app; o `occ bimcde:repair` reconcilia.
-  - **Pontos de montagem organizados (R-07):** ao adicionar um membro, mover o alvo do share recebido para `/CDE/<CÓDIGO> – <área>` na home do usuário. Para shares de grupo, usar o subshare por usuário com `IShareManager::moveShare` ou o equivalente encontrado na pesquisa 0.4.2. Assim o usuário vê uma única pasta `CDE/` na raiz, e os caminhos ficam iguais entre colegas, o que preserva referências relativas (xrefs, links IFC). `bimcde:repair` detecta alvos renomeados pelo usuário e avisa sem forçar.
+  - **Pontos de montagem organizados (R-07):** ao adicionar um membro, mover o alvo do share recebido para `/CDE/<CÓDIGO> – <área>` na home do usuário. Mecanismo (pesquisa 0.4, `nc35-sharing.md` §3): criar o share com target `/CDE/<CÓDIGO> – <área>` e ouvir `OCP\Share\Events\VerifyMountPointEvent` → `setParent('/CDE')` + `setCreateParent(true)` para shares gerenciados; `IShareManager::moveShare($share, $uid)` fica para o repair. Testar também com `shareapi_only_share_with_group_members=yes` (o sharer `cde` não é membro dos grupos). Assim o usuário vê uma única pasta `CDE/` na raiz, e os caminhos ficam iguais entre colegas, o que preserva referências relativas (xrefs, links IFC). `bimcde:repair` detecta alvos renomeados pelo usuário e avisa sem forçar.
   - **Grupos neutros (R-10):** o ID do grupo é `bimcde-<id numérico>-<sufixo>`. O display name contém só o **código** da obra, não o nome, para não vazar nomes de obras no autocompletar de compartilhamento. O guia do admin recomenda restringir o autocompletar a membros do mesmo grupo (`shareapi_only_share_with_group_members`).
 - **Testes de integração** (`tests/Integration/ProjectCreationTest.php`):
   - criar a obra `OBR1` com o template pt;
@@ -620,7 +620,7 @@ A máscara (camada 2), se aprovada, é usada **apenas** para:
 
 ### Etapa 1.8 — Integração com o app Files
 - **Tarefas:**
-  - aba de sidebar "CDE" (API conforme a pesquisa 0.4.3) mostrando a obra, a área (WIP/C/P/A/Gestão), a equipe, o papel do usuário e, nas fases futuras, o estado, a revisão e os apontamentos;
+  - aba de sidebar "CDE" (`registerSidebarTab` do `@nextcloud/files` 4.x: a aba é um **Web Component** com `tagName` `bimcde-files-sidebar-tab`, definido com `defineCustomElement` do Vue no `onInit`; ver `nc35-frontend.md` §3.1) mostrando a obra, a área (WIP/C/P/A/Gestão), a equipe, o papel do usuário e, nas fases futuras, o estado, a revisão e os apontamentos;
   - endpoint `GET /api/v1/files/{fileId}/context` que resolve `fileId` → obra e área, verificando que o usuário enxerga o arquivo.
 - **Testes:** e2e: abrir a sidebar de um arquivo em `WIP ELE` → mostra "Em andamento – ELE"; um arquivo fora de obra mostra "Fora de obra CDE".
 - **Aceite:** sem erros no console; a aba não aparece para pastas pessoais (ou mostra o estado vazio).
@@ -662,7 +662,7 @@ A máscara (camada 2), se aprovada, é usada **apenas** para:
 
 **Tarefas:**
 1. **Trava da conta:**
-   - `ProtectedAccountListener`, registrado para `BeforeUserDeletedEvent` com **prioridade máxima**, para rodar antes da lixeira e da limpeza de arquivos;
+   - `ProtectedAccountListener`, registrado para `BeforeUserDeletedEvent` com **prioridade alta (ex.: 1000)**, para rodar antes da lixeira e da limpeza de arquivos (todos os listeners do core usam 0; ver `nc35-user-deletion.md`). Na OCS, verificar se a mensagem chega à UI; se vier genérica, usar `OCSForbiddenException` quando o contexto for OCS;
    - se o usuário for a conta dona (ou estiver na lista `protected_accounts`), **lança uma exceção** com mensagem traduzida ("Esta conta guarda os arquivos das obras do CDE e está protegida contra exclusão");
    - a exclusão é abortada antes de qualquer efeito, registrada na auditoria, e todos os admins são notificados.
 2. **Destrava deliberada (2 etapas):**
@@ -703,7 +703,7 @@ A máscara (camada 2), se aprovada, é usada **apenas** para:
 ### Etapa 2.1 — Página do visualizador, CSP e assets
 - **Tarefas:**
   - Rota `GET /apps/bimcde/viewer` (`PageController::viewer`, que aceita `?project=&files=1,2,3`).
-  - CSP: listener de `AddContentSecurityPolicyEvent` restrito às páginas do app (checar a rota em `IRequest`): adicionar `worker-src blob: 'self'` e permissão de WASM (método confirmado na pesquisa 0.4.3).
+  - CSP **por resposta** (pesquisa 0.4, `nc35-frontend.md` §4): no `PageController::viewer()`, `new ContentSecurityPolicy()` → `allowEvalWasm()` + `addAllowedWorkerSrcDomain('blob:')` + `addAllowedWorkerSrcDomain("'self'")` → `$response->setContentSecurityPolicy($csp)`. Não usar o evento global `AddContentSecurityPolicyEvent` (afetaria todas as páginas).
   - Vite:
     - entry `src/viewer.ts`;
     - copiar `web-ifc/*.wasm` e o worker de `@thatopen/fragments` para `js/vendor/` (`vite-plugin-static-copy` ou `rollupOptions`);
@@ -771,6 +771,7 @@ A máscara (camada 2), se aprovada, é usada **apenas** para:
   - `comments`: `guid`, `topic_guid`, `date`, `author`, `comment`, `viewpoint_guid`, `modified_*`;
   - `viewpoints`: `guid`, `topic_guid`, `index_no`, `kind` (3d/pdf), `camera` json, `lines` json, `clipping_planes` json, `components` json (selection/visibility/coloring), `pdf_markup` json (`{fileId, page, rect:{x,y,w,h} normalizado 0–1, shapes:[…], zoom}`), `snapshot_path` (IAppData);
   - `doc_refs`, `related_topics`;
+  - `topic_events` (somente inserção): `topic_guid`, `date`, `author`, `type` (`status_updated`, `title_updated`, `label_added`…), `value`. Espelha os *events* da BCF-API §3.9 e alimenta o histórico (3.3) e o Activity (4.3). Acrescentado pela pesquisa 0.4 (`opencde.md` §2.1);
   - `project_extensions`: `project_id`, json com `topic_type`, `topic_status`, `topic_label`, `priority`, `users`, `stage`. Os valores padrão são traduzidos na exibição, mas armazenados como códigos.
 - **Padrões:**
   - status: `open`, `in_progress`, `resolved`, `closed` (pt: Aberto, Em andamento, Resolvido, Fechado);
@@ -971,7 +972,7 @@ A máscara (camada 2), se aprovada, é usada **apenas** para:
 - **Tarefas:**
   - sidebar CDE: estado, revisão, versão de WIP, adequação, classificação e a linha do tempo de revisões (quem, quando, decisão, comentário, checksum), com links para abrir cada revisão arquivada;
   - tags de sistema não atribuíveis por usuários ("CDE: Compartilhado" etc.) espelhando o estado, para busca e filtro nativos do Files (`ISystemTagManager`, `userVisible=true`, `userAssignable=false`);
-  - no Files, uma coluna de estado e revisão, se a API de colunas da pesquisa 0.4.3 permitir.
+  - colunas de estado e revisão **só numa View própria "CDE"** registrada no Files (`getNavigation().register(new View({columns}))`). O `@nextcloud/files` 4.x não permite colunas nas views nativas (pesquisa 0.4, `nc35-frontend.md` §3.2). Nas views nativas o estado aparece pela tag de sistema e pela sidebar.
 - **Teste:** e2e: depois da aprovação, a sidebar mostra C01, o aprovador e a data; a busca pela tag encontra o arquivo.
 
 ### Etapa 5.5 — Decisão B: pacotes de entrega, autorização e aceitação
