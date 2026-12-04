@@ -596,6 +596,7 @@ A máscara (camada 2), se aprovada, é usada **apenas** para:
     - cache em `ICacheFactory->createDistributed('bimcde-mounts')` com chave `shareId`, invalidado nos eventos de share e de obra.
   - O wrapper usa `PathRuleResolver` e o cache por requisição dos papéis do usuário.
   - UI de regras em `acl_rules` (etapa 1.7) e o comando `bimcde:acl:set <code> <role|team> <path> <perms>`.
+  - Achados do spike (ADR-001): manter as permissões exibidas coerentes (pastas estruturais sem UPDATE, para evitar 500 no rename via DAV); no modo legado, retirar SHARE por padrão ou rebaixar/revogar reshares e links quando uma regra endurecer, porque as permissões de reshare são fixadas na criação.
   - Reexecutar a matriz do spike (0.9) **contra a implementação definitiva** e acrescentar:
     - renomear a raiz do share (o caminho da obra muda → as regras continuam válidas);
     - usuário com dois papéis;

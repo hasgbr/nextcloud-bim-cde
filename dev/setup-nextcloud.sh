@@ -136,6 +136,8 @@ occ config:system:set mail_domain --value=example.test >/dev/null
 occ config:system:set default_phone_region --value=BR >/dev/null
 occ config:system:set maintenance_window_start --value=1 --type=integer >/dev/null
 occ background:cron >/dev/null
+# o assistente de primeiro acesso cobre a tela e quebra os testes e2e (LESSONS [0.9])
+occ app:disable firstrunwizard >/dev/null 2>&1 || true
 # Ajustes recomendados pelos setup checks (idempotentes)
 occ db:add-missing-indices >/dev/null
 occ maintenance:repair --include-expensive >/dev/null

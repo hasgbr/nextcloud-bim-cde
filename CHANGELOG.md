@@ -6,6 +6,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 ## [Unreleased]
 
 ### Added
+- Spike da máscara de storage (etapa 0.9): relatório `docs/test-reports/0.9.md` e ADR-001 (proposto). O código fica na branch `spike/mask`.
 - CI (etapa 0.8): workflows `unit.yml` e `integration.yml` (Nextcloud 35 real no runner, seed, PHPUnit de integração e Playwright).
 - Pesquisa `docs/research/thatopen.md` concluída (API verificada das libs That Open 3.6 / web-ifc 0.0.81).
 - Pipeline de traduções (etapa 0.7, ADR-002): `dev/tools/l10n.py` (extract/merge/compile/check), `translationfiles/` e checagem no CI.
