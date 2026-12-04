@@ -59,3 +59,9 @@ Contexto: `npm install` do frontend (vitest 4 + jsdom 30 + @nextcloud/eslint-con
 
 ## [0.5] Detalhes do scaffold no NC 35 — 2026-12-04
 Contexto: primeiro app instalável. | Problemas: (1) o `info.xsd` não aceita `lang="pt_BR"` (o código é `pt-br`); (2) o JS gerado pelo `@nextcloud/vite-config` não carrega o CSS; (3) `curl` sem sessão recebe 401, não redirecionamento. | Solução: (1) `lang="pt-br"` no info.xml (as traduções de `l10n/` continuam `pt_BR`); (2) `Util::addStyle()` junto de cada `Util::addScript()`; (3) testar o redirecionamento ao login com o navegador (Playwright). | Como evitar: validar o info.xml com `xmllint --schema resources/app-info.xsd`; conferir no navegador se o CSS foi aplicado. | Arquivos: appinfo/info.xml, lib/Controller/PageController.php, tests/e2e/smoke.spec.ts
+
+## [0.6] Psalm 6 recusa o PHP 8.3 do Ubuntu 24.04 — 2026-12-04
+Contexto: rodar o Psalm localmente. | Problema: "Psalm requires a PHP version >= 8.3.16. You are running 8.3.6", sem opção de contornar. | Causa raiz: o Psalm compara a versão nominal; o Ubuntu mantém "8.3.6" e faz backport das correções. | Solução: o Psalm roda no CI (`setup-php`); `dev/tools/psalm.sh` pula localmente com aviso (ou usa `PSALM_PHP`). Baixar um PHP avulso foi negado pela política da sessão. | Como evitar: ferramentas com exigência rígida de versão de runtime rodam no CI; não instalar runtimes paralelos na VM sem autorização. | Arquivos: dev/tools/psalm.sh, .github/workflows/lint.yml
+
+## [0.6] Stubs `nextcloud/ocp` não têm autoload — 2026-12-04
+Contexto: testes unitários sem o servidor. | Problema: `Class "OCP\AppFramework\App" not found`. | Causa raiz: o pacote `nextcloud/ocp` só traz os arquivos, sem a seção `autoload`. | Solução: `autoload-dev` PSR-4 `OCP\\` → `vendor/nextcloud/ocp/OCP/`. | Como evitar: em testes unitários, mockar interfaces OCP e nunca depender de `OC\`. | Arquivos: composer.json

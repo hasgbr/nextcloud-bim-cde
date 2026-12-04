@@ -20,7 +20,8 @@
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"OCA\\BimCde\\Tests\\": "tests/"
+			"OCA\\BimCde\\Tests\\": "tests/",
+			"OCP\\": "vendor/nextcloud/ocp/OCP/"
 		}
 	},
 	"config": {
@@ -31,11 +32,15 @@
 		}
 	},
 	"scripts": {
-		"lint": "find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -print0 | xargs -0 -n1 php -l",
+		"lint": [
+			"find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -print0 | xargs -0 -n1 php -l",
+			"@check:private-api"
+		],
 		"cs:check": "php-cs-fixer fix --dry-run --diff",
 		"cs:fix": "php-cs-fixer fix",
-		"psalm": "psalm --no-cache --threads=1",
+		"psalm": "dev/tools/psalm.sh",
 		"test:unit": "phpunit -c tests/phpunit.unit.xml --colors=always",
-		"test:integration": "phpunit -c tests/phpunit.integration.xml --colors=always"
+		"test:integration": "phpunit -c tests/phpunit.integration.xml --colors=always",
+		"check:private-api": "dev/tools/check-private-api.sh"
 	}
 }
