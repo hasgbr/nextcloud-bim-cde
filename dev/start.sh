@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Sobe os serviços da instância de desenvolvimento (após reinício do container).
+# Uso: dev/start.sh [--only-optional]
+set -euo pipefail
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DEV_HOME=/opt/bimcde-dev
+mkdir -p "$DEV_HOME/bin" "$DEV_HOME/log"
+
+if [[ "${1:-}" != "--only-optional" ]]; then
+  pg_ctlcluster 16 main start 2>/dev/null || true
+  redis-cli ping >/dev/null 2>&1 || redis-server --daemonize yes >/dev/null
+  apachectl -k graceful 2>/dev/null || apachectl start
+  if ! pgrep -f "dev/cron-loop.sh" >/dev/null; then
+    nohup "$REPO_DIR/dev/cron-loop.sh" >"$DEV_HOME/log/cron.log" 2>&1 &
+  fi
+fi
+
+# Mailpit (opcional): captura e-mails de teste em http://localhost:8025
+if ! pgrep -x mailpit >/dev/null; then
+  if [[ ! -x "$DEV_HOME/bin/mailpit" ]]; then
+    V=$(curl -sfI https://github.com/axllent/mailpit/releases/latest | grep -i '^location' | sed -E 's#.*/tag/(v[0-9.]+).*#\1#' | tr -d '\r') || true
+    if [[ -n "${V:-}" ]]; then
+      TMP=$(mktemp -d)
+      if curl -sfL -o "$TMP/m.tgz" "https://github.com/axllent/mailpit/releases/download/${V}/mailpit-linux-amd64.tar.gz" \
+         && curl -sfL -o "$TMP/sums" "https://github.com/axllent/mailpit/releases/download/${V}/checksums.txt" \
+         && (cd "$TMP" && grep 'mailpit-linux-amd64.tar.gz' sums | awk '{print $1"  m.tgz"}' | sha256sum -c >/dev/null); then
+        tar xzf "$TMP/m.tgz" -C "$TMP" mailpit && install -m 755 "$TMP/mailpit" "$DEV_HOME/bin/mailpit"
+      else
+        echo "[start] Aviso: não foi possível baixar/verificar o Mailpit; e-mails de teste não serão capturados." >&2
+      fi
+      rm -rf "$TMP"
+    fi
+  fi
+  if [[ -x "$DEV_HOME/bin/mailpit" ]]; then
+    nohup "$DEV_HOME/bin/mailpit" --smtp 127.0.0.1:1025 --listen 127.0.0.1:8025 >"$DEV_HOME/log/mailpit.log" 2>&1 &
+  fi
+fi
+echo "[start] serviços iniciados"
