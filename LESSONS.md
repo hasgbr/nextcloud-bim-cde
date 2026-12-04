@@ -65,3 +65,6 @@ Contexto: rodar o Psalm localmente. | Problema: "Psalm requires a PHP version >=
 
 ## [0.6] Stubs `nextcloud/ocp` não têm autoload — 2026-12-04
 Contexto: testes unitários sem o servidor. | Problema: `Class "OCP\AppFramework\App" not found`. | Causa raiz: o pacote `nextcloud/ocp` só traz os arquivos, sem a seção `autoload`. | Solução: `autoload-dev` PSR-4 `OCP\\` → `vendor/nextcloud/ocp/OCP/`. | Como evitar: em testes unitários, mockar interfaces OCP e nunca depender de `OC\`. | Arquivos: composer.json
+
+## [0.7] Regex de "argumento não literal" com `\s*` + lookahead negativo dá falso positivo — 2026-12-04
+Contexto: detectar `t('bimcde', variavel)`. | Problema: `,\s*(?!['"])` casava `t('bimcde', 'texto')`, porque o `\s*` volta atrás para zero espaços e o lookahead vê o espaço. | Solução: incluir o espaço no lookahead: `,\s*(?![\s'"`])`. | Como evitar: testar todo detector com casos positivos **e** negativos (cópia descartável do repo). | Arquivos: dev/tools/l10n.py

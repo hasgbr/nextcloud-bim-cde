@@ -19,7 +19,12 @@
 		"lint": "eslint src tests/e2e",
 		"lint:fix": "eslint --fix src tests/e2e",
 		"test": "vitest run",
-		"test:e2e": "playwright test --trace off"
+		"test:e2e": "playwright test --trace off",
+		"l10n": "python3 dev/tools/l10n.py all",
+		"l10n:extract": "python3 dev/tools/l10n.py extract",
+		"l10n:merge": "python3 dev/tools/l10n.py merge",
+		"l10n:compile": "python3 dev/tools/l10n.py compile",
+		"l10n:check": "python3 dev/tools/l10n.py check"
 	},
 	"dependencies": {
 		"@nextcloud/axios": "^2.5.2",

@@ -1,0 +1,16 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: bimcde\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: pt_BR\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+msgid "BIM CDE"
+msgstr "CDE BIM"
+
+msgid "Common Data Environment"
+msgstr "Ambiente Comum de Dados"
+
+msgid "Projects, task teams and information containers will be listed here."
+msgstr "As obras, equipes de tarefa e contêineres de informação serão listados aqui."

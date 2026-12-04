@@ -4,4 +4,5 @@ Modelo: `ADR-NNN-titulo-curto.md` com as seções **Contexto**, **Opções consi
 
 | ADR | Título | Status |
 |---|---|---|
-| — | (ADR-001 — máscara de storage, etapa 0.9) | pendente |
+| ADR-001 | Máscara de permissões no storage (etapa 0.9) | pendente |
+| [ADR-002](ADR-002-pipeline-l10n.md) | Pipeline de traduções próprio (`dev/tools/l10n.py`) | aceito |

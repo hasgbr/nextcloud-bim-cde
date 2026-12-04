@@ -1,0 +1,17 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: bimcde\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: appinfo/info.xml
+msgid "BIM CDE"
+msgstr ""
+
+#: src/App.vue:10
+msgid "Common Data Environment"
+msgstr ""
+
+#: src/App.vue:12
+msgid "Projects, task teams and information containers will be listed here."
+msgstr ""
