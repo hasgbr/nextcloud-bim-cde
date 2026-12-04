@@ -33,8 +33,6 @@ jobs:
         env:
           CI: '1'
         run: composer run psalm
-      - name: PHPUnit (unit)
-        run: composer run test:unit
 
   js:
     runs-on: ubuntu-24.04
@@ -49,5 +47,4 @@ jobs:
       - run: npm run lint
       - name: Traduções (strings literais, .pot atualizado, pt_BR completo, l10n/ compilado)
         run: npm run l10n:check
-      - run: npm test
       - run: npm run build

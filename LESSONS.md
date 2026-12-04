@@ -68,3 +68,9 @@ Contexto: testes unitários sem o servidor. | Problema: `Class "OCP\AppFramework
 
 ## [0.7] Regex de "argumento não literal" com `\s*` + lookahead negativo dá falso positivo — 2026-12-04
 Contexto: detectar `t('bimcde', variavel)`. | Problema: `,\s*(?!['"])` casava `t('bimcde', 'texto')`, porque o `\s*` volta atrás para zero espaços e o lookahead vê o espaço. | Solução: incluir o espaço no lookahead: `,\s*(?![\s'"`])`. | Como evitar: testar todo detector com casos positivos **e** negativos (cópia descartável do repo). | Arquivos: dev/tools/l10n.py
+
+## [0.8] Workflows só com `pull_request` não rodam no push da branch — 2026-12-04
+Contexto: esperar o CI logo após o push. | Problema: só o Privacy (que tem `push`) rodou; o loop de espera esgotou o tempo. | Causa raiz: Lint, Unit e Integration disparam em `pull_request` e em push na `main`, não em push de branch. | Solução: abrir o PR **antes** de esperar o CI. | Como evitar: no fluxo da etapa, a ordem é push → PR → esperar. | Arquivos: .github/workflows/*.yml
+
+## [0.8] Bibliotecas do viewer buscam worker e WASM no unpkg por padrão — 2026-12-04
+Contexto: leitura dos `.d.ts`/`.mjs` da That Open 3.6. | Problema: `FragmentsManager.getWorker()` e `IfcLoader.setup()` (com `autoSetWasm`, ligado por padrão) baixam arquivos de `unpkg.com`. | Solução: servir de `js/vendor/` (`@thatopen/fragments/worker` e `web-ifc.wasm`) e usar `autoSetWasm: false`. | Como evitar: o e2e do viewer falha se houver requisição para outra origem. | Arquivos: docs/research/thatopen.md

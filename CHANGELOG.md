@@ -6,6 +6,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 ## [Unreleased]
 
 ### Added
+- CI (etapa 0.8): workflows `unit.yml` e `integration.yml` (Nextcloud 35 real no runner, seed, PHPUnit de integração e Playwright).
+- Pesquisa `docs/research/thatopen.md` concluída (API verificada das libs That Open 3.6 / web-ifc 0.0.81).
 - Pipeline de traduções (etapa 0.7, ADR-002): `dev/tools/l10n.py` (extract/merge/compile/check), `translationfiles/` e checagem no CI.
 - Qualidade (etapa 0.6): php-cs-fixer (nextcloud/coding-standard), Psalm nível 4, PHPUnit unitário e de integração (base `IntegrationTestCase` com helpers WebDAV/OCS), checagem de API privada fora de `lib/Storage/` e workflow `lint.yml`.
 - Scaffold do app (etapa 0.5): `appinfo/info.xml` (NC 35, PHP 8.3–8.5), `Application`, `PageController`, SPA Vue 3 (`src/`), ícones, traduções pt_BR iniciais, eslint/vitest/Playwright (smoke e2e) e `Makefile`.

@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Unit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unit-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress
+      - name: PHPUnit (unit)
+        run: composer run test:unit
+
+  vitest:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: npm 11 (ver LESSONS [0.5])
+        run: npm install -g npm@11
+      - run: npm ci --no-audit --no-fund
+      - run: npm test

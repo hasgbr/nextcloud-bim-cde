@@ -117,3 +117,9 @@ Regras:
 - `t('bimcde', 'texto literal')` e `n('bimcde', '%n item', '%n itens', count)` no front;
 - `$this->l->t('texto literal', [params])` no PHP;
 - placeholders `{nome}`, nunca concatenar.
+
+## CI (etapa 0.8)
+- `privacy.yml`, `lint.yml`, `unit.yml` e `integration.yml`, em `.github/workflows/`.
+- O `integration.yml` usa **os mesmos scripts** do ambiente de dev: `sudo CI=1 dev/setup-nextcloud.sh` (sem Mailpit, cliente de sync e imagick), depois `dev/occ app:enable bimcde`, `dev/seed.sh`, `composer test:integration` e `npx playwright test`. As credenciais geradas vão para `$CRED_FILE` e são mascaradas no log.
+- Ele usa o PHP do sistema, não o `setup-php`, porque o `mod_php` do Apache e o CLI precisam ser a mesma versão.
+- Os checks rodam em PRs, então abra o PR antes de esperar o resultado.

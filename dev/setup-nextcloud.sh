@@ -33,14 +33,17 @@ occ() { runuser -u www-data -- php "$NC_DIR/occ" "$@"; }
 log "Instalando pacotes"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-PKGS=(apache2 libapache2-mod-php8.3 php8.3-gmp php8.3-bcmath php8.3-apcu php-imagick
+PKGS=(apache2 libapache2-mod-php8.3 php8.3-gmp php8.3-bcmath php8.3-apcu
       php8.3-pgsql php8.3-intl php8.3-zip php8.3-gd php8.3-curl php8.3-mbstring php8.3-xml
-      bzip2 jq gnupg openssl)
-[[ "${CI:-0}" == 1 ]] || PKGS+=(nextcloud-desktop-cmd)
+      postgresql-16 redis-server bzip2 jq gnupg openssl curl)
+# Opcionais: imagick (prévias) e cliente de sync. No CI ficam de fora, porque o runner usa o PPA
+# do PHP e o metapacote php-imagick puxaria outra versão do PHP.
+[[ "${CI:-0}" == 1 ]] || PKGS+=(php-imagick nextcloud-desktop-cmd)
 apt-get install -y -qq "${PKGS[@]}" >/dev/null
 
 # --- 2. Serviços (sem systemd) -----------------------------------------------
 log "Iniciando PostgreSQL e Redis"
+[[ -d /etc/postgresql/16/main ]] || pg_createcluster 16 main >/dev/null
 pg_ctlcluster 16 main start 2>/dev/null || true
 pg_isready -q || { sleep 3; pg_isready; }
 if ! redis-cli ping >/dev/null 2>&1; then { mkdir -p /var/lib/redis; redis-server --daemonize yes --dir /var/lib/redis; } >/dev/null; fi
@@ -168,13 +171,17 @@ EOF
 sed -i 's/^Listen 80$/# Listen 80 (desativado para o ambiente de dev)/' /etc/apache2/ports.conf
 a2dissite -q 000-default >/dev/null 2>&1 || true
 a2ensite -q nextcloud-dev >/dev/null
-a2enmod -q rewrite headers env dir mime php8.3 >/dev/null
+# mod_php exige o MPM prefork (o runner do CI vem com o event ativo)
+a2dismod -q mpm_event mpm_worker >/dev/null 2>&1 || true
+a2enmod -q mpm_prefork rewrite headers env dir mime php8.3 >/dev/null
 apachectl -k graceful 2>/dev/null || apachectl start
 occ maintenance:update:htaccess >/dev/null || true
 
 # --- 8. App em desenvolvimento -----------------------------------------------
 log "Ligando o app ${APP_ID} via symlink"
-chmod o+rx "$(dirname "$REPO_DIR")" "$REPO_DIR"
+# o www-data precisa atravessar todos os diretórios até o repositório (no CI: /home/runner/work/…)
+d="$REPO_DIR"; while [[ "$d" != / ]]; do chmod o+x "$d"; d=$(dirname "$d"); done
+chmod o+rx "$REPO_DIR"
 ln -sfn "$REPO_DIR" "$NC_DIR/custom_apps/${APP_ID}"
 
 # --- 9. Componentes opcionais ------------------------------------------------

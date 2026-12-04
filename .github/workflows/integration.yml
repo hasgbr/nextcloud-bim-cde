@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Sobe um Nextcloud 35.0.3 real no runner com os MESMOS scripts do ambiente de dev
+# (dev/setup-nextcloud.sh com CI=1 e dev/seed.sh) e roda PHPUnit de integração + Playwright.
+# O PHP do sistema é usado de propósito: o mod_php do Apache e o CLI precisam ser a mesma versão.
+name: Integration
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  nextcloud:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CI: '1'
+      CRED_FILE: ${{ github.workspace }}/../nc-dev-credentials
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: npm 11 (ver LESSONS [0.5])
+        run: npm install -g npm@11
+      - run: npm ci --no-audit --no-fund
+      - name: Build do frontend (o app precisa de js/ e css/)
+        run: npm run build
+
+      - name: Nextcloud 35 (dev/setup-nextcloud.sh, CI=1)
+        run: sudo --preserve-env=CI,CRED_FILE bash dev/setup-nextcloud.sh
+
+      - name: Credenciais geradas → ambiente do job (mascaradas)
+        run: |
+          sudo chown "$(id -u)" "$CRED_FILE"
+          set -a; source "$CRED_FILE"; set +a
+          for v in DB_PASS ADMIN_PASS DEV_USER_PASS; do echo "::add-mask::${!v}"; done
+          { echo "NC_URL=$NC_URL"; echo "ADMIN_PASS=$ADMIN_PASS"; echo "DEV_USER_PASS=$DEV_USER_PASS"; } >>"$GITHUB_ENV"
+
+      - name: Ativar o app
+        run: sudo dev/occ app:enable bimcde
+
+      - name: Dados de exemplo (dev/seed.sh)
+        run: sudo --preserve-env=CI,CRED_FILE bash dev/seed.sh
+
+      - name: Composer (PHP do sistema)
+        run: composer install --no-interaction --no-progress
+
+      - name: PHPUnit (integração)
+        run: composer run test:integration
+
+      - name: Playwright (Chromium)
+        run: npx playwright install --with-deps chromium
+
+      - name: e2e
+        run: npx playwright test --trace off
+
+      - name: Logs em caso de falha
+        if: failure()
+        run: |
+          sudo tail -n 200 /var/www/nc-data/nextcloud.log || true
+          sudo tail -n 100 /var/log/apache2/nextcloud-dev-error.log || true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: test-results/
+          retention-days: 7
