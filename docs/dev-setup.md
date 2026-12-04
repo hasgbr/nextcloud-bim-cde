@@ -90,3 +90,14 @@ python3 -m venv /opt/bimcde-dev/venv && /opt/bimcde-dev/venv/bin/pip install ifc
 ```
 
 Arquivos grandes (> 5 MB) nunca entram no git: vão em `tests/fixtures/large/` (ignorado).
+
+## Build e app (etapa 0.5)
+
+```bash
+COMPOSER_ALLOW_SUPERUSER=1 composer install      # ferramentas PHP de dev
+npx -y npm@11 ci                                 # npm 11 obrigatório (o npm 10 falha nas peers)
+npm run build                                    # gera js/ e css/
+dev/occ app:enable bimcde                        # o app já está ligado por symlink em custom_apps/
+set -a; source ~/.nc-dev-credentials; set +a     # exporta DEV_USER_PASS
+npx playwright test --trace off                  # e2e contra http://localhost:8080
+```
