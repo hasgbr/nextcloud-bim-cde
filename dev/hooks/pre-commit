@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Hook de pre-commit do projeto (instalado por dev/install-hooks.sh).
+set -euo pipefail
+ROOT=$(git rev-parse --show-toplevel)
+
+# 1) Termos proibidos (lista privada, fora do repositório)
+"$ROOT/dev/tools/forbidden-strings.sh"
+
+# 2) Segredos
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --redact --no-banner -c "$ROOT/.gitleaks.toml"
+else
+  echo "[pre-commit] AVISO: gitleaks não instalado; a varredura de segredos roda apenas no CI." >&2
+fi
+
+# 3) PDFs fora de fixtures e arquivos grandes
+STATUS=0
+while IFS= read -r f; do
+  [[ -f "$f" ]] || continue
+  if [[ "$f" == *.pdf && "$f" != tests/fixtures/* ]]; then
+    echo "[pre-commit] BLOQUEADO: PDF fora de tests/fixtures/: $f" >&2; STATUS=1
+  fi
+  size=$(wc -c <"$f")
+  if (( size > 5*1024*1024 )); then
+    echo "[pre-commit] BLOQUEADO: arquivo maior que 5 MB: $f" >&2; STATUS=1
+  fi
+done < <(git diff --cached --name-only --diff-filter=AM)
+exit $STATUS

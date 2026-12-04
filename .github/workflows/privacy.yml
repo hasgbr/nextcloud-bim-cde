@@ -1,0 +1,40 @@
+name: Privacy
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets-and-size:
+    name: Segredos e arquivos proibidos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Instalar gitleaks (com verificação de checksum)
+        run: |
+          set -euo pipefail
+          V=$(curl -sfI https://github.com/gitleaks/gitleaks/releases/latest | grep -i '^location' | sed -E 's#.*/tag/v([0-9.]+).*#\1#' | tr -d '\r')
+          curl -sfL -o gl.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${V}/gitleaks_${V}_linux_x64.tar.gz"
+          curl -sfL -o sums.txt "https://github.com/gitleaks/gitleaks/releases/download/v${V}/gitleaks_${V}_checksums.txt"
+          grep "_linux_x64.tar.gz" sums.txt | awk '{print $1"  gl.tgz"}' | sha256sum -c
+          tar xzf gl.tgz gitleaks
+          echo "gitleaks $V"
+
+      - name: Varredura de segredos no histórico completo
+        run: ./gitleaks detect --source . --redact --no-banner -c .gitleaks.toml
+
+      - name: Arquivos proibidos (PDF fora de fixtures, > 5 MB)
+        run: |
+          set -euo pipefail
+          STATUS=0
+          while IFS= read -r f; do
+            if [[ "$f" == *.pdf && "$f" != tests/fixtures/* ]]; then echo "PDF fora de tests/fixtures: $f"; STATUS=1; fi
+            if (( $(wc -c <"$f") > 5*1024*1024 )); then echo "Arquivo > 5 MB: $f"; STATUS=1; fi
+          done < <(git ls-files)
+          exit $STATUS

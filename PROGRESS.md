@@ -1,0 +1,83 @@
+# PROGRESS — andamento das etapas
+
+Legenda: [ ] pendente · [~] em andamento · [x] concluída · [-] adiada/não se aplica
+Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
+
+
+## FASE 0 — Ambiente e fundação
+
+- [~] 0.1 — Repositório remoto e persistência
+- [ ] 0.2 — Instância Nextcloud 35.0.3 na VM (instalação nativa)
+- [ ] 0.3 — Dados de exemplo (seed)
+- [ ] 0.4 — Pesquisa obrigatória de base (documentar, sem codar)
+- [ ] 0.5 — Scaffold do app
+- [ ] 0.6 — Qualidade e testes
+- [ ] 0.7 — Pipeline de i18n
+- [ ] 0.8 — CI (GitHub Actions)
+- [ ] 0.9 — SPIKE: máscara de permissões no storage (prova de conceito) → ADR-001
+
+## FASE 1 — Obras, equipes, estrutura ISO e permissões
+
+- [ ] 1.1 — Banco de dados (migrations + entidades)
+- [ ] 1.2 — Serviços de domínio (PHP puro, testáveis)
+- [ ] 1.3 — Criação de obra (camada 1)
+- [ ] 1.4 — Comandos `occ`
+- [ ] 1.5 — API REST (OCS) de obras e membros
+- [ ] 1.6 — Máscara de storage definitiva (somente se ADR-001 = GO)
+- [ ] 1.7 — Interface: obras, equipes, membros, permissões
+- [ ] 1.8 — Integração com o app Files
+- [ ] 1.9 — Eventos, consistência e segurança da fase
+- [ ] 1.10 — Trava contra exclusão da conta dona e dos arquivos `[N3]`
+
+## FASE 2 — Visualizadores
+
+- [ ] 2.1 — Página do visualizador, CSP e assets
+- [ ] 2.2 — Carga de IFC e cache de fragments
+- [ ] 2.3 — Ferramentas do visualizador 3D
+- [ ] 2.4 — Visualizador PDF e imagens
+- [ ] 2.5 — Pontos de entrada
+
+## FASE 3 — Apontamentos (BCF)
+
+- [ ] 3.1 — Modelo de dados BCF 3.0
+- [ ] 3.2 — API **interna** de apontamentos (JSON no formato da BCF-API 3.0, só sessão + CSRF, sem acesso externo)
+- [ ] 3.3 — UI de apontamentos
+- [ ] 3.4 — Pontos de vista 3D
+- [ ] 3.5 — Marcações 2D em PDF
+- [ ] 3.6 — Exportar `.bcfzip`
+- [ ] 3.7 — Importar `.bcfzip`
+
+## FASE 4 — Notificações
+
+- [ ] 4.1 — Barramento de eventos do app
+- [ ] 4.2 — Notificações (sino)
+- [ ] 4.3 — Activity + e-mail
+- [ ] 4.4 — Dashboard e prazos
+
+## FASE 5 — Fluxo ISO 19650 / ABNT PR 1015
+
+- [ ] 5.1 — Metadados de contêiner
+- [ ] 5.2 — Convenção de nomenclatura (ID do contêiner)
+- [ ] 5.3 — Decisão A: verificar → revisar → aprovar para compartilhamento
+- [ ] 5.4 — Histórico, auditoria e visualização de metadados
+- [ ] 5.5 — Decisão B: pacotes de entrega, autorização e aceitação
+- [ ] 5.6 — Arquivamento e retenção
+- [ ] 5.7 — Critérios de revisão (19650-4 §7) e verificações automáticas
+- [ ] 5.8 — Plano de entregas (TIDP/MIDP)
+- [ ] 5.9 — Troca de metadados (PR 1015 §7)
+- [ ] 5.10 — Segurança (19650-5) e encerramento de participação
+- [ ] 5.11 — Verificação de integridade e consistência `[N2→N3]`
+
+## FASE 6 — (ADIADA, fora do escopo da v1) Integrações externas via API
+
+- [-] 6.1 — Foundation API 1.1 + OAuth2 (futuro) — adiada (sem API externa na v1)
+- [-] 6.2 — BCF-API 3.0 completa (futuro) — adiada (sem API externa na v1)
+- [-] 6.3 — Documents API 1.0 (futuro) — adiada (sem API externa na v1)
+
+## FASE 7 — Endurecimento e publicação
+
+- [ ] 7.1 — Desempenho e robustez
+- [ ] 7.2 — Segurança
+- [ ] 7.3 — Atualização e compatibilidade
+- [ ] 7.4 — Documentação final
+- [ ] 7.5 — App Store
