@@ -6,6 +6,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 ## [Unreleased]
 
 ### Added
+- Dados de exemplo (etapa 0.3): `dev/seed.sh` (13 contas fictícias, obra legada compartilhada) e fixtures próprias CC0 geradas por `dev/tools/gen-fixtures.py` (5 IFC em IFC4/IFC2X3/IFC4X3 e prancha PDF).
 - Estrutura inicial do repositório: plano (`docs/PLANO.md`), regras para agentes (`AGENTS.md`), controle de progresso e lições aprendidas.
 - Hooks de privacidade (termos proibidos + gitleaks) e workflow de CI de privacidade.
 - Pesquisa de base (etapa 0.4) em `docs/research/`: storage wrappers, compartilhamento, exclusão de usuário, frontend/CSP, notificações/Activity, fluxos OpenCDE e stub da That Open.
