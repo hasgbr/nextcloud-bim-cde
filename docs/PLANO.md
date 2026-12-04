@@ -643,7 +643,7 @@ A máscara (camada 2), se aprovada, é usada **apenas** para:
     - ou quando `files_versions` ou `files_trashbin` estão desabilitados;
   - listener `BeforeUserDeletedEvent` para a conta de serviço: registra auditoria crítica e envia notificação a todos os admins. Se a pesquisa mostrar que o evento permite abortar, abortar.
   - O guia do admin traz um **aviso em destaque**: nunca excluir nem transferir a conta de serviço; procedimento de backup antes de upgrades.
-  - Conforme o teste 19 do spike:
+  - Conforme o teste 19 do spike (resultado: com `cde` desativada os shares somem, salvo com `hide_disabled_user_shares=no`, que é global; ADR-001, achado 5):
     - se shares de dono desativado continuam funcionando → manter `cde` **desativado**;
     - senão → senha aleatória de 64 caracteres descartada, 2FA obrigatório, `login` bloqueado via listener `BeforeUserLoggedInEvent`.
 - **Testes:**
