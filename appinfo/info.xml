@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>bimcde</id>
+	<name>BIM CDE</name>
+	<name lang="pt-br">CDE BIM</name>
+	<summary>Common Data Environment for BIM projects following ISO 19650</summary>
+	<summary lang="pt-br">Ambiente Comum de Dados para obras BIM conforme a ISO 19650</summary>
+	<description><![CDATA[A Common Data Environment (CDE) for construction projects inside Nextcloud:
+
+- projects with task teams and per-discipline permissions, using native shares (no Group Folders);
+- information container workflow (Work in progress → Shared → Published → Archived) following ISO 19650 and ABNT PR 1015;
+- IFC and PDF viewer based on That Open Engine and pdf.js;
+- BCF issues on IFC models and PDF sheets, with .bcfzip import/export;
+- notifications, activity and audit trail.
+
+**Status:** early development. Not ready for production.]]></description>
+	<description lang="pt-br"><![CDATA[Um Ambiente Comum de Dados (CDE) para obras dentro do Nextcloud:
+
+- obras com equipes de tarefa e permissões por disciplina, usando compartilhamentos nativos (sem Group Folders);
+- fluxo de contêineres de informação (Em andamento → Compartilhado → Publicado → Arquivado) conforme a ISO 19650 e a ABNT PR 1015;
+- visualizador IFC e PDF baseado no That Open Engine e no pdf.js;
+- apontamentos BCF sobre modelos IFC e pranchas PDF, com importação/exportação .bcfzip;
+- notificações, atividades e trilha de auditoria.
+
+**Situação:** em desenvolvimento inicial. Não use em produção.]]></description>
+	<version>0.0.1</version>
+	<licence>AGPL-3.0-or-later</licence>
+	<author>nextcloud-bim-cde contributors</author>
+	<namespace>BimCde</namespace>
+	<category>files</category>
+	<category>organization</category>
+	<bugs>https://github.com/hasgbr/nextcloud-bim-cde/issues</bugs>
+	<repository type="git">https://github.com/hasgbr/nextcloud-bim-cde.git</repository>
+	<dependencies>
+		<php min-version="8.3" max-version="8.5"/>
+		<nextcloud min-version="35" max-version="35"/>
+	</dependencies>
+	<navigations>
+		<navigation>
+			<name>BIM CDE</name>
+			<route>bimcde.page.index</route>
+			<icon>app.svg</icon>
+		</navigation>
+	</navigations>
+</info>
