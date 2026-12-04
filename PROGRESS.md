@@ -8,7 +8,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 
 - [x] 0.1 — Repositório remoto e persistência
 - [x] 0.2 — Instância Nextcloud 35.0.3 na VM (instalação nativa)
-- [ ] 0.3 — Dados de exemplo (seed)
+- [x] 0.3 — Dados de exemplo (seed)
 - [x] 0.4 — Pesquisa obrigatória de base (documentar, sem codar)
 - [ ] 0.5 — Scaffold do app
 - [ ] 0.6 — Qualidade e testes

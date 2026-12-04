@@ -47,3 +47,9 @@ Contexto: pesquisa de APIs do NC 35.0.3 antes do scaffold. | Problema: várias s
 
 ## [0.4] Redis iniciado do diretório do repo grava `dump.rdb` nele — 2026-12-04
 Contexto: `redis-server --daemonize yes` chamado pelos scripts de dev. | Problema: o snapshot `dump.rdb` apareceu no repositório. | Causa raiz: sem `--dir`, o Redis usa o diretório de trabalho do processo. | Solução: `--dir /var/lib/redis` nos scripts e `dump.rdb` no `.gitignore`. | Como evitar: todo daemon iniciado por script recebe um diretório de dados explícito. | Arquivos: dev/start.sh, dev/setup-nextcloud.sh, .gitignore
+
+## [0.3] IfcOpenShell: configurações globais e relógio quebram o determinismo — 2026-12-04
+Contexto: gerar fixtures IFC reproduzíveis com `ifcopenshell.api`. | Problema: (1) depois do modelo IFC2X3, o modelo seguinte saía com OwnerHistory que apontava para entidades de outro arquivo (144 erros de validação); (2) os bytes mudavam a cada execução. | Causa raiz: `ifcopenshell.api.owner.settings.get_user/get_application` são globais do processo; `create_owner_history` usa `time.time()`, e o pacote reexporta a função com o mesmo nome do módulo (o `import … as` pega a função, não o módulo). | Solução: redefinir os settings a cada modelo; fixar o tempo patchando os módulos via `sys.modules[...]`; GlobalIds com RNG semeado. | Como evitar: gerar 2× e comparar sha256 + `ifcopenshell.validate` sempre que mexer no gerador. | Arquivos: dev/tools/gen-fixtures.py
+
+## [0.3] Proxy da sessão não permite apagar branches remotas — 2026-12-04
+Contexto: limpar as branches das etapas depois do merge dos PRs. | Problema: `DELETE git/refs` e `git push --delete` retornam 403 do proxy (só merges e criação de PRs são permitidos). | Solução: manter as branches; o usuário pode apagá-las na UI do GitHub ou ativar "Automatically delete head branches" nas configurações do repositório. | Como evitar: não tentar apagar branches desta sessão; registrar no relatório. | Arquivos: —

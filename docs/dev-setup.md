@@ -54,5 +54,39 @@ curl -s http://localhost:8080/status.php | jq .
 dev/occ status
 ```
 
-## Dados de teste
-_A preencher na etapa 0.3._
+## Dados de teste (etapa 0.3)
+
+```bash
+sudo dev/seed.sh          # idempotente; requer a instância no ar (dev/start.sh)
+```
+
+### Contas
+Senha de todas: `DEV_USER_PASS` em `~/.nc-dev-credentials`. E-mail `<uid>@example.test`.
+
+| uid | Papel previsto | Idioma | Grupo `legado-todos` |
+|---|---|---|---|
+| `cde` | conta de serviço (dona dos arquivos das obras) | pt_BR | — (dona) |
+| `gestor1` | Administrador do CDE | pt_BR | ✔ |
+| `contratante1` | parte requerente | en | ✔ |
+| `coord1` | parte fornecedora líder | pt_BR | ✔ |
+| `arq_lider`, `arq1` | equipe ARQ (líder, membro) | en | ✔ |
+| `est_lider` / `est1` | equipe EST | pt_BR / en | ✔ |
+| `ele_lider` / `ele1` | equipe ELE | en / pt_BR | ✔ |
+| `hid1` | equipe HID | pt_BR | ✔ |
+| `leitor1` | leitor | en | — |
+| `externo1` | sem obra | pt_BR | — |
+
+Com `admin`, `occ user:list` mostra 14 contas. Os e-mails de boas-vindas são capturados pelo receptor SMTP de dev (`dev/tools/mail.py list`).
+
+### Obra legada (imita uma pasta de obra comum, sem permissões por disciplina)
+`cde:/Obras/Obra Legada/{ARQ/{Pranchas},EST,ELE,HID}` com as fixtures, compartilhada com o grupo `legado-todos` com permissão **15** (ler/editar/criar/excluir, sem reshare). Os membros a veem como `/Obra Legada`. Hoje `ele1` pode editar `ARQ/`: é a situação que o app vai resolver (camadas 1/2).
+
+### Fixtures (`tests/fixtures/`)
+Geradas por `dev/tools/gen-fixtures.py` (determinístico; CC0-1.0; ver `tests/fixtures/SOURCES.md`). Para regenerar:
+
+```bash
+python3 -m venv /opt/bimcde-dev/venv && /opt/bimcde-dev/venv/bin/pip install ifcopenshell reportlab
+/opt/bimcde-dev/venv/bin/python dev/tools/gen-fixtures.py
+```
+
+Arquivos grandes (> 5 MB) nunca entram no git: vão em `tests/fixtures/large/` (ignorado).
