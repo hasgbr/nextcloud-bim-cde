@@ -23,19 +23,6 @@
 		<!-- API pública do Nextcloud 35 (stubs do pacote nextcloud/ocp) -->
 		<directory name="vendor/nextcloud/ocp"/>
 	</extraFiles>
-	<issueHandlers>
-		<UndefinedClass>
-			<errorLevel type="suppress">
-				<!-- Classes internas do servidor (OC\…) só existem em runtime; permitidas apenas em lib/Storage
-				     (ver dev/tools/check-private-api.sh e LESSONS §L-6). -->
-				<referencedClass name="OC\*"/>
-			</errorLevel>
-		</UndefinedClass>
-		<UndefinedDocblockClass>
-			<errorLevel type="suppress">
-				<referencedClass name="OC\*"/>
-				<referencedClass name="Doctrine\*"/>
-			</errorLevel>
-		</UndefinedDocblockClass>
-	</issueHandlers>
+	<!-- Quando lib/Storage/ (API privada OC\…) existir (etapa 0.9/1.6), suprimir UndefinedClass/UndefinedDocblockClass
+	     só para referencedClass="OC\*" ali. Supressões sem uso falham no CI (UnusedIssueHandlerSuppression). -->
 </psalm>
