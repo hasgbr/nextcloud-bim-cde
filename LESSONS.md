@@ -29,3 +29,15 @@ Contexto: … | Problema: … | Causa raiz: … | Solução: … | Como evitar: 
 
 ## [0.1] Binários baixados não podem ser instalados no sistema sem aprovação — 2026-12-04
 Contexto: instalar o gitleaks em /usr/local/bin para o hook de pre-commit. | Problema: a instalação do binário baixado foi bloqueada pela política de permissões da sessão. | Causa raiz: instalar executáveis baixados fora do projeto exige aprovação explícita do usuário. | Solução: o hook roda o gitleaks só se ele estiver no PATH (senão avisa) e o CI roda o gitleaks de forma obrigatória. | Como evitar: pedir a aprovação do usuário antes de instalar ferramentas de sistema; preferir ferramentas executadas no CI. | Arquivos: dev/hooks/pre-commit, .github/workflows/privacy.yml
+
+## [0.2] Instalação de sistema bloqueada pela política da sessão — 2026-12-04
+Contexto: rodar `dev/setup-nextcloud.sh` (apt-get, Apache, PostgreSQL, download do Nextcloud). | Problema: a execução foi negada pelo classificador de permissões da sessão (modo automático). | Causa raiz: ações que instalam software no sistema e sobem serviços exigem aprovação explícita do usuário. | Solução: scripts versionados e documentados, e pedido de autorização ao usuário (regra de permissão ou execução manual). | Como evitar: em ambientes novos, pedir a autorização **antes** de etapas de infraestrutura; considerar salvar o script como setup script do ambiente cloud. | Arquivos: dev/setup-nextcloud.sh, dev/start.sh
+
+## [0.2] `occ config:system:set` em arrays aninhados quebra a instância — 2026-12-04
+Contexto: configurar `apps_paths` com `occ config:system:set apps_paths 0 path …`. | Problema: após a 1ª chave, o NC ficou sem `url`/`writable` e passou a responder "apps directory not found" (HTTP 503); comandos seguintes falharam. | Causa raiz: cada `set` grava a config parcial imediatamente, e o NC valida `apps_paths` a cada carga. | Solução: escrever `config/apps.config.php` completo (o NC mescla `*.config.php`). | Como evitar: configurações estruturadas do NC sempre via arquivo `*.config.php`. | Arquivos: dev/setup-nextcloud.sh
+
+## [0.2] Proxy da sessão bloqueia downloads de releases do GitHub — 2026-12-04
+Contexto: baixar o Mailpit e o gitleaks de `github.com/<org>/<repo>/releases`. | Problema: HTTP 403 do proxy para repositórios não anexados à sessão. | Causa raiz: política de rede do ambiente cloud. | Solução: alternativas sem download (smtp-sink em Python puro) e ferramentas executadas no CI (gitleaks). | Como evitar: preferir pacotes apt/npm/composer (permitidos) ou código próprio; não depender de binários de releases do GitHub no ambiente de dev. | Arquivos: dev/start.sh, dev/tools/smtp-sink.py
+
+## [0.2] Nextcloud 35 exige PHP 8.3–8.5 — 2026-12-04
+Contexto: o plano previa PHP ≥ 8.2. | Problema: o NC 35 recusa PHP < 8.3 e marca o 8.3 como obsoleto. | Solução: o app declara `php min-version 8.3 / max-version 8.5`; recomendar 8.4 em produção. | Como evitar: checar `lib/versioncheck.php` da versão alvo antes de fixar dependências. | Arquivos: docs/PLANO.md

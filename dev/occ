@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Executa o occ como www-data (NUNCA rode o occ como root).
+exec runuser -u www-data -- php /var/www/nextcloud/occ "$@"
