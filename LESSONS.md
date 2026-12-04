@@ -41,3 +41,9 @@ Contexto: baixar o Mailpit e o gitleaks de `github.com/<org>/<repo>/releases`. |
 
 ## [0.2] Nextcloud 35 exige PHP 8.3–8.5 — 2026-12-04
 Contexto: o plano previa PHP ≥ 8.2. | Problema: o NC 35 recusa PHP < 8.3 e marca o 8.3 como obsoleto. | Solução: o app declara `php min-version 8.3 / max-version 8.5`; recomendar 8.4 em produção. | Como evitar: checar `lib/versioncheck.php` da versão alvo antes de fixar dependências. | Arquivos: docs/PLANO.md
+
+## [0.4] Ler o código da versão exata evita decisões erradas no plano — 2026-12-04
+Contexto: pesquisa de APIs do NC 35.0.3 antes do scaffold. | Problema: várias suposições do plano estavam imprecisas: o `Wrapper` base repassa `copyFromStorage`/`moveFromStorage`/`writeStream` sem checagem; a CSP global afetaria todas as páginas; não há coluna em views nativas do Files; a aba da sidebar é Web Component; desativar o dono pode esconder os shares (`hide_disabled_user_shares`, com padrões inconsistentes). | Causa raiz: as APIs mudam entre majors e a documentação pública fica atrás do código. | Solução: `docs/research/*.md` com arquivo e linha de cada API e plano atualizado. | Como evitar: antes de cada etapa que toca uma API do NC, conferir o arquivo citado na pesquisa (as linhas mudam em patches) e reabrir a pesquisa a cada nova major. | Arquivos: docs/research/, docs/PLANO.md
+
+## [0.4] Redis iniciado do diretório do repo grava `dump.rdb` nele — 2026-12-04
+Contexto: `redis-server --daemonize yes` chamado pelos scripts de dev. | Problema: o snapshot `dump.rdb` apareceu no repositório. | Causa raiz: sem `--dir`, o Redis usa o diretório de trabalho do processo. | Solução: `--dir /var/lib/redis` nos scripts e `dump.rdb` no `.gitignore`. | Como evitar: todo daemon iniciado por script recebe um diretório de dados explícito. | Arquivos: dev/start.sh, dev/setup-nextcloud.sh, .gitignore

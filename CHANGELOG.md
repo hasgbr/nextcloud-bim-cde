@@ -8,7 +8,10 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 ### Added
 - Estrutura inicial do repositório: plano (`docs/PLANO.md`), regras para agentes (`AGENTS.md`), controle de progresso e lições aprendidas.
 - Hooks de privacidade (termos proibidos + gitleaks) e workflow de CI de privacidade.
+- Pesquisa de base (etapa 0.4) em `docs/research/`: storage wrappers, compartilhamento, exclusão de usuário, frontend/CSP, notificações/Activity, fluxos OpenCDE e stub da That Open.
 - Scripts da instância Nextcloud 35.0.3 de desenvolvimento (`dev/setup-nextcloud.sh`, `start.sh`, `occ`, `reset.sh`, `logs.sh`) e receptor SMTP de teste (`dev/tools/smtp-sink.py`, `mail.py`).
 
 ### Changed
+- Plano ajustado com os achados da 0.4 (prioridade do wrapper, montagem via `VerifyMountPointEvent`, CSP por resposta, aba Web Component, tabela `topic_events`, colunas só em View própria).
+- O Redis de dev grava o snapshot em `/var/lib/redis` (antes caía no repositório).
 - Requisito de PHP do app ajustado para 8.3–8.5 (exigência do Nextcloud 35).

@@ -43,7 +43,7 @@ apt-get install -y -qq "${PKGS[@]}" >/dev/null
 log "Iniciando PostgreSQL e Redis"
 pg_ctlcluster 16 main start 2>/dev/null || true
 pg_isready -q || { sleep 3; pg_isready; }
-if ! redis-cli ping >/dev/null 2>&1; then redis-server --daemonize yes >/dev/null; fi
+if ! redis-cli ping >/dev/null 2>&1; then { mkdir -p /var/lib/redis; redis-server --daemonize yes --dir /var/lib/redis; } >/dev/null; fi
 
 # --- 3. Credenciais ------------------------------------------------------------
 if [[ ! -f "$CRED_FILE" ]]; then
