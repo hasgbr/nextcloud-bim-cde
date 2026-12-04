@@ -11,7 +11,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 0.3 — Dados de exemplo (seed)
 - [x] 0.4 — Pesquisa obrigatória de base (documentar, sem codar)
 - [x] 0.5 — Scaffold do app
-- [ ] 0.6 — Qualidade e testes
+- [x] 0.6 — Qualidade e testes
 - [ ] 0.7 — Pipeline de i18n
 - [ ] 0.8 — CI (GitHub Actions)
 - [ ] 0.9 — SPIKE: máscara de permissões no storage (prova de conceito) → ADR-001

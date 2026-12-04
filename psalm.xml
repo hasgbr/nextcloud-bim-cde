@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<psalm
+	errorLevel="4"
+	resolveFromConfigFile="true"
+	findUnusedBaselineEntry="true"
+	findUnusedCode="false"
+	phpVersion="8.3"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns="https://getpsalm.org/schema/config"
+	xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
+>
+	<projectFiles>
+		<directory name="lib"/>
+		<ignoreFiles>
+			<directory name="vendor"/>
+		</ignoreFiles>
+	</projectFiles>
+	<extraFiles>
+		<!-- API pública do Nextcloud 35 (stubs do pacote nextcloud/ocp) -->
+		<directory name="vendor/nextcloud/ocp"/>
+	</extraFiles>
+	<!-- Quando lib/Storage/ (API privada OC\…) existir (etapa 0.9/1.6), suprimir UndefinedClass/UndefinedDocblockClass
+	     só para referencedClass="OC\*" ali. Supressões sem uso falham no CI (UnusedIssueHandlerSuppression). -->
+</psalm>
