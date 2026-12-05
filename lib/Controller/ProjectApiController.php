@@ -106,7 +106,7 @@ class ProjectApiController extends OCSController {
 			$out[] = $this->projectDto($p, $uid);
 		}
 		usort($out, static fn (array $a, array $b) => strcmp($a['code'], $b['code']));
-		return new DataResponse($out);
+		return new DataResponse($out, Http::STATUS_OK);
 	}
 
 	/**
@@ -116,12 +116,14 @@ class ProjectApiController extends OCSController {
 	 * @param string $name Nome da obra
 	 * @param string $template Template da estrutura
 	 * @param ?string $description Descrição
-	 * @return DataResponse<Http::STATUS_CREATED, BimCdeProject, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
+	 * @return DataResponse<Http::STATUS_CREATED, BimCdeProject, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
 	 *
 	 * 201: Obra criada
 	 * 400: Dados inválidos
 	 * 403: Sem permissão para criar obras
+	 * 404: Usuário, grupo, equipe ou participação não encontrados
 	 * 409: Código ou pasta já existem
+	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/projects')]
@@ -141,17 +143,21 @@ class ProjectApiController extends OCSController {
 	 * Uma obra
 	 *
 	 * @param int $id Id da obra
-	 * @return DataResponse<Http::STATUS_OK, BimCdeProject, array{}>|DataResponse<Http::STATUS_FORBIDDEN, BimCdeError, array{}>
+	 * @return DataResponse<Http::STATUS_OK, BimCdeProject, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
 	 *
 	 * 200: Obra
+	 * 400: Dados inválidos
 	 * 403: Obra inexistente ou sem acesso
+	 * 404: Usuário, grupo, equipe ou participação não encontrados
+	 * 409: Conflito com o estado atual
+	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/projects/{id}')]
 	public function show(int $id): DataResponse {
 		return $this->guard(function () use ($id): DataResponse {
 			$p = $this->memberProject($id);
-			return new DataResponse($this->projectDto($p, $this->uid()));
+			return new DataResponse($this->projectDto($p, $this->uid()), Http::STATUS_OK);
 		});
 	}
 
@@ -161,11 +167,14 @@ class ProjectApiController extends OCSController {
 	 * @param int $id Id da obra
 	 * @param ?string $name Novo nome
 	 * @param ?string $description Nova descrição ('' apaga)
-	 * @return DataResponse<Http::STATUS_OK, BimCdeProject, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN, BimCdeError, array{}>
+	 * @return DataResponse<Http::STATUS_OK, BimCdeProject, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
 	 *
 	 * 200: Obra alterada
 	 * 400: Dados inválidos
 	 * 403: Sem permissão
+	 * 404: Usuário, grupo, equipe ou participação não encontrados
+	 * 409: Conflito com o estado atual
+	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'PATCH', url: '/api/v1/projects/{id}')]
@@ -173,7 +182,7 @@ class ProjectApiController extends OCSController {
 		return $this->guard(function () use ($id, $name, $description): DataResponse {
 			$this->adminProject($id);
 			$p = $this->projects->update($id, $name, $description, $this->uid());
-			return new DataResponse($this->projectDto($p, $this->uid()));
+			return new DataResponse($this->projectDto($p, $this->uid()), Http::STATUS_OK);
 		});
 	}
 
@@ -182,10 +191,14 @@ class ProjectApiController extends OCSController {
 	 *
 	 * @param int $id Id da obra
 	 * @param bool $all Incluir as encerradas (só administrador da obra)
-	 * @return DataResponse<Http::STATUS_OK, list<BimCdeMember>, array{}>|DataResponse<Http::STATUS_FORBIDDEN, BimCdeError, array{}>
+	 * @return DataResponse<Http::STATUS_OK, list<BimCdeMember>, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
 	 *
 	 * 200: Participações
+	 * 400: Dados inválidos
 	 * 403: Obra inexistente ou sem acesso
+	 * 404: Usuário, grupo, equipe ou participação não encontrados
+	 * 409: Conflito com o estado atual
+	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/projects/{id}/members')]
@@ -209,13 +222,14 @@ class ProjectApiController extends OCSController {
 	 * @param string $principalId Id do usuário ou do grupo
 	 * @param string $role Papel (admin, appointing, lead, team_lead, team_member, reader)
 	 * @param ?int $teamId Equipe (obrigatória para team_lead e team_member)
-	 * @return DataResponse<Http::STATUS_CREATED, BimCdeMember, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT, BimCdeError, array{}>
+	 * @return DataResponse<Http::STATUS_CREATED, BimCdeMember, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
 	 *
 	 * 201: Participação adicionada
 	 * 400: Dados inválidos
 	 * 403: Sem permissão
 	 * 404: Usuário, grupo ou equipe não encontrados
 	 * 409: Participação já existe
+	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/projects/{id}/members')]
@@ -237,12 +251,14 @@ class ProjectApiController extends OCSController {
 	 * @param int $id Id da obra
 	 * @param int $memberId Id da participação
 	 * @param ?string $reason Motivo
-	 * @return DataResponse<Http::STATUS_OK, BimCdeMember, array{}>|DataResponse<Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT, BimCdeError, array{}>
+	 * @return DataResponse<Http::STATUS_OK, BimCdeMember, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
 	 *
 	 * 200: Participação encerrada
+	 * 400: Dados inválidos
 	 * 403: Sem permissão
 	 * 404: Participação não encontrada nesta obra
 	 * 409: Já encerrada
+	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'DELETE', url: '/api/v1/projects/{id}/members/{memberId}')]
@@ -258,7 +274,7 @@ class ProjectApiController extends OCSController {
 				throw new ProjectException($this->l->t('Participation not found.'), ProjectException::NOT_FOUND);
 			}
 			$m = $this->memberService->end($memberId, $this->uid(), $reason);
-			return new DataResponse(Dto::member($m, $this->displayName($m)));
+			return new DataResponse(Dto::member($m, $this->displayName($m)), Http::STATUS_OK);
 		});
 	}
 
@@ -266,17 +282,21 @@ class ProjectApiController extends OCSController {
 	 * Equipes da obra
 	 *
 	 * @param int $id Id da obra
-	 * @return DataResponse<Http::STATUS_OK, list<BimCdeTeam>, array{}>|DataResponse<Http::STATUS_FORBIDDEN, BimCdeError, array{}>
+	 * @return DataResponse<Http::STATUS_OK, list<BimCdeTeam>, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
 	 *
 	 * 200: Equipes
+	 * 400: Dados inválidos
 	 * 403: Obra inexistente ou sem acesso
+	 * 404: Usuário, grupo, equipe ou participação não encontrados
+	 * 409: Conflito com o estado atual
+	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/projects/{id}/teams')]
 	public function teams(int $id): DataResponse {
 		return $this->guard(function () use ($id): DataResponse {
 			$this->memberProject($id);
-			return new DataResponse(array_map(Dto::team(...), $this->teams->findByProject($id)));
+			return new DataResponse(array_map(Dto::team(...), $this->teams->findByProject($id)), Http::STATUS_OK);
 		});
 	}
 
@@ -287,12 +307,14 @@ class ProjectApiController extends OCSController {
 	 * @param string $code Código da equipe (ex.: ELE)
 	 * @param string $name Nome da equipe
 	 * @param ?string $organization Organização (empresa)
-	 * @return DataResponse<Http::STATUS_CREATED, BimCdeTeam, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
+	 * @return DataResponse<Http::STATUS_CREATED, BimCdeTeam, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
 	 *
 	 * 201: Equipe criada
 	 * 400: Dados inválidos
 	 * 403: Sem permissão
+	 * 404: Usuário, grupo, equipe ou participação não encontrados
 	 * 409: Equipe já existe
+	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/projects/{id}/teams')]
@@ -314,12 +336,14 @@ class ProjectApiController extends OCSController {
 	 * @param int $id Id da obra
 	 * @param string $path Caminho dentro da pasta da obra ('' = a pasta da obra)
 	 * @param ?string $user Usuário a simular (padrão: quem pergunta)
-	 * @return DataResponse<Http::STATUS_OK, BimCdeAccess, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND, BimCdeError, array{}>
+	 * @return DataResponse<Http::STATUS_OK, BimCdeAccess, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
 	 *
 	 * 200: Explicação do acesso
 	 * 400: Caminho inválido
 	 * 403: Sem permissão
 	 * 404: Usuário não encontrado
+	 * 409: Conflito com o estado atual
+	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/projects/{id}/access')]
@@ -335,7 +359,7 @@ class ProjectApiController extends OCSController {
 				$result['exists'] = false;
 				$result['is_dir'] = false;
 			}
-			return new DataResponse(Dto::access($result));
+			return new DataResponse(Dto::access($result), Http::STATUS_OK);
 		});
 	}
 
@@ -345,10 +369,14 @@ class ProjectApiController extends OCSController {
 	 * @param int $id Id da obra
 	 * @param int<1, 200> $limit Quantos registros
 	 * @param int<0, max> $offset A partir de qual
-	 * @return DataResponse<Http::STATUS_OK, BimCdeAuditPage, array{}>|DataResponse<Http::STATUS_FORBIDDEN, BimCdeError, array{}>
+	 * @return DataResponse<Http::STATUS_OK, BimCdeAuditPage, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
 	 *
 	 * 200: Página da auditoria
+	 * 400: Dados inválidos
 	 * 403: Sem permissão
+	 * 404: Usuário, grupo, equipe ou participação não encontrados
+	 * 409: Conflito com o estado atual
+	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/projects/{id}/audit')]
@@ -360,7 +388,7 @@ class ProjectApiController extends OCSController {
 			return new DataResponse([
 				'total' => $this->auditEntries->countByProject($id),
 				'entries' => array_map(Dto::audit(...), $this->auditEntries->findByProject($id, $limit, $offset)),
-			]);
+			], Http::STATUS_OK);
 		});
 	}
 
@@ -423,16 +451,20 @@ class ProjectApiController extends OCSController {
 	}
 
 	/**
+	 * @param Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR $status
 	 * @return DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
 	 */
 	private function error(int $status, string $message): DataResponse {
-		return new DataResponse(['message' => $message], $status);
+		return new DataResponse(['message' => $message], $status, []);
 	}
 
 	/**
 	 * Executa a ação e traduz as exceções do domínio em respostas de erro
 	 *
-	 * @param callable(): DataResponse $action
+	 * @template S of Http::STATUS_*
+	 * @template T
+	 * @param callable(): DataResponse<S, T, array{}> $action
+	 * @return DataResponse<S, T, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
 	 */
 	private function guard(callable $action): DataResponse {
 		try {
