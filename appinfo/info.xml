@@ -40,6 +40,9 @@
 		<php min-version="8.3" max-version="8.5"/>
 		<nextcloud min-version="35" max-version="35"/>
 	</dependencies>
+	<background-jobs>
+		<job>OCA\BimCde\BackgroundJob\RevokeProtectedTokensJob</job>
+	</background-jobs>
 	<commands>
 		<command>OCA\BimCde\Command\ProjectCreate</command>
 		<command>OCA\BimCde\Command\ProjectList</command>
@@ -47,6 +50,7 @@
 		<command>OCA\BimCde\Command\ProjectMigrateLegacy</command>
 		<command>OCA\BimCde\Command\ProjectMask</command>
 		<command>OCA\BimCde\Command\ProjectSensitive</command>
+		<command>OCA\BimCde\Command\ServiceAccountHarden</command>
 		<command>OCA\BimCde\Command\AclList</command>
 		<command>OCA\BimCde\Command\AclSet</command>
 		<command>OCA\BimCde\Command\TeamAdd</command>

@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace OCA\BimCde\Tests\Server;
 
 use OCA\BimCde\AppInfo\Application;
+use OCA\BimCde\Service\ProtectedAccounts;
+use OCA\BimCde\Service\ServiceAccountHardening;
 use OCA\BimCde\SetupCheck\ServiceAccountCheck;
 use OCP\IAppConfig;
 use OCP\IUserManager;
@@ -36,9 +38,29 @@ class ServiceAccountCheckTest extends TestCase {
 		}
 	}
 
-	public function testRealAccountIsHealthy(): void {
+	public function testRealAccountHasNoError(): void {
+		// a conta real do ambiente de dev pode ainda não ter sido protegida (aviso), mas nunca erro
 		$r = Server::get(ServiceAccountCheck::class)->run();
-		self::assertSame(SetupResult::SUCCESS, $r->getSeverity(), $r->getDescription() ?? '');
+		self::assertNotSame(SetupResult::ERROR, $r->getSeverity(), $r->getDescription() ?? '');
+	}
+
+	public function testHardenedAccountIsHealthyAndAPasswordResetIsAnError(): void {
+		$this->tmp = 'bimcdec' . bin2hex(random_bytes(3));
+		$user = Server::get(IUserManager::class)->createUser($this->tmp, bin2hex(random_bytes(16)) . 'Aa1!');
+		self::assertNotFalse($user);
+		Server::get(IAppConfig::class)->setValueString(Application::APP_ID, 'service_account', $this->tmp);
+		$check = Server::get(ServiceAccountCheck::class);
+
+		self::assertSame(SetupResult::WARNING, $check->run()->getSeverity(), 'ainda sem proteção');
+		Server::get(ServiceAccountHardening::class)->harden($this->tmp, 'test');
+		$r = $check->run();
+		// pode restar o aviso do AppAPI (ambiente de dev), mas não o de login desbloqueado
+		self::assertNotSame(SetupResult::ERROR, $r->getSeverity(), $r->getDescription() ?? '');
+		self::assertStringNotContainsString('not blocked', (string)$r->getDescription());
+
+		$user->setPassword(bin2hex(random_bytes(12)) . 'Bb2!');
+		self::assertSame(SetupResult::ERROR, $check->run()->getSeverity());
+		Server::get(ProtectedAccounts::class)->remove($this->tmp);
 	}
 
 	public function testLimitedQuotaIsAWarning(): void {

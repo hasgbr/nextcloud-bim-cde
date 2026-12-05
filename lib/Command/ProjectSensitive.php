@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\BimCde\Command;
 
 use OCA\BimCde\Exception\ProjectException;
+use OCA\BimCde\Service\AclService;
 use OCA\BimCde\Service\ProjectService;
 use OCA\BimCde\Service\SensitiveProjectService;
 use OCP\IL10N;
@@ -28,6 +29,7 @@ class ProjectSensitive extends Base {
 	public function __construct(
 		private readonly ProjectService $projects,
 		private readonly SensitiveProjectService $sensitive,
+		private readonly AclService $acl,
 		IL10N $l,
 	) {
 		parent::__construct($l);
@@ -57,7 +59,13 @@ class ProjectSensitive extends Base {
 				? $this->l->t('Sensitive mode of %s: enabled.', [$p->getCode()])
 				: $this->l->t('Sensitive mode of %s: disabled.', [$p->getCode()]));
 			if ($on) {
-				$output->writeln('<comment>' . $this->l->t('Links and federated shares that already exist are not removed. Review them in the sharing settings of the service account.') . '</comment>');
+				$existing = $this->acl->unmaskedShares($p);
+				if ($existing !== []) {
+					$output->writeln('<comment>' . $this->l->t('Shares that already exist are not removed and can no longer be edited, only deleted. Review them:') . '</comment>');
+					foreach ($existing as $s) {
+						$output->writeln(sprintf('  #%s %s %s → %s %s', $s['id'], $s['type'], $s['by'], $s['with'] === '' ? '-' : $s['with'], $s['path']));
+					}
+				}
 			}
 		} catch (Throwable $e) {
 			return $this->fail($output, $e);

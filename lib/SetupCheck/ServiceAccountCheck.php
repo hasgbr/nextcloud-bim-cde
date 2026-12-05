@@ -12,6 +12,7 @@ namespace OCA\BimCde\SetupCheck;
 use OCA\BimCde\Db\ProjectMapper;
 use OCA\BimCde\Service\AclService;
 use OCA\BimCde\Service\ServiceAccount;
+use OCA\BimCde\Service\ServiceAccountHardening;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -25,7 +26,8 @@ use Throwable;
  * Verificação em Administração › Visão geral: a conta de serviço que guarda os arquivos das
  * obras (R-01, R-02, R-03, R-11). Só lê; nunca altera a conta.
  *
- * Erros: a conta não existe, não é local, está num grupo excluído de compartilhar (o app
+ * Erros: a conta não existe ou está desativada, a senha foi redefinida ou houve login depois da
+ * proteção, não é local, está num grupo excluído de compartilhar (o app
  * não conseguiria criar shares), versões ou lixeira desabilitadas.
  * Avisos: cota limitada, expiração agressiva de lixeira ou versões e máscara de storage ligada
  * (fail-open se o app for desabilitado).
@@ -42,12 +44,13 @@ class ServiceAccountCheck implements ISetupCheck {
 		private readonly IConfig $config,
 		private readonly ProjectMapper $projects,
 		private readonly AclService $acl,
+		private readonly ServiceAccountHardening $hardening,
 		private readonly IL10N $l,
 	) {
 	}
 
 	public function getCategory(): string {
-		return 'system';
+		return 'security';
 	}
 
 	public function getName(): string {
@@ -66,6 +69,26 @@ class ServiceAccountCheck implements ISetupCheck {
 
 		if ($user->getBackendClassName() !== 'Database') {
 			$errors[] = $this->l->t('The service account "%s" must be a local account (backend "Database"), not %s.', [$uid, $user->getBackendClassName()]);
+		}
+		if (!$user->isEnabled()) {
+			$errors[] = $this->l->t('The service account "%s" is disabled: the projects become inaccessible. Never disable it; block its login instead (occ bimcde:service-account:harden).', [$uid]);
+		}
+		switch ($this->hardening->status($user)) {
+			case 'not_protected':
+				$warnings[] = $this->l->t('The login of the service account "%s" is not blocked. Run: occ bimcde:service-account:harden', [$uid]);
+				break;
+			case 'no_baseline':
+				$warnings[] = $this->l->t('The service account "%s" is protected, but without the baseline to detect a password reset. Run again: occ bimcde:service-account:harden', [$uid]);
+				break;
+			case 'password_changed':
+				$errors[] = $this->l->t('The password of the service account "%s" was changed after the protection, so someone may know it. Run again: occ bimcde:service-account:harden', [$uid]);
+				break;
+			case 'login_after':
+				$errors[] = $this->l->t('The service account "%s" signed in after the protection. Investigate and run again: occ bimcde:service-account:harden', [$uid]);
+				break;
+		}
+		if ($this->apps->isEnabledForAnyone('app_api')) {
+			$warnings[] = $this->l->t('The app "AppAPI" is enabled: external apps can act as any user, including the service account, without going through the login block.');
 		}
 		if ($this->excludedFromSharing($uid)) {
 			$errors[] = $this->l->t('The service account "%s" belongs to a group excluded from sharing: the app cannot create the project shares.', [$uid]);

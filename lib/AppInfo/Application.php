@@ -14,6 +14,7 @@ use OCA\BimCde\Listener\GroupMembershipListener;
 use OCA\BimCde\Listener\LoadSidebarListener;
 use OCA\BimCde\Listener\MountPointListener;
 use OCA\BimCde\Listener\ProjectLifecycleListener;
+use OCA\BimCde\Listener\ProtectedAccountLoginListener;
 use OCA\BimCde\Listener\SensitiveShareListener;
 use OCA\BimCde\SetupCheck\ServiceAccountCheck;
 use OCA\Files\Event\LoadSidebar;
@@ -25,9 +26,13 @@ use OCP\Files\Events\BeforeFileSystemSetupEvent;
 use OCP\Group\Events\GroupDeletedEvent;
 use OCP\Group\Events\UserAddedEvent;
 use OCP\Group\Events\UserRemovedEvent;
-use OCP\Share\Events\BeforeShareCreatedEvent;
+use OCP\Interaction\RestrictInteractionEvent;
 use OCP\Share\Events\VerifyMountPointEvent;
+use OCP\User\Events\BeforeUserLoggedInEvent;
+use OCP\User\Events\BeforeUserLoggedInWithCookieEvent;
 use OCP\User\Events\UserDeletedEvent;
+use OCP\User\Events\UserLoggedInEvent;
+use OCP\User\Events\UserLoggedInWithCookieEvent;
 
 /**
  * Ponto de entrada do app no Nextcloud.
@@ -58,7 +63,13 @@ class Application extends App implements IBootstrap {
 		// conta ou grupo gerenciado excluído fora do app (1.9)
 		$context->registerEventListener(UserDeletedEvent::class, ProjectLifecycleListener::class);
 		$context->registerEventListener(GroupDeletedEvent::class, ProjectLifecycleListener::class);
-		$context->registerEventListener(BeforeShareCreatedEvent::class, SensitiveShareListener::class);
+		$context->registerEventListener(RestrictInteractionEvent::class, SensitiveShareListener::class);
+
+		// prioridade negativa: o admin_audit registra a tentativa antes de o bloqueio abortar o login
+		$context->registerEventListener(BeforeUserLoggedInEvent::class, ProtectedAccountLoginListener::class, -100);
+		$context->registerEventListener(BeforeUserLoggedInWithCookieEvent::class, ProtectedAccountLoginListener::class, -100);
+		$context->registerEventListener(UserLoggedInEvent::class, ProtectedAccountLoginListener::class);
+		$context->registerEventListener(UserLoggedInWithCookieEvent::class, ProtectedAccountLoginListener::class);
 
 		$context->registerSetupCheck(ServiceAccountCheck::class);
 		// aba "CDE" na barra lateral do Files (1.8)

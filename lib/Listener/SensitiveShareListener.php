@@ -13,48 +13,87 @@ use OCA\BimCde\Service\SensitiveProjectService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
-use OCP\IUserSession;
-use OCP\Share\Events\BeforeShareCreatedEvent;
+use OCP\Interaction\Actions\ShareAction;
+use OCP\Interaction\InteractionRestrictedException;
+use OCP\Interaction\Receivers\CircleReceiver;
+use OCP\Interaction\Receivers\DeckReceiver;
+use OCP\Interaction\Receivers\EmailReceiver;
+use OCP\Interaction\Receivers\LinkReceiver;
+use OCP\Interaction\Receivers\RemoteGroupReceiver;
+use OCP\Interaction\Receivers\RemoteUserReceiver;
+use OCP\Interaction\Receivers\RoomReceiver;
+use OCP\Interaction\Resources\NodeResource;
+use OCP\Interaction\RestrictInteractionEvent;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Impede links públicos, e-mail e compartilhamento federado dentro de uma obra sensível
- * (ISO-16). O Nextcloud aborta a criação do share quando o evento tem erro e a propagação é
- * interrompida (`Share20\Manager::createShare`).
+ * Impede links públicos, e-mail, federação, Teams, Talk e Deck dentro de uma obra sensível
+ * (ISO-16). Usa `RestrictInteractionEvent` (NC 34.0.2+): é o único veto de compartilhamento
+ * cuja mensagem traduzida chega ao usuário (`GenericShareException` com 403) e cobre criação,
+ * atualização e reshare. Destinatários internos (usuário e grupo, inclusive os grupos
+ * `bimcde-*` do próprio app) não são restringidos aqui.
  *
- * Se a checagem em si falhar, **bloqueia** o compartilhamento externo (falha segura): é melhor
- * recusar um link do que expor uma obra sensível.
+ * Se a checagem em si falhar, **bloqueia** (falha segura): é melhor recusar um link do que
+ * expor uma obra sensível.
  *
  * @template-implements IEventListener<Event>
  */
 class SensitiveShareListener implements IEventListener {
+	/** Destinatários que saem do servidor ou são anônimos. */
+	private const EXTERNAL_RECEIVERS = [
+		LinkReceiver::class,
+		EmailReceiver::class,
+		RemoteUserReceiver::class,
+		RemoteGroupReceiver::class,
+		CircleReceiver::class,
+		RoomReceiver::class,
+		DeckReceiver::class,
+	];
+
 	public function __construct(
 		private readonly SensitiveProjectService $sensitive,
-		private readonly IUserSession $session,
 		private readonly IL10N $l,
 		private readonly LoggerInterface $logger,
 	) {
 	}
 
 	public function handle(Event $event): void {
-		if (!$event instanceof BeforeShareCreatedEvent) {
+		if (!$event instanceof RestrictInteractionEvent || !$event->action instanceof ShareAction || !$this->hasExternalReceiver($event)) {
 			return;
 		}
-		$share = $event->getShare();
-		if (!$this->sensitive->isExternalType($share->getShareType())) {
-			return;
-		}
+		$blocked = false;
 		try {
-			$project = $this->sensitive->sensitiveProjectOf($share->getNode());
-			if ($project === null) {
-				return;
+			foreach ($event->resources as $resource) {
+				if (!$resource instanceof NodeResource) {
+					continue;
+				}
+				$project = $this->sensitive->sensitiveProjectOf($resource->nodeId);
+				if ($project !== null) {
+					$this->sensitive->auditBlocked($project, $event->userId, $resource->nodeId);
+					$blocked = true;
+				}
 			}
-			$this->sensitive->auditBlocked($project, $this->session->getUser()?->getUID() ?? $share->getSharedBy(), $share->getShareType(), $share->getNode()->getId());
 		} catch (Throwable $e) {
 			$this->logger->error('bimcde: falha ao checar a obra sensível; compartilhamento externo bloqueado', ['exception' => $e]);
+			$blocked = true;
 		}
-		$event->setError($this->l->t('This project is marked as sensitive: public links, e-mail and federated shares are not allowed.'));
-		$event->stopPropagation();
+		if ($blocked) {
+			throw new InteractionRestrictedException(
+				'Sensitive project: external sharing is not allowed.',
+				$this->l->t('This project is marked as sensitive: public links, e-mail and federated shares are not allowed.'),
+			);
+		}
+	}
+
+	private function hasExternalReceiver(RestrictInteractionEvent $event): bool {
+		foreach ($event->receivers as $receiver) {
+			foreach (self::EXTERNAL_RECEIVERS as $class) {
+				if ($receiver instanceof $class) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 }
