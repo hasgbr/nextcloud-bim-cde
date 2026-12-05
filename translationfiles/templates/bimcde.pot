@@ -4,6 +4,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: lib/Notification/Notifier.php:54
+msgid "\"%1$s\" could not be restored in project %2$s"
+msgstr ""
+
+#: lib/Notification/Notifier.php:50
+msgid "\"%1$s\" was restored in project %2$s"
+msgstr ""
+
 #: lib/Service/RepairService.php:97
 msgid "\"%s\" exists but is not a folder."
 msgstr ""
@@ -75,6 +83,7 @@ msgstr ""
 
 #: src/views/MembersTab.vue:25
 #: src/views/PermissionsTab.vue:61
+#: src/views/TrashTab.vue:24
 msgid "Actions"
 msgstr ""
 
@@ -144,7 +153,7 @@ msgid "Attempt by \"%s\". The account holds the files of the CDE projects and mu
 msgstr ""
 
 #: src/views/AuditTab.vue:7
-#: src/views/ProjectView.vue:62
+#: src/views/ProjectView.vue:65
 msgid "Audit trail"
 msgstr ""
 
@@ -309,6 +318,14 @@ msgstr ""
 msgid "delete"
 msgstr ""
 
+#: src/views/TrashTab.vue:22
+msgid "Deleted"
+msgstr ""
+
+#: src/views/TrashTab.vue:23
+msgid "Deleted by"
+msgstr ""
+
 #: lib/Command/ProtectionUnlock.php:45
 msgid "Deleting this account removes the files of every project. Make sure there is a verified backup."
 msgstr ""
@@ -401,12 +418,21 @@ msgstr ""
 msgid "File not found."
 msgstr ""
 
+#: src/views/TrashTab.vue:9
+msgid "Files and folders that members deleted from the work-in-progress folders. Restoring runs in the background and can take a few minutes; the notification bell tells you when it is done."
+msgstr ""
+
 #: lib/Command/Repair.php:76
 msgid "fixed"
 msgstr ""
 
 #: src/views/PermissionsTab.vue:57
+#: src/views/TrashTab.vue:21
 msgid "Folder"
+msgstr ""
+
+#: src/views/TrashTab.vue:29
+msgid "folder"
 msgstr ""
 
 #: lib/Service/LegacyService.php:89
@@ -443,7 +469,7 @@ msgid "Give the permissions or use --remove."
 msgstr ""
 
 #: src/components/PrincipalSelect.vue:58
-#: src/services/api.ts:99
+#: src/services/api.ts:101
 msgid "Group"
 msgstr ""
 
@@ -593,6 +619,10 @@ msgstr ""
 msgid "Loading projects"
 msgstr ""
 
+#: src/views/TrashTab.vue:13
+msgid "Loading the trash"
+msgstr ""
+
 #: src/services/labels.ts:141
 msgid "Managed group changed outside the app"
 msgstr ""
@@ -622,7 +652,7 @@ msgid "Member"
 msgstr ""
 
 #: src/views/MembersTab.vue:7
-#: src/views/ProjectView.vue:59
+#: src/views/ProjectView.vue:61
 #: src/views/ProjectWizard.vue:131
 #: src/views/ProjectWizard.vue:182
 msgid "Members"
@@ -654,6 +684,7 @@ msgstr ""
 #: src/views/ProjectWizard.vue:82
 #: src/views/TeamsTab.vue:12
 #: src/views/TeamsTab.vue:40
+#: src/views/TrashTab.vue:20
 msgid "Name"
 msgstr ""
 
@@ -675,6 +706,7 @@ msgid "New team"
 msgstr ""
 
 #: src/views/AuditTab.vue:41
+#: src/views/TrashTab.vue:49
 msgid "Newer"
 msgstr ""
 
@@ -719,6 +751,7 @@ msgid "Nothing was recreated: restore the folder from the trash bin or from a ba
 msgstr ""
 
 #: src/views/AuditTab.vue:45
+#: src/views/TrashTab.vue:53
 msgid "Older"
 msgstr ""
 
@@ -768,10 +801,12 @@ msgid "Outside a CDE project"
 msgstr ""
 
 #: src/views/AuditTab.vue:43
+#: src/views/TrashTab.vue:51
 msgid "Page {page} of {pages}"
 msgstr ""
 
 #: src/views/AuditTab.vue:39
+#: src/views/TrashTab.vue:47
 msgid "Pages"
 msgstr ""
 
@@ -824,7 +859,7 @@ msgstr ""
 
 #: lib/Command/AclList.php:59
 #: src/views/PermissionsTab.vue:59
-#: src/views/ProjectView.vue:61
+#: src/views/ProjectView.vue:63
 msgid "Permissions"
 msgstr ""
 
@@ -924,6 +959,11 @@ msgstr ""
 msgid "Project sections"
 msgstr ""
 
+#: src/views/ProjectView.vue:64
+#: src/views/TrashTab.vue:7
+msgid "Project trash"
+msgstr ""
+
 #: src/views/ProjectWizard.vue:242
 #: src/views/ProjectWizard.vue:254
 msgid "Project {code} created."
@@ -1005,6 +1045,34 @@ msgstr ""
 
 #: src/views/ProjectWizard.vue:107
 msgid "Remove {name}"
+msgstr ""
+
+#: src/views/TrashTab.vue:41
+msgid "Restore"
+msgstr ""
+
+#: src/services/labels.ts:148
+msgid "Restore from the trash failed"
+msgstr ""
+
+#: src/services/labels.ts:146
+msgid "Restore from the trash requested"
+msgstr ""
+
+#: src/views/TrashTab.vue:12
+msgid "Restore requested. The item returns to its folder in a few minutes."
+msgstr ""
+
+#: src/views/TrashTab.vue:39
+msgid "Restore {name}"
+msgstr ""
+
+#: src/services/labels.ts:147
+msgid "Restored from the trash"
+msgstr ""
+
+#: lib/Service/TrashGateway.php:94
+msgid "Restoring from the project trash only runs in the background job (cron)."
 msgstr ""
 
 #: src/views/ProjectWizard.vue:182
@@ -1257,7 +1325,7 @@ msgid "Team {team}"
 msgstr ""
 
 #: lib/Command/ProjectList.php:60
-#: src/views/ProjectView.vue:60
+#: src/views/ProjectView.vue:62
 #: src/views/ProjectWizard.vue:129
 #: src/views/ProjectWizard.vue:182
 msgid "Teams"
@@ -1307,7 +1375,7 @@ msgstr ""
 msgid "The folder of project \"%s\" was not found."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:120
+#: lib/SetupCheck/ServiceAccountCheck.php:128
 msgid "The folder of the sensitive project(s) %s was not found: nothing is protected there. Check the folder or run: occ bimcde:repair"
 msgstr ""
 
@@ -1330,6 +1398,22 @@ msgstr ""
 
 #: lib/Service/LegacyService.php:148
 msgid "The import failed and nothing was recorded: %s"
+msgstr ""
+
+#: lib/Service/ProjectTrashService.php:151
+msgid "The item is no longer in the project trash."
+msgstr ""
+
+#: lib/Service/TrashGateway.php:98
+msgid "The item is no longer in the trash."
+msgstr ""
+
+#: lib/Notification/Notifier.php:55
+msgid "The item may have expired from the trash or the destination is unavailable. See the project audit."
+msgstr ""
+
+#: lib/Service/ProjectTrashService.php:124
+msgid "The item was not found in the project trash."
 msgstr ""
 
 #: lib/SetupCheck/BackupCheck.php:50
@@ -1381,6 +1465,10 @@ msgstr ""
 msgid "The project \"%s\" is closed."
 msgstr ""
 
+#: lib/Service/ProjectTrashService.php:119
+msgid "The project is closed: nothing can be restored."
+msgstr ""
+
 #: lib/Service/ProjectService.php:99
 #: lib/Service/ProjectService.php:245
 msgid "The project name must have between 1 and 255 characters."
@@ -1390,8 +1478,17 @@ msgstr ""
 msgid "The project template \"%s\" is invalid."
 msgstr ""
 
+#: lib/Service/ProjectTrashService.php:222
+msgid "The project trash is available only in projects with the ISO structure."
+msgstr ""
+
 #: src/views/ProjectWizard.vue:260
 msgid "The project was created, but not everything was set up: {error}"
+msgstr ""
+
+#: lib/Service/ProjectTrashService.php:204
+#: lib/Service/ProjectTrashService.php:208
+msgid "The restored item was not found."
 msgstr ""
 
 #: src/services/api.ts:53
@@ -1418,7 +1515,7 @@ msgstr ""
 msgid "The service account \"%s\" is protected, but without the baseline to detect a password reset. Run again: occ bimcde:service-account:harden"
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:142
+#: lib/SetupCheck/ServiceAccountCheck.php:150
 msgid "The service account \"%s\" is set up correctly."
 msgstr ""
 
@@ -1442,7 +1539,7 @@ msgstr ""
 msgid "The storage mask is disabled: the existing shares apply and everyone they reach can write. A server administrator enables it with occ (see the administrator guide)."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:128
+#: lib/SetupCheck/ServiceAccountCheck.php:136
 msgid "The storage mask is enabled in at least one legacy project. If the app is disabled (for example by a Nextcloud upgrade), the restrictions stop applying. Update the app before the server and migrate the legacy projects."
 msgstr ""
 
@@ -1482,8 +1579,33 @@ msgstr ""
 msgid "The teams of a legacy project come from the folder map of the import."
 msgstr ""
 
+#: lib/Service/TrashGateway.php:159
+#: lib/Service/TrashGateway.php:165
+msgid "The trash bin app is disabled for the service account."
+msgstr ""
+
+#: src/views/TrashTab.vue:14
+msgid "The trash bin app is disabled, so deleted files cannot be recovered. Ask a server administrator to enable it."
+msgstr ""
+
+#: lib/Service/ProjectTrashService.php:195
+msgid "The trash bin did not restore the item."
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:121
+msgid "The trash bin retention (%s) lets Nextcloud delete trashed files of any age when the disk is short on space, including the files members deleted from the projects. Set a fixed range, for example: occ config:system:set trashbin_retention_obligation --value=\"90, 365\""
+msgstr ""
+
 #: lib/SetupCheck/ServiceAccountCheck.php:113
 msgid "The trash bin retention (%s) removes deleted files in less than %d days."
+msgstr ""
+
+#: src/views/TrashTab.vue:15
+msgid "The trash is empty"
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:122
+msgid "The versions retention (%s) lets Nextcloud delete old versions of any age when the disk is short on space. Set a fixed range, for example: occ config:system:set versions_retention_obligation --value=\"90, 365\""
 msgstr ""
 
 #: lib/SetupCheck/ServiceAccountCheck.php:114
@@ -1549,6 +1671,7 @@ msgstr ""
 
 #: lib/Controller/FileApiController.php:68
 #: lib/Controller/ProjectApiController.php:550
+#: lib/Controller/TrashApiController.php:136
 msgid "Unexpected error. See the server log."
 msgstr ""
 
@@ -1648,6 +1771,7 @@ msgid "You are not allowed to create projects."
 msgstr ""
 
 #: lib/Controller/ProjectApiController.php:540
+#: lib/Controller/TrashApiController.php:126
 msgid "You do not have access to this project or action."
 msgstr ""
 

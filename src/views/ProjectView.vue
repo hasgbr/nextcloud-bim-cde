@@ -34,7 +34,8 @@
 
 <script setup lang="ts">
 /**
- * Página de uma obra: cabeçalho e abas (equipes, participações, permissões, auditoria).
+ * Página de uma obra: cabeçalho e abas (equipes, participações, permissões, lixeira, auditoria).
+ * A lixeira aparece para o administrador e para líderes de equipe (obras ISO).
  * A aba de auditoria só aparece para o administrador da obra (o servidor também barra).
  */
 import type { Project } from '../types.ts'
@@ -54,11 +55,13 @@ const project = ref<Project | null>(null)
 const error = ref('')
 
 const isAdmin = computed(() => project.value?.roles.includes('admin') ?? false)
+const canRestore = computed(() => isAdmin.value || (project.value?.roles.includes('team_lead') ?? false))
 
 const tabs = computed(() => [
 	{ name: 'members', label: t('bimcde', 'Members') },
 	{ name: 'teams', label: t('bimcde', 'Teams') },
 	{ name: 'permissions', label: t('bimcde', 'Permissions') },
+	...(canRestore.value && project.value?.mode === 'iso' ? [{ name: 'trash', label: t('bimcde', 'Project trash') }] : []),
 	...(isAdmin.value ? [{ name: 'audit', label: t('bimcde', 'Audit trail') }] : []),
 ])
 

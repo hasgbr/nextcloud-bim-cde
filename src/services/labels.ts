@@ -143,6 +143,9 @@ export function actionLabel(action: string): string {
 		case 'member.ended': return t('bimcde', 'Participation ended')
 		case 'acl.set': return t('bimcde', 'Rule saved')
 		case 'acl.removed': return t('bimcde', 'Rule removed')
+		case 'trash.restore_requested': return t('bimcde', 'Restore from the trash requested')
+		case 'trash.restore_done': return t('bimcde', 'Restored from the trash')
+		case 'trash.restore_failed': return t('bimcde', 'Restore from the trash failed')
 		default: return action
 	}
 }

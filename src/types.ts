@@ -82,6 +82,27 @@ export interface AuditEntry {
 	createdAt: number
 }
 
+export interface TrashItem {
+	trashName: string
+	fileId: number
+	name: string
+	/** Caminho relativo à pasta da obra (`WIP/ELE/pasta/arquivo`). */
+	path: string
+	team: string | null
+	isDir: boolean
+	size: number
+	mime: string
+	deletedAt: number
+	deletedBy: { uid: string, name: string } | null
+}
+
+export interface TrashPage {
+	/** Falso quando o app da lixeira está desativado para a conta de serviço. */
+	available: boolean
+	total: number
+	items: TrashItem[]
+}
+
 export interface AuditPage {
 	total: number
 	entries: AuditEntry[]

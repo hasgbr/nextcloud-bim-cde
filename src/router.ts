@@ -23,6 +23,7 @@ export const router = createRouter({
 				{ path: 'teams', name: 'teams', component: () => import('./views/TeamsTab.vue') },
 				{ path: 'members', name: 'members', component: () => import('./views/MembersTab.vue') },
 				{ path: 'permissions', name: 'permissions', component: () => import('./views/PermissionsTab.vue') },
+				{ path: 'trash', name: 'trash', component: () => import('./views/TrashTab.vue') },
 				{ path: 'audit', name: 'audit', component: () => import('./views/AuditTab.vue') },
 			],
 		},

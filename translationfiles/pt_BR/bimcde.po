@@ -6,6 +6,12 @@ msgstr ""
 "Language: pt_BR\n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 
+msgid "\"%1$s\" could not be restored in project %2$s"
+msgstr "\"%1$s\" não pôde ser restaurado na obra %2$s"
+
+msgid "\"%1$s\" was restored in project %2$s"
+msgstr "\"%1$s\" foi restaurado na obra %2$s"
+
 msgid "\"%s\" exists but is not a folder."
 msgstr "\"%s\" existe, mas não é uma pasta."
 
@@ -228,6 +234,12 @@ msgstr "Dados"
 msgid "delete"
 msgstr "excluir"
 
+msgid "Deleted"
+msgstr "Excluído em"
+
+msgid "Deleted by"
+msgstr "Excluído por"
+
 msgid "Deleting this account removes the files of every project. Make sure there is a verified backup."
 msgstr "Excluir esta conta apaga os arquivos de todas as obras. Confirme que há um backup verificado."
 
@@ -294,11 +306,17 @@ msgstr "Exportar CSV"
 msgid "File not found."
 msgstr "Arquivo não encontrado."
 
+msgid "Files and folders that members deleted from the work-in-progress folders. Restoring runs in the background and can take a few minutes; the notification bell tells you when it is done."
+msgstr "Arquivos e pastas que membros excluíram das pastas de trabalho em andamento. A restauração roda em segundo plano e pode levar alguns minutos; o sino de notificações avisa quando terminar."
+
 msgid "fixed"
 msgstr "corrigido"
 
 msgid "Folder"
 msgstr "Pasta"
+
+msgid "folder"
+msgstr "pasta"
 
 msgid "Folder \"%1$s\" not found in the files of %2$s."
 msgstr "Pasta \"%1$s\" não encontrada nos arquivos de %2$s."
@@ -428,6 +446,9 @@ msgstr "Carregando a obra"
 
 msgid "Loading projects"
 msgstr "Carregando as obras"
+
+msgid "Loading the trash"
+msgstr "Carregando a lixeira"
 
 msgid "Managed group changed outside the app"
 msgstr "Grupo gerenciado alterado fora do app"
@@ -654,6 +675,9 @@ msgstr "Obra reparada"
 msgid "Project sections"
 msgstr "Seções da obra"
 
+msgid "Project trash"
+msgstr "Lixeira da obra"
+
 msgid "Project {code} created."
 msgstr "Obra {code} criada."
 
@@ -713,6 +737,27 @@ msgstr "Remover a regra de {who} em {path}"
 
 msgid "Remove {name}"
 msgstr "Remover {name}"
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "Restore from the trash failed"
+msgstr "Falha ao restaurar da lixeira"
+
+msgid "Restore from the trash requested"
+msgstr "Restauração da lixeira solicitada"
+
+msgid "Restore requested. The item returns to its folder in a few minutes."
+msgstr "Restauração solicitada. O item volta para a pasta dele em alguns minutos."
+
+msgid "Restore {name}"
+msgstr "Restaurar {name}"
+
+msgid "Restored from the trash"
+msgstr "Restaurado da lixeira"
+
+msgid "Restoring from the project trash only runs in the background job (cron)."
+msgstr "A restauração da lixeira da obra só roda na tarefa em segundo plano (cron)."
 
 msgid "Review"
 msgstr "Revisão"
@@ -945,6 +990,18 @@ msgstr "O grupo da equipe \"%s\" já existe. Execute o comando de reparo."
 msgid "The import failed and nothing was recorded: %s"
 msgstr "A importação falhou e nada foi registrado: %s"
 
+msgid "The item is no longer in the project trash."
+msgstr "O item não está mais na lixeira da obra."
+
+msgid "The item is no longer in the trash."
+msgstr "O item não está mais na lixeira."
+
+msgid "The item may have expired from the trash or the destination is unavailable. See the project audit."
+msgstr "O item pode ter expirado da lixeira ou o destino está indisponível. Veja a auditoria da obra."
+
+msgid "The item was not found in the project trash."
+msgstr "O item não foi encontrado na lixeira da obra."
+
 msgid "The last restoration test of the backup was %d days ago (%s). Test again and run: occ bimcde:backup:mark-verified"
 msgstr "O último teste de restauração do backup foi há %d dias (%s). Teste de novo e execute: occ bimcde:backup:mark-verified"
 
@@ -981,14 +1038,23 @@ msgstr "a pessoa não está neste compartilhamento"
 msgid "The project \"%s\" is closed."
 msgstr "A obra \"%s\" está encerrada."
 
+msgid "The project is closed: nothing can be restored."
+msgstr "A obra está encerrada: nada pode ser restaurado."
+
 msgid "The project name must have between 1 and 255 characters."
 msgstr "O nome da obra deve ter entre 1 e 255 caracteres."
 
 msgid "The project template \"%s\" is invalid."
 msgstr "O template de obra \"%s\" é inválido."
 
+msgid "The project trash is available only in projects with the ISO structure."
+msgstr "A lixeira da obra só existe em obras com a estrutura ISO."
+
 msgid "The project was created, but not everything was set up: {error}"
 msgstr "A obra foi criada, mas nem tudo foi configurado: {error}"
+
+msgid "The restored item was not found."
+msgstr "O item restaurado não foi encontrado."
 
 msgid "The server could not be reached. Try again."
 msgstr "Não foi possível falar com o servidor. Tente de novo."
@@ -1056,8 +1122,26 @@ msgstr "As equipes de uma obra legada vêm do mapa de pastas e não podem ser ad
 msgid "The teams of a legacy project come from the folder map of the import."
 msgstr "As equipes de uma obra legada vêm do mapa de pastas da importação."
 
+msgid "The trash bin app is disabled for the service account."
+msgstr "O app da lixeira está desativado para a conta de serviço."
+
+msgid "The trash bin app is disabled, so deleted files cannot be recovered. Ask a server administrator to enable it."
+msgstr "O app da lixeira está desativado, então arquivos excluídos não podem ser recuperados. Peça a um administrador do servidor que o ative."
+
+msgid "The trash bin did not restore the item."
+msgstr "A lixeira não restaurou o item."
+
+msgid "The trash bin retention (%s) lets Nextcloud delete trashed files of any age when the disk is short on space, including the files members deleted from the projects. Set a fixed range, for example: occ config:system:set trashbin_retention_obligation --value=\"90, 365\""
+msgstr "A retenção da lixeira (%s) deixa o Nextcloud apagar arquivos da lixeira de qualquer idade quando falta espaço em disco, inclusive os que membros excluíram das obras. Defina uma faixa fixa, por exemplo: occ config:system:set trashbin_retention_obligation --value=\"90, 365\""
+
 msgid "The trash bin retention (%s) removes deleted files in less than %d days."
 msgstr "A retenção da lixeira (%s) remove os arquivos excluídos em menos de %d dias."
+
+msgid "The trash is empty"
+msgstr "A lixeira está vazia"
+
+msgid "The versions retention (%s) lets Nextcloud delete old versions of any age when the disk is short on space. Set a fixed range, for example: occ config:system:set versions_retention_obligation --value=\"90, 365\""
+msgstr "A retenção das versões (%s) deixa o Nextcloud apagar versões antigas de qualquer idade quando falta espaço em disco. Defina uma faixa fixa, por exemplo: occ config:system:set versions_retention_obligation --value=\"90, 365\""
 
 msgid "The versions retention (%s) removes old versions in less than %d days."
 msgstr "A retenção de versões (%s) remove as versões antigas em menos de %d dias."

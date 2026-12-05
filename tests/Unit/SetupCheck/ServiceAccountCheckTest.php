@@ -35,4 +35,21 @@ class ServiceAccountCheckTest extends TestCase {
 	public function testRetentionTooShort(string $value, bool $expected): void {
 		self::assertSame($expected, ServiceAccountCheck::retentionTooShort($value));
 	}
+
+	/** @return array<string, array{string, bool}> */
+	public static function purge(): array {
+		return [
+			'padrão' => ['auto', true],
+			'mínimo fixo, máximo auto' => ['90, auto', true],
+			'mínimo auto, máximo fixo' => ['auto, 365', true],
+			'faixa fixa' => ['90, 365', false],
+			'desligado' => ['disabled', false],
+			'valor único fixo' => ['90', false],
+		];
+	}
+
+	#[DataProvider('purge')]
+	public function testRetentionPurgesForSpace(string $value, bool $expected): void {
+		self::assertSame($expected, ServiceAccountCheck::retentionPurgesForSpace($value));
+	}
 }
