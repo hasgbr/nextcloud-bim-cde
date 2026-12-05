@@ -44,6 +44,7 @@ use Throwable;
  */
 class ProjectLifecycleListener implements IEventListener {
 	public const REASON_USER_DELETED = 'user_deleted';
+	public const REASON_GROUP_DELETED = 'group_deleted';
 
 	public function __construct(
 		private readonly MemberMapper $members,
@@ -80,9 +81,28 @@ class ProjectLifecycleListener implements IEventListener {
 		}
 	}
 
+	/**
+	 * Grupo comum que era principal de participações: encerra-as. O Nextcloud não avisa a saída de
+	 * cada membro quando o grupo é excluído, e um grupo novo com o mesmo id herdaria o acesso.
+	 */
+	private function principalGroupDeleted(string $gid): void {
+		$actor = $this->session->getUser()?->getUID() ?? $this->serviceAccount->uid();
+		foreach ($this->members->findActiveByPrincipal(Member::PRINCIPAL_GROUP, $gid) as $m) {
+			try {
+				$this->memberService->end($m->getId(), $actor, self::REASON_GROUP_DELETED);
+			} catch (Throwable $e) {
+				$this->logger->error('bimcde: não foi possível encerrar a participação ' . $m->getId(), ['app' => 'bimcde', 'exception' => $e]);
+			}
+		}
+	}
+
 	private function groupDeleted(string $gid): void {
 		$pid = ManagedGroups::projectIdOf($gid);
-		if ($pid === null || Compensation::isRollingBack()) {
+		if ($pid === null) {
+			$this->principalGroupDeleted($gid);
+			return;
+		}
+		if (Compensation::isRollingBack()) {
 			return;
 		}
 		try {

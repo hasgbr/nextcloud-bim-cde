@@ -191,7 +191,7 @@ msgstr ""
 msgid "CDE administrator"
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:57
+#: lib/SetupCheck/ServiceAccountCheck.php:59
 msgid "CDE BIM: service account and data retention"
 msgstr ""
 
@@ -1199,11 +1199,11 @@ msgstr ""
 msgid "The account \"%s\" must be a local account (backend \"Database\"), not %s."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:98
+#: lib/SetupCheck/ServiceAccountCheck.php:100
 msgid "The app \"%s\" is disabled: deleted and overwritten files of the projects cannot be recovered."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:91
+#: lib/SetupCheck/ServiceAccountCheck.php:93
 msgid "The app \"AppAPI\" is enabled: external apps can act as any user, including the service account, without going through the login block."
 msgstr ""
 
@@ -1225,6 +1225,10 @@ msgstr ""
 
 #: lib/Service/StructureBuilder.php:132
 msgid "The folder of project \"%s\" was not found."
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:117
+msgid "The folder of the sensitive project(s) %s was not found: nothing is protected there. Check the folder or run: occ bimcde:repair"
 msgstr ""
 
 #: lib/Service/LegacyService.php:98
@@ -1252,7 +1256,7 @@ msgstr ""
 msgid "The legacy folder cannot be the root of the user's files."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:78
+#: lib/SetupCheck/ServiceAccountCheck.php:80
 msgid "The login of the service account \"%s\" is not blocked. Run: occ bimcde:service-account:harden"
 msgstr ""
 
@@ -1268,15 +1272,15 @@ msgstr ""
 msgid "The operation failed and some changes could not be undone. Run the repair command and see the server log."
 msgstr ""
 
-#: lib/Service/ServiceAccountHardening.php:68
+#: lib/Service/ServiceAccountHardening.php:78
 msgid "The password of \"%s\" could not be replaced."
 msgstr ""
 
-#: lib/Service/ServiceAccountHardening.php:73
+#: lib/Service/ServiceAccountHardening.php:83
 msgid "The password of \"%s\" could not be replaced: %s"
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:84
+#: lib/SetupCheck/ServiceAccountCheck.php:86
 msgid "The password of the service account \"%s\" was changed after the protection, so someone may know it. Run again: occ bimcde:service-account:harden"
 msgstr ""
 
@@ -1310,35 +1314,35 @@ msgstr ""
 msgid "The server could not be reached. Try again."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:94
+#: lib/SetupCheck/ServiceAccountCheck.php:96
 msgid "The service account \"%s\" belongs to a group excluded from sharing: the app cannot create the project shares."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:67
+#: lib/SetupCheck/ServiceAccountCheck.php:69
 msgid "The service account \"%s\" does not exist. Create it before creating projects."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:102
+#: lib/SetupCheck/ServiceAccountCheck.php:104
 msgid "The service account \"%s\" has a quota (%s): the projects stop accepting files when it fills up. Use unlimited."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:74
+#: lib/SetupCheck/ServiceAccountCheck.php:76
 msgid "The service account \"%s\" is disabled: the projects become inaccessible. Never disable it; block its login instead (occ bimcde:service-account:harden)."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:81
+#: lib/SetupCheck/ServiceAccountCheck.php:83
 msgid "The service account \"%s\" is protected, but without the baseline to detect a password reset. Run again: occ bimcde:service-account:harden"
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:129
+#: lib/SetupCheck/ServiceAccountCheck.php:139
 msgid "The service account \"%s\" is set up correctly."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:71
+#: lib/SetupCheck/ServiceAccountCheck.php:73
 msgid "The service account \"%s\" must be a local account (backend \"Database\"), not %s."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:87
+#: lib/SetupCheck/ServiceAccountCheck.php:89
 msgid "The service account \"%s\" signed in after the protection. Investigate and run again: occ bimcde:service-account:harden"
 msgstr ""
 
@@ -1354,7 +1358,7 @@ msgstr ""
 msgid "The storage mask is disabled: the existing shares apply and everyone they reach can write. A server administrator enables it with occ (see the administrator guide)."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:115
+#: lib/SetupCheck/ServiceAccountCheck.php:125
 msgid "The storage mask is enabled in at least one legacy project. If the app is disabled (for example by a Nextcloud upgrade), the restrictions stop applying. Update the app before the server and migrate the legacy projects."
 msgstr ""
 
@@ -1394,11 +1398,11 @@ msgstr ""
 msgid "The teams of a legacy project come from the folder map of the import."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:108
+#: lib/SetupCheck/ServiceAccountCheck.php:110
 msgid "The trash bin retention (%s) removes deleted files in less than %d days."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:109
+#: lib/SetupCheck/ServiceAccountCheck.php:111
 msgid "The versions retention (%s) removes old versions in less than %d days."
 msgstr ""
 
@@ -1438,7 +1442,8 @@ msgstr ""
 msgid "This project has no teams."
 msgstr ""
 
-#: lib/Listener/SensitiveShareListener.php:84
+#: lib/Listener/SensitiveDirectDownloadListener.php:58
+#: lib/Listener/SensitiveShareListener.php:78
 msgid "This project is marked as sensitive: public links, e-mail and federated shares are not allowed."
 msgstr ""
 

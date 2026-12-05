@@ -40,3 +40,23 @@ Backup e restauração do banco e dos dados sempre **juntos** (R-09). O procedim
 5. Confira pelo disco: `sudo -u www-data dev/tools/compare-trees.py "<datadir>/<dono>/files/<pasta>/<EQ>" "<datadir>/cde/files/CDE/<NOVO>/Obra/01_COMPARTILHADO/<EQ>" …`.
 6. Adicione os membros na obra nova (`member:add`) e avise que os arquivos estão em `/CDE/<NOVO> – CDE`.
 7. Deixe a pasta legada **somente leitura**: altere as permissões do compartilhamento existente, ou ligue a máscara e remova as regras das equipes (`bimcde:acl:list` e `bimcde:acl:set … --remove`): sem regra, tudo fica somente leitura. Não a apague antes de um ciclo de backup.
+
+## Conta de serviço protegida: o que fazer se o setup check acusar erro
+
+O setup check "CDE BIM: conta de serviço e retenção de dados" (Administração › Visão geral, ou `occ setupchecks`) confere a conta que guarda os arquivos das obras. A lista completa de mensagens e ações está no [guia da conta dona](admin-guide/pt_BR/conta-dona.md), seção 5.
+
+1. **Nunca** faça login com a conta nem a desative ou exclua para "resolver" um erro.
+2. Conta sem proteção, sem linha de base ou com login liberado: `occ bimcde:service-account:harden`. O comando pode ser repetido.
+3. **Senha alterada ou login depois da proteção:** trate como incidente. Antes de rodar o `harden` de novo, anote a data do último login e a auditoria (`account.login_blocked`, `account.hardened`), porque o comando grava uma nova linha de base.
+4. Conta desativada: `occ user:enable cde` e depois o `harden`.
+5. Confira com `occ setupchecks` e `occ user:auth-tokens:list cde` (deve estar vazia).
+
+## Obra sensível
+
+- Ver se a obra está marcada: `occ bimcde:project:sensitive <CÓDIGO>`.
+- Ligar o modo: `occ bimcde:project:sensitive <CÓDIGO> --enable`. O comando lista os compartilhamentos externos que já existem. Eles **não** são removidos: revise a lista e exclua os que não devem continuar (eles não podem mais ser editados).
+- Uma pessoa que tenta criar link público, compartilhar por e-mail ou federado recebe a mensagem de recusa. A tentativa fica na auditoria da obra (`share.blocked_sensitive`).
+- O link de download direto (`remote.php/direct/…`) também é recusado nos arquivos da obra. Se o setup check avisar que a pasta de uma obra sensível não foi encontrada, rode `occ bimcde:repair <CÓDIGO>`.
+- Depois de atualizar o app (a versão muda), rode `occ upgrade`: sem isso o Nextcloud fica em modo de manutenção e o job de revogação de tokens não é agendado.
+- Ordem em ambiente de desenvolvimento: `dev/seed.sh` usa a conta `cde` por WebDAV; rode-o **antes** de `occ bimcde:service-account:harden`.
+- Desligar o modo: `occ bimcde:project:sensitive <CÓDIGO> --disable`. Fica na auditoria (`project.sensitive_disabled`).

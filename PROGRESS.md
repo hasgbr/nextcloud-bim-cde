@@ -26,7 +26,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 1.6 — Máscara de storage definitiva (somente se ADR-001 = GO)
 - [x] 1.7 — Interface: obras, equipes, membros, permissões
 - [x] 1.8 — Integração com o app Files
-- [ ] 1.9 — Eventos, consistência e segurança da fase
+- [x] 1.9 — Eventos, consistência e segurança da fase
 - [ ] 1.10 — Trava contra exclusão da conta dona e dos arquivos `[N3]`
 
 ## FASE 2 — Visualizadores

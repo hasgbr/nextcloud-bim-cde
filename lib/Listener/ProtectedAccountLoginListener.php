@@ -73,20 +73,25 @@ class ProtectedAccountLoginListener implements IEventListener {
 		}
 	}
 
-	/** Auditoria e log do bloqueio, no máximo uma vez por minuto por conta (evita inundar a trilha). */
-	private function record(string $uid, string $stage): void {
-		$key = $uid . '|' . $stage;
+	/**
+	 * Auditoria e log do bloqueio, no máximo um por minuto, etapa e nome de login (evita inundar a
+	 * trilha com tentativas repetidas). Sem cache local não há como limitar:
+	 * então só vai para o log, sem gravar no banco.
+	 */
+	private function record(string $login, string $stage): void {
+		$login = strtolower(trim($login));
 		if ($this->throttle !== null) {
+			$key = $stage . ':' . $login;
 			if ($this->throttle->hasKey($key)) {
 				return;
 			}
 			$this->throttle->set($key, 1, 60);
+			try {
+				$this->audit->log(null, null, 'account.login_blocked', 'user', $login, ['stage' => $stage]);
+			} catch (Throwable $e) {
+				$this->logger->warning('bimcde: não foi possível auditar o login bloqueado', ['exception' => $e]);
+			}
 		}
-		try {
-			$this->audit->log(null, null, 'account.login_blocked', 'user', $uid, ['stage' => $stage]);
-		} catch (Throwable $e) {
-			$this->logger->warning('bimcde: não foi possível auditar o login bloqueado', ['exception' => $e]);
-		}
-		$this->logger->warning('bimcde: login recusado em conta protegida', ['uid' => $uid, 'stage' => $stage]);
+		$this->logger->warning('bimcde: login recusado em conta protegida', ['stage' => $stage]);
 	}
 }

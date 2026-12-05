@@ -11,6 +11,7 @@ namespace OCA\BimCde\SetupCheck;
 
 use OCA\BimCde\Db\ProjectMapper;
 use OCA\BimCde\Service\AclService;
+use OCA\BimCde\Service\SensitiveProjectService;
 use OCA\BimCde\Service\ServiceAccount;
 use OCA\BimCde\Service\ServiceAccountHardening;
 use OCP\App\IAppManager;
@@ -45,6 +46,7 @@ class ServiceAccountCheck implements ISetupCheck {
 		private readonly ProjectMapper $projects,
 		private readonly AclService $acl,
 		private readonly ServiceAccountHardening $hardening,
+		private readonly SensitiveProjectService $sensitive,
 		private readonly IL10N $l,
 	) {
 	}
@@ -110,6 +112,14 @@ class ServiceAccountCheck implements ISetupCheck {
 			}
 		}
 		try {
+			$broken = $this->sensitive->unresolvable();
+			if ($broken !== []) {
+				$warnings[] = $this->l->t('The folder of the sensitive project(s) %s was not found: nothing is protected there. Check the folder or run: occ bimcde:repair', [implode(', ', $broken)]);
+			}
+		} catch (Throwable) {
+			// banco sem a tabela (instalação em andamento)
+		}
+		try {
 			foreach ($this->projects->findByMode('legacy') as $project) {
 				if ($this->acl->isEnabled($project)) {
 					$warnings[] = $this->l->t('The storage mask is enabled in at least one legacy project. If the app is disabled (for example by a Nextcloud upgrade), the restrictions stop applying. Update the app before the server and migrate the legacy projects.');
@@ -130,28 +140,37 @@ class ServiceAccountCheck implements ISetupCheck {
 	}
 
 	/**
-	 * Se a obrigação de retenção `"min, max"` expira antes do mínimo recomendado.
-	 * Formatos do Nextcloud: `auto`, `D1, D2`, `D1, auto`, `auto, D2`, `disabled`.
+	 * Se algum prazo da obrigação de retenção `"min, max"` é menor que o mínimo recomendado.
+	 * Formatos do Nextcloud: `auto`, `D1, D2`, `D1, auto`, `auto, D2`, `disabled`. O mínimo (D1) também
+	 * conta: com falta de espaço o Nextcloud pode apagar assim que ele vence.
 	 */
 	public static function retentionTooShort(string $value): bool {
 		if ($value === 'auto' || $value === 'disabled') {
 			return false;
 		}
-		$parts = array_map('trim', explode(',', $value));
-		$max = $parts[1] ?? $parts[0];
-		return ctype_digit($max) && (int)$max < self::MIN_RETENTION_DAYS;
+		foreach (array_map('trim', explode(',', $value)) as $part) {
+			if (ctype_digit($part) && (int)$part < self::MIN_RETENTION_DAYS) {
+				return true;
+			}
+		}
+		return false;
 	}
 
-	/** Se a conta está em um grupo que o admin excluiu de compartilhar. */
+	/**
+	 * Se o compartilhamento está desligado para a conta, como o `ShareDisableChecker` do core:
+	 * grupos em lista de bloqueio (`yes`) ou fora da lista de permitidos (`allow`).
+	 */
 	private function excludedFromSharing(string $uid): bool {
-		if ($this->appConfig->getValueString('core', 'shareapi_exclude_groups', 'no') !== 'yes') {
+		$mode = $this->appConfig->getValueString('core', 'shareapi_exclude_groups', 'no');
+		if ($mode === 'no' || $mode === '') {
 			return false;
 		}
-		$list = json_decode($this->appConfig->getValueString('core', 'shareapi_exclude_groups_list', '[]'), true);
+		$raw = $this->appConfig->getValueString('core', 'shareapi_exclude_groups_list', '');
+		$list = json_decode($raw, true);
 		if (!is_array($list)) {
-			return false;
+			$list = array_filter(explode(',', $raw));
 		}
-		$user = $this->account->user();
-		return array_intersect($list, $this->groups->getUserGroupIds($user)) !== [];
+		$inList = array_intersect($list, $this->groups->getUserGroupIds($this->account->user())) !== [];
+		return $mode === 'allow' ? !$inList : $inList;
 	}
 }

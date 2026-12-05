@@ -296,6 +296,7 @@
         "The folder \"%s\" already exists in the service account. Choose another code or move the folder away.": "A pasta \"%s\" já existe na conta de serviço. Escolha outro código ou mova a pasta.",
         "The folder \"%s\" already exists.": "A pasta \"%s\" já existe.",
         "The folder of project \"%s\" was not found.": "A pasta da obra \"%s\" não foi encontrada.",
+        "The folder of the sensitive project(s) %s was not found: nothing is protected there. Check the folder or run: occ bimcde:repair": "A pasta da(s) obra(s) sensível(is) %s não foi encontrada: nada está protegido ali. Verifique a pasta ou execute: occ bimcde:repair",
         "The folder overlaps the folder of project \"%s\".": "A pasta se sobrepõe à pasta da obra \"%s\".",
         "The folder structure of project \"%s\" is incomplete. Run the repair command.": "A estrutura de pastas da obra \"%s\" está incompleta. Execute o comando de reparo.",
         "The group \"%s\" already exists. Run the repair command.": "O grupo \"%s\" já existe. Execute o comando de reparo.",

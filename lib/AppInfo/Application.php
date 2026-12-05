@@ -15,6 +15,7 @@ use OCA\BimCde\Listener\LoadSidebarListener;
 use OCA\BimCde\Listener\MountPointListener;
 use OCA\BimCde\Listener\ProjectLifecycleListener;
 use OCA\BimCde\Listener\ProtectedAccountLoginListener;
+use OCA\BimCde\Listener\SensitiveDirectDownloadListener;
 use OCA\BimCde\Listener\SensitiveShareListener;
 use OCA\BimCde\SetupCheck\ServiceAccountCheck;
 use OCA\Files\Event\LoadSidebar;
@@ -22,6 +23,7 @@ use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\Files\Events\BeforeDirectFileDownloadEvent;
 use OCP\Files\Events\BeforeFileSystemSetupEvent;
 use OCP\Group\Events\GroupDeletedEvent;
 use OCP\Group\Events\UserAddedEvent;
@@ -62,8 +64,11 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(UserRemovedEvent::class, GroupMembershipListener::class);
 		// conta ou grupo gerenciado excluído fora do app (1.9)
 		$context->registerEventListener(UserDeletedEvent::class, ProjectLifecycleListener::class);
-		$context->registerEventListener(GroupDeletedEvent::class, ProjectLifecycleListener::class);
+		// prioridade negativa: o core apaga os shares do grupo no próprio GroupDeletedEvent; o reparo
+		// precisa rodar depois disso para recriá-los
+		$context->registerEventListener(GroupDeletedEvent::class, ProjectLifecycleListener::class, -100);
 		$context->registerEventListener(RestrictInteractionEvent::class, SensitiveShareListener::class);
+		$context->registerEventListener(BeforeDirectFileDownloadEvent::class, SensitiveDirectDownloadListener::class);
 
 		// prioridade negativa: o admin_audit registra a tentativa antes de o bloqueio abortar o login
 		$context->registerEventListener(BeforeUserLoggedInEvent::class, ProtectedAccountLoginListener::class, -100);

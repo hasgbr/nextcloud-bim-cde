@@ -89,3 +89,21 @@ With the mask enabled:
 - renaming or moving the project folder does not disable the mask.
 
 > **Warning (R-11):** the mask depends on the app. With the app disabled (including when a Nextcloud upgrade disables it), the shares give full edit access again. Upgrade the app **before** Nextcloud and prefer migrating the project to the ISO structure.
+
+## Protected service account
+
+The procedure and what it covers are described in [`conta-dona.md`](conta-dona.md).
+
+| Command | What it does |
+|---|---|
+| `bimcde:service-account:harden [--account=<user>]` | Protects the service account (default `cde`): random password discarded, e-mail removed, tokens revoked and login blocked. The account stays enabled. Can be repeated. |
+
+## Sensitive project
+
+In a sensitive project, there are no public links, and no e-mail, federated, Teams, Talk or Deck shares inside the project folder. See [`conta-dona.md`](conta-dona.md).
+
+| Command | What it does |
+|---|---|
+| `bimcde:project:sensitive <CODE>` | Shows whether the sensitive mode is enabled. |
+| `bimcde:project:sensitive <CODE> --enable` | Enables the mode. Lists the external shares that already exist, without removing them. |
+| `bimcde:project:sensitive <CODE> --disable` | Disables the mode. |

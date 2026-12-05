@@ -72,6 +72,29 @@ class ProjectLifecycleTest extends TestCase {
 
 		self::assertTrue($groups->groupExists($gid), 'o grupo gerenciado foi recriado');
 		self::assertContains('group.deleted_external', $this->actions($pid));
-		self::assertSame($sharesBefore, count(Server::get(ProjectShareMapper::class)->findByProject($pid)));
+		$rows = Server::get(ProjectShareMapper::class)->findByProject($pid);
+		self::assertSame($sharesBefore, count($rows));
+		// o core apaga os shares do grupo ao excluí-lo; o reparo tem de tê-los recriado DEPOIS disso
+		$sm = Server::get(\OCP\Share\IManager::class);
+		foreach ($rows as $row) {
+			self::assertNotNull($sm->getShareById('ocinternal:' . $row->getNcShareId()), 'share ' . $row->getKind() . ' existe de verdade');
+		}
+		$share = $sm->getShareById('ocinternal:' . array_values(array_filter($rows, static fn ($r) => $r->getKind() === 'root'))[0]->getNcShareId());
+		self::assertSame($gid, $share->getSharedWith());
+	}
+
+	public function testDeletingAnExternalPrincipalGroupEndsItsParticipation(): void {
+		$p = $this->createProject();
+		$gid = 'bimcdetg' . bin2hex(random_bytes(3));
+		$groups = Server::get(IGroupManager::class);
+		$groups->createGroup($gid);
+		$m = Server::get(MemberService::class)->add($p->getId(), Member::PRINCIPAL_GROUP, $gid, Role::Reader, null, 'test');
+
+		$groups->get($gid)->delete();
+
+		$ended = Server::get(MemberMapper::class)->find($m->getId());
+		self::assertNotNull($ended->getEndedAt());
+		self::assertSame('group_deleted', $ended->getEndReason());
+		self::assertSame([], Server::get(MemberMapper::class)->findActiveByPrincipal(Member::PRINCIPAL_GROUP, $gid));
 	}
 }

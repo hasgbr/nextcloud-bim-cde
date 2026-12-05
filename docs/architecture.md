@@ -239,3 +239,28 @@ próprio usuário, por isso um item que ele não vê não vaza nem pela aba nem 
 e `bimcde-main` não mudou.
 
 Contrato em [`api.md`](api.md). Testes e capturas em [`test-reports/1.8.md`](test-reports/1.8.md).
+
+## Eventos e segurança (1.9)
+
+Listeners que reagem ao que acontece fora do app (exclusão de conta ou grupo, login, compartilhamento) e a proteção da conta de serviço. Pesquisa de base em [`research/nc35-security-1.9.md`](research/nc35-security-1.9.md); guia do administrador em [`admin-guide/pt_BR/conta-dona.md`](admin-guide/pt_BR/conta-dona.md).
+
+| Classe / arquivo | Papel |
+|---|---|
+| `Listener\ProjectLifecycleListener` | `UserDeletedEvent`: encerra as participações ativas da conta (motivo `user_deleted`). `GroupDeletedEvent` (prioridade -100, para rodar depois de o core apagar os shares do grupo): se for grupo `bimcde-*`, grava `group.deleted_external` e roda o reparo da obra, que recria o grupo e os compartilhamentos; se for um grupo comum que era principal de participações, encerra-as (motivo `group_deleted`). Ignora exclusões feitas pela própria compensação (`Compensation::isRollingBack`). Falhas são registradas e não interrompem a exclusão. |
+| `Listener\SensitiveShareListener` | `RestrictInteractionEvent`: lista de permitidos (só usuário e grupo internos passam); qualquer outro destinatário é recusado quando o item está numa obra sensível. `Listener\SensitiveDirectDownloadListener` faz o mesmo com o link de download direto (`BeforeDirectFileDownloadEvent`). Lança `InteractionRestrictedException`, cuja mensagem traduzida chega ao usuário. Se a checagem falhar, bloqueia. |
+| `Service\SensitiveProjectService` | flag `settings['sensitive']` da obra; decide se um `fileId` está dentro (ou é ancestral) da pasta de uma obra sensível (a pasta é achada pelo `root_fileid`, que resiste a renomear; uma pasta ausente só ignora aquela obra); grava `project.sensitive_*` e `share.blocked_sensitive`. |
+| `Listener\ProtectedAccountLoginListener` | `BeforeUserLoggedInEvent` e `BeforeUserLoggedInWithCookieEvent` (prioridade −100): recusa o login de conta protegida antes da senha ser conferida. `UserLoggedInEvent` e `UserLoggedInWithCookieEvent`: encerra a sessão, caso o login tenha passado. Auditoria `account.login_blocked`, no máximo uma por minuto por conta. |
+| `Service\ProtectedAccounts` | lista `protected_accounts` (config do app). Compara uid e e-mail sem diferenciar maiúsculas. |
+| `Service\ServiceAccountHardening` | protege a conta: senha aleatória descartada, e-mail removido, tokens revogados, inclusão na lista e gravação da linha de base (impressão digital do hash e último login). `status()` é usado pelo setup check. |
+| `Service\ServiceAccount` | conta de serviço (UID em `service_account`, padrão `cde`). |
+| `BackgroundJob\RevokeProtectedTokensJob` | `TimedJob` de hora em hora (declarado em `appinfo/info.xml`): revoga os tokens das contas protegidas. |
+| `SetupCheck\ServiceAccountCheck` | verificação de categoria `security`: erro para conta inexistente, desativada, não local, em grupo excluído de compartilhar, sem versões ou lixeira, ou com senha/login depois da proteção; aviso para proteção incompleta, cota, retenção menor que 30 dias, AppAPI ativo ou máscara em obra legada. Só lê. |
+| `Command\ServiceAccountHarden`, `Command\ProjectSensitive` | `occ bimcde:service-account:harden` e `occ bimcde:project:sensitive`. |
+
+**Pontos de atenção:**
+- O bloqueio de login fica antes da senha, então a resposta não depende de ela estar certa. Os códigos HTTP variam por canal (ver o guia do administrador).
+- O veto de compartilhamento usa `RestrictInteractionEvent`, não `BeforeShareCreatedEvent`: a exceção deste último é engolida e a mensagem não chega ao usuário.
+- Compartilhamentos com os grupos `bimcde-*` do próprio app continuam permitidos na obra sensível, senão a criação e o encerramento de obras quebrariam.
+- Não há API privada fora de `lib/Storage/` (verificado por `dev/tools/check-private-api.sh`).
+
+Testes em [`test-reports/1.9.md`](test-reports/1.9.md).

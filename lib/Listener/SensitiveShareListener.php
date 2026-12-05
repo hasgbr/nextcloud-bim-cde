@@ -15,20 +15,17 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
 use OCP\Interaction\Actions\ShareAction;
 use OCP\Interaction\InteractionRestrictedException;
-use OCP\Interaction\Receivers\CircleReceiver;
-use OCP\Interaction\Receivers\DeckReceiver;
-use OCP\Interaction\Receivers\EmailReceiver;
-use OCP\Interaction\Receivers\LinkReceiver;
-use OCP\Interaction\Receivers\RemoteGroupReceiver;
-use OCP\Interaction\Receivers\RemoteUserReceiver;
-use OCP\Interaction\Receivers\RoomReceiver;
+use OCP\Interaction\Receivers\GroupReceiver;
+use OCP\Interaction\Receivers\UserReceiver;
 use OCP\Interaction\Resources\NodeResource;
 use OCP\Interaction\RestrictInteractionEvent;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Impede links públicos, e-mail, federação, Teams, Talk e Deck dentro de uma obra sensível
+ * Impede links públicos, e-mail, federação, Teams, Talk, Deck e qualquer destinatário que não seja
+ * usuário ou grupo interno dentro de uma obra sensível
  * (ISO-16). Usa `RestrictInteractionEvent` (NC 34.0.2+): é o único veto de compartilhamento
  * cuja mensagem traduzida chega ao usuário (`GenericShareException` com 403) e cobre criação,
  * atualização e reshare. Destinatários internos (usuário e grupo, inclusive os grupos
@@ -40,26 +37,22 @@ use Throwable;
  * @template-implements IEventListener<Event>
  */
 class SensitiveShareListener implements IEventListener {
-	/** Destinatários que saem do servidor ou são anônimos. */
-	private const EXTERNAL_RECEIVERS = [
-		LinkReceiver::class,
-		EmailReceiver::class,
-		RemoteUserReceiver::class,
-		RemoteGroupReceiver::class,
-		CircleReceiver::class,
-		RoomReceiver::class,
-		DeckReceiver::class,
+	/** Únicos destinatários liberados: contas e grupos do próprio servidor. */
+	private const INTERNAL_RECEIVERS = [
+		UserReceiver::class,
+		GroupReceiver::class,
 	];
 
 	public function __construct(
 		private readonly SensitiveProjectService $sensitive,
 		private readonly IL10N $l,
+		private readonly IUserSession $session,
 		private readonly LoggerInterface $logger,
 	) {
 	}
 
 	public function handle(Event $event): void {
-		if (!$event instanceof RestrictInteractionEvent || !$event->action instanceof ShareAction || !$this->hasExternalReceiver($event)) {
+		if (!$event instanceof RestrictInteractionEvent || !$event->action instanceof ShareAction || !$this->hasNonInternalReceiver($event)) {
 			return;
 		}
 		$blocked = false;
@@ -70,7 +63,8 @@ class SensitiveShareListener implements IEventListener {
 				}
 				$project = $this->sensitive->sensitiveProjectOf($resource->nodeId);
 				if ($project !== null) {
-					$this->sensitive->auditBlocked($project, $event->userId, $resource->nodeId);
+					// o evento do dono da pasta vem primeiro; o ator real é quem está na sessão
+					$this->sensitive->auditBlocked($project, $this->session->getUser()?->getUID() ?? $event->userId, $resource->nodeId);
 					$blocked = true;
 				}
 			}
@@ -86,12 +80,24 @@ class SensitiveShareListener implements IEventListener {
 		}
 	}
 
-	private function hasExternalReceiver(RestrictInteractionEvent $event): bool {
+	/**
+	 * Lista de permitidos: qualquer destinatário que não seja usuário ou grupo interno (inclusive
+	 * tipos criados por outros apps) ou a ausência de destinatários exige a checagem da obra.
+	 */
+	private function hasNonInternalReceiver(RestrictInteractionEvent $event): bool {
+		if ($event->receivers === []) {
+			return true;
+		}
 		foreach ($event->receivers as $receiver) {
-			foreach (self::EXTERNAL_RECEIVERS as $class) {
+			$internal = false;
+			foreach (self::INTERNAL_RECEIVERS as $class) {
 				if ($receiver instanceof $class) {
-					return true;
+					$internal = true;
+					break;
 				}
+			}
+			if (!$internal) {
+				return true;
 			}
 		}
 		return false;

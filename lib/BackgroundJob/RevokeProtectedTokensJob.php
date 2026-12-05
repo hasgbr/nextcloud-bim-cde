@@ -13,6 +13,7 @@ use OCA\BimCde\Service\ProtectedAccounts;
 use OCA\BimCde\Service\ServiceAccountHardening;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -26,6 +27,7 @@ class RevokeProtectedTokensJob extends TimedJob {
 		ITimeFactory $time,
 		private readonly ProtectedAccounts $protected,
 		private readonly ServiceAccountHardening $hardening,
+		private readonly IUserManager $users,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct($time);
@@ -36,7 +38,8 @@ class RevokeProtectedTokensJob extends TimedJob {
 	protected function run(mixed $argument): void {
 		foreach ($this->protected->uids() as $uid) {
 			try {
-				$this->hardening->revokeTokens($uid);
+				// a lista guarda minúsculas; os tokens usam o uid canônico da conta
+				$this->hardening->revokeTokens($this->users->get($uid)?->getUID() ?? $uid);
 			} catch (Throwable $e) {
 				$this->logger->warning('bimcde: não foi possível revogar os tokens de ' . $uid, ['exception' => $e]);
 			}

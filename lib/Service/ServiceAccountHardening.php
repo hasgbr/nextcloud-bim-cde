@@ -62,6 +62,16 @@ class ServiceAccountHardening {
 			throw new ProjectException($this->l->t('The account "%s" must be a local account (backend "Database"), not %s.', [$uid, $user->getBackendClassName()]), ProjectException::INVALID);
 		}
 
+		$uid = $user->getUID(); // uid canônico (o banco compara o uid dos tokens sem tolerar maiúsculas)
+
+		// e-mail primeiro: a troca de senha avisaria o endereço, se houvesse login anterior
+		if ($user->getSystemEMailAddress() !== null && $user->getSystemEMailAddress() !== '') {
+			$user->setSystemEMailAddress('');
+		}
+		if ($user->getPrimaryEMailAddress() !== null && $user->getPrimaryEMailAddress() !== '') {
+			$user->setPrimaryEMailAddress('');
+		}
+
 		$password = $this->random->generate(64, ISecureRandom::CHAR_ALPHANUMERIC . ISecureRandom::CHAR_SYMBOLS);
 		try {
 			if (!$user->setPassword($password)) {
@@ -72,16 +82,10 @@ class ServiceAccountHardening {
 		} catch (Throwable $e) {
 			throw new ProjectException($this->l->t('The password of "%s" could not be replaced: %s', [$uid, $e->getMessage()]), ProjectException::FAILED, $e);
 		} finally {
-			// a senha nunca é guardada: sobrescreve a variável
-			$password = str_repeat("\0", strlen($password));
+			// a senha só existe nesta variável: nunca é impressa, gravada nem registrada
+			unset($password);
 		}
 
-		if ($user->getSystemEMailAddress() !== null && $user->getSystemEMailAddress() !== '') {
-			$user->setSystemEMailAddress('');
-		}
-		if ($user->getPrimaryEMailAddress() !== null && $user->getPrimaryEMailAddress() !== '') {
-			$user->setPrimaryEMailAddress('');
-		}
 		$this->tokens->invalidateTokensOfUser($uid, null);
 		$this->protected->add($uid);
 

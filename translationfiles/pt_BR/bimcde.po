@@ -867,6 +867,9 @@ msgstr "A pasta \"%s\" já existe."
 msgid "The folder of project \"%s\" was not found."
 msgstr "A pasta da obra \"%s\" não foi encontrada."
 
+msgid "The folder of the sensitive project(s) %s was not found: nothing is protected there. Check the folder or run: occ bimcde:repair"
+msgstr "A pasta da(s) obra(s) sensível(is) %s não foi encontrada: nada está protegido ali. Verifique a pasta ou execute: occ bimcde:repair"
+
 msgid "The folder overlaps the folder of project \"%s\"."
 msgstr "A pasta se sobrepõe à pasta da obra \"%s\"."
 

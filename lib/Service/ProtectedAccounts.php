@@ -12,6 +12,7 @@ namespace OCA\BimCde\Service;
 use OCA\BimCde\AppInfo\Application;
 use OCP\IAppConfig;
 use OCP\IUserManager;
+use Throwable;
 
 /**
  * Lista de contas protegidas (`occ config:app:get bimcde protected_accounts`): contas que não
@@ -32,7 +33,13 @@ class ProtectedAccounts {
 
 	/** @return list<string> uids em minúsculas */
 	public function uids(): array {
-		$list = $this->config->getValueArray(Application::APP_ID, self::KEY, []);
+		try {
+			$list = $this->config->getValueArray(Application::APP_ID, self::KEY, []);
+		} catch (Throwable) {
+			// configuração com tipo errado: não pode derrubar o login de todos; o setup check
+			// acusa a conta como não protegida
+			return [];
+		}
 		return array_values(array_unique(array_map(static fn ($u) => strtolower((string)$u), $list)));
 	}
 
@@ -52,9 +59,11 @@ class ProtectedAccounts {
 		if ($user !== null && $this->isProtectedUid($user->getUID())) {
 			return true;
 		}
-		foreach ($this->users->getByEmail($login) as $byMail) {
-			if ($this->isProtectedUid($byMail->getUID())) {
-				return true;
+		if (str_contains($login, '@')) {
+			foreach ($this->users->getByEmail($login) as $byMail) {
+				if ($this->isProtectedUid($byMail->getUID())) {
+					return true;
+				}
 			}
 		}
 		return false;

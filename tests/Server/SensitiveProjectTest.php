@@ -14,6 +14,10 @@ use OCA\BimCde\Service\SensitiveProjectService;
 use OCA\BimCde\Service\ServiceAccount;
 use OCA\BimCde\Service\StructureBuilder;
 use OCP\Constants;
+use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Files\Events\BeforeDirectFileDownloadEvent;
+use OCP\IUserManager;
+use OCP\IUserSession;
 use OCP\Server;
 use OCP\Share\IManager as IShareManager;
 use OCP\Share\IShare;
@@ -49,6 +53,28 @@ class SensitiveProjectTest extends TestCase {
 		$share = $mgr->createShare($share);
 		$this->links[] = $share;
 		return $share;
+	}
+
+	public function testDirectDownloadLinkIsRefusedInsideASensitiveProject(): void {
+		$p = $this->createProject();
+		$other = $this->createProject();
+		$svc = Server::get(SensitiveProjectService::class);
+		$svc->setSensitive($p, true, 'test');
+		$sessions = Server::get(IUserSession::class);
+		$users = Server::get(IUserManager::class);
+		$sessions->setUser($users->get(Server::get(ServiceAccount::class)->uid()));
+		try {
+			$inside = new BeforeDirectFileDownloadEvent('CDE/' . $p->getCode() . '/Obra');
+			Server::get(IEventDispatcher::class)->dispatchTyped($inside);
+			self::assertFalse($inside->isSuccessful());
+			self::assertNotEmpty($inside->getErrorMessage());
+
+			$outside = new BeforeDirectFileDownloadEvent('CDE/' . $other->getCode() . '/Obra');
+			Server::get(IEventDispatcher::class)->dispatchTyped($outside);
+			self::assertTrue($outside->isSuccessful());
+		} finally {
+			$sessions->setUser(null);
+		}
 	}
 
 	public function testPublicLinkIsRefusedInsideASensitiveProject(): void {

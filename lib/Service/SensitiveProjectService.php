@@ -11,6 +11,10 @@ namespace OCA\BimCde\Service;
 
 use OCA\BimCde\Db\Project;
 use OCA\BimCde\Db\ProjectMapper;
+use OCP\Files\Folder;
+use OCP\Files\IRootFolder;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * "Obra sensível" (ISO 19650-5, ISO-16): a obra marcada não pode ter links públicos, e-mail nem
@@ -27,6 +31,8 @@ class SensitiveProjectService {
 		private readonly ProjectMapper $projects,
 		private readonly StructureBuilder $builder,
 		private readonly AuditService $audit,
+		private readonly IRootFolder $rootFolder,
+		private readonly LoggerInterface $logger,
 	) {
 	}
 
@@ -53,25 +59,60 @@ class SensitiveProjectService {
 	 * Obra sensível que contém o item (ou que está dentro dele, como compartilhar a pasta `CDE`
 	 * inteira), ou null. Decide pelo id do arquivo, igual em todas as montagens.
 	 *
-	 * @throws \Throwable se a pasta de uma obra sensível não puder ser resolvida (o chamador bloqueia)
+	 * Uma obra sensível cuja pasta não existe mais não tem o que proteger: o erro é registrado
+	 * no log e só ela é ignorada (o setup check avisa), sem bloquear os demais compartilhamentos.
+	 *
+	 * @throws Throwable se a lista de obras não puder ser lida (o chamador bloqueia)
 	 */
 	public function sensitiveProjectOf(int $fileId): ?Project {
 		foreach ($this->projects->findAll() as $project) {
 			if (!$this->isSensitive($project)) {
 				continue;
 			}
-			$root = $this->builder->projectRoot($project);
-			if ($root->getId() === $fileId || $root->getFirstNodeById($fileId) !== null) {
-				return $project;
-			}
-			// o item é um ancestral da pasta da obra
-			for ($parent = $root->getParent(); $parent->getPath() !== '/' && $parent->getPath() !== ''; $parent = $parent->getParent()) {
-				if ($parent->getId() === $fileId) {
+			try {
+				$root = $this->resolveRoot($project);
+				if ($root->getId() === $fileId || $root->getFirstNodeById($fileId) !== null) {
 					return $project;
 				}
+				// o item é um ancestral da pasta da obra
+				for ($parent = $root->getParent(); $parent->getPath() !== '/' && $parent->getPath() !== ''; $parent = $parent->getParent()) {
+					if ($parent->getId() === $fileId) {
+						return $project;
+					}
+				}
+			} catch (Throwable $e) {
+				$this->logger->error('bimcde: a pasta da obra sensível ' . $project->getCode() . ' não pôde ser resolvida', ['app' => 'bimcde', 'exception' => $e]);
 			}
 		}
 		return null;
+	}
+
+	/** Códigos das obras sensíveis cuja pasta não pode ser resolvida (para o setup check). */
+	/** @return list<string> */
+	public function unresolvable(): array {
+		$bad = [];
+		foreach ($this->projects->findAll() as $project) {
+			if ($this->isSensitive($project)) {
+				try {
+					$this->resolveRoot($project);
+				} catch (Throwable) {
+					$bad[] = $project->getCode();
+				}
+			}
+		}
+		return $bad;
+	}
+
+	/** Pasta da obra, achada pelo id guardado (resiste a renomear/mover) ou, sem ele, pelo caminho. */
+	private function resolveRoot(Project $project): Folder {
+		$id = $project->getRootFileid();
+		if ($id !== null) {
+			$node = $this->rootFolder->getUserFolder($project->getOwnerUid())->getFirstNodeById($id);
+			if ($node instanceof Folder) {
+				return $node;
+			}
+		}
+		return $this->builder->projectRoot($project);
 	}
 
 	/** Registra na auditoria uma tentativa bloqueada. */
