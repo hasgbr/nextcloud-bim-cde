@@ -139,6 +139,7 @@ class ProjectAccessService {
 	/** @return list<string> */
 	private function groupIds(string $uid): array {
 		$user = $this->users->get($uid);
-		return $user === null ? [] : array_values(array_map('strval', $this->groups->getUserGroupIds($user)));
+		// strval: grupos com id numérico podem chegar como int do array
+		return $user === null ? [] : array_map('strval', $this->groups->getUserGroupIds($user));
 	}
 }
