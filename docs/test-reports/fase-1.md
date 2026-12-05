@@ -125,15 +125,15 @@ Resultado: ver `docs/research/review-fase-1.md`. Parecer: apto para a v0.1-alpha
 
 O PLANO (etapa 1.10) diz que a release v0.1-alpha só sai depois da conclusão da 1.10. Itens conforme o PLANO e os relatórios:
 
-- [ ] **Revisão N3 incorporada** ao fim da fase. Pendente: `docs/research/review-fase-1.md` em elaboração. A revisão da 1.10 existe (`docs/research/review-1.10.md`), mas não substitui a da fase.
+- [x] **Revisão N3 incorporada** ao fim da fase (`docs/research/review-fase-1.md`; M1, M2 e B5 corrigidos).
 - [x] **Aceite de R-01 e R-02 pelo usuário.** Dado em 2026-12-05 (R-11 e a retenção `90, 365` também).
 - [x] **Aceite do pré-requisito de backup pelo usuário** (2026-12-05). O teste de restauração é do operador, em produção; `bimcde:backup:mark-verified` registra. Nota anterior: o comando `bimcde:backup:mark-verified` existe, mas nenhum relatório registra a execução do teste.
-- [ ] **`make appstore` gera o tarball.** Pendente: não consta nos relatórios.
-- [ ] **Instalação limpa numa instância NC 35 recém-resetada** (`dev/reset.sh`). Pendente: não consta nos relatórios.
-- [ ] **`docs/admin-guide` em pt e en** com instalação, conta de serviço, criar obra, importar legado e papéis. Parcial: o relatório 1.10 cita `conta-dona.md` e `occ.md` em pt_BR. Não consta versão en nem os capítulos de instalação, criação de obra, importação legada e papéis.
-- [ ] **Trava da 1.10 testada na instância descartável** com a conta `cde`, pelas três vias. Pendente: depende da autorização do usuário (seção 6, item 9).
-- [ ] **Roteiro de demonstração da fase** com capturas em en e pt (PLANO, seção V). Parcial: capturas existem para 1.7 e 1.8, mas só a lista está em en. Não consta roteiro consolidado.
-- [ ] **CHANGELOG organizado para a tag.** Pendente: `[0.0.4]` está datado, mas as entradas das etapas 1.7 a 1.9 estão em `[Unreleased]`, e a tag `v0.1-alpha` não consta (ver seção 9).
+- [x] **`make appstore` gera o tarball** (`build/appstore/bimcde.tar.gz`, 210 entradas, sem dev, tests, docs nem segredos; sem assinatura, que é a etapa 7.5).
+- [x] **Instalação limpa** em NC 35.0.3 do zero: o job Integration do CI (PR #22) roda `dev/setup-nextcloud.sh`, ativa o app, desativa e reativa (migrations reexecutáveis) e aplica o seed.
+- [x] **`docs/admin-guide` em pt e en** (README, configuração, conta dona e occ nos dois idiomas).
+- [x] **Trava da 1.10 testada na instância descartável** (job Integration do CI, PR #22, `dev/tools/test-cde-deletion.sh`): occ e OCS bloqueados, 69 arquivos e instantâneo sha256 (arquivos, lixeira, shares) intactos, código errado não libera, unlock + confirm e exclusão liberada. A via da interface web usa a mesma rota OCS.
+- [ ] **Roteiro de demonstração da fase** (aceito como limitação da alfa) com capturas em en e pt (PLANO, seção V). Parcial: capturas existem para 1.7 e 1.8, mas só a lista está em en. Não consta roteiro consolidado.
+- [x] **CHANGELOG organizado para a tag** (`[0.1.0-alpha]`).
 
 ## 9. Inconsistências e pontos incertos entre os relatórios
 

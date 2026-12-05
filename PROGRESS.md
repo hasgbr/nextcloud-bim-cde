@@ -29,6 +29,8 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 1.9 — Eventos, consistência e segurança da fase
 - [x] 1.10 — Trava contra exclusão da conta dona e dos arquivos `[N3]` — *adiados: veto de exclusão em massa e veto de mover para fora do WIP (decisão do usuário: adiados); teste destrutivo na conta `cde` só no CI efêmero (`dev/tools/test-cde-deletion.sh`); revisão N3 incorporada (`docs/research/review-1.10.md`)*
 
+- [x] **Release v0.1-alpha** (versão do app 0.1.0), 2026-12-05
+
 ## FASE 2 — Visualizadores
 
 - [ ] 2.1 — Página do visualizador, CSP e assets
