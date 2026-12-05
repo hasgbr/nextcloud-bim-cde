@@ -6,3 +6,4 @@ Modelo: `ADR-NNN-titulo-curto.md` com as seções **Contexto**, **Opções consi
 |---|---|---|
 | [ADR-001](ADR-001-mascara-storage.md) | Máscara de permissões no storage (etapa 0.9) | aceito |
 | [ADR-002](ADR-002-pipeline-l10n.md) | Pipeline de traduções próprio (`dev/tools/l10n.py`) | aceito |
+| [ADR-003](ADR-003-criacao-obra-camada1.md) | Criação de obra: compensação, conta de serviço nos grupos, montagens | aceito |

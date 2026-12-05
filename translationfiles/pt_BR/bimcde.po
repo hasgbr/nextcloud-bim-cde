@@ -6,11 +6,104 @@ msgstr ""
 "Language: pt_BR\n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 
+msgid "\"%s\" exists in the service account and is not a folder."
+msgstr "\"%s\" existe na conta de serviço e não é uma pasta."
+
+msgid "A project with the code \"%s\" already exists."
+msgstr "Já existe uma obra com o código \"%s\"."
+
 msgid "BIM CDE"
 msgstr "CDE BIM"
 
 msgid "Common Data Environment"
 msgstr "Ambiente Comum de Dados"
 
+msgid "Group not found."
+msgstr "Grupo não encontrado."
+
+msgid "Groups managed by the CDE app cannot be added as members."
+msgstr "Grupos gerenciados pelo app CDE não podem ser adicionados como membros."
+
+msgid "Invalid member type."
+msgstr "Tipo de membro inválido."
+
+msgid "Invalid project code \"%s\". Use 2 to 16 capital letters, digits or hyphens, starting and ending with a letter or digit."
+msgstr "Código de obra inválido: \"%s\". Use de 2 a 16 letras maiúsculas, dígitos ou hifens, começando e terminando com letra ou dígito."
+
+msgid "Invalid team code \"%s\". Use up to 16 capital letters, digits, hyphens or underscores."
+msgstr "Código de equipe inválido: \"%s\". Use até 16 letras maiúsculas, dígitos, hifens ou sublinhados."
+
+msgid "Participation not found."
+msgstr "Participação não encontrada."
+
+msgid "Project not found."
+msgstr "Obra não encontrada."
+
 msgid "Projects, task teams and information containers will be listed here."
 msgstr "As obras, equipes de tarefa e contêineres de informação serão listados aqui."
+
+msgid "Team not found."
+msgstr "Equipe não encontrada."
+
+msgid "The folder \"%s\" already exists in the service account. Choose another code or move the folder away."
+msgstr "A pasta \"%s\" já existe na conta de serviço. Escolha outro código ou mova a pasta."
+
+msgid "The folder \"%s\" already exists."
+msgstr "A pasta \"%s\" já existe."
+
+msgid "The folder of project \"%s\" was not found."
+msgstr "A pasta da obra \"%s\" não foi encontrada."
+
+msgid "The folder structure of project \"%s\" is incomplete. Run the repair command."
+msgstr "A estrutura de pastas da obra \"%s\" está incompleta. Execute o comando de reparo."
+
+msgid "The group \"%s\" already exists. Run the repair command."
+msgstr "O grupo \"%s\" já existe. Execute o comando de reparo."
+
+msgid "The group for team \"%s\" already exists. Run the repair command."
+msgstr "O grupo da equipe \"%s\" já existe. Execute o comando de reparo."
+
+msgid "The operation failed and all changes were undone. See the server log for details."
+msgstr "A operação falhou e todas as alterações foram desfeitas. Veja o log do servidor para detalhes."
+
+msgid "The operation failed and some changes could not be undone. Run the repair command and see the server log."
+msgstr "A operação falhou e algumas alterações não puderam ser desfeitas. Execute o comando de reparo e veja o log do servidor."
+
+msgid "The project \"%s\" is closed."
+msgstr "A obra \"%s\" está encerrada."
+
+msgid "The project name must have between 1 and 255 characters."
+msgstr "O nome da obra deve ter entre 1 e 255 caracteres."
+
+msgid "The project template \"%s\" is invalid."
+msgstr "O template de obra \"%s\" é inválido."
+
+msgid "The service account \"%s\" that stores the project files does not exist. Create it before creating projects."
+msgstr "A conta de serviço \"%s\", que guarda os arquivos das obras, não existe. Crie-a antes de criar obras."
+
+msgid "The service account cannot be a project member."
+msgstr "A conta de serviço não pode ser membro de uma obra."
+
+msgid "The team \"%s\" already exists in this project."
+msgstr "A equipe \"%s\" já existe nesta obra."
+
+msgid "The team name must have between 1 and 255 characters."
+msgstr "O nome da equipe deve ter entre 1 e 255 caracteres."
+
+msgid "This participation already exists."
+msgstr "Esta participação já existe."
+
+msgid "This participation has already ended."
+msgstr "Esta participação já foi encerrada."
+
+msgid "This role cannot be linked to a team."
+msgstr "Este papel não pode ser vinculado a uma equipe."
+
+msgid "This role requires a team."
+msgstr "Este papel exige uma equipe."
+
+msgid "Unknown project template \"%s\"."
+msgstr "Template de obra desconhecido: \"%s\"."
+
+msgid "User not found."
+msgstr "Usuário não encontrado."

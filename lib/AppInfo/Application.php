@@ -9,10 +9,15 @@ declare(strict_types=1);
 
 namespace OCA\BimCde\AppInfo;
 
+use OCA\BimCde\Listener\GroupMembershipListener;
+use OCA\BimCde\Listener\MountPointListener;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\Group\Events\UserAddedEvent;
+use OCP\Group\Events\UserRemovedEvent;
+use OCP\Share\Events\VerifyMountPointEvent;
 
 /**
  * Ponto de entrada do app no Nextcloud.
@@ -35,6 +40,11 @@ class Application extends App implements IBootstrap {
 	 * @param IRegistrationContext $context contexto de registro do Nextcloud
 	 */
 	public function register(IRegistrationContext $context): void {
+		// montagens das obras em /CDE na home dos membros (R-07)
+		$context->registerEventListener(VerifyMountPointEvent::class, MountPointListener::class);
+		// grupos gerenciados alterados por fora e grupos-principais de participações
+		$context->registerEventListener(UserAddedEvent::class, GroupMembershipListener::class);
+		$context->registerEventListener(UserRemovedEvent::class, GroupMembershipListener::class);
 	}
 
 	/**
