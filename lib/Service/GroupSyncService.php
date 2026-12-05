@@ -131,8 +131,10 @@ class GroupSyncService {
 		$added = $removed = $missing = [];
 		$sharesByGroup = [];
 		foreach ($this->projectShares->findByProject($projectId) as $row) {
-			if ($row->getGroupId() !== null && $row->getNcShareId() !== null) {
-				$sharesByGroup[$row->getGroupId()][] = $row->getNcShareId();
+			$gid = $row->getGroupId();
+			$shareId = $row->getNcShareId();
+			if ($gid !== null && $shareId !== null) {
+				$sharesByGroup[$gid][] = $shareId;
 			}
 		}
 		$service = $this->serviceAccount->uid();
