@@ -95,7 +95,8 @@ Ordem da criação: validações e conflitos **antes** de qualquer efeito → li
 - `StructureBuilder` concentra as operações de baixo nível (pasta, grupo gerenciado, share nativo, rótulos e caminhos por tipo de share). A criação (`ProjectService`, com compensação) e o reparo (`RepairService`, sem compensação) usam o mesmo código, de modo que o reparo recria exatamente o que a criação cria.
 - `RepairService` segue a ordem pastas → grupos → shares → composição dos grupos (`GroupSyncService::sync($pid, apply: false)` no dry-run) → montagens (`misplacedMounts`). Cada passo depende do anterior. Um share recriado é posicionado em `/CDE/…` para quem já está no grupo (`placeShareForGroup`), pelo mesmo motivo do achado 2 do ADR-003.
 - `AccessCheckService` não calcula a permissão efetiva: ele pergunta ao Nextcloud (`getUserFolder($uid)->getFirstNodeById`) e usa os dados do app só para explicar a origem.
-- Obras legadas são ignoradas pelo sync e pelo reparo (não têm grupos gerenciados; importação na 1.4, parte 2).
+- Obras legadas (ADR-004, `LegacyService`) são ignoradas pelo sync e pelo reparo, porque não têm grupos gerenciados. A raiz delas é a pasta registrada na home do dono (`StructureBuilder::projectRoot`), e as pastas estruturais vêm do mapa de equipes (`ProjectService::structuralPaths`). O `access:check` lista, como camada 1, os shares que o dono fez da pasta, de uma pasta acima dela ou de uma pasta abaixo dela até o caminho consultado.
+- A migração (`LegacyService::migrate`) copia arquivo a arquivo (`File::copy`) e confere o sha256 com `File::hash`. Uma cópia divergente é apagada; a origem, nunca.
 
 ### Serviços de domínio (etapa 1.2)
 | Classe | Papel |

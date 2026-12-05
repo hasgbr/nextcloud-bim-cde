@@ -114,3 +114,6 @@ Contexto: `bimcde:repair` recriando um share apagado. | Problema: os membros via
 ## [1.4] `TestCase::run()` é final no PHPUnit 11 — 2026-12-05
 Contexto: helper `run()` para o CommandTester. | Problema: erro fatal "Cannot override final method". | Solução: helper com outro nome (`exec`). | Arquivos: tests/Server/Command/CommandsTest.php
 
+## [1.4] Nome de pasta numérico vira chave inteira em array PHP — 2026-12-05
+Contexto: mapa pasta → equipe da importação de obra legada. | Problema (prevenido): uma pasta chamada `2024` vira a chave `int(2024)` no array, e `Folder::get(2024)` falha com `strict_types`. | Solução: `(string)` nas chaves antes de usá-las como caminho. | Como evitar: em mapas indexados por nome de pasta ou arquivo, sempre converter a chave. | Arquivos: lib/Service/LegacyService.php, ProjectService.php
+

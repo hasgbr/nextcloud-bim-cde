@@ -43,3 +43,21 @@ The letters follow WebDAV: `G` read, `C`/`K` create, `W`/`N`/`V` change or renam
 5. mounts a member moved or renamed: warning only. With `--fix-mounts`, they go back to `/CDE/<CODE> – <area>`.
 
 The repair never deletes files. Run `--dry-run` first: it shows what would be done without changing anything. Applied fixes are recorded in the project audit trail (`project.repaired`).
+
+## Legacy projects (old structure)
+
+For project folders that already exist and are shared with everyone, there are two independent steps (ADR-004):
+
+1. **Register**: `bimcde:project:import-legacy <owner> <path> <CODE> [--name=…] [--map FOLDER=TEAM,…] [--dry-run]`.
+   - Nothing is moved, renamed or shared. Access stays as granted by the existing share.
+   - Each mapped folder becomes a team, with write access only for that team. Without `--map`, the subfolders named like team codes (e.g. `ARQ`, `ELE`) are used. These rules take effect with the permission mask (step 1.6).
+   - After registering, add people with `bimcde:member:add`. Teams of legacy projects come only from the map: `team:add` is refused.
+2. **Migrate** to the ISO structure: `bimcde:project:migrate-legacy <legacy> <ISO project> [--execute] [--report=file.csv]`.
+   - First create the ISO project (`project:create`) and any missing teams (`team:add`). The project must have all the teams in the map.
+   - Each file in the team folders is **copied** to `Obra/01_COMPARTILHADO/<TEAM>/…`, and the sha256 is checked at the source and at the destination. The source is never changed.
+   - Without `--execute`, the command only lists what it would do. Running it again duplicates nothing: an equal destination is reported as `identical`, and a different destination becomes a `conflict`, which is never overwritten (exit 1).
+   - Files outside the team folders (`unmapped`) are not copied. Copy them by hand to Reference or Management if needed.
+   - The CSV report contains status, team, source, target, size, sha256, state (`shared`) and revision (`1`, shown as S01 in en and C01 in pt_BR).
+   - Only the current content is copied, without the older Nextcloud versions.
+
+To check the copy on disk without relying on the app: `dev/tools/compare-trees.py <source> <target> …` (in the data directory, as the web server user).

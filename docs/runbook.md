@@ -22,3 +22,13 @@ Backup e restauração do banco e dos dados sempre **juntos** (R-09). O procedim
 1. procure a pasta na lixeira da conta de serviço com `occ trashbin:restore cde --since "<data da perda>" --dry-run` e, conferida a lista, rode de novo sem `--dry-run`. Nunca faça login com essa conta;
 2. sem lixeira, restaure do backup;
 3. rode `occ bimcde:repair <obra>`.
+
+## Migração de uma obra legada
+
+1. Combine uma janela de corte com a equipe. Durante a cópia, ninguém deve editar a pasta legada; o conteúdo editado depois da cópia não é levado.
+2. `occ bimcde:project:import-legacy <dono> "<pasta>" <CÓDIGO> --dry-run`: confira o mapa de equipes. Repita sem `--dry-run`.
+3. `occ bimcde:project:create <NOVO> "<nome>"` e `occ bimcde:team:add` para as equipes do mapa que o template não tiver.
+4. `occ bimcde:project:migrate-legacy <CÓDIGO> <NOVO>` (simulação). Depois rode com `--execute --report=/caminho/migracao.csv`. A saída 1 indica `conflict` ou `failed`: veja as linhas marcadas.
+5. Confira pelo disco: `sudo -u www-data dev/tools/compare-trees.py "<datadir>/<dono>/files/<pasta>/<EQ>" "<datadir>/cde/files/CDE/<NOVO>/Obra/01_COMPARTILHADO/<EQ>" …`.
+6. Adicione os membros na obra nova (`member:add`) e avise que os arquivos estão em `/CDE/<NOVO> – CDE`.
+7. Deixe a pasta legada **somente leitura**: altere as permissões do compartilhamento existente ou, com a máscara (1.6), use uma regra. Não a apague antes de um ciclo de backup.

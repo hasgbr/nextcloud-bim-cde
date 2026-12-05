@@ -8,7 +8,7 @@ msgstr ""
 msgid "\"%s\" exists but is not a folder."
 msgstr ""
 
-#: lib/Service/StructureBuilder.php:62
+#: lib/Service/StructureBuilder.php:64
 msgid "\"%s\" exists in the service account and is not a folder."
 msgstr ""
 
@@ -28,8 +28,9 @@ msgstr ""
 msgid "(the user is not in the group)"
 msgstr ""
 
+#: lib/Service/LegacyService.php:93
 #: lib/Service/ProjectService.php:103
-#: lib/Service/ProjectService.php:306
+#: lib/Service/ProjectService.php:323
 msgid "A project with the code \"%s\" already exists."
 msgstr ""
 
@@ -73,8 +74,28 @@ msgstr ""
 msgid "Code"
 msgstr ""
 
+#: lib/Command/ProjectMigrateLegacy.php:37
+msgid "Code of the ISO project that receives the copies (it must have the same teams)"
+msgstr ""
+
+#: lib/Command/ProjectMigrateLegacy.php:36
+msgid "Code of the legacy project"
+msgstr ""
+
 #: src/App.vue:10
 msgid "Common Data Environment"
+msgstr ""
+
+#: lib/Command/ProjectMigrateLegacy.php:38
+msgid "Copy the files (without it, only show what would be copied)"
+msgstr ""
+
+#: lib/Command/ProjectMigrateLegacy.php:35
+msgid "Copy the files of a legacy project into the Shared area of an ISO project (the source is never changed)"
+msgstr ""
+
+#: lib/Command/ProjectMigrateLegacy.php:53
+msgid "Could not create the report file \"%s\" (it must not exist yet)."
 msgstr ""
 
 #: lib/Command/ProjectCreate.php:33
@@ -85,6 +106,8 @@ msgstr ""
 msgid "does not exist"
 msgstr ""
 
+#: lib/Command/ProjectImportLegacy.php:66
+#: lib/Command/ProjectMigrateLegacy.php:76
 #: lib/Command/Repair.php:88
 msgid "Dry run: nothing was changed."
 msgstr ""
@@ -117,6 +140,18 @@ msgstr ""
 msgid "fixed"
 msgstr ""
 
+#: lib/Service/LegacyService.php:89
+msgid "Folder \"%1$s\" not found in the files of %2$s."
+msgstr ""
+
+#: lib/Service/LegacyService.php:183
+msgid "Folder \"%s\" not found in the legacy project."
+msgstr ""
+
+#: lib/Command/ProjectImportLegacy.php:37
+msgid "Folder path in the files of the owner"
+msgstr ""
+
 #: lib/Service/RepairService.php:180
 msgid "Group not found, members not checked: %s"
 msgstr ""
@@ -129,14 +164,25 @@ msgstr ""
 msgid "Groups managed by the CDE app cannot be added as members."
 msgstr ""
 
+#: lib/Command/ProjectImportLegacy.php:63
+msgid "Ignored folder (read only for everyone): %s"
+msgstr ""
+
+#: lib/Command/ProjectImportLegacy.php:87
+msgid "Invalid --map entry \"%s\". Use FOLDER=TEAM."
+msgstr ""
+
 #: lib/Service/MemberService.php:147
 msgid "Invalid member type."
 msgstr ""
 
-#: lib/Service/AccessCheckService.php:73
+#: lib/Service/AccessCheckService.php:77
+#: lib/Service/LegacyService.php:81
+#: lib/Service/LegacyService.php:179
 msgid "Invalid path."
 msgstr ""
 
+#: lib/Service/LegacyService.php:73
 #: lib/Service/ProjectService.php:94
 msgid "Invalid project code \"%s\". Use 2 to 16 capital letters, digits or hyphens, starting and ending with a letter or digit."
 msgstr ""
@@ -145,7 +191,8 @@ msgstr ""
 msgid "Invalid role \"%1$s\". Use one of: %2$s."
 msgstr ""
 
-#: lib/Service/ProjectService.php:267
+#: lib/Service/LegacyService.php:186
+#: lib/Service/ProjectService.php:284
 msgid "Invalid team code \"%s\". Use up to 16 capital letters, digits, hyphens or underscores."
 msgstr ""
 
@@ -155,6 +202,10 @@ msgstr ""
 
 #: lib/Command/AccessCheck.php:73
 msgid "Layer 2 (fine rules): %1$s%2$s – inactive until step 1.6"
+msgstr ""
+
+#: lib/Command/ProjectImportLegacy.php:68
+msgid "Legacy project %1$s registered (id %2$d). The existing shares were not changed; the per-team rules take effect with the permission mask (step 1.6)."
 msgstr ""
 
 #: lib/Command/MemberList.php:36
@@ -206,12 +257,20 @@ msgstr ""
 msgid "No projects."
 msgstr ""
 
+#: lib/Service/LegacyService.php:199
+msgid "No team folders found. Map them with --map FOLDER=TEAM."
+msgstr ""
+
 #: lib/Service/RepairService.php:87
 msgid "Nothing was recreated: restore the folder from the trash bin or from a backup."
 msgstr ""
 
 #: lib/Command/Repair.php:41
 msgid "Only show what would be changed"
+msgstr ""
+
+#: lib/Command/ProjectImportLegacy.php:41
+msgid "Only show what would be recorded"
 msgstr ""
 
 #: lib/Command/MemberRemove.php:47
@@ -255,7 +314,11 @@ msgstr ""
 msgid "Print JSON instead of text"
 msgstr ""
 
-#: lib/Service/ProjectService.php:223
+#: lib/Service/LegacyService.php:227
+msgid "Project \"%s\" is not a legacy project."
+msgstr ""
+
+#: lib/Service/ProjectService.php:226
 msgid "Project \"%s\" not found."
 msgstr ""
 
@@ -272,6 +335,7 @@ msgid "Project code"
 msgstr ""
 
 #: lib/Command/ProjectCreate.php:34
+#: lib/Command/ProjectImportLegacy.php:38
 msgid "Project code (2 to 16 capital letters, digits or hyphens)"
 msgstr ""
 
@@ -287,7 +351,11 @@ msgstr ""
 msgid "Project name"
 msgstr ""
 
-#: lib/Service/ProjectService.php:206
+#: lib/Command/ProjectImportLegacy.php:39
+msgid "Project name (default: the folder name)"
+msgstr ""
+
+#: lib/Service/ProjectService.php:209
 msgid "Project not found."
 msgstr ""
 
@@ -297,6 +365,10 @@ msgstr ""
 
 #: lib/Command/MemberRemove.php:48
 msgid "Reason (kept in the record and in the audit trail)"
+msgstr ""
+
+#: lib/Command/ProjectImportLegacy.php:35
+msgid "Register an existing folder as a legacy project, without moving or sharing anything"
 msgstr ""
 
 #: lib/Service/RepairService.php:177
@@ -335,6 +407,10 @@ msgstr ""
 msgid "Structure template: %s"
 msgstr ""
 
+#: lib/Command/ProjectMigrateLegacy.php:74
+msgid "Summary: %s"
+msgstr ""
+
 #: lib/Command/MemberList.php:70
 msgid "Team"
 msgstr ""
@@ -343,12 +419,20 @@ msgstr ""
 msgid "Team %1$s added to project %2$s."
 msgstr ""
 
+#: lib/Command/ProjectImportLegacy.php:60
+msgid "Team %1$s: folder %2$s (write access for the team, read for the others)"
+msgstr ""
+
 #: lib/Command/TeamAdd.php:33
 msgid "Team code (e.g. ELE)"
 msgstr ""
 
 #: lib/Command/MemberAdd.php:41
 msgid "Team code (required for team_lead and team_member)"
+msgstr ""
+
+#: lib/Command/ProjectImportLegacy.php:40
+msgid "Team folders as FOLDER=TEAM, separated by commas or repeated (default: subfolders named like team codes)"
 msgstr ""
 
 #: lib/Command/TeamAdd.php:34
@@ -374,35 +458,52 @@ msgstr ""
 msgid "The folder \"%s\" already exists in the service account. Choose another code or move the folder away."
 msgstr ""
 
-#: lib/Service/StructureBuilder.php:46
+#: lib/Service/StructureBuilder.php:48
 msgid "The folder \"%s\" already exists."
 msgstr ""
 
-#: lib/Service/StructureBuilder.php:128
+#: lib/Service/StructureBuilder.php:132
 msgid "The folder of project \"%s\" was not found."
 msgstr ""
 
-#: lib/Service/ProjectService.php:182
+#: lib/Service/LegacyService.php:98
+msgid "The folder overlaps the folder of project \"%s\"."
+msgstr ""
+
+#: lib/Service/LegacyService.php:250
+#: lib/Service/ProjectService.php:185
 msgid "The folder structure of project \"%s\" is incomplete. Run the repair command."
 msgstr ""
 
-#: lib/Service/StructureBuilder.php:72
+#: lib/Service/StructureBuilder.php:74
 msgid "The group \"%s\" already exists. Run the repair command."
 msgstr ""
 
-#: lib/Service/ProjectService.php:278
+#: lib/Service/ProjectService.php:295
 msgid "The group for team \"%s\" already exists. Run the repair command."
 msgstr ""
 
-#: lib/Service/ProjectService.php:343
+#: lib/Service/LegacyService.php:148
+msgid "The import failed and nothing was recorded: %s"
+msgstr ""
+
+#: lib/Service/LegacyService.php:84
+msgid "The legacy folder cannot be the root of the user's files."
+msgstr ""
+
+#: lib/Service/LegacyService.php:193
+msgid "The mapped folders \"%1$s\" and \"%2$s\" overlap."
+msgstr ""
+
+#: lib/Service/ProjectService.php:360
 msgid "The operation failed and all changes were undone. See the server log for details."
 msgstr ""
 
-#: lib/Service/ProjectService.php:344
+#: lib/Service/ProjectService.php:361
 msgid "The operation failed and some changes could not be undone. Run the repair command and see the server log."
 msgstr ""
 
-#: lib/Service/ProjectService.php:209
+#: lib/Service/ProjectService.php:212
 msgid "The project \"%s\" is closed."
 msgstr ""
 
@@ -422,12 +523,28 @@ msgstr ""
 msgid "The service account cannot be a project member."
 msgstr ""
 
-#: lib/Service/ProjectService.php:274
+#: lib/Service/LegacyService.php:231
+msgid "The target project \"%s\" must use the ISO structure."
+msgstr ""
+
+#: lib/Service/LegacyService.php:244
+msgid "The target project has no team(s) %s. Add them with bimcde:team:add first."
+msgstr ""
+
+#: lib/Service/ProjectService.php:291
 msgid "The team \"%s\" already exists in this project."
 msgstr ""
 
-#: lib/Service/ProjectService.php:270
+#: lib/Service/LegacyService.php:189
+msgid "The team \"%s\" appears more than once in the map."
+msgstr ""
+
+#: lib/Service/ProjectService.php:287
 msgid "The team name must have between 1 and 255 characters."
+msgstr ""
+
+#: lib/Service/ProjectService.php:169
+msgid "The teams of a legacy project come from the folder map of the import."
 msgstr ""
 
 #: lib/Command/MemberRemove.php:74
@@ -467,12 +584,17 @@ msgstr ""
 msgid "User id, or group:<group id>"
 msgstr ""
 
-#: lib/Service/AccessCheckService.php:68
+#: lib/Service/AccessCheckService.php:72
+#: lib/Service/LegacyService.php:76
 #: lib/Service/MemberService.php:131
 msgid "User not found."
 msgstr ""
 
-#: lib/Service/AccessCheckService.php:86
+#: lib/Command/ProjectImportLegacy.php:36
+msgid "User that owns the folder"
+msgstr ""
+
+#: lib/Service/AccessCheckService.php:90
 msgid "via group %s"
 msgstr ""
 
@@ -482,4 +604,8 @@ msgstr ""
 
 #: lib/Command/Repair.php:77
 msgid "would fix"
+msgstr ""
+
+#: lib/Command/ProjectMigrateLegacy.php:39
+msgid "Write a CSV report to this file on the server"
 msgstr ""

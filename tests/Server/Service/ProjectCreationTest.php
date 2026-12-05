@@ -220,7 +220,8 @@ class ProjectCreationTest extends IntegrationTestCase {
 		});
 		$builder = new \OCA\BimCde\Service\StructureBuilder(
 			Server::get(ServiceAccount::class), Server::get(IGroupManager::class), $failing,
-			Server::get(ProjectShareMapper::class), Server::get(\OCP\L10N\IFactory::class)->get('bimcde', 'en'),
+			Server::get(ProjectShareMapper::class), Server::get(\OCP\Files\IRootFolder::class),
+			Server::get(\OCP\L10N\IFactory::class)->get('bimcde', 'en'),
 		);
 		$svc = new ProjectService(
 			Server::get(ProjectMapper::class), Server::get(TeamMapper::class), Server::get(ProjectShareMapper::class),

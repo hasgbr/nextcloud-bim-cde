@@ -165,6 +165,9 @@ class ProjectService {
 		$code = trim($code);
 		$name = trim($name);
 		$project = $this->getActiveProject($projectId);
+		if ($project->getMode() !== Project::MODE_ISO) {
+			throw new ProjectException($this->l->t('The teams of a legacy project come from the folder map of the import.'), ProjectException::INVALID);
+		}
 		$template = $this->templateOf($project);
 		$this->validateTeam($project, $code, $name);
 		$root = $this->builder->projectRoot($project);
@@ -222,6 +225,20 @@ class ProjectService {
 		} catch (DoesNotExistException $e) {
 			throw new ProjectException($this->l->t('Project "%s" not found.', [$code]), ProjectException::NOT_FOUND, $e);
 		}
+	}
+
+	/**
+	 * Pastas estruturais da obra, relativas à raiz: as do template (obra ISO) ou as pastas das
+	 * equipes do mapa de importação (obra legada). A raiz é sempre estrutural (PathRuleResolver).
+	 *
+	 * @return list<string>
+	 */
+	public function structuralPaths(Project $project): array {
+		if ($project->getMode() === Project::MODE_LEGACY) {
+			return array_map('strval', array_keys(($project->getSettings() ?? [])['legacy_map'] ?? []));
+		}
+		$codes = array_map(static fn (Team $t) => $t->getCode(), $this->teams->findByProject($project->getId()));
+		return $this->templateOf($project)->structuralPaths($codes);
 	}
 
 	/** Template gravado na obra. */

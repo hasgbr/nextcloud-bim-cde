@@ -21,7 +21,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 1.1 — Banco de dados (migrations + entidades)
 - [x] 1.2 — Serviços de domínio (PHP puro, testáveis)
 - [x] 1.3 — Criação de obra (camada 1)
-- [ ] 1.4 — Comandos `occ` (parte 1 ✔: gestão, access:check, repair; falta a parte 2: importação/migração do legado)
+- [x] 1.4 — Comandos `occ`
 - [ ] 1.5 — API REST (OCS) de obras e membros
 - [ ] 1.6 — Máscara de storage definitiva (somente se ADR-001 = GO)
 - [ ] 1.7 — Interface: obras, equipes, membros, permissões
