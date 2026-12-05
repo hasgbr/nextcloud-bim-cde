@@ -28,7 +28,6 @@ $pid = $p->getId();
 $qb = $db->getQueryBuilder();
 $rows = $qb->select('nc_share_id')->from('bimcde_shares')->where($qb->expr()->eq('project_id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeQuery()->fetchAll();
 foreach ($rows as $r) { try { $shares->deleteShare($shares->getShareById('ocinternal:' . $r['nc_share_id'])); } catch (\Throwable) {} }
-foreach (Server::get(IGroupManager::class)->search(ManagedGroups::PREFIX . $pid . '-') as $g) { $g->delete(); }
 $home = Server::get(ServiceAccount::class)->folder();
 if ($home->nodeExists('CDE/' . $code)) { $home->get('CDE/' . $code)->delete(); }
 foreach (['bimcde_shares', 'bimcde_members', 'bimcde_teams', 'bimcde_acl_rules', 'bimcde_audit'] as $t) {
@@ -37,6 +36,8 @@ foreach (['bimcde_shares', 'bimcde_members', 'bimcde_teams', 'bimcde_acl_rules',
 }
 $q = $db->getQueryBuilder();
 $q->delete('bimcde_projects')->where($q->expr()->eq('id', $q->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
+// grupos por último: o listener de exclusão de grupo só reage a obras que ainda existem
+foreach (Server::get(IGroupManager::class)->search(ManagedGroups::PREFIX . $pid . '-') as $g) { $g->delete(); }
 echo "obra $code removida\n";
 PHP
 )

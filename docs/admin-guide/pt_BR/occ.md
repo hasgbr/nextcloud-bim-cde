@@ -89,3 +89,21 @@ Com a máscara ligada:
 - renomear ou mover a pasta da obra não desliga a máscara.
 
 > **Atenção (R-11):** a máscara depende do app. Com o app desabilitado (inclusive quando uma atualização do Nextcloud o desabilita), os compartilhamentos voltam a dar edição total. Atualize o app **antes** do Nextcloud e prefira migrar a obra para a estrutura ISO.
+
+## Conta de serviço protegida
+
+O procedimento e o que ele cobre estão em [`conta-dona.md`](conta-dona.md).
+
+| Comando | O que faz |
+|---|---|
+| `bimcde:service-account:harden [--account=<usuário>]` | Protege a conta de serviço (padrão `cde`): senha aleatória descartada, e-mail removido, tokens revogados e login bloqueado. A conta continua ativa. Pode ser repetido. |
+
+## Obra sensível
+
+Numa obra sensível, não há links públicos, compartilhamento por e-mail, federado, nem por Teams, Talk ou Deck dentro da pasta da obra. Veja [`conta-dona.md`](conta-dona.md).
+
+| Comando | O que faz |
+|---|---|
+| `bimcde:project:sensitive <CÓDIGO>` | Mostra se o modo sensível está ligado. |
+| `bimcde:project:sensitive <CÓDIGO> --enable` | Liga o modo. Lista os compartilhamentos externos que já existem, sem removê-los. |
+| `bimcde:project:sensitive <CÓDIGO> --disable` | Desliga o modo. |

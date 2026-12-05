@@ -60,9 +60,17 @@ msgstr ""
 msgid "Access simulator"
 msgstr ""
 
+#: lib/Command/ServiceAccountHarden.php:42
+msgid "Account %s protected: random password discarded, tokens revoked, login blocked. The account remains enabled."
+msgstr ""
+
 #: src/components/MemberForm.vue:7
 #: src/views/MembersTab.vue:20
 msgid "Account or group"
+msgstr ""
+
+#: lib/Command/ServiceAccountHarden.php:35
+msgid "Account to protect (default: the service account)"
 msgstr ""
 
 #: src/views/MembersTab.vue:25
@@ -183,6 +191,10 @@ msgstr ""
 msgid "CDE administrator"
 msgstr ""
 
+#: lib/SetupCheck/ServiceAccountCheck.php:59
+msgid "CDE BIM: service account and data retention"
+msgstr ""
+
 #: src/services/labels.ts:78
 #: src/views/PermissionsTab.vue:97
 msgid "change"
@@ -281,6 +293,10 @@ msgstr ""
 msgid "Disable the mask: the permissions of the existing shares apply again"
 msgstr ""
 
+#: lib/Command/ProjectSensitive.php:43
+msgid "Disable the sensitive mode"
+msgstr ""
+
 #: lib/Command/AccessCheck.php:57
 msgid "does not exist"
 msgstr ""
@@ -305,6 +321,10 @@ msgstr ""
 
 #: lib/Command/ProjectMask.php:42
 msgid "Enable the mask: from the next request on, only the project rules allow writing"
+msgstr ""
+
+#: lib/Command/ProjectSensitive.php:42
+msgid "Enable: new public links, e-mail and federated shares are refused"
 msgstr ""
 
 #: lib/Command/MemberRemove.php:43
@@ -589,6 +609,10 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
+#: lib/Command/ServiceAccountHarden.php:43
+msgid "Never delete or transfer this account: it owns the files of every project."
+msgstr ""
+
 #: src/App.vue:11
 #: src/views/ProjectWizard.vue:7
 msgid "New project"
@@ -793,6 +817,7 @@ msgstr ""
 #: lib/Command/MemberList.php:37
 #: lib/Command/MemberRemove.php:44
 #: lib/Command/ProjectMask.php:41
+#: lib/Command/ProjectSensitive.php:41
 #: lib/Command/TeamAdd.php:32
 #: src/views/ProjectWizard.vue:23
 msgid "Project code"
@@ -894,6 +919,10 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
+#: lib/Command/ServiceAccountHarden.php:34
+msgid "Remove every usable credential of the service account and block its login (the account stays enabled)"
+msgstr ""
+
 #: lib/Service/RepairService.php:177
 msgid "Remove from group: %s"
 msgstr ""
@@ -970,6 +999,14 @@ msgstr ""
 msgid "See what you can do on a path of the project, and why."
 msgstr ""
 
+#: lib/Command/ProjectSensitive.php:60
+msgid "Sensitive mode of %s: disabled."
+msgstr ""
+
+#: lib/Command/ProjectSensitive.php:59
+msgid "Sensitive mode of %s: enabled."
+msgstr ""
+
 #: lib/Command/AclSet.php:34
 msgid "Set or remove a storage mask rule of a legacy project"
 msgstr ""
@@ -990,6 +1027,10 @@ msgstr ""
 msgid "Shared"
 msgstr ""
 
+#: lib/Command/ProjectSensitive.php:64
+msgid "Shares that already exist are not removed and can no longer be edited, only deleted. Review them:"
+msgstr ""
+
 #: src/components/AccessSimulator.vue:40
 msgid "Shares that cover the path"
 msgstr ""
@@ -1000,6 +1041,10 @@ msgstr ""
 
 #: src/views/MembersTab.vue:13
 msgid "Show ended participations"
+msgstr ""
+
+#: lib/Command/ProjectSensitive.php:40
+msgid "Show, enable or disable the sensitive mode of a project (no public, e-mail or federated shares)"
 msgstr ""
 
 #: lib/Command/ProjectMask.php:40
@@ -1146,6 +1191,22 @@ msgstr ""
 msgid "Teams"
 msgstr ""
 
+#: lib/Service/ServiceAccountHardening.php:59
+msgid "The account \"%s\" does not exist."
+msgstr ""
+
+#: lib/Service/ServiceAccountHardening.php:62
+msgid "The account \"%s\" must be a local account (backend \"Database\"), not %s."
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:100
+msgid "The app \"%s\" is disabled: deleted and overwritten files of the projects cannot be recovered."
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:93
+msgid "The app \"AppAPI\" is enabled: external apps can act as any user, including the service account, without going through the login block."
+msgstr ""
+
 #: lib/Service/RepairService.php:163
 msgid "The app record of share \"%s\" is out of date."
 msgstr ""
@@ -1164,6 +1225,10 @@ msgstr ""
 
 #: lib/Service/StructureBuilder.php:132
 msgid "The folder of project \"%s\" was not found."
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:117
+msgid "The folder of the sensitive project(s) %s was not found: nothing is protected there. Check the folder or run: occ bimcde:repair"
 msgstr ""
 
 #: lib/Service/LegacyService.php:98
@@ -1191,6 +1256,10 @@ msgstr ""
 msgid "The legacy folder cannot be the root of the user's files."
 msgstr ""
 
+#: lib/SetupCheck/ServiceAccountCheck.php:80
+msgid "The login of the service account \"%s\" is not blocked. Run: occ bimcde:service-account:harden"
+msgstr ""
+
 #: lib/Service/LegacyService.php:193
 msgid "The mapped folders \"%1$s\" and \"%2$s\" overlap."
 msgstr ""
@@ -1201,6 +1270,18 @@ msgstr ""
 
 #: lib/Service/ProjectService.php:403
 msgid "The operation failed and some changes could not be undone. Run the repair command and see the server log."
+msgstr ""
+
+#: lib/Service/ServiceAccountHardening.php:78
+msgid "The password of \"%s\" could not be replaced."
+msgstr ""
+
+#: lib/Service/ServiceAccountHardening.php:83
+msgid "The password of \"%s\" could not be replaced: %s"
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:86
+msgid "The password of the service account \"%s\" was changed after the protection, so someone may know it. Run again: occ bimcde:service-account:harden"
 msgstr ""
 
 #: src/components/AccessSimulator.vue:46
@@ -1233,6 +1314,38 @@ msgstr ""
 msgid "The server could not be reached. Try again."
 msgstr ""
 
+#: lib/SetupCheck/ServiceAccountCheck.php:96
+msgid "The service account \"%s\" belongs to a group excluded from sharing: the app cannot create the project shares."
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:69
+msgid "The service account \"%s\" does not exist. Create it before creating projects."
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:104
+msgid "The service account \"%s\" has a quota (%s): the projects stop accepting files when it fills up. Use unlimited."
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:76
+msgid "The service account \"%s\" is disabled: the projects become inaccessible. Never disable it; block its login instead (occ bimcde:service-account:harden)."
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:83
+msgid "The service account \"%s\" is protected, but without the baseline to detect a password reset. Run again: occ bimcde:service-account:harden"
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:139
+msgid "The service account \"%s\" is set up correctly."
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:73
+msgid "The service account \"%s\" must be a local account (backend \"Database\"), not %s."
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:89
+msgid "The service account \"%s\" signed in after the protection. Investigate and run again: occ bimcde:service-account:harden"
+msgstr ""
+
 #: lib/Service/ServiceAccount.php:46
 msgid "The service account \"%s\" that stores the project files does not exist. Create it before creating projects."
 msgstr ""
@@ -1243,6 +1356,10 @@ msgstr ""
 
 #: src/views/PermissionsTab.vue:51
 msgid "The storage mask is disabled: the existing shares apply and everyone they reach can write. A server administrator enables it with occ (see the administrator guide)."
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:125
+msgid "The storage mask is enabled in at least one legacy project. If the app is disabled (for example by a Nextcloud upgrade), the restrictions stop applying. Update the app before the server and migrate the legacy projects."
 msgstr ""
 
 #: src/views/PermissionsTab.vue:48
@@ -1281,6 +1398,14 @@ msgstr ""
 msgid "The teams of a legacy project come from the folder map of the import."
 msgstr ""
 
+#: lib/SetupCheck/ServiceAccountCheck.php:110
+msgid "The trash bin retention (%s) removes deleted files in less than %d days."
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:111
+msgid "The versions retention (%s) removes old versions in less than %d days."
+msgstr ""
+
 #: lib/Command/MemberRemove.php:74
 msgid "There is more than one participation. Choose one with --role and --team: %s"
 msgstr ""
@@ -1291,6 +1416,10 @@ msgstr ""
 
 #: src/views/ProjectWizard.vue:61
 msgid "These task teams will be created. Each one gets its own work in progress folder."
+msgstr ""
+
+#: lib/Listener/ProtectedAccountLoginListener.php:62
+msgid "This account cannot be used to sign in."
 msgstr ""
 
 #: src/files/SidebarTab.vue:15
@@ -1311,6 +1440,11 @@ msgstr ""
 
 #: src/views/TeamsTab.vue:25
 msgid "This project has no teams."
+msgstr ""
+
+#: lib/Listener/SensitiveDirectDownloadListener.php:58
+#: lib/Listener/SensitiveShareListener.php:78
+msgid "This project is marked as sensitive: public links, e-mail and federated shares are not allowed."
 msgstr ""
 
 #: lib/Service/MemberService.php:59
@@ -1339,6 +1473,7 @@ msgid "Unknown project template \"%s\"."
 msgstr ""
 
 #: lib/Command/ProjectMask.php:51
+#: lib/Command/ProjectSensitive.php:51
 msgid "Use either --enable or --disable."
 msgstr ""
 

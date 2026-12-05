@@ -51,8 +51,14 @@ msgstr "Já existe uma obra com o código \"%s\"."
 msgid "Access simulator"
 msgstr "Simulador de acesso"
 
+msgid "Account %s protected: random password discarded, tokens revoked, login blocked. The account remains enabled."
+msgstr "Conta %s protegida: senha aleatória descartada, tokens revogados e login bloqueado. A conta continua ativa."
+
 msgid "Account or group"
 msgstr "Conta ou grupo"
+
+msgid "Account to protect (default: the service account)"
+msgstr "Conta a proteger (padrão: a conta de serviço)"
 
 msgid "Actions"
 msgstr "Ações"
@@ -138,6 +144,9 @@ msgstr "CDE"
 msgid "CDE administrator"
 msgstr "Administrador do CDE"
 
+msgid "CDE BIM: service account and data retention"
+msgstr "CDE BIM: conta de serviço e retenção de dados"
+
 msgid "change"
 msgstr "alterar"
 
@@ -207,6 +216,9 @@ msgstr "Detalhes"
 msgid "Disable the mask: the permissions of the existing shares apply again"
 msgstr "Desliga a máscara: as permissões dos compartilhamentos existentes voltam a valer"
 
+msgid "Disable the sensitive mode"
+msgstr "Desliga o modo de obra sensível"
+
 msgid "does not exist"
 msgstr "não existe"
 
@@ -224,6 +236,9 @@ msgstr "Permissões efetivas (Nextcloud): sem acesso"
 
 msgid "Enable the mask: from the next request on, only the project rules allow writing"
 msgstr "Liga a máscara: a partir da próxima requisição, só as regras da obra permitem escrita"
+
+msgid "Enable: new public links, e-mail and federated shares are refused"
+msgstr "Liga: novos links públicos, compartilhamentos por e-mail e federados são recusados"
 
 msgid "End a participation in a project (the record is kept)"
 msgstr "Encerra uma participação numa obra (o registro é mantido)"
@@ -419,6 +434,9 @@ msgstr "Montagem fora do lugar padrão: %s"
 
 msgid "Name"
 msgstr "Nome"
+
+msgid "Never delete or transfer this account: it owns the files of every project."
+msgstr "Nunca exclua nem transfira esta conta: ela é dona dos arquivos de todas as obras."
 
 msgid "New project"
 msgstr "Nova obra"
@@ -630,6 +648,9 @@ msgstr "Registra uma pasta existente como obra legada, sem mover nem compartilha
 msgid "Remove"
 msgstr "Remover"
 
+msgid "Remove every usable credential of the service account and block its login (the account stays enabled)"
+msgstr "Remove toda credencial utilizável da conta de serviço e bloqueia o login dela (a conta continua ativa)"
+
 msgid "Remove from group: %s"
 msgstr "Remover do grupo: %s"
 
@@ -684,6 +705,12 @@ msgstr "Veja o que uma pessoa pode fazer num caminho da obra, e por quê."
 msgid "See what you can do on a path of the project, and why."
 msgstr "Veja o que você pode fazer num caminho da obra, e por quê."
 
+msgid "Sensitive mode of %s: disabled."
+msgstr "Modo de obra sensível de %s: desligado."
+
+msgid "Sensitive mode of %s: enabled."
+msgstr "Modo de obra sensível de %s: ligado."
+
 msgid "Set or remove a storage mask rule of a legacy project"
 msgstr "Define ou remove uma regra da máscara de storage de uma obra legada"
 
@@ -699,6 +726,9 @@ msgstr "O compartilhamento \"%s\" aponta para outra pasta. Verifique manualmente
 msgid "Shared"
 msgstr "Compartilhado"
 
+msgid "Shares that already exist are not removed and can no longer be edited, only deleted. Review them:"
+msgstr "Os compartilhamentos que já existem não são removidos e não podem mais ser editados, só excluídos. Revise-os:"
+
 msgid "Shares that cover the path"
 msgstr "Compartilhamentos que cobrem o caminho"
 
@@ -707,6 +737,9 @@ msgstr "Compartilhamentos que a máscara não alcança (links públicos, e-mail,
 
 msgid "Show ended participations"
 msgstr "Mostrar participações encerradas"
+
+msgid "Show, enable or disable the sensitive mode of a project (no public, e-mail or federated shares)"
+msgstr "Mostra, liga ou desliga o modo de obra sensível (sem links públicos, e-mail nem compartilhamento federado)"
 
 msgid "Show, enable or disable the storage mask of a legacy project"
 msgstr "Mostra, liga ou desliga a máscara de storage de uma obra legada"
@@ -807,6 +840,18 @@ msgstr "Equipe {team}"
 msgid "Teams"
 msgstr "Equipes"
 
+msgid "The account \"%s\" does not exist."
+msgstr "A conta \"%s\" não existe."
+
+msgid "The account \"%s\" must be a local account (backend \"Database\"), not %s."
+msgstr "A conta \"%s\" deve ser local (backend \"Database\"), e não %s."
+
+msgid "The app \"%s\" is disabled: deleted and overwritten files of the projects cannot be recovered."
+msgstr "O app \"%s\" está desativado: os arquivos excluídos ou sobrescritos das obras não podem ser recuperados."
+
+msgid "The app \"AppAPI\" is enabled: external apps can act as any user, including the service account, without going through the login block."
+msgstr "O app \"AppAPI\" está ativo: apps externos podem agir como qualquer usuário, inclusive a conta de serviço, sem passar pelo bloqueio de login."
+
 msgid "The app record of share \"%s\" is out of date."
 msgstr "O registro do app para o compartilhamento \"%s\" está desatualizado."
 
@@ -821,6 +866,9 @@ msgstr "A pasta \"%s\" já existe."
 
 msgid "The folder of project \"%s\" was not found."
 msgstr "A pasta da obra \"%s\" não foi encontrada."
+
+msgid "The folder of the sensitive project(s) %s was not found: nothing is protected there. Check the folder or run: occ bimcde:repair"
+msgstr "A pasta da(s) obra(s) sensível(is) %s não foi encontrada: nada está protegido ali. Verifique a pasta ou execute: occ bimcde:repair"
 
 msgid "The folder overlaps the folder of project \"%s\"."
 msgstr "A pasta se sobrepõe à pasta da obra \"%s\"."
@@ -840,6 +888,9 @@ msgstr "A importação falhou e nada foi registrado: %s"
 msgid "The legacy folder cannot be the root of the user's files."
 msgstr "A pasta legada não pode ser a raiz dos arquivos do usuário."
 
+msgid "The login of the service account \"%s\" is not blocked. Run: occ bimcde:service-account:harden"
+msgstr "O login da conta de serviço \"%s\" não está bloqueado. Execute: occ bimcde:service-account:harden"
+
 msgid "The mapped folders \"%1$s\" and \"%2$s\" overlap."
 msgstr "As pastas mapeadas \"%1$s\" e \"%2$s\" se sobrepõem."
 
@@ -848,6 +899,15 @@ msgstr "A operação falhou e todas as alterações foram desfeitas. Veja o log 
 
 msgid "The operation failed and some changes could not be undone. Run the repair command and see the server log."
 msgstr "A operação falhou e algumas alterações não puderam ser desfeitas. Execute o comando de reparo e veja o log do servidor."
+
+msgid "The password of \"%s\" could not be replaced."
+msgstr "Não foi possível trocar a senha de \"%s\"."
+
+msgid "The password of \"%s\" could not be replaced: %s"
+msgstr "Não foi possível trocar a senha de \"%s\": %s"
+
+msgid "The password of the service account \"%s\" was changed after the protection, so someone may know it. Run again: occ bimcde:service-account:harden"
+msgstr "A senha da conta de serviço \"%s\" foi alterada depois da proteção, então alguém pode conhecê-la. Execute de novo: occ bimcde:service-account:harden"
 
 msgid "the person is in this share"
 msgstr "a pessoa está neste compartilhamento"
@@ -870,6 +930,30 @@ msgstr "A obra foi criada, mas nem tudo foi configurado: {error}"
 msgid "The server could not be reached. Try again."
 msgstr "Não foi possível falar com o servidor. Tente de novo."
 
+msgid "The service account \"%s\" belongs to a group excluded from sharing: the app cannot create the project shares."
+msgstr "A conta de serviço \"%s\" pertence a um grupo excluído do compartilhamento: o app não consegue criar os compartilhamentos das obras."
+
+msgid "The service account \"%s\" does not exist. Create it before creating projects."
+msgstr "A conta de serviço \"%s\" não existe. Crie-a antes de criar obras."
+
+msgid "The service account \"%s\" has a quota (%s): the projects stop accepting files when it fills up. Use unlimited."
+msgstr "A conta de serviço \"%s\" tem cota (%s): as obras deixam de receber arquivos quando ela enche. Use cota ilimitada."
+
+msgid "The service account \"%s\" is disabled: the projects become inaccessible. Never disable it; block its login instead (occ bimcde:service-account:harden)."
+msgstr "A conta de serviço \"%s\" está desativada: as obras ficam inacessíveis. Nunca a desative; bloqueie o login dela (occ bimcde:service-account:harden)."
+
+msgid "The service account \"%s\" is protected, but without the baseline to detect a password reset. Run again: occ bimcde:service-account:harden"
+msgstr "A conta de serviço \"%s\" está protegida, mas sem a linha de base para detectar a troca de senha. Execute de novo: occ bimcde:service-account:harden"
+
+msgid "The service account \"%s\" is set up correctly."
+msgstr "A conta de serviço \"%s\" está configurada corretamente."
+
+msgid "The service account \"%s\" must be a local account (backend \"Database\"), not %s."
+msgstr "A conta de serviço \"%s\" deve ser local (backend \"Database\"), e não %s."
+
+msgid "The service account \"%s\" signed in after the protection. Investigate and run again: occ bimcde:service-account:harden"
+msgstr "A conta de serviço \"%s\" fez login depois da proteção. Investigue e execute de novo: occ bimcde:service-account:harden"
+
 msgid "The service account \"%s\" that stores the project files does not exist. Create it before creating projects."
 msgstr "A conta de serviço \"%s\", que guarda os arquivos das obras, não existe. Crie-a antes de criar obras."
 
@@ -878,6 +962,9 @@ msgstr "A conta de serviço não pode ser membro de uma obra."
 
 msgid "The storage mask is disabled: the existing shares apply and everyone they reach can write. A server administrator enables it with occ (see the administrator guide)."
 msgstr "A máscara de storage está desligada: valem os compartilhamentos existentes, e todos que eles alcançam podem escrever. Um administrador do servidor a liga com o occ (veja o guia do administrador)."
+
+msgid "The storage mask is enabled in at least one legacy project. If the app is disabled (for example by a Nextcloud upgrade), the restrictions stop applying. Update the app before the server and migrate the legacy projects."
+msgstr "A máscara de storage está ligada em pelo menos uma obra legada. Se o app for desativado (por exemplo, por uma atualização do Nextcloud), as restrições deixam de valer. Atualize o app antes do servidor e migre as obras legadas."
 
 msgid "The storage mask is enabled: inside the shared folder, only these rules allow writing. Without a matching rule, a path is read-only."
 msgstr "A máscara de storage está ligada: dentro da pasta compartilhada, só estas regras permitem escrever. Sem regra correspondente, o caminho é somente leitura."
@@ -906,6 +993,12 @@ msgstr "As equipes de uma obra legada vêm do mapa de pastas e não podem ser ad
 msgid "The teams of a legacy project come from the folder map of the import."
 msgstr "As equipes de uma obra legada vêm do mapa de pastas da importação."
 
+msgid "The trash bin retention (%s) removes deleted files in less than %d days."
+msgstr "A retenção da lixeira (%s) remove os arquivos excluídos em menos de %d dias."
+
+msgid "The versions retention (%s) removes old versions in less than %d days."
+msgstr "A retenção de versões (%s) remove as versões antigas em menos de %d dias."
+
 msgid "There is more than one participation. Choose one with --role and --team: %s"
 msgstr "Há mais de uma participação. Escolha uma com --role e --team: %s"
 
@@ -914,6 +1007,9 @@ msgstr "Não há regra para \"%1$s\" em \"%2$s\"."
 
 msgid "These task teams will be created. Each one gets its own work in progress folder."
 msgstr "Estas equipes de tarefa serão criadas. Cada uma recebe a própria pasta Em andamento."
+
+msgid "This account cannot be used to sign in."
+msgstr "Esta conta não pode ser usada para entrar."
 
 msgid "This item is not part of a CDE project."
 msgstr "Este item não faz parte de uma obra do CDE."
@@ -929,6 +1025,9 @@ msgstr "Esta participação já foi encerrada."
 
 msgid "This project has no teams."
 msgstr "Esta obra não tem equipes."
+
+msgid "This project is marked as sensitive: public links, e-mail and federated shares are not allowed."
+msgstr "Esta obra é sensível: links públicos, compartilhamento por e-mail e federado não são permitidos."
 
 msgid "This role cannot be linked to a team."
 msgstr "Este papel não pode ser vinculado a uma equipe."

@@ -23,6 +23,8 @@ use Throwable;
 final class Compensation {
 	/** @var list<array{string, callable(): void}> */
 	private array $steps = [];
+	/** Quantas compensações estão desfazendo passos agora (os listeners de grupo não reagem). */
+	private static int $rollingBack = 0;
 
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -44,16 +46,26 @@ final class Compensation {
 	 */
 	public function rollback(): array {
 		$failed = [];
-		foreach (array_reverse($this->steps) as [$label, $undo]) {
-			try {
-				$undo();
-			} catch (Throwable $e) {
-				$failed[] = $label;
-				$this->logger->error('bimcde: falha ao desfazer "' . $label . '"', ['app' => 'bimcde', 'exception' => $e]);
+		self::$rollingBack++;
+		try {
+			foreach (array_reverse($this->steps) as [$label, $undo]) {
+				try {
+					$undo();
+				} catch (Throwable $e) {
+					$failed[] = $label;
+					$this->logger->error('bimcde: falha ao desfazer "' . $label . '"', ['app' => 'bimcde', 'exception' => $e]);
+				}
 			}
+		} finally {
+			self::$rollingBack--;
 		}
 		$this->steps = [];
 		return $failed;
+	}
+
+	/** Verdadeiro enquanto o próprio app desfaz uma operação (ex.: apaga grupos que acabou de criar). */
+	public static function isRollingBack(): bool {
+		return self::$rollingBack > 0;
 	}
 
 	/** Esquece os passos (operação concluída com sucesso). */
