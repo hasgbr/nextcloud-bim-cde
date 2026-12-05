@@ -40,6 +40,10 @@
 		"cs:fix": "php-cs-fixer fix",
 		"psalm": "dev/tools/psalm.sh",
 		"test:unit": "phpunit -c tests/phpunit.unit.xml --colors=always",
+		"test:coverage": [
+			"php -d pcov.directory=lib vendor/bin/phpunit -c tests/phpunit.unit.xml --coverage-clover build/coverage/clover.xml --coverage-text --only-summary-for-coverage-text",
+			"python3 dev/tools/coverage-check.py build/coverage/clover.xml 90"
+		],
 		"test:integration": "phpunit -c tests/phpunit.integration.xml --colors=always",
 		"check:private-api": "dev/tools/check-private-api.sh",
 		"test:server": "dev/tools/test-server.sh"

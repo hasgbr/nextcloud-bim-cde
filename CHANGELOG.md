@@ -6,6 +6,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 ## [Unreleased]
 
 ### Added
+- Serviços de domínio (etapa 1.2): `ProjectAccessService` (papéis por obra, diretos e por grupo; `assertMember`/`assertRole`), `PathRuleResolver` (permissões da camada 2 por prefixo mais longo, pastas estruturais protegidas, rejeição de `..`), `Permission`, `Role` e `AuditService`; checagem de cobertura ≥ 90% (`composer run test:coverage`, pcov no CI).
 - Banco de dados (etapa 1.1): tabelas `bimcde_*` (obras, equipes, membros, shares, regras da camada 2, auditoria somente inserção), entidades e mappers; suíte de testes "server" (Nextcloud carregado).
 - Spike da máscara de storage (etapa 0.9): relatório `docs/test-reports/0.9.md` e ADR-001 (proposto). O código fica na branch `spike/mask`.
 - CI (etapa 0.8): workflows `unit.yml` e `integration.yml` (Nextcloud 35 real no runner, seed, PHPUnit de integração e Playwright).

@@ -59,4 +59,32 @@ Migration `lib/Migration/Version000100Date20261210000000.php` (etapa 1.1). Conve
 **Armadilha do `Entity`:** o setter ignora um valor igual ao atual. Por isso os construtores marcam como alterados os campos com valor inicial não nulo; sem isso, eles ficariam fora do INSERT (LESSONS [1.1]).
 
 ## Permissões
-_A preencher nas etapas 1.3 e 1.6. Ver também `docs/permissions.md`._
+Duas camadas (D3, ADR-001). A camada 1 (shares nativos de grupo, etapa 1.3) é o modelo principal e não depende do app para valer. A camada 2 (máscara de storage, etapa 1.6) só **retira** permissões dentro de um share, em obras legadas e regras finas.
+
+### Serviços de domínio (etapa 1.2)
+| Classe | Papel |
+|---|---|
+| `Model\Role` | enum dos papéis por obra (`admin`, `appointing`, `lead`, `team_lead`, `team_member`, `reader`). Os códigos são gravados no banco e não mudam. |
+| `Model\Permission` | bits iguais a `OCP\Constants::PERMISSION_*`, `READ_ONLY = READ\|SHARE`, `has()` e `toDav()` (letras do `oc:permissions`, para o simulador). |
+| `Service\ProjectAccessService` | papéis do usuário numa obra a partir das participações ativas, diretas ou por grupo (`IGroupManager`). `assertMember`/`assertRole` lançam `AccessDeniedException`. Ser admin do Nextcloud **não** dá papel. Papel desconhecido no banco não concede nada. Cache por requisição (`clearCache()` depois de alterar participações). |
+| `Service\PathRuleResolver` | PHP puro: permissões efetivas da camada 2 para um caminho relativo à raiz da obra. |
+| `Service\AuditService` | grava na auditoria (somente inserção); guarda o uid do ator, nunca o nome (R-19). |
+
+### Algoritmo do `PathRuleResolver`
+1. **Normaliza** o caminho: `\` vira `/`, barras duplicadas e `.` somem, Unicode em NFC (acentos digitados em NFD casam com as regras). `..` e byte nulo lançam `PathTraversalException`. A raiz da obra é `''`.
+2. **Sujeitos** do usuário (`subjectsFor`): para cada participação, `role:<papel>`; com equipe, também `team:<id>` e `role:<papel>@team:<id>`.
+3. Para cada sujeito, vale a regra de **prefixo mais longo** que casa (`path === regra` ou começa com `regra/`; a regra `''` casa tudo). `ELE` não casa `ELE2/`. Duas regras do mesmo sujeito no mesmo caminho somam bits.
+4. O resultado é o **OR** dos sujeitos. Sem nenhuma regra aplicável, vale o padrão (`READ`).
+5. `READ` é sempre mantido: a camada 2 só tira escrita; quem não pode ver fica fora do share (camada 1).
+6. **Pastas estruturais** (raiz + lista do template) perdem `UPDATE` e `DELETE`: não podem ser excluídas nem renomeadas, mas mantêm `CREATE` se a regra der. Em pasta, `UPDATE` = renomear, e o DAV só responde 403 (em vez de 500) se a permissão exibida já for coerente (ADR-001, achado 2).
+
+Exemplo (obra legada, regras `role:team_member '' → READ|SHARE` e `team:1 'ELE' → RW`, estruturais `ELE`, `ARQ`):
+
+| Caminho | Membro da equipe 1 | Membro da equipe 2 |
+|---|---|---|
+| `''` (raiz) | `READ\|SHARE` | `READ\|SHARE` |
+| `ELE` | `READ\|CREATE\|SHARE` | `READ\|SHARE` |
+| `ELE/planta.ifc` | tudo | `READ\|SHARE` |
+| `ELE2/x.pdf` | `READ\|SHARE` | `READ\|SHARE` |
+
+O modo legado retira `SHARE` na etapa 1.6 (ADR-001, achado 3); isso fica a cargo da máscara, não do resolvedor. Mais detalhes, com diagramas, em `docs/permissions.md` (etapa 1.6).
