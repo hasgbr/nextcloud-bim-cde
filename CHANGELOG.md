@@ -5,6 +5,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+### Added
+- Visualizador (etapa 2.1): página `/apps/bimcde/viewer` com CSP próprio (`wasm-unsafe-eval` e workers só nela), bundle separado `bimcde-viewer`, `IfcEngine` com worker de fragments e WASM do web-ifc servidos do próprio app (`js/vendor/`, sem CDN), e dependências That Open, three.js e pdf.js nas últimas versões, fixadas.
+
+### Changed
+- CI: `actions/checkout`, `setup-node` e `upload-artifact` na v7 (Node 24), removendo o aviso de depreciação do Node 20.
+
 ## [0.1.0-alpha] - 2026-12-05
 
 Primeira versão alfa (fase 1 completa): obras, equipes, papéis, estrutura ISO, shares nativos, máscara para obras legadas, importação e migração do legado, interface, aba no Files, segurança da conta dona e lixeira da obra. Tag `v0.1-alpha`.

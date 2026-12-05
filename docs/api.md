@@ -49,6 +49,9 @@ usuário) dá 404.
 | 412 | falta o cabeçalho `OCS-APIRequest` |
 | 500 | erro inesperado (detalhes só no log do servidor) |
 
+## Páginas (HTML, não são API)
+- `GET /apps/bimcde/viewer?project=<CÓDIGO>&files=<id,id,…>`: página do visualizador IFC/PDF (etapa 2.1). Exige login; `project` e `files` são opcionais e saneados (até 20 IDs). Ver `docs/architecture.md` ("Página do visualizador").
+
 ## Rotas
 
 Exemplos com dados fictícios. `$U` é o usuário logado.

@@ -176,3 +176,9 @@ Contexto: máscara de storage (obras legadas) com regras por prefixo de caminho.
 
 ## [fase 1] Teste destrutivo só no CI efêmero, com guarda no próprio script — 2026-12-05
 Contexto: validar a trava da exclusão da conta `cde` real. | Problema: rodar na instância de dev arriscaria os dados. | Causa raiz: a conta dona guarda todas as obras. | Solução: `dev/tools/test-cde-deletion.sh` recusa rodar sem `CI=1` ou `BIMCDE_DISPOSABLE=1` e é o último passo do job de integração. | Como evitar: todo script que destrói dados traz a guarda dentro de si, não só na documentação. | Arquivos: `dev/tools/test-cde-deletion.sh`, `.github/workflows/integration.yml`.
+
+## [2.1] `vite-plugin-static-copy` resolve `dest` a partir da raiz do repositório — 2026-12-05
+Contexto: copiar o worker de fragments e o WASM do web-ifc para `js/vendor/` no build. | Problema: com `dest: 'vendor'` os arquivos caíram em `vendor/` (a pasta do Composer), e o WASM manteve o caminho `node_modules/web-ifc/`. | Causa raiz: o `outDir` do app é a raiz do repositório, e o plugin usa `dest` relativo a ele. | Solução: `dest: 'js/vendor'` e `rename: { stripBase: true }`. | Como evitar: conferir onde os arquivos copiados caíram (`find -name`) antes de seguir. | Arquivos: `vite.config.ts`.
+
+## [2.1] Bibliotecas que baixam recursos de CDN por padrão — 2026-12-05
+Contexto: That Open (`IfcLoader` com `autoSetWasm`, `FragmentsManager.getWorker()`). | Problema: o padrão busca WASM e worker em `unpkg.com`, o que a CSP do Nextcloud bloqueia e vaza o uso a terceiros. | Causa raiz: as bibliotecas supõem hospedagem pública. | Solução: `autoSetWasm: false`, caminho local e `fragments.init(<url local>)`; o e2e falha se houver requisição a host externo. | Como evitar: todo teste de página com biblioteca de terceiros captura `page.on('request')`. | Arquivos: `src/viewer/engine/IfcEngine.ts`, `tests/e2e/viewer.spec.ts`.

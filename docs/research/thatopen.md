@@ -16,7 +16,7 @@
 | `pdfjs-dist` | 6.5.438 | Apache-2.0 | — |
 | `@thatopen/ui` | não usar | MIT | a UI do app é Vue + `@nextcloud/vue` |
 
-Na etapa 2.1, fixar as versões **exatas** (sem `^`) no `package.json`: a API da That Open muda entre minors.
+**Conferência em 2026-12-05 (etapa 2.1):** todas as versões da tabela são as últimas publicadas no npm. Na etapa 2.1, fixar as versões **exatas** (sem `^`) no `package.json`: a API da That Open muda entre minors.
 
 ## 2. Inicialização e descarte (item 1)
 - `Components` (`components` d.ts l.1639) tem `dispose()` (l.1720). Todos os componentes implementam `Disposable` com `dispose()` e `onDisposed`.

@@ -31,9 +31,9 @@ jobs:
       CI: '1'
       CRED_FILE: ${{ github.workspace }}/../nc-dev-credentials
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: npm 11 (ver LESSONS [0.5])
@@ -90,7 +90,7 @@ jobs:
           sudo tail -n 200 /var/www/nc-data/nextcloud.log || true
           sudo tail -n 100 /var/log/apache2/nextcloud-dev-error.log || true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report

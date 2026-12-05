@@ -1,0 +1,21 @@
+/**
+ * SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+// O visualizador ocupa a área de conteúdo do Nextcloud (abaixo do cabeçalho).
+#bimcde-viewer {
+	position: relative;
+	width: 100%;
+	height: calc(100vh - var(--header-height, 50px));
+	overflow: hidden;
+	background: var(--color-main-background);
+}
+
+#bimcde-viewer.bimcde-viewer--error {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2em;
+	color: var(--color-error-text);
+}
