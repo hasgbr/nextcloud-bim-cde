@@ -101,7 +101,7 @@ A trava impede que a conta de serviço e as contas listadas em `protected_accoun
 ### 7.1 O que a trava cobre
 
 - **Exclusão pela interface de usuários, pela API OCS de provisionamento e pelo `occ user:delete`.** A exclusão de uma conta protegida é abortada antes de qualquer efeito. A mensagem traduzida é "This account holds the files of the CDE projects and is protected against deletion." (em português, a tradução do app). Na API OCS a resposta é HTTP 403; no `occ user:delete` o comando falha; na interface de usuários aparece o erro.
-- **Contas protegidas:** a conta de serviço é sempre protegida. As demais entram quando estão na lista `protected_accounts`.
+- **Contas protegidas:** a conta de serviço é sempre protegida. As demais entram quando estão na lista `protected_accounts`. Também é protegida a conta dona de qualquer obra (obra legada registrada com `import-legacy`): excluí-la apagaria os arquivos da obra.
 - **Auditoria e aviso:** cada tentativa recusada fica na auditoria (`account.deletion_blocked`), e os administradores do Nextcloud recebem uma notificação.
 
 A trava roda com a maior prioridade do evento de exclusão de usuário, antes da limpeza da lixeira e dos arquivos feita pelo próprio Nextcloud. Quando ela aborta, nada é apagado.

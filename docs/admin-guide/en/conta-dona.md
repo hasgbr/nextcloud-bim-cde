@@ -101,7 +101,7 @@ The lock prevents the service account and the accounts listed in `protected_acco
 ### 7.1 What the lock covers
 
 - **Deletion through the users interface, the OCS provisioning API and `occ user:delete`.** The deletion of a protected account is aborted before any effect. The translated message is "This account holds the files of the CDE projects and is protected against deletion." In the OCS API the response is HTTP 403; `occ user:delete` fails; the users interface shows the error.
-- **Protected accounts:** the service account is always protected. Others are protected when they are listed in `protected_accounts`.
+- **Protected accounts:** the service account is always protected. Others are protected when they are listed in `protected_accounts`. The account that owns any project (a legacy project registered with `import-legacy`) is also protected: deleting it would delete the project files.
 - **Audit and alert:** each refused attempt is recorded in the audit trail (`account.deletion_blocked`), and Nextcloud administrators receive a notification.
 
 The lock runs with the highest priority of the user deletion event, before the trash bin and file cleanup done by Nextcloud itself. When it aborts, nothing is deleted.

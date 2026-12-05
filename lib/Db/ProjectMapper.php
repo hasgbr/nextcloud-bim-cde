@@ -49,6 +49,18 @@ class ProjectMapper extends QBMapper {
 		return $this->findEntity($qb);
 	}
 
+	/** Se alguma obra tem esta conta como dona dos arquivos (sem diferenciar maiúsculas). */
+	public function existsWithOwner(string $uid): bool {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id')->from($this->getTableName())
+			->where($qb->expr()->eq($qb->func()->lower('owner_uid'), $qb->createNamedParameter(strtolower($uid))))
+			->setMaxResults(1);
+		$result = $qb->executeQuery();
+		$found = $result->fetchOne() !== false;
+		$result->closeCursor();
+		return $found;
+	}
+
 	/** @return list<Project> todas as obras, ordenadas pelo código */
 	public function findAll(): array {
 		$qb = $this->db->getQueryBuilder();

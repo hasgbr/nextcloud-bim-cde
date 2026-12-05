@@ -119,7 +119,7 @@ Origem entre parênteses. Itens 1 a 13 vêm dos relatórios 1.9 e 1.10; o item 1
 
 ## 7. Revisão N3 de fim de fase
 
-Resultado: ver docs/research/review-fase-1.md (em elaboração por outro agente; preencher depois)
+Resultado: ver `docs/research/review-fase-1.md`. Parecer: apto para a v0.1-alpha sob condições. 0 críticos, 0 altos, 2 médios, 7 baixos, 7 informativos. M1 (dono de obra legada sem proteção de exclusão) e B5 (CSV) foram corrigidos; M2 (regra restritiva da máscara contornada ao renomear a pasta acima) aguarda decisão do usuário; os demais baixos e informativos estão tratados na seção 6 do relatório da revisão
 
 ## 8. Pré-requisitos da tag v0.1-alpha
 
