@@ -108,4 +108,23 @@ abstract class IntegrationTestCase extends TestCase {
 		$res = $this->asUser($user)->request('GET', $this->dav($user, $path));
 		return $res->getStatusCode() === 200 ? (string)$res->getBody() : null;
 	}
+
+	/**
+	 * Nomes dos itens de uma pasta (PROPFIND Depth 1), sem a própria pasta; null se inacessível.
+	 *
+	 * @return list<string>|null
+	 */
+	protected function listing(string $user, string $path = ''): ?array {
+		$res = $this->asUser($user)->request('PROPFIND', $this->dav($user, $path), ['headers' => ['Depth' => '1'],
+			'body' => '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/></d:prop></d:propfind>']);
+		if ($res->getStatusCode() !== 207) {
+			return null;
+		}
+		preg_match_all('#<d:href>([^<]*)</d:href>#', (string)$res->getBody(), $m);
+		$names = [];
+		foreach (array_slice($m[1], 1) as $href) {
+			$names[] = rawurldecode(basename(rtrim($href, '/')));
+		}
+		return $names;
+	}
 }

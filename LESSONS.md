@@ -95,3 +95,12 @@ Contexto: cobertura da 1.2. | Problema: relatório com 0% em todas as classes, a
 
 ## [1.2] `IGroupManager::getUserGroupIds` exige `IUser` — 2026-12-05
 Contexto: `ProjectAccessService`. | Problema: o primeiro rascunho passava um objeto qualquer com o uid. | Solução: buscar o usuário com `IUserManager::get()` (usuário inexistente → sem grupos) e converter os ids para string (grupos numéricos chegam como int). | Como evitar: conferir a assinatura no `vendor/nextcloud/ocp` antes de usar uma interface. | Arquivos: lib/Service/ProjectAccessService.php
+
+## [1.3] NC 35 barra share de grupo de quem não é membro do grupo — 2026-12-05
+Contexto: criar os shares da obra com `shareapi_only_share_with_group_members=yes`. | Problema: "Sharing is only allowed within your own groups". | Causa raiz: no NC 35, `Share20\Manager::generalChecks` dispara `RestrictInteractionEvent`, e o `core/Listener/RestrictInteractionListener` exige que o dono e o `sharedBy` participem do grupo destinatário (a pesquisa 0.4 olhou só o `DefaultShareProvider`). | Solução: a conta de serviço é membro de todos os grupos gerenciados (ADR-003); ela não recebe montagem porque o files_sharing ignora shares de que o usuário é dono. | Como evitar: testar com as opções de restrição do admin ligadas (o teste server cobre). | Arquivos: lib/Service/ProjectService.php, GroupSyncService.php
+
+## [1.3] Entrar num grupo depois do share ignora o alvo da montagem — 2026-12-05
+Contexto: membro adicionado à obra depois da criação. | Problema: as montagens apareciam como `/ELE` e `/Obra (2)` em vez de `/CDE/<CÓDIGO> – …`. | Causa raiz: o aceite automático (`UserAddedToGroupListener` → `DefaultShareProvider::createUserSpecificGroupShare`) grava o sub-share com `<share_folder>/<nome da pasta>`. | Solução: depois de `addUser`, criar `/CDE` na home do membro e chamar `IShareManager::moveShare()` para cada share do grupo. | Como evitar: conferir a montagem pelo WebDAV como o destinatário, não só o `file_target` do share de grupo. | Arquivos: lib/Service/GroupSyncService.php
+
+## [1.3] `IGroup::getUsers()` desatualizado dentro de UserAdded/UserRemovedEvent — 2026-12-05
+Contexto: ressincronizar quando muda um grupo que participa de uma obra. | Problema: quem saiu do grupo continuava no grupo da equipe. | Causa raiz: `OC\Group\Group::removeUser` dispara o evento **antes** de atualizar a lista em cache do objeto. | Solução: ler a composição do backend com `searchUsers('')`. | Arquivos: lib/Service/GroupSyncService.php

@@ -1,0 +1,149 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\BimCde\Service;
+
+use OCA\BimCde\Db\Member;
+use OCA\BimCde\Db\MemberMapper;
+use OCA\BimCde\Db\TeamMapper;
+use OCA\BimCde\Exception\ProjectException;
+use OCA\BimCde\Model\Role;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IGroupManager;
+use OCP\IL10N;
+use OCP\IUserManager;
+
+/**
+ * Participações em obras: adicionar e encerrar (o registro nunca é apagado; ISO 19650-5).
+ *
+ * Depois de cada mudança, os grupos gerenciados são recalculados (GroupSyncService), o que
+ * concede ou retira o acesso aos shares nativos. Não verifica autorização (ver ProjectService).
+ */
+class MemberService {
+	public function __construct(
+		private readonly MemberMapper $members,
+		private readonly TeamMapper $teams,
+		private readonly ProjectService $projects,
+		private readonly GroupSyncService $groupSync,
+		private readonly ProjectAccessService $access,
+		private readonly ServiceAccount $serviceAccount,
+		private readonly AuditService $audit,
+		private readonly IUserManager $users,
+		private readonly IGroupManager $groups,
+		private readonly ITimeFactory $time,
+		private readonly IL10N $l,
+	) {
+	}
+
+	/**
+	 * Adiciona uma participação.
+	 *
+	 * @param string $principalType Member::PRINCIPAL_USER ou PRINCIPAL_GROUP
+	 * @param ?int $teamId obrigatório para team_lead/team_member; proibido nos demais papéis
+	 * @throws ProjectException INVALID, NOT_FOUND ou CONFLICT
+	 */
+	public function add(int $projectId, string $principalType, string $principalId, Role $role, ?int $teamId, string $actor): Member {
+		$project = $this->projects->getActiveProject($projectId);
+		$this->validatePrincipal($principalType, $principalId);
+		if ($role->requiresTeam() && $teamId === null) {
+			throw new ProjectException($this->l->t('This role requires a team.'), ProjectException::INVALID);
+		}
+		if (!$role->requiresTeam() && $teamId !== null) {
+			throw new ProjectException($this->l->t('This role cannot be linked to a team.'), ProjectException::INVALID);
+		}
+		if ($teamId !== null) {
+			try {
+				$team = $this->teams->find($teamId);
+			} catch (DoesNotExistException $e) {
+				throw new ProjectException($this->l->t('Team not found.'), ProjectException::NOT_FOUND, $e);
+			}
+			if ($team->getProjectId() !== $project->getId()) {
+				throw new ProjectException($this->l->t('Team not found.'), ProjectException::NOT_FOUND);
+			}
+		}
+		foreach ($this->members->findActiveByProject($projectId) as $m) {
+			if ($m->getPrincipalType() === $principalType && $m->getPrincipalId() === $principalId
+				&& $m->getRole() === $role->value && $m->getTeamId() === $teamId) {
+				throw new ProjectException($this->l->t('This participation already exists.'), ProjectException::CONFLICT);
+			}
+		}
+
+		$m = new Member();
+		$m->setProjectId($projectId);
+		$m->setPrincipalType($principalType);
+		$m->setPrincipalId($principalId);
+		$m->setRole($role->value);
+		$m->setTeamId($teamId);
+		$m->setAddedAt($this->time->getTime());
+		$m->setAddedBy($actor);
+		$m = $this->members->insert($m);
+
+		$changes = $this->groupSync->sync($projectId);
+		$this->access->clearCache();
+		$this->audit->log($projectId, $actor, 'member.added', 'member', (string)$m->getId(), [
+			'principal_type' => $principalType,
+			'principal_id' => $principalId,
+			'role' => $role->value,
+			'team_id' => $teamId,
+			'groups' => $changes,
+		]);
+		return $m;
+	}
+
+	/**
+	 * Encerra uma participação (grava quem, quando e o motivo) e retira os acessos que só ela dava.
+	 *
+	 * @throws ProjectException NOT_FOUND ou CONFLICT (já encerrada)
+	 */
+	public function end(int $memberId, string $actor, ?string $reason = null): Member {
+		try {
+			$m = $this->members->find($memberId);
+		} catch (DoesNotExistException $e) {
+			throw new ProjectException($this->l->t('Participation not found.'), ProjectException::NOT_FOUND, $e);
+		}
+		if ($m->getEndedAt() !== null) {
+			throw new ProjectException($this->l->t('This participation has already ended.'), ProjectException::CONFLICT);
+		}
+		$m->setEndedAt($this->time->getTime());
+		$m->setEndedBy($actor);
+		$m->setEndReason($reason === null || trim($reason) === '' ? null : trim($reason));
+		$m = $this->members->update($m);
+
+		$changes = $this->groupSync->sync($m->getProjectId());
+		$this->access->clearCache();
+		$this->audit->log($m->getProjectId(), $actor, 'member.ended', 'member', (string)$m->getId(), [
+			'reason' => $m->getEndReason(),
+			'groups' => $changes,
+		]);
+		return $m;
+	}
+
+	private function validatePrincipal(string $type, string $id): void {
+		if ($type === Member::PRINCIPAL_USER) {
+			if (!$this->users->userExists($id)) {
+				throw new ProjectException($this->l->t('User not found.'), ProjectException::NOT_FOUND);
+			}
+			if ($id === $this->serviceAccount->uid()) {
+				throw new ProjectException($this->l->t('The service account cannot be a project member.'), ProjectException::INVALID);
+			}
+			return;
+		}
+		if ($type === Member::PRINCIPAL_GROUP) {
+			if (ManagedGroups::projectIdOf($id) !== null) {
+				throw new ProjectException($this->l->t('Groups managed by the CDE app cannot be added as members.'), ProjectException::INVALID);
+			}
+			if (!$this->groups->groupExists($id)) {
+				throw new ProjectException($this->l->t('Group not found.'), ProjectException::NOT_FOUND);
+			}
+			return;
+		}
+		throw new ProjectException($this->l->t('Invalid member type.'), ProjectException::INVALID);
+	}
+}

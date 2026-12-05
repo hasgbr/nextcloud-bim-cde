@@ -53,7 +53,9 @@ Constantes:
 ### Checagens que afetam o app
 - `groupCreateChecks()` (Manager.php l.472): lança `AlreadySharedException` se o mesmo nó já estiver compartilhado com o mesmo grupo. A criação de obra deve tratar isso como **idempotente** (reutilizar o share existente).
 - Exceções em `lib/public/Share/Exceptions/`: `AlreadySharedException`, `GenericShareException`, `ShareNotFound`, `IllegalIDChangeException`, `ShareTokenException`.
-- **`shareapi_only_share_with_group_members`** (Manager.php l.1898, appconfig `core`): quando está ativo, o NC restringe com quem o *sharer* pode compartilhar. **Teste obrigatório na 1.3:** criar um share como `cde` para um grupo `bimcde-*` do qual `cde` não é membro, com essa opção ligada. Se falhar, a obra precisa adicionar `cde` aos grupos dela (efeito colateral: `cde` "recebe" o próprio share; verificar) ou o guia deve documentar a incompatibilidade.
+- **`shareapi_only_share_with_group_members`** (Manager.php l.1898, appconfig `core`): quando está ativo, o NC restringe com quem o *sharer* pode compartilhar.
+  - **Resultado do teste da 1.3:** a criação **falha** ("Sharing is only allowed within your own groups"). No NC 35, `Manager::generalChecks` (l.~239–275) dispara `OCP\Interaction\RestrictInteractionEvent` para o dono e para o `sharedBy`. O `core/Listener/RestrictInteractionListener.php` recusa um `GroupReceiver` de que o usuário não é membro, ou que está em `shareapi_only_share_with_group_members_exclude_group_list`. O mesmo listener aplica `shareapi_exclude_groups` (compartilhamento desativado para o usuário) e `allowGroupSharing`.
+  - **Solução (ADR-003):** a conta de serviço é membro de todos os grupos `bimcde-*`. Ela não recebe montagem, porque `MountProvider::filterShares` (l.338) ignora os shares de que o usuário é dono ou `sharedBy`. O setup check da 1.9 deve acusar se a conta cair num grupo de `shareapi_exclude_groups`.
 
 ## 2. Eventos (`lib/public/Share/Events/`)
 
@@ -89,6 +91,11 @@ Constantes:
 - `moveShare` continua sendo o mecanismo do `bimcde:repair` para recolocar uma montagem.
 
 **Não forçar:** se o usuário renomeou, o repair só avisa (decisão do plano).
+
+**Achado da 1.3 (alvo ignorado ao entrar no grupo):** quando o usuário entra num grupo **depois** de o share existir, o `UserAddedToGroupListener` do files_sharing (aceite automático) chama `acceptShare` → `DefaultShareProvider::createUserSpecificGroupShare` (l.~510–535). Esse método grava o sub-share com `file_target = <share_folder>/<nome do nó>` e **ignora** o alvo do share de grupo. O listener de `VerifyMountPointEvent` não corrige isso, porque o alvo já vem errado.
+- **Solução (ADR-003):** o `GroupSyncService`, depois de `addUser`, cria `/CDE` na home do membro (se faltar) e chama `moveShare($share, $uid)` para cada share do grupo. O `moveShare` usa o alvo do share de grupo e dispara `ShareMovedEvent`, que atualiza o cache de montagens.
+- Com `sharing.enable_share_accept` (aceite manual), o `move` insere o sub-share já aceito (`DefaultShareProvider::move` l.628). Para o CDE isso é o desejado: o acesso é gerenciado.
+- O `SharesUpdatedListener` (NC 35) também reage a `UserAddedEvent`/`ShareCreatedEvent` e revalida as montagens via `ShareRecipientUpdater` → `ShareTargetValidator::verifyMountPoint`.
 
 ## 4. Dono desativado: `hide_disabled_user_shares` ⚠️ (afeta 1.9 / teste 19 do spike)
 

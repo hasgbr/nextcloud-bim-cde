@@ -1,0 +1,33 @@
+{
+	"id": "iso-ptbr",
+	"language": "pt_BR",
+	"root": "Obra",
+	"wip": "WIP",
+	"staging": "_STAGING",
+	"areas": {
+		"mgmt": "00_GESTAO",
+		"shared": "01_COMPARTILHADO",
+		"published": "02_PUBLICADO",
+		"archived": "03_ARQUIVADO",
+		"reference": "04_REFERENCIA"
+	},
+	"mounts": {
+		"root": "CDE",
+		"published": "Publicado",
+		"wip": "Em andamento – {team}",
+		"mgmt": "Gestão",
+		"reference": "Referência"
+	},
+	"groups": {
+		"members": "Membros",
+		"readers": "Leitores",
+		"mgmt": "Gestão",
+		"team": "Equipe {team}"
+	},
+	"teams": [
+		{"code": "ARQ", "name": "Arquitetura"},
+		{"code": "EST", "name": "Estrutura"},
+		{"code": "ELE", "name": "Elétrica"},
+		{"code": "HID", "name": "Hidrossanitário"}
+	]
+}

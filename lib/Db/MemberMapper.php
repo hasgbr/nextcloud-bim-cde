@@ -94,4 +94,20 @@ class MemberMapper extends QBMapper {
 		}
 		return $this->findEntities($qb);
 	}
+
+	/**
+	 * Participações ativas de um principal (usuário ou grupo do Nextcloud) em todas as obras.
+	 * Usado para sincronizar grupos quando a composição de um grupo-principal muda.
+	 *
+	 * @return list<Member>
+	 */
+	public function findActiveByPrincipal(string $principalType, string $principalId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from($this->getTableName())
+			->where($qb->expr()->eq('principal_type', $qb->createNamedParameter($principalType)))
+			->andWhere($qb->expr()->eq('principal_id', $qb->createNamedParameter($principalId)))
+			->andWhere($qb->expr()->isNull('ended_at'))
+			->orderBy('id', 'ASC');
+		return $this->findEntities($qb);
+	}
 }

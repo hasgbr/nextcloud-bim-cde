@@ -4,6 +4,15 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: lib/Service/ProjectService.php:325
+msgid "\"%s\" exists in the service account and is not a folder."
+msgstr ""
+
+#: lib/Service/ProjectService.php:106
+#: lib/Service/ProjectService.php:305
+msgid "A project with the code \"%s\" already exists."
+msgstr ""
+
 #: appinfo/info.xml
 msgid "BIM CDE"
 msgstr ""
@@ -12,6 +21,123 @@ msgstr ""
 msgid "Common Data Environment"
 msgstr ""
 
+#: lib/Service/MemberService.php:143
+msgid "Group not found."
+msgstr ""
+
+#: lib/Service/MemberService.php:140
+msgid "Groups managed by the CDE app cannot be added as members."
+msgstr ""
+
+#: lib/Service/MemberService.php:147
+msgid "Invalid member type."
+msgstr ""
+
+#: lib/Service/ProjectService.php:97
+msgid "Invalid project code \"%s\". Use 2 to 16 capital letters, digits or hyphens, starting and ending with a letter or digit."
+msgstr ""
+
+#: lib/Service/ProjectService.php:257
+msgid "Invalid team code \"%s\". Use up to 16 capital letters, digits, hyphens or underscores."
+msgstr ""
+
+#: lib/Service/MemberService.php:109
+msgid "Participation not found."
+msgstr ""
+
+#: lib/Service/ProjectService.php:209
+msgid "Project not found."
+msgstr ""
+
 #: src/App.vue:12
 msgid "Projects, task teams and information containers will be listed here."
+msgstr ""
+
+#: lib/Service/MemberService.php:65
+#: lib/Service/MemberService.php:68
+msgid "Team not found."
+msgstr ""
+
+#: lib/Service/ProjectService.php:109
+msgid "The folder \"%s\" already exists in the service account. Choose another code or move the folder away."
+msgstr ""
+
+#: lib/Service/ProjectService.php:335
+msgid "The folder \"%s\" already exists."
+msgstr ""
+
+#: lib/Service/ProjectService.php:276
+msgid "The folder of project \"%s\" was not found."
+msgstr ""
+
+#: lib/Service/ProjectService.php:185
+msgid "The folder structure of project \"%s\" is incomplete. Run the repair command."
+msgstr ""
+
+#: lib/Service/ProjectService.php:348
+msgid "The group \"%s\" already exists. Run the repair command."
+msgstr ""
+
+#: lib/Service/ProjectService.php:268
+msgid "The group for team \"%s\" already exists. Run the repair command."
+msgstr ""
+
+#: lib/Service/ProjectService.php:420
+msgid "The operation failed and all changes were undone. See the server log for details."
+msgstr ""
+
+#: lib/Service/ProjectService.php:421
+msgid "The operation failed and some changes could not be undone. Run the repair command and see the server log."
+msgstr ""
+
+#: lib/Service/ProjectService.php:212
+msgid "The project \"%s\" is closed."
+msgstr ""
+
+#: lib/Service/ProjectService.php:100
+msgid "The project name must have between 1 and 255 characters."
+msgstr ""
+
+#: lib/Service/TemplateService.php:48
+msgid "The project template \"%s\" is invalid."
+msgstr ""
+
+#: lib/Service/ServiceAccount.php:46
+msgid "The service account \"%s\" that stores the project files does not exist. Create it before creating projects."
+msgstr ""
+
+#: lib/Service/MemberService.php:134
+msgid "The service account cannot be a project member."
+msgstr ""
+
+#: lib/Service/ProjectService.php:264
+msgid "The team \"%s\" already exists in this project."
+msgstr ""
+
+#: lib/Service/ProjectService.php:260
+msgid "The team name must have between 1 and 255 characters."
+msgstr ""
+
+#: lib/Service/MemberService.php:74
+msgid "This participation already exists."
+msgstr ""
+
+#: lib/Service/MemberService.php:112
+msgid "This participation has already ended."
+msgstr ""
+
+#: lib/Service/MemberService.php:59
+msgid "This role cannot be linked to a team."
+msgstr ""
+
+#: lib/Service/MemberService.php:56
+msgid "This role requires a team."
+msgstr ""
+
+#: lib/Service/TemplateService.php:39
+msgid "Unknown project template \"%s\"."
+msgstr ""
+
+#: lib/Service/MemberService.php:131
+msgid "User not found."
 msgstr ""

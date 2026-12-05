@@ -61,6 +61,33 @@ Migration `lib/Migration/Version000100Date20261210000000.php` (etapa 1.1). Conve
 ## Permissões
 Duas camadas (D3, ADR-001). A camada 1 (shares nativos de grupo, etapa 1.3) é o modelo principal e não depende do app para valer. A camada 2 (máscara de storage, etapa 1.6) só **retira** permissões dentro de um share, em obras legadas e regras finas.
 
+### Criação de obra e participações (etapa 1.3, camada 1)
+| Classe | Papel |
+|---|---|
+| `Service\ProjectService` | `create()` e `addTeam()`: pastas na conta de serviço, grupos gerenciados, shares nativos de grupo, linhas e auditoria. Compensação explícita em vez de transação (ADR-003). |
+| `Service\MemberService` | `add()` e `end()` (encerrar participação; o registro nunca é apagado). Depois de cada mudança, ressincroniza os grupos. |
+| `Service\GroupSyncService` | composição **derivada** dos grupos `bimcde-<id>-*` a partir das participações ativas (grupos do NC são expandidos); recoloca as montagens em `/CDE/…` com `moveShare`. |
+| `Service\ManagedGroups` | nomes dos grupos e grupos por papel. |
+| `Service\ServiceAccount`, `TemplateService`, `Model\ProjectTemplate` | conta dona (`service_account`, padrão `cde`) e templates `lib/Resources/templates/iso-ptbr.json` / `iso-en.json`. |
+| `Listener\MountPointListener` | `VerifyMountPointEvent`: cria `/CDE` na home do membro para os shares da conta de serviço. |
+| `Listener\GroupMembershipListener` | `UserAdded/RemovedEvent`: audita mudanças manuais em grupos `bimcde-*` e ressincroniza as obras quando muda um grupo que é participante. |
+
+Estrutura criada (nomes do template `iso-ptbr`):
+```
+cde:/CDE/<CÓDIGO>/
+   WIP/<EQ>/                 → share RW (sem SHARE) para bimcde-<id>-eq-<EQ>
+   _STAGING/                 → nunca compartilhado
+   Obra/                     → share READ para bimcde-<id>-membros
+      00_GESTAO/             → share RW para bimcde-<id>-gestao
+      01_COMPARTILHADO/<EQ>/
+      02_PUBLICADO/<EQ>/     (02_PUBLICADO → share READ para bimcde-<id>-leitores)
+      03_ARQUIVADO/<EQ>/
+      04_REFERENCIA/         → share RW para bimcde-<id>-gestao
+```
+Grupos por papel: `reader` → leitores; os demais → membros; `admin` e `lead` → também gestão; `team_lead` e `team_member` → também o grupo da equipe. A conta de serviço é membro de todos (ADR-003) e não recebe montagem. Cada membro vê as montagens em `/CDE/<CÓDIGO> – CDE`, `– Publicado`, `– Gestão`, `– Referência` e `– Em andamento – <EQ>`.
+
+Ordem da criação: validações e conflitos **antes** de qualquer efeito → linha da obra (o código único protege contra corrida) → pastas → grupos → shares (com linha em `bimcde_shares`) → equipes → auditoria `project.created`. Em qualquer falha, a compensação desfaz tudo em ordem inversa e audita `project.create_failed`.
+
 ### Serviços de domínio (etapa 1.2)
 | Classe | Papel |
 |---|---|

@@ -122,6 +122,7 @@ Regras:
 - `tests/Server/`: PHPUnit com o Nextcloud carregado (`tests/bootstrap-server.php` faz `require lib/base.php`) e o banco real. Serve para mappers e serviços que dependem de APIs do NC.
 - Rodar como root (o script troca para `www-data`): `dev/tools/test-server.sh` ou `composer run test:server`.
 - Os testes criam dados com código aleatório e apagam tudo no `tearDown`.
+- Testes que também falam WebDAV (ex.: `ProjectCreationTest`) usam as senhas do seed: o script carrega `$CRED_FILE` (padrão `~/.nc-dev-credentials`) e repassa as variáveis ao `www-data`. Sem elas, esses testes são pulados.
 - Mudou a migration ou a versão do app? Rode `dev/occ upgrade` antes.
 
 ## Cobertura (etapa 1.2)

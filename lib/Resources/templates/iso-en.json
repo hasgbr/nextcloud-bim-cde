@@ -1,0 +1,33 @@
+{
+	"id": "iso-en",
+	"language": "en",
+	"root": "Project",
+	"wip": "WIP",
+	"staging": "_STAGING",
+	"areas": {
+		"mgmt": "00_MANAGEMENT",
+		"shared": "01_SHARED",
+		"published": "02_PUBLISHED",
+		"archived": "03_ARCHIVED",
+		"reference": "04_REFERENCE"
+	},
+	"mounts": {
+		"root": "CDE",
+		"published": "Published",
+		"wip": "Work in progress – {team}",
+		"mgmt": "Management",
+		"reference": "Reference"
+	},
+	"groups": {
+		"members": "Members",
+		"readers": "Readers",
+		"mgmt": "Management",
+		"team": "Team {team}"
+	},
+	"teams": [
+		{"code": "ARC", "name": "Architecture"},
+		{"code": "STR", "name": "Structure"},
+		{"code": "ELE", "name": "Electrical"},
+		{"code": "PLU", "name": "Plumbing"}
+	]
+}
