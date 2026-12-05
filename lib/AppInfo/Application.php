@@ -15,6 +15,7 @@ use OCA\BimCde\Listener\LoadSidebarListener;
 use OCA\BimCde\Listener\MountPointListener;
 use OCA\BimCde\Listener\ProjectLifecycleListener;
 use OCA\BimCde\Listener\SensitiveShareListener;
+use OCA\BimCde\SetupCheck\ServiceAccountCheck;
 use OCA\Files\Event\LoadSidebar;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -58,6 +59,8 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(UserDeletedEvent::class, ProjectLifecycleListener::class);
 		$context->registerEventListener(GroupDeletedEvent::class, ProjectLifecycleListener::class);
 		$context->registerEventListener(BeforeShareCreatedEvent::class, SensitiveShareListener::class);
+
+		$context->registerSetupCheck(ServiceAccountCheck::class);
 		// aba "CDE" na barra lateral do Files (1.8)
 		$context->registerEventListener(LoadSidebar::class, LoadSidebarListener::class);
 		// máscara de storage das obras legadas (camada 2, ADR-001)
