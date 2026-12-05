@@ -17,6 +17,7 @@ lib/                      PHP, namespace OCA\BimCde (autoload pelo Nextcloud: OC
   AppInfo/Application.php IBootstrap: registro de serviços/listeners (register) e boot
   Command/                comandos occ bimcde:* (registrados em appinfo/info.xml, base comum Command/Base)
   Controller/             controllers; rotas declaradas por atributo (#[FrontpageRoute], #[ApiRoute])
+  Dto/                    conversão de entidades para as respostas da API (formatos em lib/ResponseDefinitions.php)
   Db/                     entidades (OCP Entity) e mappers (QBMapper) das tabelas bimcde_*
   Migration/              migrations (imutáveis depois de mergeadas)
 templates/main.php        casca HTML da SPA (div#bimcde-app)
@@ -97,6 +98,12 @@ Ordem da criação: validações e conflitos **antes** de qualquer efeito → li
 - `AccessCheckService` não calcula a permissão efetiva: ele pergunta ao Nextcloud (`getUserFolder($uid)->getFirstNodeById`) e usa os dados do app só para explicar a origem.
 - Obras legadas (ADR-004, `LegacyService`) são ignoradas pelo sync e pelo reparo, porque não têm grupos gerenciados. A raiz delas é a pasta registrada na home do dono (`StructureBuilder::projectRoot`), e as pastas estruturais vêm do mapa de equipes (`ProjectService::structuralPaths`). O `access:check` lista, como camada 1, os shares que o dono fez da pasta, de uma pasta acima dela ou de uma pasta abaixo dela até o caminho consultado.
 - A migração (`LegacyService::migrate`) copia arquivo a arquivo (`File::copy`) e confere o sha256 com `File::hash`. Uma cópia divergente é apagada; a origem, nunca.
+
+### API interna (etapa 1.5)
+
+- `ProjectApiController` (OCS, rotas por `#[ApiRoute]`) é fino: autoriza com o `ProjectAccessService`, chama os mesmos serviços dos comandos `occ` e traduz `ProjectException`/`AccessDeniedException` em 400/403/404/409. Obra inexistente e obra sem acesso dão o mesmo 403.
+- Respostas montadas em `Dto` com os tipos de `ResponseDefinitions` (lidos pelo `openapi-extractor` e pelo Psalm). Nada interno (ids de arquivo, caminhos na conta de serviço, template) sai na API.
+- Contrato e exemplos em [`api.md`](api.md); não é API pública (D5).
 
 ### Serviços de domínio (etapa 1.2)
 | Classe | Papel |

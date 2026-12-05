@@ -1,0 +1,117 @@
+# API interna (OCS)
+
+> **Esta API não é pública.** Ela existe só para a interface do próprio app (decisão D5 do plano)
+> e pode mudar a qualquer versão, sem aviso e sem compatibilidade. Não há OAuth, token próprio,
+> CORS nem rota pública. Como em qualquer rota OCS do Nextcloud, ela aceita a sessão do navegador
+> e as credenciais do próprio Nextcloud (login + senha de app), mas integrações externas não são
+> suportadas na v1.
+
+- **Prefixo:** `/ocs/v2.php/apps/bimcde/api/v1`
+- **Cabeçalhos obrigatórios:** `OCS-APIRequest: true` (proteção CSRF do OCS; sem ele a resposta é
+  412) e `Accept: application/json`.
+- **Resposta:** envelope OCS padrão; os dados ficam em `ocs.data`.
+- **Erros:** `ocs.data = {"message": "…"}`, traduzido para o idioma de quem chamou.
+- **Especificação:** [`openapi.json`](../openapi.json), gerado por `composer run openapi`
+  (`nextcloud/openapi-extractor`) a partir dos atributos e do PHPDoc de
+  `lib/Controller/ProjectApiController.php`. O CI (`lint.yml`) falha se o arquivo estiver
+  desatualizado.
+- **Formatos:** `lib/ResponseDefinitions.php` (tipos `BimCde*`). As entidades são convertidas em
+  `lib/Dto/Dto.php`. Campos internos (ids de arquivo, caminhos na conta de serviço, template,
+  grupos gerenciados) não saem na API.
+
+## Autorização
+
+| Operação | Quem pode |
+|---|---|
+| Listar as próprias obras | qualquer usuário logado (vê só as obras de que participa) |
+| Criar obra | administrador do Nextcloud ou membro de um grupo da configuração `project_creators` (ver o guia do administrador). Quem cria entra como `admin` da obra |
+| Ler obra, equipes e participações ativas | qualquer participante da obra |
+| Simular o próprio acesso | qualquer participante. Para quem não é `admin` da obra, `exists`/`isDir` só são verdadeiros se o próprio usuário enxerga o item, para que o simulador não revele o conteúdo do WIP de outras equipes |
+| Alterar a obra, criar equipe, adicionar ou encerrar participação, ver participações encerradas, simular outra pessoa, ver a auditoria | papel `admin` na obra |
+
+**Não vazamento:** uma obra que não existe e uma obra de que o usuário não participa recebem a
+**mesma** resposta (403, mesma mensagem), em todas as rotas. O código e o nome da obra nunca
+aparecem no corpo do erro. Dentro de uma obra acessível, um item inexistente (participação,
+usuário) dá 404.
+
+| Status | Quando |
+|---|---|
+| 400 | dados inválidos (código, nome, papel, equipe ausente para papel de equipe, caminho com `..`, conta de serviço como membro) |
+| 401 | sem login |
+| 403 | sem acesso à obra ou sem o papel necessário |
+| 404 | usuário, grupo, equipe ou participação não encontrados dentro de uma obra acessível |
+| 409 | código, pasta, equipe ou participação já existem; participação já encerrada |
+| 412 | falta o cabeçalho `OCS-APIRequest` |
+| 500 | erro inesperado (detalhes só no log do servidor) |
+
+## Rotas
+
+Exemplos com dados fictícios. `$U` é o usuário logado.
+
+### `GET /projects`
+Obras de que `$U` participa, ordenadas pelo código.
+
+```json
+[{"id": 7, "code": "OBR1", "name": "Obra Exemplo", "description": null, "status": "active",
+  "mode": "iso", "createdAt": 1796428800, "createdBy": "gestor1", "roles": ["team_member"],
+  "teams": [{"id": 21, "code": "ELE", "name": "Elétrica", "organization": null}]}]
+```
+
+`roles` são os papéis de `$U` na obra.
+
+### `POST /projects`
+Parâmetros: `code` (2 a 16 letras maiúsculas, dígitos ou hífens), `name`,
+`template` (padrão `iso-ptbr`; também `iso-en`), `description` (opcional). Resposta 201 com a
+obra, já com `roles: ["admin"]`.
+
+### `GET /projects/{id}` · `PATCH /projects/{id}`
+`PATCH` aceita `name` e `description` (ambos opcionais; `description=''` apaga). O código, a
+estrutura e os grupos não mudam. A alteração é registrada na auditoria (`project.updated`, com
+o valor antigo e o novo). Uma obra encerrada não pode ser alterada (400).
+
+### `GET /projects/{id}/members` · `POST /projects/{id}/members`
+`GET` lista as participações ativas; `?all=1` (só `admin`) inclui as encerradas, com
+`endedAt`, `endedBy` e `endReason`.
+
+`POST`: `principalType` (`user` ou `group`), `principalId`, `role` (`admin`, `appointing`,
+`lead`, `team_lead`, `team_member`, `reader`) e `teamId` (obrigatório para `team_lead` e
+`team_member`).
+
+```json
+{"id": 31, "principalType": "user", "principalId": "ele1", "displayName": "Ele 1",
+ "role": "team_member", "teamId": 21, "addedAt": 1796428900, "addedBy": "gestor1",
+ "endedAt": null, "endedBy": null, "endReason": null}
+```
+
+### `DELETE /projects/{id}/members/{memberId}`
+Encerra a participação (o registro é mantido). Parâmetro opcional `reason`. Uma participação
+de outra obra dá 404; encerrar de novo dá 409.
+
+### `GET /projects/{id}/teams` · `POST /projects/{id}/teams`
+`POST`: `code`, `name`, `organization` (opcional). Cria a pasta WIP, o grupo e o
+compartilhamento da equipe. Obras legadas não aceitam equipes novas (400).
+
+### `GET /projects/{id}/access?path=…&user=…`
+Simulador. `path` é relativo à pasta da obra (`''` = a pasta da obra); `user` é opcional (padrão
+`$U`; outro usuário exige `admin`). Mesmos dados do `occ bimcde:access:check`:
+
+```json
+{"path": "WIP/ELE", "exists": true, "isDir": true, "memberships": ["team_member@ELE"],
+ "groups": ["bimcde-7-membros", "bimcde-7-eq-ELE"],
+ "shares": [{"kind": "wip", "team": "ELE", "group": "bimcde-7-eq-ELE", "source": "WIP/ELE",
+             "permissions": 15, "member": true}],
+ "effective": 15, "userPath": "/CDE/OBR1 – Em andamento – ELE", "layer2": 1,
+ "layer2Active": false, "structural": true}
+```
+
+`effective` é a permissão que o Nextcloud dá de fato (bits de `OCP\Constants::PERMISSION_*`), ou
+`null` se o usuário não enxerga o item.
+
+### `GET /projects/{id}/audit?limit=50&offset=0`
+Só `admin`. Do registro mais recente para o mais antigo; `limit` de 1 a 200.
+
+```json
+{"total": 12, "entries": [{"id": 88, "actor": "gestor1", "action": "member.ended",
+  "objectType": "member", "objectId": "31", "data": {"reason": "fim do contrato"},
+  "createdAt": 1796429000}]}
+```

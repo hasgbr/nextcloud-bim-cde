@@ -109,6 +109,7 @@ OC.L10N.register(
         "Team not found.": "Equipe não encontrada.",
         "Teams": "Equipes",
         "The app record of share \"%s\" is out of date.": "O registro do app para o compartilhamento \"%s\" está desatualizado.",
+        "The description must have at most %d characters.": "A descrição deve ter no máximo %d caracteres.",
         "The folder \"%s\" already exists in the service account. Choose another code or move the folder away.": "A pasta \"%s\" já existe na conta de serviço. Escolha outro código ou mova a pasta.",
         "The folder \"%s\" already exists.": "A pasta \"%s\" já existe.",
         "The folder of project \"%s\" was not found.": "A pasta da obra \"%s\" não foi encontrada.",
@@ -137,6 +138,7 @@ OC.L10N.register(
         "This participation has already ended.": "Esta participação já foi encerrada.",
         "This role cannot be linked to a team.": "Este papel não pode ser vinculado a uma equipe.",
         "This role requires a team.": "Este papel exige uma equipe.",
+        "Unexpected error. See the server log.": "Erro inesperado. Consulte o log do servidor.",
         "Unexpected error: %s": "Erro inesperado: %s",
         "Unknown project template \"%s\".": "Template de obra desconhecido: \"%s\".",
         "User id": "Id do usuário",
@@ -146,6 +148,8 @@ OC.L10N.register(
         "via group %s": "pelo grupo %s",
         "warning": "aviso",
         "would fix": "corrigiria",
-        "Write a CSV report to this file on the server": "Grava um relatório CSV neste arquivo do servidor"
+        "Write a CSV report to this file on the server": "Grava um relatório CSV neste arquivo do servidor",
+        "You are not allowed to create projects.": "Você não tem permissão para criar obras.",
+        "You do not have access to this project or action.": "Você não tem acesso a esta obra ou ação."
     },
 "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;");

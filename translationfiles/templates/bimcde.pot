@@ -29,8 +29,8 @@ msgid "(the user is not in the group)"
 msgstr ""
 
 #: lib/Service/LegacyService.php:93
-#: lib/Service/ProjectService.php:103
-#: lib/Service/ProjectService.php:323
+#: lib/Service/ProjectService.php:105
+#: lib/Service/ProjectService.php:365
 msgid "A project with the code \"%s\" already exists."
 msgstr ""
 
@@ -106,7 +106,7 @@ msgstr ""
 msgid "does not exist"
 msgstr ""
 
-#: lib/Command/ProjectImportLegacy.php:66
+#: lib/Command/ProjectImportLegacy.php:67
 #: lib/Command/ProjectMigrateLegacy.php:76
 #: lib/Command/Repair.php:88
 msgid "Dry run: nothing was changed."
@@ -168,7 +168,7 @@ msgstr ""
 msgid "Ignored folder (read only for everyone): %s"
 msgstr ""
 
-#: lib/Command/ProjectImportLegacy.php:87
+#: lib/Command/ProjectImportLegacy.php:88
 msgid "Invalid --map entry \"%s\". Use FOLDER=TEAM."
 msgstr ""
 
@@ -183,16 +183,17 @@ msgid "Invalid path."
 msgstr ""
 
 #: lib/Service/LegacyService.php:73
-#: lib/Service/ProjectService.php:94
+#: lib/Service/ProjectService.php:96
 msgid "Invalid project code \"%s\". Use 2 to 16 capital letters, digits or hyphens, starting and ending with a letter or digit."
 msgstr ""
 
 #: lib/Command/Base.php:61
+#: lib/Controller/ProjectApiController.php:227
 msgid "Invalid role \"%1$s\". Use one of: %2$s."
 msgstr ""
 
 #: lib/Service/LegacyService.php:186
-#: lib/Service/ProjectService.php:284
+#: lib/Service/ProjectService.php:326
 msgid "Invalid team code \"%s\". Use up to 16 capital letters, digits, hyphens or underscores."
 msgstr ""
 
@@ -204,7 +205,7 @@ msgstr ""
 msgid "Layer 2 (fine rules): %1$s%2$s – inactive until step 1.6"
 msgstr ""
 
-#: lib/Command/ProjectImportLegacy.php:68
+#: lib/Command/ProjectImportLegacy.php:69
 msgid "Legacy project %1$s registered (id %2$d). The existing shares were not changed; the per-team rules take effect with the permission mask (step 1.6)."
 msgstr ""
 
@@ -294,6 +295,8 @@ msgid "Participation %1$d ended (%2$s:%3$s, %4$s)."
 msgstr ""
 
 #: lib/Command/MemberRemove.php:71
+#: lib/Controller/ProjectApiController.php:255
+#: lib/Controller/ProjectApiController.php:258
 #: lib/Service/MemberService.php:109
 msgid "Participation not found."
 msgstr ""
@@ -318,7 +321,7 @@ msgstr ""
 msgid "Project \"%s\" is not a legacy project."
 msgstr ""
 
-#: lib/Service/ProjectService.php:226
+#: lib/Service/ProjectService.php:228
 msgid "Project \"%s\" not found."
 msgstr ""
 
@@ -355,7 +358,7 @@ msgstr ""
 msgid "Project name (default: the folder name)"
 msgstr ""
 
-#: lib/Service/ProjectService.php:209
+#: lib/Service/ProjectService.php:211
 msgid "Project not found."
 msgstr ""
 
@@ -454,7 +457,11 @@ msgstr ""
 msgid "The app record of share \"%s\" is out of date."
 msgstr ""
 
-#: lib/Service/ProjectService.php:106
+#: lib/Service/ProjectService.php:255
+msgid "The description must have at most %d characters."
+msgstr ""
+
+#: lib/Service/ProjectService.php:108
 msgid "The folder \"%s\" already exists in the service account. Choose another code or move the folder away."
 msgstr ""
 
@@ -470,8 +477,8 @@ msgstr ""
 msgid "The folder overlaps the folder of project \"%s\"."
 msgstr ""
 
-#: lib/Service/LegacyService.php:250
-#: lib/Service/ProjectService.php:185
+#: lib/Service/LegacyService.php:251
+#: lib/Service/ProjectService.php:187
 msgid "The folder structure of project \"%s\" is incomplete. Run the repair command."
 msgstr ""
 
@@ -479,7 +486,7 @@ msgstr ""
 msgid "The group \"%s\" already exists. Run the repair command."
 msgstr ""
 
-#: lib/Service/ProjectService.php:295
+#: lib/Service/ProjectService.php:337
 msgid "The group for team \"%s\" already exists. Run the repair command."
 msgstr ""
 
@@ -495,19 +502,20 @@ msgstr ""
 msgid "The mapped folders \"%1$s\" and \"%2$s\" overlap."
 msgstr ""
 
-#: lib/Service/ProjectService.php:360
+#: lib/Service/ProjectService.php:402
 msgid "The operation failed and all changes were undone. See the server log for details."
 msgstr ""
 
-#: lib/Service/ProjectService.php:361
+#: lib/Service/ProjectService.php:403
 msgid "The operation failed and some changes could not be undone. Run the repair command and see the server log."
 msgstr ""
 
-#: lib/Service/ProjectService.php:212
+#: lib/Service/ProjectService.php:214
 msgid "The project \"%s\" is closed."
 msgstr ""
 
-#: lib/Service/ProjectService.php:97
+#: lib/Service/ProjectService.php:99
+#: lib/Service/ProjectService.php:245
 msgid "The project name must have between 1 and 255 characters."
 msgstr ""
 
@@ -527,11 +535,11 @@ msgstr ""
 msgid "The target project \"%s\" must use the ISO structure."
 msgstr ""
 
-#: lib/Service/LegacyService.php:244
+#: lib/Service/LegacyService.php:245
 msgid "The target project has no team(s) %s. Add them with bimcde:team:add first."
 msgstr ""
 
-#: lib/Service/ProjectService.php:291
+#: lib/Service/ProjectService.php:333
 msgid "The team \"%s\" already exists in this project."
 msgstr ""
 
@@ -539,11 +547,11 @@ msgstr ""
 msgid "The team \"%s\" appears more than once in the map."
 msgstr ""
 
-#: lib/Service/ProjectService.php:287
+#: lib/Service/ProjectService.php:329
 msgid "The team name must have between 1 and 255 characters."
 msgstr ""
 
-#: lib/Service/ProjectService.php:169
+#: lib/Service/ProjectService.php:171
 msgid "The teams of a legacy project come from the folder map of the import."
 msgstr ""
 
@@ -565,6 +573,10 @@ msgstr ""
 
 #: lib/Service/MemberService.php:56
 msgid "This role requires a team."
+msgstr ""
+
+#: lib/Controller/ProjectApiController.php:452
+msgid "Unexpected error. See the server log."
 msgstr ""
 
 #: lib/Command/Base.php:37
@@ -608,4 +620,12 @@ msgstr ""
 
 #: lib/Command/ProjectMigrateLegacy.php:39
 msgid "Write a CSV report to this file on the server"
+msgstr ""
+
+#: lib/Controller/ProjectApiController.php:131
+msgid "You are not allowed to create projects."
+msgstr ""
+
+#: lib/Controller/ProjectApiController.php:442
+msgid "You do not have access to this project or action."
 msgstr ""
