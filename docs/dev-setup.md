@@ -124,6 +124,10 @@ Regras:
 - Os testes criam dados com código aleatório e apagam tudo no `tearDown`.
 - Mudou a migration ou a versão do app? Rode `dev/occ upgrade` antes.
 
+## Cobertura (etapa 1.2)
+- `composer run test:coverage`: roda a suíte unitária com cobertura e exige **≥ 90% de linhas** nas classes críticas listadas em `dev/tools/coverage-check.py` (autorização e permissões). Relatório em `build/coverage/clover.xml`.
+- Precisa da extensão `pcov` (`apt-get install php8.3-pcov`; no CI, `setup-php` com `coverage: pcov`). O script passa `-d pcov.directory=lib`: sem isso o pcov escolhe `src/` (o front) e mede 0%.
+
 ## CI (etapa 0.8)
 - `privacy.yml`, `lint.yml`, `unit.yml` e `integration.yml`, em `.github/workflows/`.
 - O `integration.yml` usa **os mesmos scripts** do ambiente de dev: `sudo CI=1 dev/setup-nextcloud.sh` (sem Mailpit, cliente de sync e imagick), depois `dev/occ app:enable bimcde`, `dev/seed.sh`, `composer test:integration` e `npx playwright test`. As credenciais geradas vão para `$CRED_FILE` e são mascaradas no log.

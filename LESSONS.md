@@ -89,3 +89,9 @@ Contexto: e2e com usuário que nunca abriu o Files. | Problema: o modal "Nextclo
 
 ## [1.1] Entity ignora setter com valor igual ao inicial → campo fora do INSERT — 2026-12-05
 Contexto: mappers da 1.1. | Problema: NOT NULL violation em `principal_type`. | Causa raiz: `Entity::setter` retorna sem `markFieldUpdated` quando o valor é igual ao atual; com a propriedade iniciada em `'user'`, `setPrincipalType('user')` não marca nada, e o `QBMapper::insert` só grava os campos marcados. | Solução: o construtor de cada entidade marca os campos com valor inicial não nulo (o `fromRow` zera a marcação). | Como evitar: `EntityDefaultsTest` cobre todas as entidades; ao criar uma entidade nova, inclua-a lá. | Arquivos: lib/Db/*.php
+
+## [1.2] pcov mede 0% quando o projeto tem `src/` — 2026-12-05
+Contexto: cobertura da 1.2. | Problema: relatório com 0% em todas as classes, apesar dos testes passarem. | Causa raiz: sem `pcov.directory`, o pcov escolhe sozinho `src/` (aqui, o front Vue) e ignora `lib/`. | Solução: `php -d pcov.directory=lib vendor/bin/phpunit …` no script `test:coverage`. | Como evitar: usar sempre o script do composer, local e no CI. | Arquivos: composer.json, dev/tools/coverage-check.py
+
+## [1.2] `IGroupManager::getUserGroupIds` exige `IUser` — 2026-12-05
+Contexto: `ProjectAccessService`. | Problema: o primeiro rascunho passava um objeto qualquer com o uid. | Solução: buscar o usuário com `IUserManager::get()` (usuário inexistente → sem grupos) e converter os ids para string (grupos numéricos chegam como int). | Como evitar: conferir a assinatura no `vendor/nextcloud/ocp` antes de usar uma interface. | Arquivos: lib/Service/ProjectAccessService.php

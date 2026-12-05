@@ -19,7 +19,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 ## FASE 1 — Obras, equipes, estrutura ISO e permissões
 
 - [x] 1.1 — Banco de dados (migrations + entidades)
-- [ ] 1.2 — Serviços de domínio (PHP puro, testáveis)
+- [x] 1.2 — Serviços de domínio (PHP puro, testáveis)
 - [ ] 1.3 — Criação de obra (camada 1)
 - [ ] 1.4 — Comandos `occ`
 - [ ] 1.5 — API REST (OCS) de obras e membros
