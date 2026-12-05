@@ -390,6 +390,7 @@ OC.L10N.register(
         "The trash is empty": "A lixeira está vazia",
         "The versions retention (%s) lets Nextcloud delete old versions of any age when the disk is short on space. Set a fixed range, for example: occ config:system:set versions_retention_obligation --value=\"90, 365\"": "A retenção das versões (%s) deixa o Nextcloud apagar versões antigas de qualquer idade quando falta espaço em disco. Defina uma faixa fixa, por exemplo: occ config:system:set versions_retention_obligation --value=\"90, 365\"",
         "The versions retention (%s) removes old versions in less than %d days.": "A retenção de versões (%s) remove as versões antigas em menos de %d dias.",
+        "The viewer could not be started. Reload the page or contact the administrator.": "Não foi possível iniciar o visualizador. Recarregue a página ou fale com o administrador.",
         "There is more than one participation. Choose one with --role and --team: %s": "Há mais de uma participação. Escolha uma com --role e --team: %s",
         "There is no rule for \"%1$s\" on \"%2$s\".": "Não há regra para \"%1$s\" em \"%2$s\".",
         "These task teams will be created. Each one gets its own work in progress folder.": "Estas equipes de tarefa serão criadas. Cada uma recebe a própria pasta Em andamento.",

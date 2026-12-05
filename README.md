@@ -10,8 +10,9 @@ App para Nextcloud que implementa um **Ambiente Comum de Dados (CDE)** para proj
 - apontamentos BCF sobre modelos IFC e pranchas PDF, com import/export `.bcfzip`;
 - notificações, auditoria e verificação de integridade.
 
-**Status:** em planejamento e início de desenvolvimento. Ainda não use em produção.
-Compatibilidade alvo: Nextcloud 35.
+**Status:** alfa (fase 1 concluída: obras, equipes, permissões, legado e trava da conta dona). Ainda não use em produção. Compatibilidade: Nextcloud 35.
+
+**Instalar:** cada release traz o pacote pronto (`bimcde-<versão>.tar.gz` e `.sha256`) em [Releases](https://github.com/hasgbr/nextcloud-bim-cde/releases). Passo a passo: [`docs/admin-guide/pt_BR/instalacao.md`](docs/admin-guide/pt_BR/instalacao.md).
 
 - Plano completo: [`docs/PLANO.md`](docs/PLANO.md)
 - Andamento: [`PROGRESS.md`](PROGRESS.md)
@@ -32,6 +33,8 @@ Nextcloud app providing a **Common Data Environment (CDE)** for BIM projects, al
 - BCF issues on IFC models and PDF sheets, with `.bcfzip` import/export;
 - notifications, audit trail and integrity checks.
 
-**Status:** planning and early development. Not for production use yet. Target: Nextcloud 35.
+**Status:** alpha (phase 1 done: projects, teams, permissions, legacy import and the owner-account lock). Not for production use yet. Nextcloud 35.
+
+**Install:** every release ships the ready-made package (`bimcde-<version>.tar.gz` and `.sha256`) under [Releases](https://github.com/hasgbr/nextcloud-bim-cde/releases). Step by step: [`docs/admin-guide/en/installation.md`](docs/admin-guide/en/installation.md).
 
 The detailed plan (in Portuguese) is in [`docs/PLANO.md`](docs/PLANO.md). Licence: AGPL-3.0-or-later.

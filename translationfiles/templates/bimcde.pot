@@ -493,7 +493,7 @@ msgstr ""
 msgid "Ignored folder (read only for everyone): %s"
 msgstr ""
 
-#: lib/Service/ProtectionUnlockService.php:57
+#: lib/Service/ProtectionUnlockService.php:61
 msgid "Inform the reason with --reason."
 msgstr ""
 
@@ -505,7 +505,7 @@ msgstr ""
 msgid "Invalid member type."
 msgstr ""
 
-#: lib/Service/ProtectionUnlockService.php:78
+#: lib/Service/ProtectionUnlockService.php:82
 msgid "Invalid or expired code. Start again with bimcde:protection:unlock."
 msgstr ""
 
@@ -1335,7 +1335,7 @@ msgstr ""
 msgid "The account \"%s\" does not exist."
 msgstr ""
 
-#: lib/Service/ProtectionUnlockService.php:53
+#: lib/Service/ProtectionUnlockService.php:57
 msgid "The account \"%s\" is not protected against deletion."
 msgstr ""
 
@@ -1400,7 +1400,7 @@ msgstr ""
 msgid "The import failed and nothing was recorded: %s"
 msgstr ""
 
-#: lib/Service/ProjectTrashService.php:151
+#: lib/Service/ProjectTrashService.php:154
 msgid "The item is no longer in the project trash."
 msgstr ""
 
@@ -1466,6 +1466,7 @@ msgid "The project \"%s\" is closed."
 msgstr ""
 
 #: lib/Service/ProjectTrashService.php:119
+#: lib/Service/ProjectTrashService.php:149
 msgid "The project is closed: nothing can be restored."
 msgstr ""
 
@@ -1478,7 +1479,7 @@ msgstr ""
 msgid "The project template \"%s\" is invalid."
 msgstr ""
 
-#: lib/Service/ProjectTrashService.php:222
+#: lib/Service/ProjectTrashService.php:233
 msgid "The project trash is available only in projects with the ISO structure."
 msgstr ""
 
@@ -1486,8 +1487,8 @@ msgstr ""
 msgid "The project was created, but not everything was set up: {error}"
 msgstr ""
 
-#: lib/Service/ProjectTrashService.php:204
-#: lib/Service/ProjectTrashService.php:208
+#: lib/Service/ProjectTrashService.php:207
+#: lib/Service/ProjectTrashService.php:211
 msgid "The restored item was not found."
 msgstr ""
 
@@ -1588,7 +1589,7 @@ msgstr ""
 msgid "The trash bin app is disabled, so deleted files cannot be recovered. Ask a server administrator to enable it."
 msgstr ""
 
-#: lib/Service/ProjectTrashService.php:195
+#: lib/Service/ProjectTrashService.php:198
 msgid "The trash bin did not restore the item."
 msgstr ""
 
@@ -1610,6 +1611,10 @@ msgstr ""
 
 #: lib/SetupCheck/ServiceAccountCheck.php:114
 msgid "The versions retention (%s) removes old versions in less than %d days."
+msgstr ""
+
+#: src/viewer.ts:33
+msgid "The viewer could not be started. Reload the page or contact the administrator."
 msgstr ""
 
 #: lib/Command/MemberRemove.php:74
@@ -1671,7 +1676,7 @@ msgstr ""
 
 #: lib/Controller/FileApiController.php:68
 #: lib/Controller/ProjectApiController.php:550
-#: lib/Controller/TrashApiController.php:136
+#: lib/Controller/TrashApiController.php:139
 msgid "Unexpected error. See the server log."
 msgstr ""
 
@@ -1771,7 +1776,7 @@ msgid "You are not allowed to create projects."
 msgstr ""
 
 #: lib/Controller/ProjectApiController.php:540
-#: lib/Controller/TrashApiController.php:126
+#: lib/Controller/TrashApiController.php:129
 msgid "You do not have access to this project or action."
 msgstr ""
 

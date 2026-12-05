@@ -284,3 +284,12 @@ A trava protege a conta de serviço (R-01) contra exclusão por qualquer caminho
 - A restauração é assíncrona e feita pela conta de serviço no cron, e não numa requisição web: trocar o usuário da sessão PHP para `cde` gravaria a identidade da conta de serviço na sessão do navegador de quem pediu (escalada de privilégio em requisições paralelas). Ver [LESSONS 1.10].
 - A aba "Lixeira da obra" só aparece em obras ISO. Na API, obra legada recebe 400.
 - Por limitação do core, mover um item do WIP para fora do share não passa pela lixeira (ver o guia do usuário). Essa brecha não é coberta pela trava nem pela lixeira.
+
+## Página do visualizador (2.1)
+
+- Rota `GET /apps/bimcde/viewer` (`PageController::viewer`, exige login). Página própria em tela cheia, não o modal do app Viewer (D6), para controlar CSP, WASM e workers.
+- **CSP só nesta resposta** (`ContentSecurityPolicy` no `TemplateResponse`): `allowEvalWasm()` (`'wasm-unsafe-eval'`) e `worker-src 'self' blob:`. As outras páginas do app e do Nextcloud não mudam. Teste: `ViewerPageTest` e `tests/e2e/viewer.spec.ts`.
+- **Nada de CDN.** O worker de fragments (`fragments-worker.mjs`), o `web-ifc.wasm` e o worker do pdf.js (`pdf.worker.mjs`) são copiados de `node_modules` para `js/vendor/` pelo `vite-plugin-static-copy` (ver `vite.config.ts`) e servidos da mesma origem. `IfcEngine` desliga o `autoSetWasm` da That Open, que baixaria de `unpkg.com`. O e2e falha se houver requisição a host externo.
+- **Bundle separado.** `src/viewer.ts` gera `bimcde-viewer.mjs` (three.js, That Open e web-ifc). O `bimcde-main` não os carrega (86 KB gz; o do viewer tem ~830 KB gz e só é baixado nesta página).
+- **Estado inicial `viewer`:** `project` (código saneado `[A-Za-z0-9-]{1,32}`, em maiúsculas), `files` (IDs inteiros positivos, sem repetição, no máximo 20) e `assetBase` (URL de `js/vendor`). A autorização de cada arquivo é verificada pelas rotas de conteúdo (2.2), não por esta página.
+- Versões exatas (sem `^`) no `package.json`: a API da That Open muda entre minors. Conferidas como as últimas do npm em 2026-12-05.

@@ -17,9 +17,11 @@ use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
+use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
+use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\Util;
 
@@ -34,6 +36,7 @@ class PageController extends Controller {
 		private readonly IUserSession $session,
 		private readonly ProjectCreators $creators,
 		private readonly TemplateService $templates,
+		private readonly IURLGenerator $urls,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -66,5 +69,48 @@ class PageController extends Controller {
 			], $this->templates->ids()),
 		]);
 		return new TemplateResponse(Application::APP_ID, 'main');
+	}
+
+	/**
+	 * Página do visualizador (IFC e PDF) em tela cheia, fora do modal do app Viewer (decisão D6).
+	 *
+	 * A política de segurança de conteúdo (CSP) é ajustada **só nesta resposta**: `wasm-unsafe-eval`
+	 * para o WASM do web-ifc e `worker-src 'self' blob:` para os workers de fragments e do pdf.js.
+	 * O worker e o WASM são servidos da mesma origem (`js/vendor/`), nunca de CDN. As demais páginas
+	 * do app e do Nextcloud não são afetadas.
+	 *
+	 * Parâmetros opcionais (usados a partir da 2.2): `project` (código da obra) e `files` (lista
+	 * de IDs de arquivo separados por vírgula). Só são repassados ao front como estado inicial depois
+	 * de saneados (código `[A-Z0-9-]{1,32}`, IDs inteiros positivos, no máximo 20). A autorização
+	 * de cada arquivo é verificada pelas rotas de conteúdo, não por esta página.
+	 *
+	 * @param string $project código da obra (opcional)
+	 * @param string $files IDs de arquivo separados por vírgula (opcional)
+	 * @return TemplateResponse página com o script e o estilo `bimcde-viewer` e a CSP ajustada
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/viewer')]
+	public function viewer(string $project = '', string $files = ''): TemplateResponse {
+		Util::addScript(Application::APP_ID, Application::APP_ID . '-viewer');
+		Util::addStyle(Application::APP_ID, Application::APP_ID . '-viewer');
+		$ids = [];
+		foreach (explode(',', $files) as $raw) {
+			if (preg_match('/^[1-9][0-9]{0,15}$/', trim($raw)) === 1) {
+				$ids[] = (int)trim($raw);
+			}
+		}
+		$this->initialState->provideInitialState('viewer', [
+			'project' => preg_match('/^[A-Za-z0-9-]{1,32}$/', $project) === 1 ? strtoupper($project) : '',
+			'files' => array_slice(array_values(array_unique($ids)), 0, 20),
+			'assetBase' => $this->urls->linkTo(Application::APP_ID, 'js/vendor'),
+		]);
+		$response = new TemplateResponse(Application::APP_ID, 'viewer');
+		$csp = new ContentSecurityPolicy();
+		$csp->allowEvalWasm()
+			->addAllowedWorkerSrcDomain("'self'")
+			->addAllowedWorkerSrcDomain('blob:');
+		$response->setContentSecurityPolicy($csp);
+		return $response;
 	}
 }
