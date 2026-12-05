@@ -235,7 +235,9 @@ class ProjectService {
 	 */
 	public function structuralPaths(Project $project): array {
 		if ($project->getMode() === Project::MODE_LEGACY) {
-			return array_map('strval', array_keys(($project->getSettings() ?? [])['legacy_map'] ?? []));
+			$settings = $project->getSettings() ?? [];
+			$map = is_array($settings['legacy_map'] ?? null) ? $settings['legacy_map'] : [];
+			return array_map('strval', array_keys($map));
 		}
 		$codes = array_map(static fn (Team $t) => $t->getCode(), $this->teams->findByProject($project->getId()));
 		return $this->templateOf($project)->structuralPaths($codes);

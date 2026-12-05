@@ -230,8 +230,9 @@ class LegacyService {
 		if ($target->getMode() !== Project::MODE_ISO) {
 			throw new ProjectException($this->l->t('The target project "%s" must use the ISO structure.', [$target->getCode()]), ProjectException::INVALID);
 		}
+		$settings = $legacy->getSettings() ?? [];
 		/** @var array<string, string> $map */
-		$map = ($legacy->getSettings() ?? [])['legacy_map'] ?? [];
+		$map = is_array($settings['legacy_map'] ?? null) ? $settings['legacy_map'] : [];
 		$missing = [];
 		foreach (array_unique(array_values($map)) as $teamCode) {
 			try {
