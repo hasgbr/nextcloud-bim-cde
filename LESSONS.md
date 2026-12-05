@@ -86,3 +86,6 @@ Contexto: teste 19 do spike. | Problema: com `cde` desativada, os membros recebe
 
 ## [0.9] firstrunwizard quebra o e2e — 2026-12-04
 Contexto: e2e com usuário que nunca abriu o Files. | Problema: o modal "Nextcloud Hub" intercepta os cliques. | Solução: `dev/setup-nextcloud.sh` desativa o `firstrunwizard`. | Arquivos: dev/setup-nextcloud.sh
+
+## [1.1] Entity ignora setter com valor igual ao inicial → campo fora do INSERT — 2026-12-05
+Contexto: mappers da 1.1. | Problema: NOT NULL violation em `principal_type`. | Causa raiz: `Entity::setter` retorna sem `markFieldUpdated` quando o valor é igual ao atual; com a propriedade iniciada em `'user'`, `setPrincipalType('user')` não marca nada, e o `QBMapper::insert` só grava os campos marcados. | Solução: o construtor de cada entidade marca os campos com valor inicial não nulo (o `fromRow` zera a marcação). | Como evitar: `EntityDefaultsTest` cobre todas as entidades; ao criar uma entidade nova, inclua-a lá. | Arquivos: lib/Db/*.php

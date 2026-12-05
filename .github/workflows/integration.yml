@@ -50,11 +50,20 @@ jobs:
       - name: Ativar o app
         run: sudo dev/occ app:enable bimcde
 
+      - name: Migrations reexecutáveis (desativar/ativar) e status
+        run: |
+          sudo dev/occ app:disable bimcde
+          sudo dev/occ app:enable bimcde
+          sudo dev/occ migrations:status bimcde | grep -q 'Pending Migrations: *None'
+
       - name: Dados de exemplo (dev/seed.sh)
         run: sudo --preserve-env=CI,CRED_FILE bash dev/seed.sh
 
       - name: Composer (PHP do sistema)
         run: composer install --no-interaction --no-progress
+
+      - name: PHPUnit server (Nextcloud carregado, banco real; como www-data)
+        run: sudo dev/tools/test-server.sh
 
       - name: PHPUnit (integração)
         run: composer run test:integration

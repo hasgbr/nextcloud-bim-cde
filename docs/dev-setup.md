@@ -118,6 +118,12 @@ Regras:
 - `$this->l->t('texto literal', [params])` no PHP;
 - placeholders `{nome}`, nunca concatenar.
 
+## Testes PHP com o servidor carregado (etapa 1.1)
+- `tests/Server/`: PHPUnit com o Nextcloud carregado (`tests/bootstrap-server.php` faz `require lib/base.php`) e o banco real. Serve para mappers e serviços que dependem de APIs do NC.
+- Rodar como root (o script troca para `www-data`): `dev/tools/test-server.sh` ou `composer run test:server`.
+- Os testes criam dados com código aleatório e apagam tudo no `tearDown`.
+- Mudou a migration ou a versão do app? Rode `dev/occ upgrade` antes.
+
 ## CI (etapa 0.8)
 - `privacy.yml`, `lint.yml`, `unit.yml` e `integration.yml`, em `.github/workflows/`.
 - O `integration.yml` usa **os mesmos scripts** do ambiente de dev: `sudo CI=1 dev/setup-nextcloud.sh` (sem Mailpit, cliente de sync e imagick), depois `dev/occ app:enable bimcde`, `dev/seed.sh`, `composer test:integration` e `npx playwright test`. As credenciais geradas vão para `$CRED_FILE` e são mascaradas no log.
