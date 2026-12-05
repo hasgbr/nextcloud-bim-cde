@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\BimCde\Service;
 
 use OCA\BimCde\AppInfo\Application;
+use OCA\BimCde\Db\ProjectMapper;
 use OCP\IAppConfig;
 use OCP\IUserManager;
 use Throwable;
@@ -28,6 +29,7 @@ class ProtectedAccounts {
 	public function __construct(
 		private readonly IAppConfig $config,
 		private readonly IUserManager $users,
+		private readonly ProjectMapper $projects,
 	) {
 	}
 
@@ -44,12 +46,21 @@ class ProtectedAccounts {
 	}
 
 	/**
-	 * Protegida contra **exclusão**: as contas da lista e, sempre, a conta de serviço (mesmo antes
-	 * do `harden`, que só liga o bloqueio de login).
+	 * Protegida contra **exclusão**: as contas da lista, a conta de serviço (mesmo antes do
+	 * `harden`, que só liga o bloqueio de login) e **toda conta dona de uma obra** (obra legada:
+	 * excluir o dono apagaria os arquivos da obra; revisão N3 da fase 1, M1).
 	 */
 	public function isDeletionProtected(string $uid): bool {
 		$service = strtolower($this->config->getValueString(Application::APP_ID, 'service_account', 'cde'));
-		return strtolower($uid) === $service || $this->isProtectedUid($uid);
+		if (strtolower($uid) === $service || $this->isProtectedUid($uid)) {
+			return true;
+		}
+		try {
+			return $this->projects->existsWithOwner($uid);
+		} catch (Throwable) {
+			// sem conseguir consultar, é mais seguro recusar a exclusão do que apagar arquivos de obra
+			return true;
+		}
 	}
 
 	public function isProtectedUid(string $uid): bool {

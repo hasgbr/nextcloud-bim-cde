@@ -56,7 +56,7 @@ class ProjectMigrateLegacy extends Base {
 			fputcsv($fh, ['status', 'team', 'source', 'target', 'size', 'sha256', 'state', 'revision'], ',', '"', '');
 			foreach ($rows as $r) {
 				$ok = in_array($r['status'], [LegacyService::STATUS_COPIED, LegacyService::STATUS_WOULD_COPY, LegacyService::STATUS_IDENTICAL], true);
-				fputcsv($fh, [$r['status'], $r['team'] ?? '', $r['source'], $r['target'] ?? '', $r['size'], $r['sha256'] ?? '', $ok ? 'shared' : '', $ok ? '1' : ''], ',', '"', '');
+				fputcsv($fh, [$r['status'], $r['team'] ?? '', self::csvSafe($r['source']), self::csvSafe($r['target'] ?? ''), $r['size'], $r['sha256'] ?? '', $ok ? 'shared' : '', $ok ? '1' : ''], ',', '"', '');
 			}
 			fclose($fh);
 		}
@@ -76,5 +76,13 @@ class ProjectMigrateLegacy extends Base {
 			$output->writeln($this->l->t('Dry run: nothing was changed.'));
 		}
 		return $bad > 0 ? self::FAILURE : self::SUCCESS;
+	}
+
+	/**
+	 * Neutraliza fórmulas de planilha em nomes de arquivo (`=`, `+`, `-`, `@`, tab, CR no início),
+	 * para que abrir o CSV no Excel ou no LibreOffice não execute nada (revisão N3 da fase 1, B5).
+	 */
+	public static function csvSafe(string $value): string {
+		return $value !== '' && strpbrk($value[0], "=+-@\t\r") !== false ? "'" . $value : $value;
 	}
 }

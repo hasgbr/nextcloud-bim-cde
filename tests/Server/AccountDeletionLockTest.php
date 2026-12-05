@@ -11,6 +11,8 @@ namespace OCA\BimCde\Tests\Server;
 
 use GuzzleHttp\Client;
 use OCA\BimCde\AppInfo\Application;
+use OCA\BimCde\Db\Project;
+use OCA\BimCde\Db\ProjectMapper;
 use OCA\BimCde\Exception\ProjectException;
 use OCA\BimCde\Service\ProtectedAccounts;
 use OCA\BimCde\Service\ProtectionUnlockService;
@@ -172,6 +174,37 @@ class AccountDeletionLockTest extends TestCase {
 		}
 		self::assertTrue($this->exists($b->getUID()));
 		self::assertTrue($this->fileIntact($b->getUID()));
+	}
+
+	public function testOwnerOfAProjectIsProtectedFromDeletion(): void {
+		$uid = 'bimcdel' . bin2hex(random_bytes(3));
+		$user = Server::get(IUserManager::class)->createUser($uid, bin2hex(random_bytes(12)) . 'Aa1!');
+		self::assertNotFalse($user);
+		$this->tmp[] = $uid;
+		$mapper = Server::get(ProjectMapper::class);
+		$p = new Project();
+		$p->setCode('D' . strtoupper(bin2hex(random_bytes(3))));
+		$p->setName('Obra do dono descartável');
+		$p->setStatus('active');
+		$p->setMode('legacy');
+		$p->setOwnerUid($uid);
+		$p->setCreatedAt(time());
+		$p->setCreatedBy('test');
+		$p = $mapper->insert($p);
+		try {
+			self::assertTrue(Server::get(ProtectedAccounts::class)->isDeletionProtected($uid));
+			self::assertTrue(Server::get(ProtectedAccounts::class)->isDeletionProtected(strtoupper($uid)));
+			try {
+				$user->delete();
+				self::fail('o dono de uma obra não pode ser excluído');
+			} catch (OCSForbiddenException) {
+			}
+			self::assertTrue($this->exists($uid));
+		} finally {
+			$mapper->delete($p);
+		}
+		// sem a obra, a conta volta a ser comum
+		self::assertFalse(Server::get(ProtectedAccounts::class)->isDeletionProtected($uid));
 	}
 
 	public function testGrantForAnotherAccountOrExpiredDoesNotWork(): void {
