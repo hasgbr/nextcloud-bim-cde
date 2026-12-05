@@ -6,10 +6,15 @@
 # O PHP do sistema é usado de propósito: o mod_php do Apache e o CLI precisam ser a mesma versão.
 name: Integration
 
+# Demora cerca de 17 minutos, então não roda em todo PR (decisão do usuário, 2026-12-05): nos PRs
+# valem Lint, Unit e Privacy, e a suíte server e o e2e são rodados no ambiente de desenvolvimento
+# antes do merge (registrados em docs/test-reports). Este job roda depois do merge na main, em toda
+# tag e sob demanda (Actions → Integration → Run workflow, ou o rótulo manual em qualquer branch).
 on:
-  pull_request:
   push:
     branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: read
