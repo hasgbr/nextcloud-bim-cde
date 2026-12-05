@@ -25,7 +25,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 1.5 — API REST (OCS) de obras e membros
 - [x] 1.6 — Máscara de storage definitiva (somente se ADR-001 = GO)
 - [x] 1.7 — Interface: obras, equipes, membros, permissões
-- [ ] 1.8 — Integração com o app Files
+- [x] 1.8 — Integração com o app Files
 - [ ] 1.9 — Eventos, consistência e segurança da fase
 - [ ] 1.10 — Trava contra exclusão da conta dona e dos arquivos `[N3]`
 

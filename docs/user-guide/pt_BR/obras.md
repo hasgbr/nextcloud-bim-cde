@@ -81,3 +81,23 @@ Uma obra vista por um participante comum (ele não é administrador) não mostra
 adicionar membro nem a aba Auditoria:
 
 ![Visão de um participante comum](../../test-reports/img/1.7-pt-ele1.png)
+
+## Aba CDE no app Arquivos
+
+No app Arquivos, selecione um arquivo, abra a barra lateral e escolha a aba **CDE**. Ela mostra
+onde o arquivo está no CDE:
+
+- **Obra:** nome da obra, com link para a página dela.
+- **Área:** a área do CDE onde o arquivo está (por exemplo, Em andamento, Compartilhado,
+  Publicado, Arquivado, Referência ou Gestão). Em obra legada, a área é Obra legada.
+- **Equipe:** a equipe de tarefa, quando o arquivo está na pasta de uma equipe.
+- **Seu papel:** o seu papel na obra.
+- **Seu acesso:** se você pode só ler o arquivo ou também alterá-lo.
+
+Um arquivo fora de obra (por exemplo, numa pasta pessoal) mostra **Fora de obra CDE**.
+
+A aba só mostra o que você já enxerga. Se o arquivo está no WIP de outra equipe, a resposta é a
+mesma de um arquivo que não existe, e a aba não revela o conteúdo. A aba só consulta o servidor
+quando ela está aberta. Ela não altera nada: as permissões continuam como estão.
+
+![Aba CDE no app Arquivos](../../test-reports/img/1.8-pt-sidebar.png)

@@ -80,3 +80,24 @@ A project seen by a regular participant (not an administrator) does not show the
 or the Audit tab:
 
 ![View of a regular participant](../../test-reports/img/1.7-pt-ele1.png)
+
+## CDE tab in the Files app
+
+In the Files app, select a file, open the sidebar and choose the **CDE** tab. It shows where the
+file is in the CDE:
+
+- **Project:** the project name, with a link to its page.
+- **Area:** the CDE area where the file is (for example, Work in progress, Shared, Published,
+  Archived, Reference or Management). In a legacy project, the area is Legacy project.
+- **Team:** the task team, when the file is in a team's folder.
+- **Your role:** your role in the project.
+- **Your access:** whether you can only read the file or also change it.
+
+A file outside a project (for example, in a personal folder) shows **Outside a CDE project**.
+
+The tab only shows what you can already see. If the file is in the WIP of another team, the
+response is the same as for a file that does not exist, and the tab does not reveal the content.
+The tab only queries the server while it is open. It does not change anything: the permissions
+stay as they are.
+
+![CDE tab in the Files app](../../test-reports/img/1.8-en-sidebar.png)

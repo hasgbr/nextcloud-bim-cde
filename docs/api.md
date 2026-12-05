@@ -31,6 +31,7 @@
 | Ver a matriz de permissões (`GET …/permissions`) | qualquer participante |
 | Criar ou remover regra da máscara (`PUT`/`DELETE …/rules`) | papel `admin` na obra; só obra legada |
 | Alterar a obra, criar equipe, adicionar ou encerrar participação, ver participações encerradas, simular outra pessoa, ver a auditoria | papel `admin` na obra |
+| Ver o contexto CDE de um arquivo (`GET /files/{fileId}/context`, etapa 1.8) | o próprio usuário, só para itens que ele enxerga; item inexistente ou invisível dá 404 |
 
 **Não vazamento:** uma obra que não existe e uma obra de que o usuário não participa recebem a
 **mesma** resposta (403, mesma mensagem), em todas as rotas. O código e o nome da obra nunca
@@ -155,3 +156,37 @@ Só `admin`. Do registro mais recente para o mais antigo; `limit` de 1 a 200.
   "objectType": "member", "objectId": "31", "data": {"reason": "fim do contrato"},
   "createdAt": 1796429000}]}
 ```
+
+### `GET /files/{fileId}/context`
+Usada pela aba CDE do app Arquivos (etapa 1.8; classe `lib/Controller/FileApiController.php`,
+serviço `lib/Service/FileContextService.php`). Devolve onde um arquivo ou pasta está no CDE, com
+o papel e o acesso de `$U`. Não é contrato: a aba é o único cliente.
+
+- O `fileId` é procurado primeiro na pasta do próprio usuário. Se ele não enxerga o item, a
+  resposta é 404, igual à de um item inexistente.
+- Depois, o app procura entre as obras de que `$U` participa a que contém o item.
+- `permissions` são os bits efetivos que o Nextcloud dá a `$U` (já com a máscara da camada 2).
+- `canWrite` é verdadeiro se `$U` pode alterar o arquivo (UPDATE em arquivo, CREATE em pasta).
+- `area` é `wip`, `staging`, `mgmt`, `shared`, `published`, `archived`, `reference`, `root` ou
+  `legacy`, e `null` fora de obra.
+
+```json
+{"inProject": true,
+ "project": {"id": 7, "code": "OBR1", "name": "Obra Exemplo", "mode": "iso"},
+ "area": "wip",
+ "team": {"code": "ELE", "name": "Elétrica"},
+ "roles": ["team_member"],
+ "permissions": 15,
+ "canWrite": true,
+ "isDir": false}
+```
+
+Item fora de obra (por exemplo, numa pasta pessoal): `inProject` é `false` e `project`, `area` e
+`team` são `null`.
+
+| Status | Quando |
+|---|---|
+| 200 | contexto devolvido |
+| 401 | sem sessão |
+| 404 | item inexistente ou que `$U` não enxerga |
+| 500 | erro inesperado (detalhes só no log do servidor) |

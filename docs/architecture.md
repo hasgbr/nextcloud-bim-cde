@@ -27,6 +27,8 @@ templates/main.php        casca HTML da SPA (div#bimcde-app)
 src/                      frontend Vue 3 + TypeScript (@nextcloud/vue 9)
   main.ts                 entrada da página principal → js/bimcde-main.mjs + css/bimcde-main.css
   App.vue                 raiz da SPA
+  files.ts                entrada da aba CDE no app Arquivos → js/bimcde-files.mjs + css/bimcde-files.css
+  files/                  aba da barra lateral: element.ts (Custom Element) e SidebarTab.vue
 img/app.svg, app-dark.svg ícone do menu (branco) e variante escura
 l10n/                     traduções compiladas (pt_BR.js/.json); pipeline de extração na etapa 0.7
 tests/
@@ -35,7 +37,7 @@ tests/
   Unit/                   PHPUnit sem servidor (stubs nextcloud/ocp)
   Server/                 PHPUnit com o Nextcloud carregado e banco real (dev/tools/test-server.sh, como www-data)
   Integration/            PHPUnit via HTTP (WebDAV/OCS) contra a instância
-  stubs/                  stubs das classes privadas do NC para o Psalm (dev/tools/gen-psalm-stubs.py)
+  stubs/                  stubs das classes privadas do NC para o Psalm (dev/tools/gen-psalm-stubs.py) e do evento do app Files (files-app.php, etapa 1.8)
 dev/                      scripts da instância de dev, seed, hooks e ferramentas
 docs/                     plano, pesquisas, ADRs, guias, relatórios de teste
 ```
@@ -200,3 +202,40 @@ o que faltou.
 | `Service\AclService` | `setRule`/`removeRule` usados pelas rotas `PUT`/`DELETE …/rules`; grava a auditoria `acl.set` e `acl.removed`. |
 
 Rotas e contratos em [`api.md`](api.md). Telas e capturas em [`test-reports/1.7.md`](test-reports/1.7.md).
+
+## Aba do Files (1.8)
+
+A aba "CDE" aparece na barra lateral do app Arquivos, ao lado de Detalhes. Ela só mostra o contexto
+CDE do arquivo selecionado (obra, área, equipe, papel e acesso) e não altera nada.
+
+| Classe / arquivo | Papel |
+|---|---|
+| `Listener\LoadSidebarListener` | escuta `OCA\Files\Event\LoadSidebar` (o mesmo padrão do app files_versions do NC 35) e chama `Util::addInitScript('bimcde', 'bimcde-files')`. Registrado em `Application`. |
+| `src/files.ts` | entrada Vite `files` → `js/bimcde-files.mjs`; chama `registerSidebarTab` (`@nextcloud/files`): id `bimcde`, nome "CDE", ícone `mdiCubeOutline`, ordem 50, tagName `bimcde-files-sidebar-tab`. |
+| `src/files/element.ts` | define o Custom Element à mão, **sem shadow DOM**, e monta um app Vue na própria árvore. Assim a aba herda o CSS global do Nextcloud. |
+| `src/files/SidebarTab.vue` | mostra Obra, Área, Equipe, Seu papel e Seu acesso, ou o estado vazio "Fora de obra CDE". Só consulta o servidor quando a aba está ativa e ignora respostas antigas se o usuário troca de arquivo. |
+| `Controller\FileApiController` | rota `GET …/files/{fileId}/context` (só sessão + OCS-APIRequest). |
+| `Service\FileContextService` | resolve o contexto (abaixo). |
+
+**Fluxo:** `LoadSidebar` → `Util::addInitScript` carrega `bimcde-files.mjs` → `registerSidebarTab`
+cria o Custom Element na barra lateral → ao abrir a aba, o componente chama a API → o controller
+chama `FileContextService::resolve(uid, fileId)`.
+
+`resolve()` segue esta ordem:
+1. Procura o `fileId` na **própria home** do usuário (`getUserFolder(uid)->getFirstNodeById`). Se ele
+   não vê o item, devolve `null` e a API responde 404, sem revelar se o item existe.
+2. Procura, entre as obras de que o usuário participa (`ProjectAccessService::projectIdsOf`), a que
+   contém o item: `StructureBuilder::projectRoot` + `getFirstNodeById` + `getRelativePath`.
+3. Classifica a área pelo template: `WIP/<EQ>` → `wip` + equipe; `_STAGING` → `staging`;
+   `Obra/<área>/<EQ>` → `mgmt`, `shared`, `published`, `archived` ou `reference` (equipe nas três
+   áreas por equipe); a pasta `Obra` → `root`. Em obra legada, a área é `legacy` e a equipe vem da
+   regra de prefixo mais longo do mapa de pastas. Qualquer outro caminho → `null`.
+4. Devolve os papéis do usuário, as permissões efetivas calculadas pelo Nextcloud (já com a máscara)
+   e `canWrite`. Item fora de obra: `inProject=false`.
+
+Decisões: o `fileId` nunca é confiado do cliente (LESSONS 8), e a procura começa pela home do
+próprio usuário, por isso um item que ele não vê não vaza nem pela aba nem pela API. O Custom Element
+é manual (LESSONS [1.8]). O script só é baixado quando a aba abre: `bimcde-files.mjs` tem 50 KB gzip
+e `bimcde-main` não mudou.
+
+Contrato em [`api.md`](api.md). Testes e capturas em [`test-reports/1.8.md`](test-reports/1.8.md).
