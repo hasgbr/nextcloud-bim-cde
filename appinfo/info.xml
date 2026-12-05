@@ -46,6 +46,7 @@
 		<command>OCA\BimCde\Command\ProjectImportLegacy</command>
 		<command>OCA\BimCde\Command\ProjectMigrateLegacy</command>
 		<command>OCA\BimCde\Command\ProjectMask</command>
+		<command>OCA\BimCde\Command\ProjectSensitive</command>
 		<command>OCA\BimCde\Command\AclList</command>
 		<command>OCA\BimCde\Command\AclSet</command>
 		<command>OCA\BimCde\Command\TeamAdd</command>
