@@ -16,6 +16,7 @@ use OCA\BimCde\Db\Team;
 use OCA\BimCde\Exception\ProjectException;
 use OCA\BimCde\Model\ProjectTemplate;
 use OCP\Files\Folder;
+use OCP\Files\IRootFolder;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IL10N;
@@ -36,6 +37,7 @@ class StructureBuilder {
 		private readonly IGroupManager $groups,
 		private readonly IShareManager $shares,
 		private readonly ProjectShareMapper $projectShares,
+		private readonly IRootFolder $rootFolder,
 		private readonly IL10N $l,
 	) {
 	}
@@ -116,12 +118,14 @@ class StructureBuilder {
 	}
 
 	/**
-	 * Pasta da obra (`CDE/<CÓDIGO>`) na conta de serviço.
+	 * Pasta da obra na home do dono: `CDE/<CÓDIGO>` na conta de serviço (obra ISO) ou a pasta
+	 * registrada pela importação (obra legada, ADR-004).
 	 *
 	 * @throws ProjectException se não existir
 	 */
 	public function projectRoot(Project $project): Folder {
-		$home = $this->serviceAccount->folder();
+		$owner = $project->getOwnerUid();
+		$home = $owner === $this->serviceAccount->uid() ? $this->serviceAccount->folder() : $this->rootFolder->getUserFolder($owner);
 		$path = $project->getRootPath() ?? (ProjectService::BASE_FOLDER . '/' . $project->getCode());
 		$node = $home->nodeExists($path) ? $home->get($path) : null;
 		if (!$node instanceof Folder) {

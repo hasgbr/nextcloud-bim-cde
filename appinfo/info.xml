@@ -43,6 +43,8 @@
 	<commands>
 		<command>OCA\BimCde\Command\ProjectCreate</command>
 		<command>OCA\BimCde\Command\ProjectList</command>
+		<command>OCA\BimCde\Command\ProjectImportLegacy</command>
+		<command>OCA\BimCde\Command\ProjectMigrateLegacy</command>
 		<command>OCA\BimCde\Command\TeamAdd</command>
 		<command>OCA\BimCde\Command\MemberAdd</command>
 		<command>OCA\BimCde\Command\MemberRemove</command>

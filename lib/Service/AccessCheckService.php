@@ -13,14 +13,17 @@ use OCA\BimCde\Db\AclRuleMapper;
 use OCA\BimCde\Db\Member;
 use OCA\BimCde\Db\Project;
 use OCA\BimCde\Db\ProjectShareMapper;
-use OCA\BimCde\Db\Team;
 use OCA\BimCde\Db\TeamMapper;
 use OCA\BimCde\Exception\PathTraversalException;
 use OCA\BimCde\Exception\ProjectException;
+use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUserManager;
+use OCP\Share\IManager as IShareManager;
+use OCP\Share\IShare;
+use Throwable;
 
 /**
  * Explica o acesso de um usuário a um caminho de uma obra (`occ bimcde:access:check`; base do
@@ -41,6 +44,7 @@ class AccessCheckService {
 		private readonly IRootFolder $rootFolder,
 		private readonly IUserManager $users,
 		private readonly IGroupManager $groups,
+		private readonly IShareManager $shareManager,
 		private readonly IL10N $l,
 	) {
 	}
@@ -121,6 +125,9 @@ class AccessCheckService {
 		} catch (ProjectException) {
 			$node = null;
 		}
+		if ($project->getMode() === Project::MODE_LEGACY) {
+			$shares = $this->legacyShares($project, $path, $userGroups, $uid);
+		}
 		if ($node !== null) {
 			$exists = true;
 			$isDir = $node->getType() === \OCP\Files\FileInfo::TYPE_FOLDER;
@@ -133,7 +140,7 @@ class AccessCheckService {
 
 		$resolver = new PathRuleResolver(
 			PathRuleResolver::fromAclRules($this->aclRules->findByProject($pid)),
-			$template->structuralPaths(array_values(array_map(static fn (Team $t) => $t->getCode(), $teams))),
+			$this->projects->structuralPaths($project),
 		);
 		return [
 			'path' => $path,
@@ -149,5 +156,62 @@ class AccessCheckService {
 			'layer2_active' => false,
 			'structural' => $resolver->isStructural($path),
 		];
+	}
+
+	/**
+	 * Obra legada: os shares (de grupo ou de usuário) que o dono fez da pasta da obra, de uma
+	 * pasta acima dela ou de uma pasta dentro dela no caminho consultado. São eles que dão o acesso
+	 * hoje (o app não cria shares em obras legadas).
+	 *
+	 * @param list<string> $userGroups
+	 * @return list<array{kind: string, team: ?string, group: string, source: string, permissions: int, member: bool}>
+	 */
+	private function legacyShares(Project $project, string $path, array $userGroups, string $uid): array {
+		try {
+			$node = $this->builder->projectRoot($project);
+		} catch (ProjectException) {
+			return [];
+		}
+		// da pasta da obra até a home do dono (exclusive), e da pasta da obra até o caminho consultado
+		$home = $this->rootFolder->getUserFolder($project->getOwnerUid())->getPath();
+		$chain = [];
+		$n = $node;
+		$up = 0;
+		while ($n->getPath() !== $home && $up < 64) {
+			$chain[] = [$n, $up === 0 ? '' : implode('/', array_fill(0, $up, '..'))];
+			try {
+				$n = $n->getParent();
+			} catch (Throwable) {
+				break;
+			}
+			$up++;
+		}
+		$cur = $node;
+		$rel = '';
+		foreach ($path === '' ? [] : explode('/', $path) as $seg) {
+			if (!$cur instanceof Folder || !$cur->nodeExists($seg)) {
+				break;
+			}
+			$cur = $cur->get($seg);
+			$rel = $rel === '' ? $seg : $rel . '/' . $seg;
+			$chain[] = [$cur, $rel];
+		}
+		$out = [];
+		foreach ($chain as [$n, $label]) {
+			foreach ([IShare::TYPE_GROUP, IShare::TYPE_USER] as $type) {
+				foreach ($this->shareManager->getSharesBy($project->getOwnerUid(), $type, $n, false, -1) as $share) {
+					$with = (string)$share->getSharedWith();
+					$out[] = [
+						'kind' => $type === IShare::TYPE_GROUP ? 'legacy-group' : 'legacy-user',
+						'team' => null,
+						'group' => $with,
+						'source' => $label === '' ? '.' : $label,
+						'permissions' => $share->getPermissions(),
+						'member' => $type === IShare::TYPE_GROUP ? in_array($with, $userGroups, true) : $with === $uid,
+					];
+				}
+			}
+		}
+		return $out;
 	}
 }

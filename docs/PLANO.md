@@ -564,6 +564,7 @@ A máscara (camada 2), se aprovada, é usada **apenas** para:
   - `bimcde:repair [<code>] [--dry-run]`: reconcilia grupos, shares e pastas com o banco
   - `bimcde:project:import-legacy <ownerUid> <path> <code> [--map ARQ=ARQ,ELE=ELE…] [--dry-run]`: registra uma obra **legada** (mode=legacy), **sem mover arquivos**
   - `bimcde:project:migrate-legacy <code> --dry-run|--execute`: **copia** (nunca move) os arquivos do legado para a estrutura ISO (`Obra/01_COMPARTILHADO/<EQ>/`, estado C, revisão C01) e gera um relatório CSV. O original fica intacto.
+  - > **Implementado (ADR-004):** `migrate-legacy <legado> <obra ISO> [--execute] [--report=csv]`. O destino é uma obra ISO já criada com as mesmas equipes; sem `--execute` é simulação. Estado e revisão ficam no CSV, em forma neutra (`shared`, `1`), até a tabela de contêineres (5.1). `import-legacy` grava as regras por equipe em `acl_rules` (efeito com a máscara, 1.6) e não cria grupos nem shares.
 - **Testes:**
   - integração de cada comando (o `dev/occ` com saída esperada);
   - `migrate-legacy --execute` na "Obra Legada" do seed: contagem e checksums SHA-256 iguais entre origem e destino (script `dev/tools/compare-trees.py`).

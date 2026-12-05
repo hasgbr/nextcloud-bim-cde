@@ -43,3 +43,21 @@ As letras seguem o WebDAV: `G` ler, `C`/`K` criar, `W`/`N`/`V` alterar ou renome
 5. montagens que um membro moveu ou renomeou: só gera aviso. Com `--fix-mounts`, elas voltam para `/CDE/<CÓDIGO> – <área>`.
 
 O reparo nunca apaga arquivos. Use `--dry-run` antes: ele mostra o que seria feito sem alterar nada. As correções aplicadas ficam na auditoria da obra (`project.repaired`).
+
+## Obras legadas (estrutura antiga)
+
+Para pastas de obra que já existem e são compartilhadas com todos, há dois passos independentes (ADR-004):
+
+1. **Registrar**: `bimcde:project:import-legacy <dono> <caminho> <CÓDIGO> [--name=…] [--map PASTA=EQUIPE,…] [--dry-run]`.
+   - Não move, não renomeia e não compartilha nada. Os acessos continuam os do compartilhamento existente.
+   - Cada pasta do mapa vira uma equipe, com escrita só para ela. Sem `--map`, as subpastas com nome de código de equipe (ex.: `ARQ`, `ELE`) são usadas. Essas regras passam a valer com a máscara de permissões (etapa 1.6).
+   - Depois do registro, adicione as pessoas com `bimcde:member:add`. Equipes de obras legadas vêm só do mapa: `team:add` é recusado.
+2. **Migrar** para a estrutura ISO: `bimcde:project:migrate-legacy <legada> <obra ISO> [--execute] [--report=arquivo.csv]`.
+   - Crie antes a obra ISO (`project:create`) e as equipes que faltarem (`team:add`). A obra precisa ter todas as equipes do mapa.
+   - Cada arquivo das pastas das equipes é **copiado** para `Obra/01_COMPARTILHADO/<EQUIPE>/…`, e o sha256 é conferido na origem e no destino. A origem nunca é alterada.
+   - Sem `--execute`, o comando só lista o que faria. Rodar de novo não duplica nada: destino igual fica como `identical`, e destino diferente vira `conflict`, que nunca é sobrescrito (saída 1).
+   - Arquivos fora das pastas das equipes (`unmapped`) não são copiados. Copie-os à mão para Referência ou Gestão, se for o caso.
+   - O relatório CSV traz status, equipe, origem, destino, tamanho, sha256, estado (`shared`) e revisão (`1`, que aparece como C01 em pt_BR e S01 em en).
+   - Só o conteúdo atual é copiado, sem as versões antigas do Nextcloud.
+
+Para conferir a cópia pelo disco, sem depender do app: `dev/tools/compare-trees.py <origem> <destino> …` (no diretório de dados, como o usuário do servidor web).

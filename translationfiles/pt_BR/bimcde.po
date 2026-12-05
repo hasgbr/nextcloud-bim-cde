@@ -57,8 +57,23 @@ msgstr "Verifica e repara pastas, grupos, compartilhamentos e membros dos grupos
 msgid "Code"
 msgstr "Código"
 
+msgid "Code of the ISO project that receives the copies (it must have the same teams)"
+msgstr "Código da obra ISO que recebe as cópias (precisa ter as mesmas equipes)"
+
+msgid "Code of the legacy project"
+msgstr "Código da obra legada"
+
 msgid "Common Data Environment"
 msgstr "Ambiente Comum de Dados"
+
+msgid "Copy the files (without it, only show what would be copied)"
+msgstr "Copia os arquivos (sem esta opção, só mostra o que seria copiado)"
+
+msgid "Copy the files of a legacy project into the Shared area of an ISO project (the source is never changed)"
+msgstr "Copia os arquivos de uma obra legada para a área Compartilhado de uma obra ISO (a origem nunca é alterada)"
+
+msgid "Could not create the report file \"%s\" (it must not exist yet)."
+msgstr "Não foi possível criar o arquivo de relatório \"%s\" (ele não pode existir ainda)."
 
 msgid "Create a project with the ISO 19650 folder structure, groups and shares"
 msgstr "Cria uma obra com a estrutura de pastas ISO 19650, os grupos e os compartilhamentos"
@@ -90,6 +105,15 @@ msgstr "Explica as permissões de um usuário num caminho de uma obra"
 msgid "fixed"
 msgstr "corrigido"
 
+msgid "Folder \"%1$s\" not found in the files of %2$s."
+msgstr "Pasta \"%1$s\" não encontrada nos arquivos de %2$s."
+
+msgid "Folder \"%s\" not found in the legacy project."
+msgstr "Pasta \"%s\" não encontrada na obra legada."
+
+msgid "Folder path in the files of the owner"
+msgstr "Caminho da pasta nos arquivos do dono"
+
 msgid "Group not found, members not checked: %s"
 msgstr "Grupo não encontrado, membros não verificados: %s"
 
@@ -98,6 +122,12 @@ msgstr "Grupo não encontrado."
 
 msgid "Groups managed by the CDE app cannot be added as members."
 msgstr "Grupos gerenciados pelo app CDE não podem ser adicionados como membros."
+
+msgid "Ignored folder (read only for everyone): %s"
+msgstr "Pasta ignorada (somente leitura para todos): %s"
+
+msgid "Invalid --map entry \"%s\". Use FOLDER=TEAM."
+msgstr "Item de --map inválido \"%s\". Use PASTA=EQUIPE."
 
 msgid "Invalid member type."
 msgstr "Tipo de membro inválido."
@@ -119,6 +149,9 @@ msgstr "Camada 1 (compartilhamentos nativos que cobrem o caminho):"
 
 msgid "Layer 2 (fine rules): %1$s%2$s – inactive until step 1.6"
 msgstr "Camada 2 (regras finas): %1$s%2$s – inativa até a etapa 1.6"
+
+msgid "Legacy project %1$s registered (id %2$d). The existing shares were not changed; the per-team rules take effect with the permission mask (step 1.6)."
+msgstr "Obra legada %1$s registrada (id %2$d). Os compartilhamentos existentes não foram alterados; as regras por equipe passam a valer com a máscara de permissões (etapa 1.6)."
 
 msgid "List the participations of a project"
 msgstr "Lista as participações de uma obra"
@@ -156,11 +189,17 @@ msgstr "Nenhuma participação."
 msgid "No projects."
 msgstr "Nenhuma obra."
 
+msgid "No team folders found. Map them with --map FOLDER=TEAM."
+msgstr "Nenhuma pasta de equipe encontrada. Indique-as com --map PASTA=EQUIPE."
+
 msgid "Nothing was recreated: restore the folder from the trash bin or from a backup."
 msgstr "Nada foi recriado: restaure a pasta da lixeira ou de um backup."
 
 msgid "Only show what would be changed"
 msgstr "Só mostra o que seria alterado"
+
+msgid "Only show what would be recorded"
+msgstr "Só mostra o que seria registrado"
 
 msgid "Only the participation in this team"
 msgstr "Só a participação nesta equipe"
@@ -192,6 +231,9 @@ msgstr "Imprime JSON em vez de tabela"
 msgid "Print JSON instead of text"
 msgstr "Imprime JSON em vez de texto"
 
+msgid "Project \"%s\" is not a legacy project."
+msgstr "A obra \"%s\" não é uma obra legada."
+
 msgid "Project \"%s\" not found."
 msgstr "Obra \"%s\" não encontrada."
 
@@ -213,6 +255,9 @@ msgstr "Descrição da obra"
 msgid "Project name"
 msgstr "Nome da obra"
 
+msgid "Project name (default: the folder name)"
+msgstr "Nome da obra (padrão: o nome da pasta)"
+
 msgid "Project not found."
 msgstr "Obra não encontrada."
 
@@ -221,6 +266,9 @@ msgstr "As obras, equipes de tarefa e contêineres de informação serão listad
 
 msgid "Reason (kept in the record and in the audit trail)"
 msgstr "Motivo (fica no registro e na trilha de auditoria)"
+
+msgid "Register an existing folder as a legacy project, without moving or sharing anything"
+msgstr "Registra uma pasta existente como obra legada, sem mover nem compartilhar nada"
 
 msgid "Remove from group: %s"
 msgstr "Remover do grupo: %s"
@@ -249,17 +297,26 @@ msgstr "pasta estrutural"
 msgid "Structure template: %s"
 msgstr "Template da estrutura: %s"
 
+msgid "Summary: %s"
+msgstr "Resumo: %s"
+
 msgid "Team"
 msgstr "Equipe"
 
 msgid "Team %1$s added to project %2$s."
 msgstr "Equipe %1$s adicionada à obra %2$s."
 
+msgid "Team %1$s: folder %2$s (write access for the team, read for the others)"
+msgstr "Equipe %1$s: pasta %2$s (escrita para a equipe, leitura para os demais)"
+
 msgid "Team code (e.g. ELE)"
 msgstr "Código da equipe (ex.: ELE)"
 
 msgid "Team code (required for team_lead and team_member)"
 msgstr "Código da equipe (obrigatório para team_lead e team_member)"
+
+msgid "Team folders as FOLDER=TEAM, separated by commas or repeated (default: subfolders named like team codes)"
+msgstr "Pastas das equipes como PASTA=EQUIPE, separadas por vírgula ou repetindo a opção (padrão: subpastas com nome de código de equipe)"
 
 msgid "Team name"
 msgstr "Nome da equipe"
@@ -282,6 +339,9 @@ msgstr "A pasta \"%s\" já existe."
 msgid "The folder of project \"%s\" was not found."
 msgstr "A pasta da obra \"%s\" não foi encontrada."
 
+msgid "The folder overlaps the folder of project \"%s\"."
+msgstr "A pasta se sobrepõe à pasta da obra \"%s\"."
+
 msgid "The folder structure of project \"%s\" is incomplete. Run the repair command."
 msgstr "A estrutura de pastas da obra \"%s\" está incompleta. Execute o comando de reparo."
 
@@ -290,6 +350,15 @@ msgstr "O grupo \"%s\" já existe. Execute o comando de reparo."
 
 msgid "The group for team \"%s\" already exists. Run the repair command."
 msgstr "O grupo da equipe \"%s\" já existe. Execute o comando de reparo."
+
+msgid "The import failed and nothing was recorded: %s"
+msgstr "A importação falhou e nada foi registrado: %s"
+
+msgid "The legacy folder cannot be the root of the user's files."
+msgstr "A pasta legada não pode ser a raiz dos arquivos do usuário."
+
+msgid "The mapped folders \"%1$s\" and \"%2$s\" overlap."
+msgstr "As pastas mapeadas \"%1$s\" e \"%2$s\" se sobrepõem."
 
 msgid "The operation failed and all changes were undone. See the server log for details."
 msgstr "A operação falhou e todas as alterações foram desfeitas. Veja o log do servidor para detalhes."
@@ -312,11 +381,23 @@ msgstr "A conta de serviço \"%s\", que guarda os arquivos das obras, não exist
 msgid "The service account cannot be a project member."
 msgstr "A conta de serviço não pode ser membro de uma obra."
 
+msgid "The target project \"%s\" must use the ISO structure."
+msgstr "A obra de destino \"%s\" precisa usar a estrutura ISO."
+
+msgid "The target project has no team(s) %s. Add them with bimcde:team:add first."
+msgstr "A obra de destino não tem a(s) equipe(s) %s. Adicione-as antes com bimcde:team:add."
+
 msgid "The team \"%s\" already exists in this project."
 msgstr "A equipe \"%s\" já existe nesta obra."
 
+msgid "The team \"%s\" appears more than once in the map."
+msgstr "A equipe \"%s\" aparece mais de uma vez no mapa."
+
 msgid "The team name must have between 1 and 255 characters."
 msgstr "O nome da equipe deve ter entre 1 e 255 caracteres."
+
+msgid "The teams of a legacy project come from the folder map of the import."
+msgstr "As equipes de uma obra legada vêm do mapa de pastas da importação."
 
 msgid "There is more than one participation. Choose one with --role and --team: %s"
 msgstr "Há mais de uma participação. Escolha uma com --role e --team: %s"
@@ -348,6 +429,9 @@ msgstr "Id do usuário, ou group:<id do grupo>"
 msgid "User not found."
 msgstr "Usuário não encontrado."
 
+msgid "User that owns the folder"
+msgstr "Usuário dono da pasta"
+
 msgid "via group %s"
 msgstr "pelo grupo %s"
 
@@ -356,3 +440,6 @@ msgstr "aviso"
 
 msgid "would fix"
 msgstr "corrigiria"
+
+msgid "Write a CSV report to this file on the server"
+msgstr "Grava um relatório CSV neste arquivo do servidor"
