@@ -3,6 +3,16 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versionamento: [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.0.4] - 2026-12-05
+
+### Added
+- Trava contra exclusão da conta dona (etapa 1.10): a conta de serviço e as contas de `protected_accounts` não podem ser excluídas. A exclusão é abortada no `BeforeUserDeletedEvent` (prioridade 1000), com HTTP 403 na API OCS, falha no `occ user:delete` e erro na interface de usuários; a tentativa vai para a auditoria (`account.deletion_blocked`) e os administradores são notificados.
+- Destrava em 2 etapas, só pelo terminal: `occ bimcde:protection:unlock <conta> --reason "<motivo>"` e `occ bimcde:protection:confirm <código>`. A liberação vale por 10 minutos e para uma exclusão (auditoria `account.deletion_allowed`).
+- Registro do teste de restauração do backup: `occ bimcde:backup:mark-verified`. O setup check "CDE BIM: backup restoration test" avisa se nunca foi registrado ou se passaram mais de 180 dias.
+- Lixeira da obra (etapa 1.10): o que um membro exclui no WIP vai para a lixeira da conta de serviço. Aba "Lixeira da obra" para o administrador da obra (todo o WIP) e o líder de equipe (só a própria equipe). Restauração assíncrona pelo cron, com auditoria (`trash.restore_requested`, `trash.restore_done`, `trash.restore_failed`) e notificação ao solicitante. Restauração nunca sobrescreve: nome existente volta como "nome (restored).ext". Rotas OCS internas `GET` e `POST …/projects/{id}/trash`.
+- Setup check de retenção: aviso quando a retenção da lixeira ou das versões da conta dona é `auto`, porque o Nextcloud pode apagar itens de qualquer idade para liberar espaço.
+- Guia da conta dona (seção 7) com o que a trava cobre e o que não cobre, destrava, backup e grupo `bimcde-protegidos`; comandos novos em `occ.md`; seção "Lixeira da obra" nos guias do usuário; `docs/test-reports/1.10.md`.
+
 ## [Unreleased]
 
 ### Added

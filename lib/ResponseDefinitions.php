@@ -97,6 +97,25 @@ namespace OCA\BimCde;
  *     createdAt: int,
  * }
  *
+ * @psalm-type BimCdeTrashItem = array{
+ *     trashName: string,
+ *     fileId: int,
+ *     name: string,
+ *     path: string,
+ *     team: ?string,
+ *     isDir: bool,
+ *     size: int,
+ *     mime: string,
+ *     deletedAt: int,
+ *     deletedBy: ?array{uid: string, name: string},
+ * }
+ *
+ * @psalm-type BimCdeTrashPage = array{
+ *     available: bool,
+ *     total: int,
+ *     items: list<BimCdeTrashItem>,
+ * }
+ *
  * @psalm-type BimCdeAuditPage = array{
  *     total: int,
  *     entries: list<BimCdeAuditEntry>,

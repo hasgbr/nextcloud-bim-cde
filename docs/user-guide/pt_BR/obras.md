@@ -101,3 +101,33 @@ mesma de um arquivo que não existe, e a aba não revela o conteúdo. A aba só 
 quando ela está aberta. Ela não altera nada: as permissões continuam como estão.
 
 ![Aba CDE no app Arquivos](../../test-reports/img/1.8-pt-sidebar.png)
+
+## Lixeira da obra
+
+A aba **Lixeira da obra**, na página da obra, mostra os itens excluídos do WIP. Ela existe só em obras ISO.
+
+Quem vê o quê:
+
+- **Administrador da obra:** todo o WIP.
+- **Líder de equipe:** só o que está dentro da pasta WIP da própria equipe.
+- **Outros papéis:** não veem a aba, e a API responde 403.
+
+A lista é paginada e mostra o nome, a pasta, a data e quem excluiu o item.
+
+### Restaurar um item
+
+- Só itens da raiz da lixeira podem ser restaurados. Um arquivo dentro de uma pasta excluída não aparece separado: restaure a pasta inteira.
+- Clique em **Restaurar**. A interface informa que o pedido foi aceito, mas a restauração acontece depois, pela fila do servidor. Ela não é imediata.
+- A pasta pai é recriada dentro do WIP se tiver sumido.
+- A restauração **nunca sobrescreve**. Se já existe um item com o mesmo nome, o restaurado volta como "nome (restored).ext" e os dois ficam na obra.
+- Você recebe uma notificação (sino) quando a restauração termina, com sucesso ou com falha.
+- Obra encerrada não permite restaurar.
+- A aba não exclui nada definitivamente.
+
+### Limitações
+
+- A restauração depende do cron do servidor. Se o cron não rodar, o pedido fica na fila até que o administrador resolva.
+- O item restaurado volta com a conta de serviço como autora da ação na Atividade do Nextcloud. Quem pediu a restauração aparece na auditoria da obra.
+- Quem exclui um item no WIP também fica com uma cópia na própria lixeira pessoal, como em qualquer pasta do Nextcloud. Essa cópia continua mesmo depois que a pessoa sai da equipe.
+- Mover um item do WIP para fora da obra (por exemplo, para a pasta pessoal) não passa pela lixeira: o item some da obra sem ficar lá para restauração.
+- Não há limite para exclusão em massa de pastas nesta versão.

@@ -14,9 +14,12 @@ use OCA\BimCde\Listener\GroupMembershipListener;
 use OCA\BimCde\Listener\LoadSidebarListener;
 use OCA\BimCde\Listener\MountPointListener;
 use OCA\BimCde\Listener\ProjectLifecycleListener;
+use OCA\BimCde\Listener\ProtectedAccountDeletionListener;
 use OCA\BimCde\Listener\ProtectedAccountLoginListener;
 use OCA\BimCde\Listener\SensitiveDirectDownloadListener;
 use OCA\BimCde\Listener\SensitiveShareListener;
+use OCA\BimCde\Notification\Notifier;
+use OCA\BimCde\SetupCheck\BackupCheck;
 use OCA\BimCde\SetupCheck\ServiceAccountCheck;
 use OCA\Files\Event\LoadSidebar;
 use OCP\AppFramework\App;
@@ -30,6 +33,7 @@ use OCP\Group\Events\UserAddedEvent;
 use OCP\Group\Events\UserRemovedEvent;
 use OCP\Interaction\RestrictInteractionEvent;
 use OCP\Share\Events\VerifyMountPointEvent;
+use OCP\User\Events\BeforeUserDeletedEvent;
 use OCP\User\Events\BeforeUserLoggedInEvent;
 use OCP\User\Events\BeforeUserLoggedInWithCookieEvent;
 use OCP\User\Events\UserDeletedEvent;
@@ -76,7 +80,12 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(UserLoggedInEvent::class, ProtectedAccountLoginListener::class);
 		$context->registerEventListener(UserLoggedInWithCookieEvent::class, ProtectedAccountLoginListener::class);
 
+		// trava da conta dona: prioridade máxima, antes da lixeira e da limpeza da home do core
+		$context->registerEventListener(BeforeUserDeletedEvent::class, ProtectedAccountDeletionListener::class, 1000);
+		$context->registerNotifierService(Notifier::class);
+
 		$context->registerSetupCheck(ServiceAccountCheck::class);
+		$context->registerSetupCheck(BackupCheck::class);
 		// aba "CDE" na barra lateral do Files (1.8)
 		$context->registerEventListener(LoadSidebar::class, LoadSidebarListener::class);
 		// máscara de storage das obras legadas (camada 2, ADR-001)

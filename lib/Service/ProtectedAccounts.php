@@ -43,6 +43,15 @@ class ProtectedAccounts {
 		return array_values(array_unique(array_map(static fn ($u) => strtolower((string)$u), $list)));
 	}
 
+	/**
+	 * Protegida contra **exclusão**: as contas da lista e, sempre, a conta de serviço (mesmo antes
+	 * do `harden`, que só liga o bloqueio de login).
+	 */
+	public function isDeletionProtected(string $uid): bool {
+		$service = strtolower($this->config->getValueString(Application::APP_ID, 'service_account', 'cde'));
+		return strtolower($uid) === $service || $this->isProtectedUid($uid);
+	}
+
 	public function isProtectedUid(string $uid): bool {
 		return in_array(strtolower($uid), $this->uids(), true);
 	}

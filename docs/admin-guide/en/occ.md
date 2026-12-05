@@ -107,3 +107,15 @@ In a sensitive project, there are no public links, and no e-mail, federated, Tea
 | `bimcde:project:sensitive <CODE>` | Shows whether the sensitive mode is enabled. |
 | `bimcde:project:sensitive <CODE> --enable` | Enables the mode. Lists the external shares that already exist, without removing them. |
 | `bimcde:project:sensitive <CODE> --disable` | Disables the mode. |
+
+## Deletion lock and backup
+
+The procedure and what the lock covers are in [`conta-dona.md`](conta-dona.md), section 7.
+
+| Command | What it does |
+|---|---|
+| `bimcde:protection:unlock <account> --reason "<reason>"` | Step 1 of 2: prepares the deletion of a protected account and prints a 12-character code. Only the hash of the code is stored. `--reason` is mandatory and goes to the audit trail (`account.unlock_requested`). |
+| `bimcde:protection:confirm <code>` | Step 2 of 2: confirms the code. The unlock is valid for 10 minutes and for **one** deletion of the account; any deletion attempt uses it up. An unlock for another account, an expired one or an already used one has no effect. |
+| `bimcde:backup:mark-verified` | Records today's date as the date of the last backup restore test. The setup check "CDE BIM: backup restoration test" warns if none was recorded or if more than 180 days have passed. |
+
+These commands only work from the server terminal; there is no equivalent in the interface.

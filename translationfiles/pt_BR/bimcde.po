@@ -6,6 +6,12 @@ msgstr ""
 "Language: pt_BR\n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 
+msgid "\"%1$s\" could not be restored in project %2$s"
+msgstr "\"%1$s\" não pôde ser restaurado na obra %2$s"
+
+msgid "\"%1$s\" was restored in project %2$s"
+msgstr "\"%1$s\" foi restaurado na obra %2$s"
+
 msgid "\"%s\" exists but is not a folder."
 msgstr "\"%s\" existe, mas não é uma pasta."
 
@@ -108,11 +114,17 @@ msgstr "Arquivado"
 msgid "Area"
 msgstr "Área"
 
+msgid "Attempt by \"%s\". The account holds the files of the CDE projects and must never be deleted or transferred."
+msgstr "Tentativa de \"%s\". A conta guarda os arquivos das obras do CDE e nunca deve ser excluída nem transferida."
+
 msgid "Audit trail"
 msgstr "Auditoria"
 
 msgid "Back"
 msgstr "Voltar"
+
+msgid "Backup verification recorded: %s."
+msgstr "Verificação do backup registrada: %s."
 
 msgid "Besides reading"
 msgstr "Além de ler"
@@ -144,6 +156,12 @@ msgstr "CDE"
 msgid "CDE administrator"
 msgstr "Administrador do CDE"
 
+msgid "CDE BIM"
+msgstr "CDE BIM"
+
+msgid "CDE BIM: backup restoration test"
+msgstr "CDE BIM: teste de restauração do backup"
+
 msgid "CDE BIM: service account and data retention"
 msgstr "CDE BIM: conta de serviço e retenção de dados"
 
@@ -168,8 +186,17 @@ msgstr "Código da obra ISO que recebe as cópias (precisa ter as mesmas equipes
 msgid "Code of the legacy project"
 msgstr "Código da obra legada"
 
+msgid "Code printed by bimcde:protection:unlock"
+msgstr "Código mostrado por bimcde:protection:unlock"
+
+msgid "Code: %s"
+msgstr "Código: %s"
+
 msgid "Common Data Environment"
 msgstr "Ambiente Comum de Dados"
+
+msgid "Confirm within 10 minutes with: occ bimcde:protection:confirm <code>. Then one deletion of this account is allowed for 10 minutes."
+msgstr "Confirme em até 10 minutos com: occ bimcde:protection:confirm <código>. Depois, uma exclusão desta conta fica permitida por 10 minutos."
 
 msgid "Copy the files (without it, only show what would be copied)"
 msgstr "Copia os arquivos (sem esta opção, só mostra o que seria copiado)"
@@ -206,6 +233,18 @@ msgstr "Dados"
 
 msgid "delete"
 msgstr "excluir"
+
+msgid "Deleted"
+msgstr "Excluído em"
+
+msgid "Deleted by"
+msgstr "Excluído por"
+
+msgid "Deleting this account removes the files of every project. Make sure there is a verified backup."
+msgstr "Excluir esta conta apaga os arquivos de todas as obras. Confirme que há um backup verificado."
+
+msgid "Deletion of the protected account \"%s\" was blocked"
+msgstr "A exclusão da conta protegida \"%s\" foi bloqueada"
 
 msgid "Description (optional)"
 msgstr "Descrição (opcional)"
@@ -267,11 +306,17 @@ msgstr "Exportar CSV"
 msgid "File not found."
 msgstr "Arquivo não encontrado."
 
+msgid "Files and folders that members deleted from the work-in-progress folders. Restoring runs in the background and can take a few minutes; the notification bell tells you when it is done."
+msgstr "Arquivos e pastas que membros excluíram das pastas de trabalho em andamento. A restauração roda em segundo plano e pode levar alguns minutos; o sino de notificações avisa quando terminar."
+
 msgid "fixed"
 msgstr "corrigido"
 
 msgid "Folder"
 msgstr "Pasta"
+
+msgid "folder"
+msgstr "pasta"
 
 msgid "Folder \"%1$s\" not found in the files of %2$s."
 msgstr "Pasta \"%1$s\" não encontrada nos arquivos de %2$s."
@@ -315,11 +360,17 @@ msgstr "Grupos gerenciados pelo app CDE não podem ser adicionados como membros.
 msgid "Ignored folder (read only for everyone): %s"
 msgstr "Pasta ignorada (somente leitura para todos): %s"
 
+msgid "Inform the reason with --reason."
+msgstr "Informe o motivo com --reason."
+
 msgid "Invalid --map entry \"%s\". Use FOLDER=TEAM."
 msgstr "Item de --map inválido \"%s\". Use PASTA=EQUIPE."
 
 msgid "Invalid member type."
 msgstr "Tipo de membro inválido."
+
+msgid "Invalid or expired code. Start again with bimcde:protection:unlock."
+msgstr "Código inválido ou expirado. Recomece com bimcde:protection:unlock."
 
 msgid "Invalid path."
 msgstr "Caminho inválido."
@@ -344,6 +395,9 @@ msgstr "ISO 19650 – nomes de pasta em inglês"
 
 msgid "ISO 19650 – folder names in Portuguese"
 msgstr "ISO 19650 – nomes de pasta em português"
+
+msgid "Last restoration test of the backup: %s."
+msgstr "Último teste de restauração do backup: %s."
 
 msgid "Layer 1 (native shares covering the path):"
 msgstr "Camada 1 (compartilhamentos nativos que cobrem o caminho):"
@@ -392,6 +446,9 @@ msgstr "Carregando a obra"
 
 msgid "Loading projects"
 msgstr "Carregando as obras"
+
+msgid "Loading the trash"
+msgstr "Carregando a lixeira"
 
 msgid "Managed group changed outside the app"
 msgstr "Grupo gerenciado alterado fora do app"
@@ -465,6 +522,9 @@ msgstr "Nenhuma obra ainda"
 msgid "No projects."
 msgstr "Nenhuma obra."
 
+msgid "No restoration test of the backup was recorded. Test restoring the database, the data folder and config.php together, then run: occ bimcde:backup:mark-verified"
+msgstr "Nenhum teste de restauração do backup foi registrado. Teste restaurar o banco, a pasta de dados e o config.php juntos e depois execute: occ bimcde:backup:mark-verified"
+
 msgid "No team folders found. Map them with --map FOLDER=TEAM."
 msgstr "Nenhuma pasta de equipe encontrada. Indique-as com --map PASTA=EQUIPE."
 
@@ -476,6 +536,9 @@ msgstr "Nada foi recriado: restaure a pasta da lixeira ou de um backup."
 
 msgid "Older"
 msgstr "Mais antigos"
+
+msgid "One deletion of \"%s\" is allowed until %s."
+msgstr "Uma exclusão de \"%s\" está permitida até %s."
 
 msgid "Only show what would be changed"
 msgstr "Só mostra o que seria alterado"
@@ -612,11 +675,17 @@ msgstr "Obra reparada"
 msgid "Project sections"
 msgstr "Seções da obra"
 
+msgid "Project trash"
+msgstr "Lixeira da obra"
+
 msgid "Project {code} created."
 msgstr "Obra {code} criada."
 
 msgid "Projects"
 msgstr "Obras"
+
+msgid "Protected account (user ID)"
+msgstr "Conta protegida (ID do usuário)"
 
 msgid "Protected folder"
 msgstr "Pasta protegida"
@@ -638,6 +707,9 @@ msgstr "Motivo (fica no registro e na trilha de auditoria)"
 
 msgid "Reason (required)"
 msgstr "Motivo (obrigatório)"
+
+msgid "Record that a restoration of the backup was tested today"
+msgstr "Registra que uma restauração do backup foi testada hoje"
 
 msgid "Reference"
 msgstr "Referência"
@@ -665,6 +737,27 @@ msgstr "Remover a regra de {who} em {path}"
 
 msgid "Remove {name}"
 msgstr "Remover {name}"
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "Restore from the trash failed"
+msgstr "Falha ao restaurar da lixeira"
+
+msgid "Restore from the trash requested"
+msgstr "Restauração da lixeira solicitada"
+
+msgid "Restore requested. The item returns to its folder in a few minutes."
+msgstr "Restauração solicitada. O item volta para a pasta dele em alguns minutos."
+
+msgid "Restore {name}"
+msgstr "Restaurar {name}"
+
+msgid "Restored from the trash"
+msgstr "Restaurado da lixeira"
+
+msgid "Restoring from the project trash only runs in the background job (cron)."
+msgstr "A restauração da lixeira da obra só roda na tarefa em segundo plano (cron)."
 
 msgid "Review"
 msgstr "Revisão"
@@ -752,6 +845,12 @@ msgstr "Desde"
 
 msgid "Status"
 msgstr "Situação"
+
+msgid "Step 1 of 2 to allow deleting a protected account: prints a one-time code"
+msgstr "Etapa 1 de 2 para permitir excluir uma conta protegida: mostra um código de uso único"
+
+msgid "Step 2 of 2: allows one deletion of the protected account for 10 minutes"
+msgstr "Etapa 2 de 2: permite uma exclusão da conta protegida por 10 minutos"
 
 msgid "Steps"
 msgstr "Etapas"
@@ -843,6 +942,9 @@ msgstr "Equipes"
 msgid "The account \"%s\" does not exist."
 msgstr "A conta \"%s\" não existe."
 
+msgid "The account \"%s\" is not protected against deletion."
+msgstr "A conta \"%s\" não é protegida contra exclusão."
+
 msgid "The account \"%s\" must be a local account (backend \"Database\"), not %s."
 msgstr "A conta \"%s\" deve ser local (backend \"Database\"), e não %s."
 
@@ -851,6 +953,9 @@ msgstr "O app \"%s\" está desativado: os arquivos excluídos ou sobrescritos da
 
 msgid "The app \"AppAPI\" is enabled: external apps can act as any user, including the service account, without going through the login block."
 msgstr "O app \"AppAPI\" está ativo: apps externos podem agir como qualquer usuário, inclusive a conta de serviço, sem passar pelo bloqueio de login."
+
+msgid "The app \"User retention\" is enabled: it deletes inactive accounts, and the service account never signs in. Exclude the group \"%s\" (the service account is a member) in its settings and confirm it."
+msgstr "O app \"User retention\" está ativo: ele exclui contas inativas, e a conta de serviço nunca faz login. Exclua o grupo \"%s\" (a conta de serviço é membro) nas configurações dele e confirme."
 
 msgid "The app record of share \"%s\" is out of date."
 msgstr "O registro do app para o compartilhamento \"%s\" está desatualizado."
@@ -885,6 +990,21 @@ msgstr "O grupo da equipe \"%s\" já existe. Execute o comando de reparo."
 msgid "The import failed and nothing was recorded: %s"
 msgstr "A importação falhou e nada foi registrado: %s"
 
+msgid "The item is no longer in the project trash."
+msgstr "O item não está mais na lixeira da obra."
+
+msgid "The item is no longer in the trash."
+msgstr "O item não está mais na lixeira."
+
+msgid "The item may have expired from the trash or the destination is unavailable. See the project audit."
+msgstr "O item pode ter expirado da lixeira ou o destino está indisponível. Veja a auditoria da obra."
+
+msgid "The item was not found in the project trash."
+msgstr "O item não foi encontrado na lixeira da obra."
+
+msgid "The last restoration test of the backup was %d days ago (%s). Test again and run: occ bimcde:backup:mark-verified"
+msgstr "O último teste de restauração do backup foi há %d dias (%s). Teste de novo e execute: occ bimcde:backup:mark-verified"
+
 msgid "The legacy folder cannot be the root of the user's files."
 msgstr "A pasta legada não pode ser a raiz dos arquivos do usuário."
 
@@ -918,14 +1038,23 @@ msgstr "a pessoa não está neste compartilhamento"
 msgid "The project \"%s\" is closed."
 msgstr "A obra \"%s\" está encerrada."
 
+msgid "The project is closed: nothing can be restored."
+msgstr "A obra está encerrada: nada pode ser restaurado."
+
 msgid "The project name must have between 1 and 255 characters."
 msgstr "O nome da obra deve ter entre 1 e 255 caracteres."
 
 msgid "The project template \"%s\" is invalid."
 msgstr "O template de obra \"%s\" é inválido."
 
+msgid "The project trash is available only in projects with the ISO structure."
+msgstr "A lixeira da obra só existe em obras com a estrutura ISO."
+
 msgid "The project was created, but not everything was set up: {error}"
 msgstr "A obra foi criada, mas nem tudo foi configurado: {error}"
+
+msgid "The restored item was not found."
+msgstr "O item restaurado não foi encontrado."
 
 msgid "The server could not be reached. Try again."
 msgstr "Não foi possível falar com o servidor. Tente de novo."
@@ -993,8 +1122,26 @@ msgstr "As equipes de uma obra legada vêm do mapa de pastas e não podem ser ad
 msgid "The teams of a legacy project come from the folder map of the import."
 msgstr "As equipes de uma obra legada vêm do mapa de pastas da importação."
 
+msgid "The trash bin app is disabled for the service account."
+msgstr "O app da lixeira está desativado para a conta de serviço."
+
+msgid "The trash bin app is disabled, so deleted files cannot be recovered. Ask a server administrator to enable it."
+msgstr "O app da lixeira está desativado, então arquivos excluídos não podem ser recuperados. Peça a um administrador do servidor que o ative."
+
+msgid "The trash bin did not restore the item."
+msgstr "A lixeira não restaurou o item."
+
+msgid "The trash bin retention (%s) lets Nextcloud delete trashed files of any age when the disk is short on space, including the files members deleted from the projects. Set a fixed range, for example: occ config:system:set trashbin_retention_obligation --value=\"90, 365\""
+msgstr "A retenção da lixeira (%s) deixa o Nextcloud apagar arquivos da lixeira de qualquer idade quando falta espaço em disco, inclusive os que membros excluíram das obras. Defina uma faixa fixa, por exemplo: occ config:system:set trashbin_retention_obligation --value=\"90, 365\""
+
 msgid "The trash bin retention (%s) removes deleted files in less than %d days."
 msgstr "A retenção da lixeira (%s) remove os arquivos excluídos em menos de %d dias."
+
+msgid "The trash is empty"
+msgstr "A lixeira está vazia"
+
+msgid "The versions retention (%s) lets Nextcloud delete old versions of any age when the disk is short on space. Set a fixed range, for example: occ config:system:set versions_retention_obligation --value=\"90, 365\""
+msgstr "A retenção das versões (%s) deixa o Nextcloud apagar versões antigas de qualquer idade quando falta espaço em disco. Defina uma faixa fixa, por exemplo: occ config:system:set versions_retention_obligation --value=\"90, 365\""
 
 msgid "The versions retention (%s) removes old versions in less than %d days."
 msgstr "A retenção de versões (%s) remove as versões antigas em menos de %d dias."
@@ -1010,6 +1157,9 @@ msgstr "Estas equipes de tarefa serão criadas. Cada uma recebe a própria pasta
 
 msgid "This account cannot be used to sign in."
 msgstr "Esta conta não pode ser usada para entrar."
+
+msgid "This account holds the files of the CDE projects and is protected against deletion."
+msgstr "Esta conta guarda os arquivos das obras do CDE e está protegida contra exclusão."
 
 msgid "This item is not part of a CDE project."
 msgstr "Este item não faz parte de uma obra do CDE."
@@ -1082,6 +1232,9 @@ msgstr "Quem"
 
 msgid "Who: team:<TEAM>, role:<role> or role:<role>@team:<TEAM>"
 msgstr "Quem: team:<EQUIPE>, role:<papel> ou role:<papel>@team:<EQUIPE>"
+
+msgid "Why the account must be deleted (goes to the audit trail)"
+msgstr "Por que a conta deve ser excluída (vai para a trilha de auditoria)"
 
 msgid "Without a matching rule, a path is read-only."
 msgstr "Sem regra correspondente, o caminho é somente leitura."

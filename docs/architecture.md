@@ -264,3 +264,23 @@ Listeners que reagem ao que acontece fora do app (exclusão de conta ou grupo, l
 - Não há API privada fora de `lib/Storage/` (verificado por `dev/tools/check-private-api.sh`).
 
 Testes em [`test-reports/1.9.md`](test-reports/1.9.md).
+
+## Trava de exclusão, lixeira e backup (1.10)
+
+A trava protege a conta de serviço (R-01) contra exclusão por qualquer caminho que passe pelo `User::delete()`. A lixeira da obra dá ao administrador da obra e ao líder de equipe um caminho de recuperação que não depende de backup. Pesquisa de base em [`research/nc35-trash-1.10.md`](research/nc35-trash-1.10.md); guia do administrador em [`admin-guide/pt_BR/conta-dona.md`](admin-guide/pt_BR/conta-dona.md), seção 7.
+
+| Classe / arquivo | Papel |
+|---|---|
+| `Listener\ProtectedAccountDeletionListener` | `BeforeUserDeletedEvent` com prioridade 1000, antes da limpeza de lixeira e de arquivos do core. Se a conta é protegida (a de serviço sempre; as de `protected_accounts` também) e não há liberação válida, aborta a exclusão antes de qualquer efeito. Audita `account.deletion_blocked` e notifica os administradores. |
+| `Service\ProtectionUnlockService` | destrava em duas etapas, só pelo terminal. `request()` (`occ bimcde:protection:unlock`) exige motivo, grava um pedido e devolve um código de 12 caracteres (só o hash fica guardado). A confirmação (`occ bimcde:protection:confirm`) grava a liberação por 10 minutos, para uma exclusão da conta. Qualquer tentativa de exclusão consome a liberação. Auditoria: `account.unlock_requested`, `account.deletion_allowed`. |
+| `Command\ProtectionUnlock`, `Command\ProtectionConfirm`, `Command\BackupMarkVerified` | comandos `occ` finos: leem argumentos e chamam o serviço. |
+| `Service\TrashGateway` | acesso à lixeira da conta de serviço pela API `ITrashManager`. Essa API é do app `files_trashbin`, **não** da OCP: não há garantia entre versões e ela deve ser revisada a cada versão maior do Nextcloud. |
+| `Service\ProjectTrashService` | lista os itens da lixeira da obra com escopo por papel (administrador: todo o WIP; líder: a pasta da própria equipe; outros: 403). Recebe só `trashName` e `fileId` do cliente e resolve o item no servidor (anti-IDOR). O pedido de restauração enfileira `RestoreTrashItemJob`, audita `trash.restore_requested` e a execução audita `trash.restore_done` ou `trash.restore_failed`. A execução recria a pasta pai dentro do WIP se ela sumiu, nunca sobrescreve (nome existente vira "nome (restored).ext") e notifica o solicitante. Obra encerrada não restaura. |
+| `BackgroundJob\RestoreTrashItemJob` | `QueuedJob` que executa a restauração como a conta de serviço. Precisa do cron do sistema: o `files_trashbin` usa o usuário da **sessão PHP** (`OC_User::getUser()`), então a restauração não pode trocar a sessão de uma requisição web. Em modo AJAX ou webcron o job se reagenda sem restaurar. |
+| `Controller\TrashApiController` | rotas OCS internas (`GET` e `POST …/projects/{id}/trash`, em [`api.md`](api.md)). Só para a interface do app. Obra inexistente e sem acesso dão a mesma resposta. |
+| `SetupCheck\BackupCheck` | verificação "CDE BIM: backup restoration test": aviso se o teste de restauração nunca foi registrado ou se o último registro tem mais de 180 dias. A data é gravada por `occ bimcde:backup:mark-verified`. |
+
+**Decisões:**
+- A restauração é assíncrona e feita pela conta de serviço no cron, e não numa requisição web: trocar o usuário da sessão PHP para `cde` gravaria a identidade da conta de serviço na sessão do navegador de quem pediu (escalada de privilégio em requisições paralelas). Ver [LESSONS 1.10].
+- A aba "Lixeira da obra" só aparece em obras ISO. Na API, obra legada recebe 400.
+- Por limitação do core, mover um item do WIP para fora do share não passa pela lixeira (ver o guia do usuário). Essa brecha não é coberta pela trava nem pela lixeira.

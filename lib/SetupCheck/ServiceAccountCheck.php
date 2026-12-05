@@ -89,6 +89,9 @@ class ServiceAccountCheck implements ISetupCheck {
 				$errors[] = $this->l->t('The service account "%s" signed in after the protection. Investigate and run again: occ bimcde:service-account:harden', [$uid]);
 				break;
 		}
+		if ($this->apps->isEnabledForAnyone('user_retention')) {
+			$warnings[] = $this->l->t('The app "User retention" is enabled: it deletes inactive accounts, and the service account never signs in. Exclude the group "%s" (the service account is a member) in its settings and confirm it.', [ServiceAccountHardening::PROTECTED_GROUP]);
+		}
 		if ($this->apps->isEnabledForAnyone('app_api')) {
 			$warnings[] = $this->l->t('The app "AppAPI" is enabled: external apps can act as any user, including the service account, without going through the login block.');
 		}
@@ -109,6 +112,14 @@ class ServiceAccountCheck implements ISetupCheck {
 				$warnings[] = $what === 'trash bin'
 					? $this->l->t('The trash bin retention (%s) removes deleted files in less than %d days.', [$value, self::MIN_RETENTION_DAYS])
 					: $this->l->t('The versions retention (%s) removes old versions in less than %d days.', [$value, self::MIN_RETENTION_DAYS]);
+			}
+		}
+		foreach (['trashbin_retention_obligation' => 'trash bin', 'versions_retention_obligation' => 'versions'] as $key => $what) {
+			$value = $this->config->getSystemValueString($key, 'auto');
+			if (self::retentionPurgesForSpace($value)) {
+				$warnings[] = $what === 'trash bin'
+					? $this->l->t('The trash bin retention (%s) lets Nextcloud delete trashed files of any age when the disk is short on space, including the files members deleted from the projects. Set a fixed range, for example: occ config:system:set trashbin_retention_obligation --value="90, 365"', [$value])
+					: $this->l->t('The versions retention (%s) lets Nextcloud delete old versions of any age when the disk is short on space. Set a fixed range, for example: occ config:system:set versions_retention_obligation --value="90, 365"', [$value]);
 			}
 		}
 		try {
@@ -154,6 +165,18 @@ class ServiceAccountCheck implements ISetupCheck {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Se a obrigação de retenção permite apagar por falta de espaço, seja qual for a idade do
+	 * item: `auto`, `D, auto` e `auto, D` (docs/research/nc35-trash-1.10.md §7.2). Só `D1, D2` impede isso;
+	 * `disabled` desliga a expiração.
+	 */
+	public static function retentionPurgesForSpace(string $value): bool {
+		if ($value === 'disabled') {
+			return false;
+		}
+		return in_array('auto', array_map('trim', explode(',', $value)), true);
 	}
 
 	/**
