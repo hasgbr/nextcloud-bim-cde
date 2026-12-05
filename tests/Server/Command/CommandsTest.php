@@ -241,8 +241,15 @@ class CommandsTest extends IntegrationTestCase {
 		$sm = Server::get(IShareManager::class);
 		$gm = Server::get(IGroupManager::class);
 		$um = Server::get(IUserManager::class);
+		// o grupo gerenciado apagado é recriado na hora pelo ProjectLifecycleListener (1.9); por isso
+		// é apagado antes dos demais danos, que o reparo automático não deve desfazer
+		$gm->get(ManagedGroups::team($pid, 'HID'))?->delete();
 		foreach (Server::get(ProjectShareMapper::class)->findByProject($pid) as $row) {
-			$s = $sm->getShareById('ocinternal:' . $row->getNcShareId());
+			try {
+				$s = $sm->getShareById('ocinternal:' . $row->getNcShareId());
+			} catch (\OCP\Share\Exceptions\ShareNotFound) {
+				continue; // o share do grupo apagado já foi removido pelo Nextcloud
+			}
 			if ($row->getKind() === 'root') {
 				$sm->deleteShare($s);
 			} elseif ($row->getKind() === 'published') {
@@ -250,7 +257,6 @@ class CommandsTest extends IntegrationTestCase {
 				$sm->updateShare($s);
 			}
 		}
-		$gm->get(ManagedGroups::team($pid, 'HID'))?->delete();
 		$gm->get(ManagedGroups::team($pid, 'ELE'))?->removeUser($um->get('ele1'));
 		$gm->get(ManagedGroups::members($pid))?->addUser($um->get('externo1'));
 		Server::get(ServiceAccount::class)->folder()->get("CDE/$code/Obra/03_ARQUIVADO/EST")->delete();
