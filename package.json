@@ -27,6 +27,8 @@
 		"l10n:check": "python3 dev/tools/l10n.py check"
 	},
 	"dependencies": {
+		"@mdi/js": "^7.4.47",
+		"@nextcloud/auth": "^2.6.0",
 		"@nextcloud/axios": "^2.5.2",
 		"@nextcloud/dialogs": "^8.0.0",
 		"@nextcloud/files": "^4.1.1",
@@ -39,6 +41,7 @@
 		"vue-router": "^5.4.0"
 	},
 	"devDependencies": {
+		"@axe-core/playwright": "^4.14.1",
 		"@nextcloud/browserslist-config": "^3.1.2",
 		"@nextcloud/eslint-config": "^9.0.1",
 		"@nextcloud/vite-config": "^2.5.2",
