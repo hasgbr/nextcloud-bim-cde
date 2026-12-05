@@ -129,6 +129,13 @@ Regras:
 - `composer run test:coverage`: roda a suíte unitária com cobertura e exige **≥ 90% de linhas** nas classes críticas listadas em `dev/tools/coverage-check.py` (autorização e permissões). Relatório em `build/coverage/clover.xml`.
 - Precisa da extensão `pcov` (`apt-get install php8.3-pcov`; no CI, `setup-php` com `coverage: pcov`). O script passa `-d pcov.directory=lib`: sem isso o pcov escolhe `src/` (o front) e mede 0%.
 
+## Como publicar uma release (com o pacote instalável)
+1. Atualize `appinfo/info.xml` (versão) e o `CHANGELOG.md`, e faça o merge na `main` com o Integration verde.
+2. No GitHub: **Releases › Draft a new release**, crie a tag no padrão `vX.Y-alpha` (como `v0.1-alpha`) sobre a `main` e publique (marque *pre-release* nas alfas).
+3. Publicar dispara o workflow **Release package** (`.github/workflows/release.yml`): compila, monta `build/appstore/bimcde-<versão>.tar.gz` mais o `.sha256`, confere que o pacote não leva testes, docs, `dev/` nem segredos e **anexa os dois arquivos à release**.
+4. Para uma tag que já existe (ou se o workflow falhar), rode **Actions › Release package › Run workflow** informando a tag.
+5. Localmente, `make appstore` gera o mesmo pacote em `build/appstore/`. A assinatura para a App Store é a etapa 7.5.
+
 ## CI (etapa 0.8)
 - `privacy.yml`, `lint.yml`, `unit.yml` e `integration.yml`, em `.github/workflows/`.
 - O `integration.yml` usa **os mesmos scripts** do ambiente de dev: `sudo CI=1 dev/setup-nextcloud.sh` (sem Mailpit, cliente de sync e imagick), depois `dev/occ app:enable bimcde`, `dev/seed.sh`, `composer test:integration` e `npx playwright test`. As credenciais geradas vão para `$CRED_FILE` e são mascaradas no log.

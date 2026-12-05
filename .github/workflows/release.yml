@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Toda release publicada ganha o pacote pronto para instalar no Nextcloud (`bimcde-<versão>.tar.gz`
+# e o `.sha256`). Também pode ser rodado à mão (Actions → Release package → Run workflow) para uma
+# tag que já existe, por exemplo para anexar o pacote a uma release criada antes deste workflow.
+name: Release package
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag da release (por exemplo v0.1-alpha)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: npm 11 (ver LESSONS [0.5])
+        run: npm install -g npm@11
+      - run: npm ci --no-audit --no-fund
+
+      - name: Build e pacote
+        run: make appstore NPM=npm
+
+      - name: Conferir o conteúdo do pacote
+        run: |
+          pkg=$(ls build/appstore/*.tar.gz)
+          tar tzf "$pkg" | grep -q '^bimcde/appinfo/info.xml$'
+          tar tzf "$pkg" | grep -q '^bimcde/js/bimcde-main.mjs$'
+          if tar tzf "$pkg" | grep -E '(^|/)(tests|dev|docs|node_modules|src|\.git)(/|$)|config\.php|credentials|\.env'; then
+            echo "O pacote contém arquivos que não deveriam estar nele" >&2
+            exit 1
+          fi
+          ( cd build/appstore && sha256sum -c *.sha256 )
+
+      - name: Anexar à release
+        run: gh release upload "$TAG" build/appstore/*.tar.gz build/appstore/*.sha256 --clobber --repo "$GITHUB_REPOSITORY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bimcde-package
+          path: build/appstore/
+          retention-days: 30

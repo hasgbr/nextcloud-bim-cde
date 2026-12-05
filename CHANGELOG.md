@@ -9,6 +9,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 - Visualizador (etapa 2.1): página `/apps/bimcde/viewer` com CSP próprio (`wasm-unsafe-eval` e workers só nela), bundle separado `bimcde-viewer`, `IfcEngine` com worker de fragments e WASM do web-ifc servidos do próprio app (`js/vendor/`, sem CDN), e dependências That Open, three.js e pdf.js nas últimas versões, fixadas.
 
 ### Changed
+- Todo release passa a trazer o pacote instalável: `make appstore` gera `bimcde-<versão>.tar.gz` e o `.sha256` (sem `vendor/`, testes, docs nem segredos) e o workflow `Release package` anexa os dois à release publicada. Guia de instalação e atualização em `docs/admin-guide/*/instalacao.md` e `installation.md`; README com o link para instalar.
 - CI: `actions/checkout`, `setup-node` e `upload-artifact` na v7 (Node 24), removendo o aviso de depreciação do Node 20.
 
 ## [0.1.0-alpha] - 2026-12-05

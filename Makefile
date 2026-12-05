@@ -27,18 +27,22 @@ lint:
 test:
 	$(NPM) test
 
-# Pacote da App Store (sem assinatura: a assinatura com `occ integrity:sign-app` e a publicação são a etapa 7.5).
-# Build de produção + dependências PHP sem dev, só o que o app precisa em tempo de execução
-# (sem dev/, tests/, docs/, fontes do frontend, credenciais, config.php nem arquivos do git).
+# Pacote instalável (e da App Store): build de produção, só o que o app precisa em tempo de execução.
+# O app não tem dependências PHP de runtime (o Nextcloud carrega `lib/` pelo namespace), então o
+# pacote não leva `vendor/`, `dev/`, `tests/`, `docs/`, fontes do frontend, credenciais nem `.git`.
+# Gera `build/appstore/bimcde-<versão>.tar.gz` (a pasta raiz do arquivo se chama `bimcde`, como o
+# Nextcloud exige) e o `.sha256`. A assinatura (`occ integrity:sign-app`) e a publicação na loja
+# são a etapa 7.5.
+VERSION := $(shell sed -n 's:.*<version>\(.*\)</version>.*:\1:p' appinfo/info.xml | head -1)
 BUILD_DIR := build/appstore
+PACKAGE := $(BUILD_DIR)/$(APP_ID)-$(VERSION).tar.gz
 appstore: build
 	rm -rf $(BUILD_DIR) && mkdir -p $(BUILD_DIR)/$(APP_ID)
-	$(COMPOSER) install --no-dev --no-interaction --optimize-autoloader
-	cp -r appinfo img js css l10n lib templates vendor LICENSE CHANGELOG.md README.md openapi.json $(BUILD_DIR)/$(APP_ID)/
-	find $(BUILD_DIR) \( -name '.git*' -o -name '*.map' -o -name '*.ts' -a ! -name '*.d.ts' \) -prune -exec rm -rf {} + 2>/dev/null || true
-	tar -C $(BUILD_DIR) -czf $(BUILD_DIR)/$(APP_ID).tar.gz $(APP_ID)
-	@echo "Pacote: $(BUILD_DIR)/$(APP_ID).tar.gz"
-	$(COMPOSER) install --no-interaction
+	cp -r appinfo img js css l10n lib templates LICENSE CHANGELOG.md README.md openapi.json $(BUILD_DIR)/$(APP_ID)/
+	find $(BUILD_DIR) \( -name '.git*' -o -name '*.map' \) -prune -exec rm -rf {} +
+	tar -C $(BUILD_DIR) -czf $(PACKAGE) $(APP_ID)
+	cd $(BUILD_DIR) && sha256sum $(APP_ID)-$(VERSION).tar.gz > $(APP_ID)-$(VERSION).tar.gz.sha256
+	@echo "Pacote: $(PACKAGE)"
 
 clean:
 	rm -rf js css node_modules vendor
