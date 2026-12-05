@@ -128,6 +128,7 @@ sudo -u www-data php occ bimcde:protection:confirm <código>
 - O segundo comando confirma o código e libera a exclusão por **10 minutos**.
 - A liberação vale para **uma** exclusão dessa conta. Qualquer tentativa de exclusão, com sucesso ou não, consome a liberação.
 - Liberação de outra conta, liberação expirada ou já usada não vale.
+- Se a exclusão for feita pela interface web ou pela API (e não pelo `occ user:delete`), espere uns 4 segundos depois do `confirm`: o servidor web guarda a configuração do app em cache local por 3 s.
 
 Depois da exclusão, ou se a liberação expirar, a trava volta a valer sem nenhum comando adicional.
 

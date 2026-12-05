@@ -76,6 +76,9 @@ code_txt="$(echo "$out" | grep -oE '\b[A-Z0-9]{12}\b' | head -1 || true)"
 [[ -n "$code_txt" ]] || fail "o unlock não imprimiu o código: $out"
 [[ "$(ocs_delete)" == "403" ]] || fail "unlock sem confirm já liberou a exclusão"
 "${OCC[@]}" bimcde:protection:confirm "$code_txt" >/dev/null
+# O AppConfig guarda a configuração em cache local por 3 s e o occ não invalida o cache do
+# servidor web (LESSONS [1.9]): a liberação gravada pelo occ só vale no Apache depois dessa janela.
+sleep 4
 ok "unlock + confirm"
 
 # 5. a exclusão liberada vale uma vez
