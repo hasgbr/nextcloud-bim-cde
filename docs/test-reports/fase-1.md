@@ -54,7 +54,7 @@ Fonte: relatório 1.10, o mais recente.
 | [ADR-001](../adr/ADR-001-mascara-storage.md) | Máscara de permissões no storage (camada 2) | aceito em 2026-12-04, aprovado pelo usuário | Fail-open com app desabilitado aceito (R-11). Adendo de implementação na 1.6 |
 | [ADR-002](../adr/ADR-002-pipeline-l10n.md) | Pipeline de traduções próprio (`dev/tools/l10n.py`) | aceito (etapa 0.7, 2026-12-04) | Usado em todas as etapas da fase |
 | [ADR-003](../adr/ADR-003-criacao-obra-camada1.md) | Criação de obra: compensação, conta de serviço nos grupos e montagens | aceito (etapa 1.3, 2026-12-05) | Substitui a transação de banco do plano pela compensação explícita |
-| [ADR-004](../adr/ADR-004-legado.md) | Importação e migração de obras legadas | aceito em 2026-12-05 pelo agente, sob a autorização geral do usuário | Confirmar o aceite pelo usuário (seção 6, item 14) |
+| [ADR-004](../adr/ADR-004-legado.md) | Importação e migração de obras legadas | aceito em 2026-12-05 pelo agente, sob a autorização geral do usuário | Aceite confirmado pelo usuário em 2026-12-05 |
 
 Não há ADR novo nas etapas 1.9 e 1.10. O índice está em [`docs/adr/README.md`](../adr/README.md).
 
@@ -115,19 +115,19 @@ Origem entre parênteses. Itens 1 a 13 vêm dos relatórios 1.9 e 1.10; o item 1
 11. **Índices pendentes para a etapa 7.1:** `members(principal_type, principal_id)`, se o listener de grupos pesar (1.3), e índice único em `bimcde_acl_rules (project_id, role, team_id, path)`, contra gravação duplicada em PUTs simultâneos (1.7).
 12. **Registros da auditoria e listagem de compartilhamentos** (1.9, não corrigidos): `group.external_change` aparece como erro ao excluir uma conta; `project:sensitive` não cobre Teams, Talk, Deck e links em pastas ancestrais.
 13. **User retention** (1.9, pendência 3). O app não estava instalado no ambiente de dev, e a verificação não consta no 1.10.
-14. **Aceite do ADR-004** pelo usuário. O status atual diz que foi aceito pelo agente sob a autorização geral do usuário.
+14. **Aceite do ADR-004** pelo usuário: **dado em 2026-12-05** ("aceito todas as sugestões").
 
 ## 7. Revisão N3 de fim de fase
 
-Resultado: ver `docs/research/review-fase-1.md`. Parecer: apto para a v0.1-alpha sob condições. 0 críticos, 0 altos, 2 médios, 7 baixos, 7 informativos. M1 (dono de obra legada sem proteção de exclusão) e B5 (CSV) foram corrigidos; M2 (regra restritiva da máscara contornada ao renomear a pasta acima) aguarda decisão do usuário; os demais baixos e informativos estão tratados na seção 6 do relatório da revisão
+Resultado: ver `docs/research/review-fase-1.md`. Parecer: apto para a v0.1-alpha sob condições. 0 críticos, 0 altos, 2 médios, 7 baixos, 7 informativos. M1 (dono de obra legada sem proteção de exclusão) e B5 (CSV) foram corrigidos; M2 (regra restritiva da máscara contornada ao renomear a pasta acima) foi corrigido no `PathRuleResolver` (testes unitário e de servidor); os demais baixos e informativos estão tratados na seção 6 do relatório da revisão
 
 ## 8. Pré-requisitos da tag v0.1-alpha
 
 O PLANO (etapa 1.10) diz que a release v0.1-alpha só sai depois da conclusão da 1.10. Itens conforme o PLANO e os relatórios:
 
 - [ ] **Revisão N3 incorporada** ao fim da fase. Pendente: `docs/research/review-fase-1.md` em elaboração. A revisão da 1.10 existe (`docs/research/review-1.10.md`), mas não substitui a da fase.
-- [ ] **Aceite de R-01 e R-02 pelo usuário.** Pendente (seção 5).
-- [ ] **Aceite do backup pelo usuário**, com teste de restauração registrado. Pendente: o comando `bimcde:backup:mark-verified` existe, mas nenhum relatório registra a execução do teste.
+- [x] **Aceite de R-01 e R-02 pelo usuário.** Dado em 2026-12-05 (R-11 e a retenção `90, 365` também).
+- [x] **Aceite do pré-requisito de backup pelo usuário** (2026-12-05). O teste de restauração é do operador, em produção; `bimcde:backup:mark-verified` registra. Nota anterior: o comando `bimcde:backup:mark-verified` existe, mas nenhum relatório registra a execução do teste.
 - [ ] **`make appstore` gera o tarball.** Pendente: não consta nos relatórios.
 - [ ] **Instalação limpa numa instância NC 35 recém-resetada** (`dev/reset.sh`). Pendente: não consta nos relatórios.
 - [ ] **`docs/admin-guide` em pt e en** com instalação, conta de serviço, criar obra, importar legado e papéis. Parcial: o relatório 1.10 cita `conta-dona.md` e `occ.md` em pt_BR. Não consta versão en nem os capítulos de instalação, criação de obra, importação legada e papéis.

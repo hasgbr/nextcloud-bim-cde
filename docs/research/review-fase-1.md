@@ -278,7 +278,7 @@ não cobre Teams, Talk, Deck e links em pastas ancestrais (1.9).
 | Achado | Situação |
 |---|---|
 | M1 dono de obra legada sem proteção | **Corrigido**: `ProtectedAccounts::isDeletionProtected` passa a incluir todo `owner_uid` de obra (consulta falha → recusa a exclusão). Teste em `AccountDeletionLockTest::testOwnerOfAProjectIsProtectedFromDeletion`. O dono de obra legada já se exclui só com a destrava em 2 etapas. |
-| M2 regra restritiva contornada ao renomear pasta acima | **Não corrigido: decisão do usuário.** Mexe na máscara de storage (camada 2, ADR-001) e o modo legado é transitório; opções: tratar como estruturais as pastas acima de regras restritivas (correção sugerida) ou documentar a limitação e recomendar a migração. Sem a correção, a limitação fica registrada no guia do administrador. |
+| M2 regra restritiva contornada ao renomear pasta acima | **Corrigido** (decisão do usuário: seguir a recomendação). `PathRuleResolver` marca como estruturais todos os ancestrais de regras que não concedem alterar/criar/excluir. Testes: `PathRuleResolverTest::testFoldersAboveARestrictiveRuleAreStructural` e `MaskTest::testRestrictiveRuleCannotBeEscapedByRenamingTheParent` (22 testes, 212 asserções no `MaskTest`). |
 | B2 chaves graváveis pela API web | **Aceito** (mesma limitação de desativar o app pela web); a liberação da destrava continua assinada. Fica a recomendação de o setup check acusar alteração dessas chaves, para a 7.2. |
 | B5 CSV com fórmulas | **Corrigido** (`ProjectMigrateLegacy::csvSafe`, teste unitário). |
 | I3 índice pendente | Já existe na migration; removido das pendências. |

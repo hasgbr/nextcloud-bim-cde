@@ -214,4 +214,23 @@ final class PathRuleResolverTest extends TestCase {
 		$this->assertSame(P::READ | P::CREATE, $r->resolve('ELE', $subjects));
 		$this->assertSame(P::READ, $r->resolve('ARQ/x.ifc', $subjects));
 	}
+
+	public function testFoldersAboveARestrictiveRuleAreStructural(): void {
+		// `ELE/Projeto/Emitidos` é só leitura para a equipe; renomear `ELE/Projeto` escaparia da regra
+		$r = new PathRuleResolver([
+			new PathRule('team:1', 'ELE', self::RW),
+			new PathRule('team:1', 'ELE/Projeto/Emitidos', P::READ),
+		]);
+		$member = ['team:1'];
+		self::assertTrue($r->isStructural('ELE/Projeto'));
+		self::assertTrue($r->isStructural('ELE'));
+		self::assertFalse($r->isStructural('ELE/Projeto/Emitidos'));
+		self::assertFalse($r->isStructural('ELE/Outra'));
+		self::assertSame(P::READ | P::CREATE, $r->resolve('ELE/Projeto', $member));
+		self::assertSame(self::RW, $r->resolve('ELE/Outra', $member));
+		self::assertSame(P::READ, $r->resolve('ELE/Projeto/Emitidos', $member));
+		// regras com todos os bits de escrita não travam as pastas acima
+		$free = new PathRuleResolver([new PathRule('team:1', 'ELE/Projeto', self::RW)]);
+		self::assertFalse($free->isStructural('ELE'));
+	}
 }

@@ -29,7 +29,8 @@ use OCA\BimCde\Model\Permission;
  * 3. o resultado é o OR dos sujeitos. Sem nenhuma regra aplicável, vale o padrão (READ);
  * 4. READ é sempre mantido: a camada 2 só RETIRA escrita, não esconde conteúdo (quem não deve
  *    ver fica fora do share, na camada 1);
- * 5. pastas estruturais (raiz da obra + lista do template) perdem UPDATE e DELETE: não podem ser
+ * 5. pastas estruturais (raiz da obra, lista do template e **as pastas acima de qualquer regra
+ *    restritiva**, para ela não ser contornada ao renomear a pasta-mãe) perdem UPDATE e DELETE: não podem ser
  *    excluídas nem renomeadas (em pastas, UPDATE = renomear; ADR-001, achado 2), mas mantêm
  *    CREATE se a regra der.
  */
@@ -57,6 +58,23 @@ final class PathRuleResolver {
 		$this->structural[''] = true;
 		foreach ($structuralPaths as $p) {
 			$this->structural[self::normalize($p)] = true;
+		}
+		// Regra restritiva numa subpasta só vale se quem a trava não puder renomear nem excluir
+		// as pastas acima dela: depois de renomear, o caminho novo deixaria de casar com a regra
+		// (revisão N3 da fase 1, M2). Por isso as pastas acima dela também são estruturais.
+		$full = Permission::UPDATE | Permission::CREATE | Permission::DELETE;
+		foreach ($this->index as $paths) {
+			foreach ($paths as $path => $bits) {
+				if (($bits & $full) === $full) {
+					continue;
+				}
+				$segments = explode('/', (string)$path);
+				array_pop($segments);
+				while ($segments !== []) {
+					$this->structural[implode('/', $segments)] = true;
+					array_pop($segments);
+				}
+			}
 		}
 	}
 

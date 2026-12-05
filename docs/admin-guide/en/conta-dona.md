@@ -128,6 +128,7 @@ sudo -u www-data php occ bimcde:protection:confirm <code>
 - The second command confirms the code and allows the deletion for **10 minutes**.
 - The unlock is valid for **one** deletion of that account. Any deletion attempt, successful or not, uses up the unlock.
 - An unlock for another account, an expired unlock or an already used unlock has no effect.
+- If the deletion is made through the web interface or the API (not `occ user:delete`), wait about 4 seconds after `confirm`: the web server keeps the app configuration in a local cache for 3 s.
 
 After the deletion, or when the unlock expires, the lock applies again with no further command.
 

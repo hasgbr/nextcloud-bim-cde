@@ -6,10 +6,15 @@
 # O PHP do sistema é usado de propósito: o mod_php do Apache e o CLI precisam ser a mesma versão.
 name: Integration
 
+# Demora cerca de 17 minutos, então não roda em todo PR (decisão do usuário, 2026-12-05): nos PRs
+# valem Lint, Unit e Privacy, e a suíte server e o e2e são rodados no ambiente de desenvolvimento
+# antes do merge (registrados em docs/test-reports). Este job roda depois do merge na main, em toda
+# tag e sob demanda (Actions → Integration → Run workflow, ou o rótulo manual em qualquer branch).
 on:
-  pull_request:
   push:
     branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -73,6 +78,11 @@ jobs:
 
       - name: e2e
         run: npx playwright test --trace off
+
+      # Destrutivo: tenta excluir a conta de serviço real pelas 3 vias e depois a exclui com a
+      # destrava em 2 etapas. Só aqui (instância efêmera) e por último: depois dele a conta cde some.
+      - name: Trava contra a exclusão da conta de serviço (destrutivo, só no CI)
+        run: sudo --preserve-env=CI,NC_URL,ADMIN_PASS,DEV_USER_PASS bash dev/tools/test-cde-deletion.sh
 
       - name: Logs em caso de falha
         if: failure()
