@@ -101,3 +101,33 @@ The tab only queries the server while it is open. It does not change anything: t
 stay as they are.
 
 ![CDE tab in the Files app](../../test-reports/img/1.8-en-sidebar.png)
+
+## Project trash
+
+The **Project trash** tab, on the project page, shows the items deleted from the WIP. It exists only in ISO projects.
+
+Who sees what:
+
+- **Project administrator:** the whole WIP.
+- **Team lead:** only what is inside the WIP folder of their own team.
+- **Other roles:** do not see the tab, and the API responds 403.
+
+The list is paginated and shows the name, the folder, the date and who deleted the item.
+
+### Restore an item
+
+- Only items at the root of the trash can be restored. A file inside a deleted folder does not appear separately: restore the whole folder.
+- Click **Restore**. The interface reports that the request was accepted, but the restore happens later, through the server queue. It is not immediate.
+- The parent folder is recreated inside the WIP if it has disappeared.
+- The restore **never overwrites**. If an item with the same name already exists, the restored one comes back as "name (restored).ext" and both stay in the project.
+- You receive a notification (bell) when the restore finishes, whether it succeeded or failed.
+- A closed project does not allow restores.
+- The tab does not delete anything permanently.
+
+### Limitations
+
+- The restore depends on the server's system cron. If cron does not run, the request stays in the queue until the administrator resolves it.
+- The restored item comes back with the service account as the author of the action in the Nextcloud Activity. The person who requested the restore appears in the project audit trail.
+- Whoever deletes an item in the WIP also keeps a copy in their own personal trash bin, as with any Nextcloud folder. That copy stays even after the person leaves the team.
+- Moving an item from the WIP out of the project (for example, to a personal folder) does not go through the trash: the item disappears from the project without being kept there for restore.
+- There is no limit on mass deletion of folders in this version.

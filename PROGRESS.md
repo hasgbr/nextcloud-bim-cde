@@ -27,7 +27,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 1.7 — Interface: obras, equipes, membros, permissões
 - [x] 1.8 — Integração com o app Files
 - [x] 1.9 — Eventos, consistência e segurança da fase
-- [ ] 1.10 — Trava contra exclusão da conta dona e dos arquivos `[N3]`
+- [x] 1.10 — Trava contra exclusão da conta dona e dos arquivos `[N3]` — *adiados (decisão pendente do usuário): veto de exclusão em massa, veto de mover para fora do WIP, teste destrutivo na conta `cde` (exige autorização); revisão N3 em `docs/research/review-1.10.md` ainda a incorporar*
 
 ## FASE 2 — Visualizadores
 

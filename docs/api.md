@@ -32,6 +32,7 @@
 | Criar ou remover regra da máscara (`PUT`/`DELETE …/rules`) | papel `admin` na obra; só obra legada |
 | Alterar a obra, criar equipe, adicionar ou encerrar participação, ver participações encerradas, simular outra pessoa, ver a auditoria | papel `admin` na obra |
 | Ver o contexto CDE de um arquivo (`GET /files/{fileId}/context`, etapa 1.8) | o próprio usuário, só para itens que ele enxerga; item inexistente ou invisível dá 404 |
+| Ver a lixeira da obra e pedir restauração (`GET`/`POST …/projects/{id}/trash`, etapa 1.10) | administrador da obra (vê todo o WIP) ou líder de equipe (só a pasta da própria equipe); outros papéis dão 403. Obra legada dá 400 |
 
 **Não vazamento:** uma obra que não existe e uma obra de que o usuário não participa recebem a
 **mesma** resposta (403, mesma mensagem), em todas as rotas. O código e o nome da obra nunca
@@ -190,3 +191,53 @@ Item fora de obra (por exemplo, numa pasta pessoal): `inProject` é `false` e `p
 | 401 | sem sessão |
 | 404 | item inexistente ou que `$U` não enxerga |
 | 500 | erro inesperado (detalhes só no log do servidor) |
+
+### `GET /projects/{id}/trash`
+Itens excluídos do WIP que `$U` pode ver e restaurar (etapa 1.10; classe `lib/Controller/TrashApiController.php`, serviço `lib/Service/ProjectTrashService.php`). Usada pela aba "Lixeira da obra". Não é contrato.
+
+- Só obras ISO. Obra legada dá 400.
+- Escopo por papel: `admin` da obra vê todo o WIP; `team_lead` vê só a pasta WIP da própria equipe (`team` é o filtro opcional); os demais papéis dão 403.
+- Parâmetros: `team` (código da equipe, opcional), `limit` (padrão 50, até 200), `offset` (padrão 0).
+- `available` é `false` quando `TrashGateway` não consegue acessar a lixeira da conta de serviço; nesse caso `items` vem vazio.
+- Só itens da raiz da lixeira aparecem como restauráveis. `deletedBy` pode ser `null`.
+
+```json
+{"available": true, "total": 1,
+ "items": [{"trashName": "planta.ifc.d1796430000", "fileId": 905, "name": "planta.ifc",
+            "path": "WIP/ELE", "team": "ELE", "isDir": false, "size": 2048,
+            "mime": "application/octet-stream", "deletedAt": 1796430000,
+            "deletedBy": {"uid": "ele1", "name": "Ele 1"}}]}
+```
+
+| Status | Quando |
+|---|---|
+| 200 | página de itens |
+| 400 | obra legada (sem lixeira) |
+| 401 | sem login |
+| 403 | obra inexistente, sem acesso ou sem o papel necessário (mesma resposta) |
+| 500 | erro inesperado |
+
+### `POST /projects/{id}/trash`
+Pede a restauração de um item. Parâmetros: `trashName` (nome do item na lixeira, como em `GET`) e `fileId`. O servidor não confia no cliente: resolve o item pela lixeira e pelo escopo de `$U`. A restauração é feita depois, em segundo plano, pelo cron, como a conta de serviço (`RestoreTrashItemJob`).
+
+```json
+{"trashName": "planta.ifc.d1796430000", "fileId": 905}
+```
+
+Resposta 202, com o pedido aceito na fila:
+
+```json
+{"queued": true}
+```
+
+Gera a auditoria `trash.restore_requested`. Quando o job termina, grava `trash.restore_done` ou `trash.restore_failed` e avisa `$U` por notificação. A restauração **nunca sobrescreve**: se o nome já existe, o item volta como "nome (restored).ext".
+
+| Status | Quando |
+|---|---|
+| 202 | restauração agendada |
+| 400 | obra legada (sem lixeira) |
+| 401 | sem login |
+| 403 | obra inexistente, sem acesso ou sem o papel necessário (mesma resposta) |
+| 404 | item não encontrado na lixeira da obra, ou fora do escopo de `$U` |
+| 409 | obra encerrada |
+| 500 | erro inesperado |

@@ -107,3 +107,15 @@ Numa obra sensível, não há links públicos, compartilhamento por e-mail, fede
 | `bimcde:project:sensitive <CÓDIGO>` | Mostra se o modo sensível está ligado. |
 | `bimcde:project:sensitive <CÓDIGO> --enable` | Liga o modo. Lista os compartilhamentos externos que já existem, sem removê-los. |
 | `bimcde:project:sensitive <CÓDIGO> --disable` | Desliga o modo. |
+
+## Trava de exclusão e backup
+
+O procedimento e o que a trava cobre estão em [`conta-dona.md`](conta-dona.md), seção 7.
+
+| Comando | O que faz |
+|---|---|
+| `bimcde:protection:unlock <conta> --reason "<motivo>"` | Passo 1 de 2: prepara a exclusão de uma conta protegida e imprime um código de 12 caracteres. Só o hash do código é guardado. `--reason` é obrigatório e vai para a auditoria (`account.unlock_requested`). |
+| `bimcde:protection:confirm <código>` | Passo 2 de 2: confirma o código. A liberação vale por 10 minutos e para **uma** exclusão da conta; qualquer tentativa de exclusão a consome. Liberação de outra conta, expirada ou já usada não vale. |
+| `bimcde:backup:mark-verified` | Registra a data de hoje como a do último teste de restauração do backup. O setup check "CDE BIM: backup restoration test" avisa se nunca foi registrado ou se passaram mais de 180 dias. |
+
+Estes comandos só funcionam no terminal do servidor; não há equivalente na interface.

@@ -24,12 +24,52 @@ Procedimentos para o administrador do servidor. Os comandos estão detalhados no
 - Depois de restaurar um backup ou de editar grupos à mão: `occ bimcde:repair --dry-run` e, se a lista fizer sentido, `occ bimcde:repair`.
 - O reparo nunca apaga arquivos. As correções aplicadas ficam na auditoria (`project.repaired`).
 
-## Restauração
+## Backup e restauração
 
-Backup e restauração do banco e dos dados sempre **juntos** (R-09). O procedimento completo entra na etapa 1.10. Até lá, se a pasta de uma obra sumiu da conta de serviço:
+Backup e restauração do banco e dos dados sempre **juntos** (R-09): banco, diretório de dados e `config.php` no mesmo momento. O procedimento e o que a trava não cobre estão no [guia da conta dona](admin-guide/pt_BR/conta-dona.md), seção 7.4.
+
+- Depois de cada teste de restauração bem-sucedido, registre a data: `sudo -u www-data php occ bimcde:backup:mark-verified`. O setup check avisa se nunca foi registrado ou se o último registro tem mais de 180 dias.
+- Antes de atualizar o Nextcloud ou o app, faça o backup e teste a restauração.
+
+## Restauração de uma pasta de obra apagada
+
+Se a pasta de uma obra sumiu da conta de serviço:
 1. procure a pasta na lixeira da conta de serviço com `occ trashbin:restore cde --since "<data da perda>" --dry-run` e, conferida a lista, rode de novo sem `--dry-run`. Nunca faça login com essa conta;
 2. sem lixeira, restaure do backup;
 3. rode `occ bimcde:repair <obra>`.
+
+## Restaurar um item pela lixeira da obra
+
+Quem pode: administrador da obra (vê todo o WIP) ou líder de equipe (vê só a pasta WIP da própria equipe).
+
+1. Abra a obra e a aba **Lixeira da obra**. Localize o item pelo nome, pela pasta, pela data ou por quem excluiu.
+2. Só itens da raiz da lixeira são restaurados. Para um arquivo dentro de uma pasta excluída, restaure a pasta.
+3. Clique em **Restaurar**. A API responde 202 (pedido na fila); a restauração não é imediata.
+4. Aguarde a notificação (sino) do solicitante. Ela chega com sucesso ou com falha.
+5. Confira na aba **Auditoria** da obra (administrador): `trash.restore_requested` seguido de `trash.restore_done`, ou de `trash.restore_failed` com o motivo.
+
+Regras: a restauração **nunca sobrescreve**. Se já existe um item com o mesmo nome, o restaurado volta como "nome (restored).ext". Obra encerrada não restaura (409). Não há exclusão definitiva pela interface.
+
+## O que fazer se a restauração não acontece
+
+A restauração roda no cron do sistema, como a conta de serviço. Em modo AJAX ou webcron, o job se reagenda e **não restaura**.
+
+1. Confira o modo de background: `sudo -u www-data php occ config:app:get core backgroundjobs_mode` deve mostrar `cron`. Se não mostrar, rode `sudo -u www-data php occ background:cron`.
+2. Confira o crontab do usuário do servidor web: deve existir uma linha que rode o `cron.php` do Nextcloud a cada 5 minutos.
+3. Se o pedido ficou sem `trash.restore_done` nem `trash.restore_failed` na auditoria, o job ainda não rodou. Espere um ciclo do cron e confira de novo.
+4. Se `trash.restore_failed` aparecer, o motivo está na auditoria. Resolva a causa indicada e, se o item continuar na lixeira da obra, peça a restauração de novo.
+5. Obra encerrada não restaura: a restauração depende de a obra estar ativa.
+
+## Destravar a exclusão de uma conta protegida
+
+Só quando a exclusão for uma decisão tomada e registrada. Procedimento completo no [guia da conta dona](admin-guide/pt_BR/conta-dona.md), seção 7.3.
+
+1. `sudo -u www-data php occ bimcde:protection:unlock <conta> --reason "<motivo>"`: anote o código de 12 caracteres.
+2. `sudo -u www-data php occ bimcde:protection:confirm <código>`: a liberação vale por 10 minutos e para **uma** exclusão.
+3. Faça a exclusão. Qualquer tentativa, com sucesso ou não, consome a liberação.
+4. Confira a auditoria: `account.unlock_requested` (motivo), `account.deletion_allowed` (liberação).
+
+A liberação de outra conta, expirada ou já usada não vale. Se a liberação expirar sem uso, refaça os dois passos.
 
 ## Migração de uma obra legada
 

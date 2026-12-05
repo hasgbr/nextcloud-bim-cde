@@ -72,6 +72,8 @@ Não faça login com a conta para verificar. A checagem é feita pelos comandos 
 | Retenção da lixeira ou das versões menor que 30 dias | Ajuste `trashbin_retention_obligation` ou `versions_retention_obligation` no `config.php`, com pelo menos 30 dias (por exemplo, `auto` ou `30, auto`). |
 | AppAPI ativo | Avalie se o app é necessário. Um ExApp age como qualquer usuário e não passa pelo bloqueio de login. |
 | Obra legada com a máscara ligada | Atualize o app antes do servidor, e migre a obra para a estrutura ISO (ver [`occ.md`](occ.md)). |
+| Nenhum teste de restauração do backup registrado, ou o último há mais de 180 dias | Faça o teste de restauração (seção 7.4) e rode `occ bimcde:backup:mark-verified`. |
+| Retenção `auto` da lixeira ou das versões | Defina a retenção recomendada (seção 7.6). |
 
 Depois de corrigir, rode `occ setupchecks` de novo.
 
@@ -94,4 +96,73 @@ sudo -u www-data php occ bimcde:project:sensitive OBR1 --disable
 
 ## 7. O que a trava de exclusão cobre
 
-A trava que impede a exclusão da conta de serviço e de arquivos das obras será entregue na etapa 1.10. Até lá, o app não impede essa exclusão: siga o aviso no início deste guia.
+A trava impede que a conta de serviço e as contas listadas em `protected_accounts` sejam excluídas. Como a conta de serviço guarda os arquivos de todas as obras, a exclusão dela apagaria esses arquivos. A trava é uma proteção contra erro, não substitui o backup (seção 7.4).
+
+### 7.1 O que a trava cobre
+
+- **Exclusão pela interface de usuários, pela API OCS de provisionamento e pelo `occ user:delete`.** A exclusão de uma conta protegida é abortada antes de qualquer efeito. A mensagem traduzida é "This account holds the files of the CDE projects and is protected against deletion." (em português, a tradução do app). Na API OCS a resposta é HTTP 403; no `occ user:delete` o comando falha; na interface de usuários aparece o erro.
+- **Contas protegidas:** a conta de serviço é sempre protegida. As demais entram quando estão na lista `protected_accounts`.
+- **Auditoria e aviso:** cada tentativa recusada fica na auditoria (`account.deletion_blocked`), e os administradores do Nextcloud recebem uma notificação.
+
+A trava roda com a maior prioridade do evento de exclusão de usuário, antes da limpeza da lixeira e dos arquivos feita pelo próprio Nextcloud. Quando ela aborta, nada é apagado.
+
+### 7.2 O que a trava não cobre
+
+- **Transferência de propriedade:** `occ files:transfer-ownership` da conta dona move os dados para outra conta; não apaga. Não há evento antes do fato, então a trava não tem como impedi-lo. Os dados continuam existindo, e a verificação de integridade prevista para a etapa 5.11 deverá detectar a mudança.
+- **Acesso direto ao disco ou ao banco de dados:** quem tem acesso ao servidor pode apagar arquivos ou registros sem passar pelo Nextcloud.
+- **App `bimcde` desativado:** sem o app, a trava deixa de existir.
+- **Exclusões feitas por apps externos** que removam o usuário sem passar por `User::delete()`.
+- **Exclusão pelo backend externo** (LDAP ou SAML). A conta dona deve ser local; o setup check avisa quando não é.
+
+### 7.3 Como destravar uma exclusão
+
+Use este procedimento apenas quando a exclusão da conta protegida for uma decisão tomada e registrada. Ele é feito só pelo terminal do servidor, em duas etapas:
+
+```
+sudo -u www-data php occ bimcde:protection:unlock <conta> --reason "<motivo>"
+sudo -u www-data php occ bimcde:protection:confirm <código>
+```
+
+- `--reason` é obrigatório e vai para a auditoria (`account.unlock_requested`). A liberação gera `account.deletion_allowed`.
+- O primeiro comando imprime um código de 12 caracteres. O servidor guarda só o hash do código.
+- O segundo comando confirma o código e libera a exclusão por **10 minutos**.
+- A liberação vale para **uma** exclusão dessa conta. Qualquer tentativa de exclusão, com sucesso ou não, consome a liberação.
+- Liberação de outra conta, liberação expirada ou já usada não vale.
+
+Depois da exclusão, ou se a liberação expirar, a trava volta a valer sem nenhum comando adicional.
+
+### 7.4 Backup e restauração
+
+O backup é obrigatório e é a única proteção contra perda definitiva de arquivos.
+
+- Faça o backup do **banco de dados**, do **diretório de dados** e do **`config.php`** no mesmo momento e guarde os três juntos. Backup e restauração de só uma parte não funcionam.
+- Teste a restauração em uma instância separada (descartável), e não na produção. Repita o teste pelo menos a cada 180 dias.
+- Antes de atualizar o Nextcloud ou o app, faça o backup e confirme que ele pode ser restaurado.
+- Depois de cada teste de restauração bem-sucedido, registre a data:
+
+```
+sudo -u www-data php occ bimcde:backup:mark-verified
+```
+
+O setup check "CDE BIM: backup restoration test" avisa se nenhum teste foi registrado ou se o último tem mais de 180 dias.
+
+Para recuperar uma pasta de obra apagada, veja a seção de restauração do [runbook](../../runbook.md).
+
+### 7.5 Grupo `bimcde-protegidos` e User retention
+
+- `occ bimcde:service-account:harden` cria o grupo `bimcde-protegidos` e inclui a conta de serviço nele.
+- Se o app **User retention** (remoção automática de contas inativas) estiver ativo, o setup check avisa. Exclua o grupo `bimcde-protegidos` da política de remoção desse app.
+- A conta dona deve ser local (seção 5).
+
+### 7.6 Retenção da lixeira e das versões
+
+- Com a retenção `auto`, o Nextcloud pode apagar itens da lixeira ou versões de qualquer idade para liberar espaço. Por isso o setup check avisa quando `trashbin_retention_obligation` ou `versions_retention_obligation` é `auto` ou tem `auto` em uma das pontas.
+- Valor recomendado para a lixeira, com no mínimo 90 dias e sem purga por espaço:
+
+```
+sudo -u www-data php occ config:system:set trashbin_retention_obligation --value="90, 365"
+```
+
+- Não defina `trashbin_size` para a conta de serviço. Com esse valor, o limite da lixeira da conta passa a ser o valor definido, e um valor pequeno esvazia a lixeira das obras.
+- A política das versões deve ser definida com a equipe, conforme o controle documental da obra.
+- O que um membro exclui numa obra vai para a lixeira da conta de serviço e também deixa uma cópia na lixeira pessoal do membro. Essa cópia continua com o membro mesmo depois que ele sai da equipe. Essa limitação está registrada e a decisão sobre ela está pendente.

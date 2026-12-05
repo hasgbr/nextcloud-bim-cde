@@ -72,6 +72,8 @@ Do not sign in with the account to check it. Use the commands above.
 | Trash bin or versions retention shorter than 30 days | Adjust `trashbin_retention_obligation` or `versions_retention_obligation` in `config.php`, with at least 30 days (for example, `auto` or `30, auto`). |
 | AppAPI enabled | Assess whether the app is needed. An ExApp acts as any user and does not go through the login block. |
 | Legacy project with the mask enabled | Update the app before the server, and migrate the project to the ISO structure (see [`occ.md`](occ.md)). |
+| No backup restore test recorded, or the last one more than 180 days old | Run a restore test (section 7.4), then `occ bimcde:backup:mark-verified`. |
+| Retention `auto` for the trash bin or versions | Set the recommended retention (section 7.6). |
 
 After fixing the issue, run `occ setupchecks` again.
 
@@ -94,4 +96,73 @@ sudo -u www-data php occ bimcde:project:sensitive OBR1 --disable
 
 ## 7. What the deletion lock covers
 
-The lock that prevents deleting the service account and the project files will be delivered in step 1.10. Until then, the app does not prevent that deletion: follow the warning at the top of this guide.
+The lock prevents the service account and the accounts listed in `protected_accounts` from being deleted. Because the service account holds the files of all projects, deleting it would delete those files. The lock protects against mistakes; it does not replace the backup (section 7.4).
+
+### 7.1 What the lock covers
+
+- **Deletion through the users interface, the OCS provisioning API and `occ user:delete`.** The deletion of a protected account is aborted before any effect. The translated message is "This account holds the files of the CDE projects and is protected against deletion." In the OCS API the response is HTTP 403; `occ user:delete` fails; the users interface shows the error.
+- **Protected accounts:** the service account is always protected. Others are protected when they are listed in `protected_accounts`.
+- **Audit and alert:** each refused attempt is recorded in the audit trail (`account.deletion_blocked`), and Nextcloud administrators receive a notification.
+
+The lock runs with the highest priority of the user deletion event, before the trash bin and file cleanup done by Nextcloud itself. When it aborts, nothing is deleted.
+
+### 7.2 What the lock does not cover
+
+- **Ownership transfer:** `occ files:transfer-ownership` of the owner account moves the data to another account; it does not delete it. There is no event before the fact, so the lock cannot stop it. The data still exists, and the integrity check planned for step 5.11 should detect the change.
+- **Direct access to the disk or the database:** whoever has access to the server can delete files or records without going through Nextcloud.
+- **Disabled `bimcde` app:** without the app, the lock no longer exists.
+- **Deletions by external apps** that remove a user without going through `User::delete()`.
+- **Deletion through an external backend** (LDAP or SAML). The owner account must be local; the setup check warns when it is not.
+
+### 7.3 How to unlock a deletion
+
+Use this procedure only when deleting the protected account is a decision that has been made and recorded. It is done only from the server terminal, in two steps:
+
+```
+sudo -u www-data php occ bimcde:protection:unlock <account> --reason "<reason>"
+sudo -u www-data php occ bimcde:protection:confirm <code>
+```
+
+- `--reason` is mandatory and goes to the audit trail (`account.unlock_requested`). The confirmed unlock creates `account.deletion_allowed`.
+- The first command prints a 12-character code. The server stores only the hash of the code.
+- The second command confirms the code and allows the deletion for **10 minutes**.
+- The unlock is valid for **one** deletion of that account. Any deletion attempt, successful or not, uses up the unlock.
+- An unlock for another account, an expired unlock or an already used unlock has no effect.
+
+After the deletion, or when the unlock expires, the lock applies again with no further command.
+
+### 7.4 Backup and restore
+
+The backup is mandatory and is the only protection against permanent loss of files.
+
+- Back up the **database**, the **data directory** and **`config.php`** at the same time and keep the three together. A backup or restore of only one part does not work.
+- Test the restore on a separate (disposable) instance, not on production. Repeat the test at least every 180 days.
+- Before updating Nextcloud or the app, make the backup and confirm that it can be restored.
+- After each successful restore test, record the date:
+
+```
+sudo -u www-data php occ bimcde:backup:mark-verified
+```
+
+The setup check "CDE BIM: backup restoration test" warns if no test was recorded or if the last one is more than 180 days old.
+
+To recover a project folder that was deleted, see the restore section of the [runbook](../../runbook.md).
+
+### 7.5 `bimcde-protegidos` group and User retention
+
+- `occ bimcde:service-account:harden` creates the `bimcde-protegidos` group and adds the service account to it.
+- If the **User retention** app (automatic removal of inactive accounts) is enabled, the setup check warns. Exclude the `bimcde-protegidos` group from that app's removal policy.
+- The owner account must be local (section 5).
+
+### 7.6 Retention of the trash bin and versions
+
+- With `auto` retention, Nextcloud can delete trash bin items or versions of any age to free space. That is why the setup check warns when `trashbin_retention_obligation` or `versions_retention_obligation` is `auto` or has `auto` at one end.
+- Recommended value for the trash bin, with at least 90 days and no purge for space:
+
+```
+sudo -u www-data php occ config:system:set trashbin_retention_obligation --value="90, 365"
+```
+
+- Do not set `trashbin_size` for the service account. With that value, the account's trash bin limit becomes that value, and a small value empties the trash bin of the projects.
+- The versions policy must be set with the team, according to the project's document control.
+- What a member deletes in a project goes to the service account's trash bin and also leaves a copy in the member's personal trash bin. That copy stays with the member even after they leave the team. This limitation is recorded and the decision about it is pending.
