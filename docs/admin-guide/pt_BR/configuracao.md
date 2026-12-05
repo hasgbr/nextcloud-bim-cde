@@ -10,6 +10,15 @@ pessoas, ponha-as num grupo do Nextcloud e registre o id do grupo na configuraç
 occ config:app:set bimcde project_creators --type=array --value='["gestores-cde"]'
 ```
 
+Para conferir o valor gravado:
+
+```bash
+occ config:app:get bimcde project_creators
+```
+
+Com `--type=array`, o `--value` precisa ser JSON (colchetes e aspas), não uma lista separada por vírgulas.
+Confira o id do grupo antes de gravar: é o nome que aparece na tela de grupos do Nextcloud.
+
 Para voltar ao padrão:
 
 ```bash

@@ -34,6 +34,7 @@ namespace OCA\BimCde;
  *     mode: string,
  *     createdAt: int,
  *     createdBy: string,
+ *     mask: bool,
  *     roles: list<string>,
  *     teams: list<BimCdeTeam>,
  * }
@@ -88,6 +89,31 @@ namespace OCA\BimCde;
  * @psalm-type BimCdeAuditPage = array{
  *     total: int,
  *     entries: list<BimCdeAuditEntry>,
+ * }
+ *
+ * @psalm-type BimCdeMatrixColumn = array{
+ *     key: string,
+ *     path: string,
+ * }
+ *
+ * @psalm-type BimCdeMatrixRow = array{
+ *     role: string,
+ *     cells: list<?int>,
+ * }
+ *
+ * @psalm-type BimCdeRule = array{
+ *     subject: string,
+ *     path: string,
+ *     permissions: string,
+ * }
+ *
+ * @psalm-type BimCdePermissions = array{
+ *     mode: string,
+ *     mask: bool,
+ *     columns: list<BimCdeMatrixColumn>,
+ *     rows: list<BimCdeMatrixRow>,
+ *     rules: list<BimCdeRule>,
+ *     structural: list<string>,
  * }
  */
 class ResponseDefinitions {

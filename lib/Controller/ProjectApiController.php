@@ -22,8 +22,11 @@ use OCA\BimCde\Exception\ProjectException;
 use OCA\BimCde\Model\Role;
 use OCA\BimCde\ResponseDefinitions;
 use OCA\BimCde\Service\AccessCheckService;
+use OCA\BimCde\Service\AclService;
 use OCA\BimCde\Service\MemberService;
+use OCA\BimCde\Service\PermissionMatrixService;
 use OCA\BimCde\Service\ProjectAccessService;
+use OCA\BimCde\Service\ProjectCreators;
 use OCA\BimCde\Service\ProjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -31,7 +34,6 @@ use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
-use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -64,10 +66,11 @@ use Throwable;
  * @psalm-import-type BimCdeMember from ResponseDefinitions
  * @psalm-import-type BimCdeAccess from ResponseDefinitions
  * @psalm-import-type BimCdeAuditPage from ResponseDefinitions
+ * @psalm-import-type BimCdePermissions from ResponseDefinitions
  */
 class ProjectApiController extends OCSController {
 	/** Configuração (lista de ids de grupos) de quem pode criar obras, além dos admins do NC. */
-	public const CONFIG_CREATORS = 'project_creators';
+	public const CONFIG_CREATORS = ProjectCreators::CONFIG_KEY;
 	private const AUDIT_MAX = 200;
 
 	public function __construct(
@@ -83,7 +86,9 @@ class ProjectApiController extends OCSController {
 		private readonly IUserSession $session,
 		private readonly IUserManager $users,
 		private readonly IGroupManager $groups,
-		private readonly IAppConfig $appConfig,
+		private readonly ProjectCreators $creators,
+		private readonly PermissionMatrixService $matrix,
+		private readonly AclService $acl,
 		private readonly IL10N $l,
 		private readonly LoggerInterface $logger,
 	) {
@@ -129,7 +134,7 @@ class ProjectApiController extends OCSController {
 	#[ApiRoute(verb: 'POST', url: '/api/v1/projects')]
 	public function create(string $code, string $name, string $template = 'iso-ptbr', ?string $description = null): DataResponse {
 		$uid = $this->uid();
-		if (!$this->canCreate($uid)) {
+		if (!$this->creators->canCreate($uid)) {
 			return $this->error(Http::STATUS_FORBIDDEN, $this->l->t('You are not allowed to create projects.'));
 		}
 		return $this->guard(function () use ($uid, $code, $name, $template, $description): DataResponse {
@@ -392,6 +397,79 @@ class ProjectApiController extends OCSController {
 		});
 	}
 
+	/**
+	 * Matriz de permissões da obra (ISO: papel × área; legada: máscara e regras)
+	 *
+	 * @param int $id Id da obra
+	 * @return DataResponse<Http::STATUS_OK, BimCdePermissions, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
+	 *
+	 * 200: Matriz de permissões
+	 * 400: Dados inválidos
+	 * 403: Obra inexistente ou sem acesso
+	 * 404: Usuário, grupo, equipe ou participação não encontrados
+	 * 409: Conflito com o estado atual
+	 * 500: Erro do servidor
+	 */
+	#[NoAdminRequired]
+	#[ApiRoute(verb: 'GET', url: '/api/v1/projects/{id}/permissions')]
+	public function permissions(int $id): DataResponse {
+		return $this->guard(function () use ($id): DataResponse {
+			$p = $this->memberProject($id);
+			return new DataResponse($this->matrix->matrix($p), Http::STATUS_OK);
+		});
+	}
+
+	/**
+	 * Cria ou substitui uma regra da máscara (obra legada; administrador da obra)
+	 *
+	 * @param int $id Id da obra
+	 * @param string $subject team:<EQUIPE>, role:<papel> ou role:<papel>@team:<EQUIPE>
+	 * @param string $path Pasta relativa à pasta da obra ('' ou '/' = a pasta da obra)
+	 * @param string $permissions Letras r, w, c, d, ou read/work
+	 * @return DataResponse<Http::STATUS_OK, BimCdePermissions, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
+	 *
+	 * 200: Regra gravada; matriz atualizada
+	 * 400: Sujeito, caminho ou permissões inválidos; obra ISO
+	 * 403: Sem permissão
+	 * 404: Equipe não encontrada
+	 * 409: Conflito com o estado atual
+	 * 500: Erro do servidor
+	 */
+	#[NoAdminRequired]
+	#[ApiRoute(verb: 'PUT', url: '/api/v1/projects/{id}/rules')]
+	public function setRule(int $id, string $subject, string $path, string $permissions): DataResponse {
+		return $this->guard(function () use ($id, $subject, $path, $permissions): DataResponse {
+			$p = $this->adminProject($id);
+			$this->acl->setRule($p, $subject, $path, $this->acl->parsePermissions($permissions), $this->uid());
+			return new DataResponse($this->matrix->matrix($p), Http::STATUS_OK);
+		});
+	}
+
+	/**
+	 * Remove uma regra da máscara (obra legada; administrador da obra)
+	 *
+	 * @param int $id Id da obra
+	 * @param string $subject Sujeito da regra
+	 * @param string $path Pasta da regra
+	 * @return DataResponse<Http::STATUS_OK, BimCdePermissions, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
+	 *
+	 * 200: Regra removida; matriz atualizada
+	 * 400: Sujeito ou caminho inválidos; obra ISO
+	 * 403: Sem permissão
+	 * 404: Regra ou equipe não encontrada
+	 * 409: Conflito com o estado atual
+	 * 500: Erro do servidor
+	 */
+	#[NoAdminRequired]
+	#[ApiRoute(verb: 'DELETE', url: '/api/v1/projects/{id}/rules')]
+	public function removeRule(int $id, string $subject, string $path): DataResponse {
+		return $this->guard(function () use ($id, $subject, $path): DataResponse {
+			$p = $this->adminProject($id);
+			$this->acl->removeRule($p, $subject, $path, $this->uid());
+			return new DataResponse($this->matrix->matrix($p), Http::STATUS_OK);
+		});
+	}
+
 	private function uid(): string {
 		$user = $this->session->getUser();
 		if ($user === null) {
@@ -399,18 +477,6 @@ class ProjectApiController extends OCSController {
 			throw new AccessDeniedException('Not logged in');
 		}
 		return $user->getUID();
-	}
-
-	private function canCreate(string $uid): bool {
-		if ($this->groups->isAdmin($uid)) {
-			return true;
-		}
-		$allowed = $this->appConfig->getValueArray(Application::APP_ID, self::CONFIG_CREATORS, []);
-		$user = $this->users->get($uid);
-		if ($user === null || $allowed === []) {
-			return false;
-		}
-		return array_intersect(array_map('strval', $allowed), array_map('strval', $this->groups->getUserGroupIds($user))) !== [];
 	}
 
 	/**

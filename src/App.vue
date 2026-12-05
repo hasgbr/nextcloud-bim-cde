@@ -4,33 +4,115 @@
 -->
 <template>
 	<NcContent appName="bimcde">
+		<NcAppNavigation :aria-label="t('bimcde', 'Projects')">
+			<template #search>
+				<NcAppNavigationNew
+					v-if="config.canCreate"
+					:text="t('bimcde', 'New project')"
+					@click="router.push({ name: 'new' })">
+					<template #icon>
+						<NcIconSvgWrapper :path="mdiPlus" />
+					</template>
+				</NcAppNavigationNew>
+			</template>
+			<template #list>
+				<NcAppNavigationItem
+					:name="t('bimcde', 'All projects')"
+					:to="{ name: 'projects' }">
+					<template #icon>
+						<NcIconSvgWrapper :path="mdiViewGrid" />
+					</template>
+				</NcAppNavigationItem>
+				<NcAppNavigationItem
+					v-for="p in store.projects"
+					:key="p.id"
+					:name="`${p.code} – ${p.name}`"
+					:to="{ path: `/projects/${p.id}` }">
+					<template #icon>
+						<NcIconSvgWrapper :path="p.mode === 'legacy' ? mdiFolderAlert : mdiOfficeBuilding" />
+					</template>
+				</NcAppNavigationItem>
+			</template>
+		</NcAppNavigation>
 		<NcAppContent>
-			<div class="bimcde-home">
-				<h2 class="bimcde-home__title">
-					{{ t('bimcde', 'Common Data Environment') }}
-				</h2>
-				<p>{{ t('bimcde', 'Projects, task teams and information containers will be listed here.') }}</p>
-			</div>
+			<RouterView />
 		</NcAppContent>
 	</NcContent>
 </template>
 
 <script setup lang="ts">
 /**
- * Raiz da SPA. Nesta etapa (0.5) só exibe o título; a navegação por obras entra na 1.7.
+ * Raiz da SPA: navegação lateral com as obras do usuário e a área de conteúdo das rotas.
  */
+import { mdiFolderAlert, mdiOfficeBuilding, mdiPlus, mdiViewGrid } from '@mdi/js'
 import { t } from '@nextcloud/l10n'
+import { onMounted } from 'vue'
+import { RouterView, useRouter } from 'vue-router'
 import NcAppContent from '@nextcloud/vue/components/NcAppContent'
+import NcAppNavigation from '@nextcloud/vue/components/NcAppNavigation'
+import NcAppNavigationItem from '@nextcloud/vue/components/NcAppNavigationItem'
+import NcAppNavigationNew from '@nextcloud/vue/components/NcAppNavigationNew'
 import NcContent from '@nextcloud/vue/components/NcContent'
+import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
+import { loadProjects, pageConfig, store } from './services/store.ts'
+
+const router = useRouter()
+const config = pageConfig()
+
+onMounted(loadProjects)
 </script>
 
-<style scoped lang="scss">
-.bimcde-home {
+<style lang="scss">
+/* Estilos comuns das páginas do app (sem escopo de propósito: usados por todas as views). */
+.bimcde-page {
 	padding: calc(var(--default-grid-baseline) * 4);
 	padding-inline-start: calc(var(--default-clickable-area) + var(--default-grid-baseline) * 4);
+	max-width: 1200px;
 
-	&__title {
+	h2 {
 		margin-block: 0 calc(var(--default-grid-baseline) * 2);
 	}
+
+	h3 {
+		margin-block: calc(var(--default-grid-baseline) * 4) calc(var(--default-grid-baseline) * 2);
+	}
+}
+
+.bimcde-table {
+	width: 100%;
+	border-collapse: collapse;
+
+	th,
+	td {
+		padding: calc(var(--default-grid-baseline) * 2);
+		border-block-end: 1px solid var(--color-border);
+		text-align: start;
+		vertical-align: top;
+	}
+
+	th {
+		color: var(--color-text-maxcontrast);
+		font-weight: normal;
+	}
+}
+
+.bimcde-form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: calc(var(--default-grid-baseline) * 2);
+	margin-block: calc(var(--default-grid-baseline) * 2);
+
+	> * {
+		flex: 1 1 200px;
+	}
+
+	> .bimcde-form__actions {
+		flex: 0 0 auto;
+	}
+}
+
+.bimcde-muted {
+	color: var(--color-text-maxcontrast);
 }
 </style>

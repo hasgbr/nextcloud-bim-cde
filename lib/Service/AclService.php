@@ -169,6 +169,7 @@ class AclService {
 	 * @throws ProjectException INVALID (sujeito ou caminho inválidos), NOT_FOUND (não existe)
 	 */
 	public function removeRule(Project $project, string $subject, string $path, string $actor): void {
+		$this->assertLegacy($project);
 		[$role, $teamId] = $this->parseSubject($project, $subject);
 		$path = $this->normalize($path);
 		$rule = $this->findRule($project, $role, $teamId, $path);
@@ -251,10 +252,16 @@ class AclService {
 	/** @throws ProjectException INVALID */
 	private function normalize(string $path): string {
 		try {
-			return PathRuleResolver::normalize($path);
+			$normalized = PathRuleResolver::normalize($path);
 		} catch (PathTraversalException $e) {
 			throw new ProjectException($this->l->t('Invalid path.'), ProjectException::INVALID, $e);
 		}
+		// Texto de usuário que vai para a tela e para a auditoria: sem caracteres de controle nem de
+		// formatação (ex.: U+202E, que inverte a exibição) e com tamanho limitado.
+		if (preg_match('/[\p{Cc}\p{Cf}]/u', $normalized) === 1 || strlen($normalized) > 1024) {
+			throw new ProjectException($this->l->t('Invalid path.'), ProjectException::INVALID);
+		}
+		return $normalized;
 	}
 
 	private function findRule(Project $project, ?string $role, ?int $teamId, string $path): ?AclRule {
@@ -267,9 +274,13 @@ class AclService {
 	}
 
 	/** @throws ProjectException INVALID */
+	/** Regras só existem em obra legada e só mudam enquanto a obra está ativa (encerrada = só leitura). */
 	private function assertLegacy(Project $project): void {
 		if ($project->getMode() !== Project::MODE_LEGACY) {
 			throw new ProjectException($this->l->t('The storage mask is only available for legacy projects. ISO projects use native shares.'), ProjectException::INVALID);
+		}
+		if ($project->getStatus() !== Project::STATUS_ACTIVE) {
+			throw new ProjectException($this->l->t('The project "%s" is closed.', [$project->getCode()]), ProjectException::INVALID);
 		}
 	}
 

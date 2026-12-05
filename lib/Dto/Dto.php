@@ -14,6 +14,7 @@ use OCA\BimCde\Db\Member;
 use OCA\BimCde\Db\Project;
 use OCA\BimCde\Db\Team;
 use OCA\BimCde\ResponseDefinitions;
+use OCA\BimCde\Storage\ProjectMountResolver;
 
 /**
  * Converte entidades para o formato das respostas da API (camelCase, só os campos que a interface
@@ -55,6 +56,7 @@ final class Dto {
 			'mode' => $p->getMode(),
 			'createdAt' => $p->getCreatedAt(),
 			'createdBy' => $p->getCreatedBy(),
+			'mask' => ProjectMountResolver::isMasked($p),
 			'roles' => $roles,
 			'teams' => array_map(self::team(...), $teams),
 		];

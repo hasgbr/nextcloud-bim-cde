@@ -1103,6 +1103,7 @@ A máscara (camada 2), se aprovada, é usada **apenas** para:
   - PROPFIND sem regressão > 15%;
   - viewer: IFC de 200 MB carrega na segunda vez < 20 s na VM.
 - Rodar `EXPLAIN` nas consultas principais e criar índices faltantes (nova migration).
+- Índices únicos pendentes (nova migration): `bimcde_acl_rules (project_id, role, team_id, path)` e índice em `bimcde_members (principal_type, principal_id)`. Tratar `UniqueConstraintViolationException` como atualização em `AclService::setRule`.
 
 ### Etapa 7.2 — Segurança
 - Rodar a skill `/security-review` e checklist OWASP:

@@ -1,7 +1,8 @@
 # API interna (OCS)
 
 > **Esta API não é pública.** Ela existe só para a interface do próprio app (decisão D5 do plano)
-> e pode mudar a qualquer versão, sem aviso e sem compatibilidade. Não há OAuth, token próprio,
+> e pode mudar a qualquer versão, sem aviso e sem compatibilidade. As rotas de matriz e regras
+> (etapa 1.7) não são contrato: não se deve chamá-las de fora da interface. Não há OAuth, token próprio,
 > CORS nem rota pública. Como em qualquer rota OCS do Nextcloud, ela aceita a sessão do navegador
 > e as credenciais do próprio Nextcloud (login + senha de app), mas integrações externas não são
 > suportadas na v1.
@@ -27,6 +28,8 @@
 | Criar obra | administrador do Nextcloud ou membro de um grupo da configuração `project_creators` (ver o guia do administrador). Quem cria entra como `admin` da obra |
 | Ler obra, equipes e participações ativas | qualquer participante da obra |
 | Simular o próprio acesso | qualquer participante. Para quem não é `admin` da obra, `exists`/`isDir` só são verdadeiros se o próprio usuário enxerga o item, para que o simulador não revele o conteúdo do WIP de outras equipes |
+| Ver a matriz de permissões (`GET …/permissions`) | qualquer participante |
+| Criar ou remover regra da máscara (`PUT`/`DELETE …/rules`) | papel `admin` na obra; só obra legada |
 | Alterar a obra, criar equipe, adicionar ou encerrar participação, ver participações encerradas, simular outra pessoa, ver a auditoria | papel `admin` na obra |
 
 **Não vazamento:** uma obra que não existe e uma obra de que o usuário não participa recebem a
@@ -53,11 +56,12 @@ Obras de que `$U` participa, ordenadas pelo código.
 
 ```json
 [{"id": 7, "code": "OBR1", "name": "Obra Exemplo", "description": null, "status": "active",
-  "mode": "iso", "createdAt": 1796428800, "createdBy": "gestor1", "roles": ["team_member"],
+  "mode": "iso", "createdAt": 1796428800, "createdBy": "gestor1", "roles": ["team_member"], "mask": false,
   "teams": [{"id": 21, "code": "ELE", "name": "Elétrica", "organization": null}]}]
 ```
 
-`roles` são os papéis de `$U` na obra.
+`roles` são os papéis de `$U` na obra. `mask` (booleano) diz se a máscara de storage da obra
+legada está ligada.
 
 ### `POST /projects`
 Parâmetros: `code` (2 a 16 letras maiúsculas, dígitos ou hífens), `name`,
@@ -106,6 +110,42 @@ Simulador. `path` é relativo à pasta da obra (`''` = a pasta da obra); `user` 
 
 `effective` é a permissão que o Nextcloud dá de fato (bits de `OCP\Constants::PERMISSION_*`), ou
 `null` se o usuário não enxerga o item.
+
+### `GET /projects/{id}/permissions`
+Qualquer participante. Devolve a matriz de permissões da obra:
+`mode` (`iso` ou `legacy`), `mask`, `columns` (`[{key, path}]`), `rows` (`[{role, cells[]}]`),
+`rules` (`[{subject, path, permissions}]`) e `structural` (pastas estruturais, protegidas contra
+renomear e apagar).
+
+- Obra ISO: as células vêm dos shares gravados pelo app e dos grupos gerenciados (camada 1).
+- Obra legada: as regras da máscara (camada 2) e o caminho de cada coluna.
+
+A forma abaixo é ilustrativa (uma obra legada com a máscara ligada); o contrato exato está no
+`openapi.json`:
+
+```json
+{"mode": "legacy", "mask": true, "columns": [], "rows": [],
+ "rules": [{"subject": "team:ELE", "path": "ELE", "permissions": "rwc"}],
+ "structural": ["ELE", "ARQ"]}
+```
+
+### `PUT /projects/{id}/rules`
+Cria ou substitui uma regra da máscara. Só `admin`, só obra legada (400 em obra ISO). Parâmetros:
+
+- `subject`: `team:<EQUIPE>`, `role:<papel>` ou `role:<papel>@team:<EQUIPE>` (ex.: `team:ELE`);
+- `path`: pasta relativa à pasta da obra (`''` = a pasta da obra); `..` é recusado;
+- `permissions`: letras `r`, `w`, `c`, `d`. Letra desconhecida, caminho ou sujeito inválido dão 400.
+
+Resposta 200 com o mesmo objeto de `GET …/permissions`, já atualizado. Gera a auditoria `acl.set`.
+
+```json
+{"subject": "team:ELE", "path": "ARQ/Coord", "permissions": "rwc"}
+```
+
+### `DELETE /projects/{id}/rules`
+Remove a regra identificada por `subject` e `path`. Só `admin`, só obra legada. Regra
+inexistente dá 404. Resposta 200 com o mesmo objeto de `GET …/permissions`. Gera a auditoria
+`acl.removed`.
 
 ### `GET /projects/{id}/audit?limit=50&offset=0`
 Só `admin`. Do registro mais recente para o mais antigo; `limit` de 1 a 200.

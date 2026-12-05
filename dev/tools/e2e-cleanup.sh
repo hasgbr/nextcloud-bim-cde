@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Remove as obras de teste e2e (código E2E*) e o grupo de criadores usado pelo e2e.
+# Uso: e2e-cleanup.sh [CÓDIGO] [GRUPO]. Roda como root (usa dev/occ). Nunca toca em "Obra Legada".
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+CODE="${1:-}"
+GROUP="${2:-bimcdee2e-criadores}"
+php_code=$(cat <<'PHP'
+<?php
+use OCA\BimCde\Db\ProjectMapper;
+use OCA\BimCde\Service\ManagedGroups;
+use OCA\BimCde\Service\ServiceAccount;
+use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IDBConnection;
+use OCP\IGroupManager;
+use OCP\Server;
+use OCP\Share\IManager;
+$code = getenv('E2E_CODE');
+if (!preg_match('/^E2E[0-9A-F]{4}$/', (string)$code)) { echo "código inválido\n"; exit(0); }
+$p = null;
+try { $p = Server::get(ProjectMapper::class)->findByCode($code); } catch (\Throwable) { exit(0); }
+$db = Server::get(IDBConnection::class);
+$shares = Server::get(IManager::class);
+$pid = $p->getId();
+$qb = $db->getQueryBuilder();
+$rows = $qb->select('nc_share_id')->from('bimcde_shares')->where($qb->expr()->eq('project_id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeQuery()->fetchAll();
+foreach ($rows as $r) { try { $shares->deleteShare($shares->getShareById('ocinternal:' . $r['nc_share_id'])); } catch (\Throwable) {} }
+foreach (Server::get(IGroupManager::class)->search(ManagedGroups::PREFIX . $pid . '-') as $g) { $g->delete(); }
+$home = Server::get(ServiceAccount::class)->folder();
+if ($home->nodeExists('CDE/' . $code)) { $home->get('CDE/' . $code)->delete(); }
+foreach (['bimcde_shares', 'bimcde_members', 'bimcde_teams', 'bimcde_acl_rules', 'bimcde_audit'] as $t) {
+	$q = $db->getQueryBuilder();
+	$q->delete($t)->where($q->expr()->eq('project_id', $q->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
+}
+$q = $db->getQueryBuilder();
+$q->delete('bimcde_projects')->where($q->expr()->eq('id', $q->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
+echo "obra $code removida\n";
+PHP
+)
+tmp=$(mktemp /tmp/bimcde-e2e-XXXXXX.php)
+printf '%s\n' "$php_code" > "$tmp"
+chmod 644 "$tmp"
+if [ -n "$CODE" ]; then
+	E2E_CODE="$CODE" runuser -u www-data -- php -r 'require "/var/www/nextcloud/lib/base.php"; include $argv[1];' "$tmp" || true
+fi
+rm -f "$tmp"
+dev/occ config:app:delete bimcde project_creators >/dev/null 2>&1 || true
+dev/occ group:delete "$GROUP" >/dev/null 2>&1 || true

@@ -32,3 +32,8 @@ Use estes termos em **todas** as traduções (UI, documentação, mensagens). Ao
 | Reject | Rejeitar | |
 | Service account / owner account | Conta dona das obras | Conta `cde` |
 | Staging area | Área de preparação | Conteúdo congelado em revisão |
+| Permission matrix | Matriz de permissões | Tela de permissões da obra (papel × área) |
+| Access simulator | Simulador de acesso | Permissão efetiva de uma pessoa num caminho, com a origem |
+| Legacy project | Obra legada | ADR-004; `mode=legacy` |
+| ISO project | Obra ISO | `mode=iso` |
+| Project creator | Criador de obras | Quem pode usar "Nova obra" (`project_creators`) |

@@ -150,3 +150,53 @@ Exemplo (obra legada, regras `role:team_member '' → READ|SHARE` e `team:1 'ELE
 | `ELE2/x.pdf` | `READ\|SHARE` | `READ\|SHARE` |
 
 O modo legado retira `SHARE` (ADR-001, achado 3); isso fica a cargo da máscara, não do resolvedor. Mais detalhes, com diagramas, em [`permissions.md`](permissions.md).
+
+## Interface (1.7)
+
+A SPA (`src/`, Vue 3 + TypeScript) é só cliente: não decide permissão. Toda regra de acesso vem do
+servidor, e a tela apenas esconde o que a API recusaria (por exemplo, o botão "Nova obra" só aparece
+quando `canCreate` é verdadeiro).
+
+```
+src/
+  main.ts                 entrada: monta a SPA, lê o estado inicial (config) entregue pelo PageController
+  App.vue                 casca: menu e área de conteúdo
+  router.ts               rotas: lista de obras, assistente e página da obra (abas)
+  types.ts                tipos dos objetos da API (espelham lib/ResponseDefinitions.php)
+  services/
+    api.ts                único ponto de chamada à API OCS (cabeçalho OCS-APIRequest, envelope ocs.data)
+    store.ts              estado compartilhado (obras carregadas, configuração, usuário)
+    labels.ts             rótulos de papéis, permissões e ações de auditoria (en e pt_BR)
+    csv.ts                exportação da auditoria (BOM, páginas de 200, neutraliza =, +, -, @)
+    validation.ts         regras de código, nome e formulário (espelham as da API)
+  views/
+    ProjectList.vue       cartões das obras; botão "Nova obra" com canCreate
+    ProjectWizard.vue     assistente em 5 passos: Dados, Estrutura, Equipes, Membros, Revisão
+    ProjectView.vue       página da obra com as abas abaixo
+    MembersTab.vue        tabela de participações, encerrar com motivo
+    TeamsTab.vue          lista de equipes; formulário só para admin em obra ISO
+    PermissionsTab.vue    matriz (ISO) ou regras da máscara (legada) e simulador
+    AuditTab.vue          auditoria paginada de 50 em 50 (só admin)
+  components/
+    MemberForm.vue        formulário de adicionar participação
+    PrincipalSelect.vue   busca de contas e grupos do Nextcloud
+    AccessSimulator.vue   simulador: caminho e pessoa, permissão efetiva e origem
+  *.spec.ts               testes do Vitest (labels, csv, assistente, matriz)
+```
+
+**Fluxo dos dados:** a página principal recebe `config` = `{canCreate, templates:[{id, teams}]}` do
+`PageController`. Cada tela chama `services/api.ts`, que chama as rotas de `ProjectApiController`
+(`/ocs/v2.php/apps/bimcde/api/v1`) e devolve o conteúdo de `ocs.data`. O `store.ts` guarda o resultado
+e as abas leem dele. Erros da API viram mensagem no idioma de quem chamou. O assistente chama a API
+em sequência (obra, equipes, membros); se uma chamada falha no meio, vai para a obra criada e avisa
+o que faltou.
+
+**Backend da etapa 1.7:**
+
+| Classe | Papel |
+|---|---|
+| `Service\ProjectCreators` | `canCreate(uid)`: administrador do Nextcloud ou membro de um grupo listado em `project_creators`. Usado pela rota de criação e pelo `config` da página. |
+| `Service\PermissionMatrixService` | monta a matriz de permissões da obra para `GET …/permissions`: colunas e linhas em obra ISO (shares e grupos gerenciados), regras da máscara em obra legada. |
+| `Service\AclService` | `setRule`/`removeRule` usados pelas rotas `PUT`/`DELETE …/rules`; grava a auditoria `acl.set` e `acl.removed`. |
+
+Rotas e contratos em [`api.md`](api.md). Telas e capturas em [`test-reports/1.7.md`](test-reports/1.7.md).
