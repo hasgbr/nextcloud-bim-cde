@@ -18,6 +18,17 @@ namespace OCA\BimCde;
  *     message: string,
  * }
  *
+ * @psalm-type BimCdeFileContext = array{
+ *     inProject: bool,
+ *     project: ?array{id: int, code: string, name: string, mode: string},
+ *     area: ?string,
+ *     team: ?array{code: string, name: string},
+ *     roles: list<string>,
+ *     permissions: int,
+ *     canWrite: bool,
+ *     isDir: bool,
+ * }
+ *
  * @psalm-type BimCdeTeam = array{
  *     id: int,
  *     code: string,

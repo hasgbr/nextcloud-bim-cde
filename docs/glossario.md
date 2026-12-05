@@ -37,3 +37,6 @@ Use estes termos em **todas** as traduções (UI, documentação, mensagens). Ao
 | Legacy project | Obra legada | ADR-004; `mode=legacy` |
 | ISO project | Obra ISO | `mode=iso` |
 | Project creator | Criador de obras | Quem pode usar "Nova obra" (`project_creators`) |
+| Management (area) | Gestão | Pasta `00_GESTAO` da obra ISO (BEP, EIR, MIDP, atas) |
+| Reference (area) | Referência | Pasta `04_REFERENCIA` da obra ISO (recursos compartilhados, templates) |
+| CDE tab (Files sidebar) | Aba CDE | Aba da barra lateral do app Arquivos (1.8) |

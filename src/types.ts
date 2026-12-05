@@ -128,3 +128,15 @@ export interface PageConfig {
 	canCreate: boolean
 	templates: { id: string, teams: { code: string, name: string }[] }[]
 }
+
+/** Contexto CDE de um arquivo ou pasta (GET /files/{id}/context). */
+export interface FileContext {
+	inProject: boolean
+	project: { id: number, code: string, name: string, mode: 'iso' | 'legacy' } | null
+	area: string | null
+	team: { code: string, name: string } | null
+	roles: Role[]
+	permissions: number
+	canWrite: boolean
+	isDir: boolean
+}
