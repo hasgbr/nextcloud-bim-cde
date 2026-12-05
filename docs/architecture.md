@@ -15,6 +15,7 @@
 appinfo/info.xml          metadados do app (id bimcde, NC 35, PHP 8.3–8.5, navegação)
 lib/                      PHP, namespace OCA\BimCde (autoload pelo Nextcloud: OCA\BimCde\X → lib/X.php)
   AppInfo/Application.php IBootstrap: registro de serviços/listeners (register) e boot
+  Command/                comandos occ bimcde:* (registrados em appinfo/info.xml, base comum Command/Base)
   Controller/             controllers; rotas declaradas por atributo (#[FrontpageRoute], #[ApiRoute])
   Db/                     entidades (OCP Entity) e mappers (QBMapper) das tabelas bimcde_*
   Migration/              migrations (imutáveis depois de mergeadas)
@@ -87,6 +88,14 @@ cde:/CDE/<CÓDIGO>/
 Grupos por papel: `reader` → leitores; os demais → membros; `admin` e `lead` → também gestão; `team_lead` e `team_member` → também o grupo da equipe. A conta de serviço é membro de todos (ADR-003) e não recebe montagem. Cada membro vê as montagens em `/CDE/<CÓDIGO> – CDE`, `– Publicado`, `– Gestão`, `– Referência` e `– Em andamento – <EQ>`.
 
 Ordem da criação: validações e conflitos **antes** de qualquer efeito → linha da obra (o código único protege contra corrida) → pastas → grupos → shares (com linha em `bimcde_shares`) → equipes → auditoria `project.created`. Em qualquer falha, a compensação desfaz tudo em ordem inversa e audita `project.create_failed`.
+
+### Comandos `occ`, diagnóstico e reparo (etapa 1.4)
+
+- `lib/Command/*` são finos: leem argumentos, chamam um serviço e traduzem `ProjectException` em mensagem + saída 1. O ator da auditoria é `occ`.
+- `StructureBuilder` concentra as operações de baixo nível (pasta, grupo gerenciado, share nativo, rótulos e caminhos por tipo de share). A criação (`ProjectService`, com compensação) e o reparo (`RepairService`, sem compensação) usam o mesmo código, de modo que o reparo recria exatamente o que a criação cria.
+- `RepairService` segue a ordem pastas → grupos → shares → composição dos grupos (`GroupSyncService::sync($pid, apply: false)` no dry-run) → montagens (`misplacedMounts`). Cada passo depende do anterior. Um share recriado é posicionado em `/CDE/…` para quem já está no grupo (`placeShareForGroup`), pelo mesmo motivo do achado 2 do ADR-003.
+- `AccessCheckService` não calcula a permissão efetiva: ele pergunta ao Nextcloud (`getUserFolder($uid)->getFirstNodeById`) e usa os dados do app só para explicar a origem.
+- Obras legadas são ignoradas pelo sync e pelo reparo (não têm grupos gerenciados; importação na 1.4, parte 2).
 
 ### Serviços de domínio (etapa 1.2)
 | Classe | Papel |

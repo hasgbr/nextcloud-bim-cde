@@ -22,11 +22,10 @@ use OCA\BimCde\Service\MemberService;
 use OCA\BimCde\Service\ProjectService;
 use OCA\BimCde\Service\ServiceAccount;
 use OCA\BimCde\Tests\Integration\IntegrationTestCase;
+use OCA\BimCde\Tests\Server\CreatesProjects;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\Files\Folder;
 use OCP\IAppConfig;
-use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\Server;
@@ -41,51 +40,23 @@ use OCP\Share\IShare;
  * conta de serviço, linhas). A conta de serviço em si nunca é alterada.
  */
 class ProjectCreationTest extends IntegrationTestCase {
-	/** @var array<int, string> id → código das obras a limpar */
-	private array $created = [];
+	use CreatesProjects;
+
 	/** @var list<string> grupos e usuários temporários */
 	private array $tmpGroups = [];
 	private array $tmpUsers = [];
-
-	private static function code(): string {
-		return 'T' . strtoupper(bin2hex(random_bytes(3)));
-	}
 
 	private function projects(): ProjectService {
 		return Server::get(ProjectService::class);
 	}
 
 	private function create(?string $code = null, ?ProjectService $svc = null): \OCA\BimCde\Db\Project {
-		$p = ($svc ?? $this->projects())->create($code ?? self::code(), 'Obra de teste', 'iso-ptbr', 'gestor1');
-		$this->created[$p->getId()] = $p->getCode();
-		return $p;
+		return $this->createProject($code, $svc);
 	}
 
 	protected function tearDown(): void {
-		$db = Server::get(IDBConnection::class);
-		$shares = Server::get(IShareManager::class);
+		$this->cleanupProjects();
 		$groups = Server::get(IGroupManager::class);
-		foreach ($this->created as $pid => $code) {
-			foreach (Server::get(ProjectShareMapper::class)->findByProject($pid) as $row) {
-				try {
-					$shares->deleteShare($shares->getShareById('ocinternal:' . $row->getNcShareId()));
-				} catch (\Throwable) {
-				}
-			}
-			foreach ($groups->search(ManagedGroups::PREFIX . $pid . '-') as $g) {
-				$g->delete();
-			}
-			$home = Server::get(ServiceAccount::class)->folder();
-			if ($home->nodeExists('CDE/' . $code)) {
-				$home->get('CDE/' . $code)->delete();
-			}
-			foreach (['bimcde_shares', 'bimcde_members', 'bimcde_teams', 'bimcde_acl_rules', 'bimcde_audit'] as $t) {
-				$qb = $db->getQueryBuilder();
-				$qb->delete($t)->where($qb->expr()->eq('project_id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
-			}
-			$qb = $db->getQueryBuilder();
-			$qb->delete('bimcde_projects')->where($qb->expr()->eq('id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
-		}
 		foreach ($this->tmpGroups as $gid) {
 			$groups->get($gid)?->delete();
 		}
@@ -247,11 +218,15 @@ class ProjectCreationTest extends IntegrationTestCase {
 			}
 			return $real->createShare($s);
 		});
+		$builder = new \OCA\BimCde\Service\StructureBuilder(
+			Server::get(ServiceAccount::class), Server::get(IGroupManager::class), $failing,
+			Server::get(ProjectShareMapper::class), Server::get(\OCP\L10N\IFactory::class)->get('bimcde', 'en'),
+		);
 		$svc = new ProjectService(
 			Server::get(ProjectMapper::class), Server::get(TeamMapper::class), Server::get(ProjectShareMapper::class),
 			Server::get(\OCA\BimCde\Db\MemberMapper::class), Server::get(\OCA\BimCde\Db\AclRuleMapper::class),
 			Server::get(\OCA\BimCde\Service\TemplateService::class), Server::get(ServiceAccount::class),
-			Server::get(IGroupManager::class), $failing, Server::get(GroupSyncService::class),
+			Server::get(IGroupManager::class), Server::get(GroupSyncService::class), $builder,
 			Server::get(\OCA\BimCde\Service\AuditService::class), Server::get(\OCP\AppFramework\Utility\ITimeFactory::class),
 			Server::get(\OCP\L10N\IFactory::class)->get('bimcde', 'en'), Server::get(\Psr\Log\LoggerInterface::class),
 		);

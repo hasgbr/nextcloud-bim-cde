@@ -11,6 +11,8 @@ namespace OCA\BimCde\Service;
 
 use OCA\BimCde\Db\Member;
 use OCA\BimCde\Db\MemberMapper;
+use OCA\BimCde\Db\Project;
+use OCA\BimCde\Db\ProjectMapper;
 use OCA\BimCde\Db\ProjectShareMapper;
 use OCA\BimCde\Db\TeamMapper;
 use OCA\BimCde\Model\Role;
@@ -20,6 +22,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Share\IManager as IShareManager;
+use OCP\Share\IShare;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -51,6 +54,7 @@ class GroupSyncService {
 	public function __construct(
 		private readonly MemberMapper $members,
 		private readonly TeamMapper $teams,
+		private readonly ProjectMapper $projects,
 		private readonly IGroupManager $groups,
 		private readonly IUserManager $users,
 		private readonly ServiceAccount $serviceAccount,
@@ -88,6 +92,10 @@ class GroupSyncService {
 	 * @return array<string, array<string, true>> gid → (uid → true)
 	 */
 	public function desired(int $projectId): array {
+		// obras legadas não têm grupos gerenciados (o acesso vem do share existente + máscara, 1.6)
+		if ($this->projects->find($projectId)->getMode() !== Project::MODE_ISO) {
+			return [];
+		}
 		$teamGroup = [];
 		$desired = [
 			ManagedGroups::members($projectId) => [],
@@ -122,12 +130,12 @@ class GroupSyncService {
 	}
 
 	/**
-	 * Aplica a composição desejada aos grupos do Nextcloud.
+	 * Aplica a composição desejada aos grupos do Nextcloud (ou só calcula, com `$apply = false`).
 	 *
 	 * @return array{added: list<string>, removed: list<string>, missing: list<string>} pares
 	 *                                                                                  "gid:uid" alterados e grupos ausentes (o repair recria)
 	 */
-	public function sync(int $projectId): array {
+	public function sync(int $projectId, bool $apply = true): array {
 		$added = $removed = $missing = [];
 		$sharesByGroup = [];
 		foreach ($this->projectShares->findByProject($projectId) as $row) {
@@ -154,22 +162,88 @@ class GroupSyncService {
 				foreach (array_diff_key($want, $have) as $uid => $_) {
 					$user = $this->users->get((string)$uid);
 					if ($user !== null) {
-						$group->addUser($user);
 						$added[] = $gid . ':' . $uid;
-						if ($uid !== $service) {
-							$this->placeMounts($user, $sharesByGroup[$gid] ?? []);
+						if ($apply) {
+							$group->addUser($user);
+							if ($uid !== $service) {
+								$this->placeMounts($user, $sharesByGroup[$gid] ?? []);
+							}
 						}
 					}
 				}
 				foreach (array_diff_key($have, $want) as $uid => $user) {
-					$group->removeUser($user);
 					$removed[] = $gid . ':' . $uid;
+					if ($apply) {
+						$group->removeUser($user);
+					}
 				}
 			}
 		} finally {
 			self::$syncing--;
 		}
 		return ['added' => $added, 'removed' => $removed, 'missing' => $missing];
+	}
+
+	/**
+	 * Montagens de membros fora do alvo do share (ex.: o membro moveu ou renomeou a pasta).
+	 * Por padrão só lista (o plano manda não forçar); com `$fix`, recoloca no alvo.
+	 *
+	 * @return list<string> "uid: alvo atual → alvo esperado"
+	 */
+	public function misplacedMounts(int $projectId, bool $fix = false): array {
+		$service = $this->serviceAccount->uid();
+		$out = [];
+		$desired = $this->desired($projectId);
+		foreach ($this->projectShares->findByProject($projectId) as $row) {
+			$gid = $row->getGroupId();
+			$shareId = $row->getNcShareId();
+			if ($gid === null || $shareId === null) {
+				continue;
+			}
+			try {
+				$share = $this->shares->getShareById('ocinternal:' . $shareId);
+			} catch (Throwable) {
+				continue; // share ausente: o repair trata
+			}
+			$expected = $share->getTarget();
+			foreach (array_keys($desired[$gid] ?? []) as $uid) {
+				$uid = (string)$uid;
+				if ($uid === $service) {
+					continue;
+				}
+				$current = null;
+				foreach ($this->shares->getSharedWith($uid, IShare::TYPE_GROUP, $share->getNode(), -1) as $userShare) {
+					if ($userShare->getId() === $share->getId()) {
+						$current = $userShare->getTarget();
+					}
+				}
+				if ($current !== null && $current !== $expected) {
+					$out[] = $uid . ': ' . $current . ' → ' . $expected;
+					$user = $this->users->get($uid);
+					if ($fix && $user !== null) {
+						$this->placeMounts($user, [$shareId]);
+					}
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Coloca no lugar padrão a montagem de um share recém-criado para quem já está no grupo
+	 * (o NC aceita o share na hora, com o alvo `/<nome da pasta>`; ADR-003, achado 2).
+	 */
+	public function placeShareForGroup(int $ncShareId, string $gid): void {
+		$group = $this->groups->get($gid);
+		if ($group === null) {
+			return;
+		}
+		$service = $this->serviceAccount->uid();
+		foreach ($group->searchUsers('') as $user) {
+			if ($user->getUID() !== $service) {
+				$this->placeMounts($user, [$ncShareId]);
+			}
+		}
 	}
 
 	/**

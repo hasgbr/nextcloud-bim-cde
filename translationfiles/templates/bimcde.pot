@@ -4,21 +4,121 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: lib/Service/ProjectService.php:325
+#: lib/Service/RepairService.php:97
+msgid "\"%s\" exists but is not a folder."
+msgstr ""
+
+#: lib/Service/StructureBuilder.php:62
 msgid "\"%s\" exists in the service account and is not a folder."
 msgstr ""
 
-#: lib/Service/ProjectService.php:106
-#: lib/Service/ProjectService.php:305
+#: lib/Command/Repair.php:58
+msgid "%s: legacy project, nothing to repair."
+msgstr ""
+
+#: lib/Command/Repair.php:70
+msgid "%s: OK"
+msgstr ""
+
+#: lib/Command/AccessCheck.php:66
+msgid "(the user is in the group)"
+msgstr ""
+
+#: lib/Command/AccessCheck.php:66
+msgid "(the user is not in the group)"
+msgstr ""
+
+#: lib/Service/ProjectService.php:103
+#: lib/Service/ProjectService.php:306
 msgid "A project with the code \"%s\" already exists."
+msgstr ""
+
+#: lib/Command/ProjectList.php:60
+msgid "Active participations"
+msgstr ""
+
+#: lib/Command/TeamAdd.php:31
+msgid "Add a task team to a project"
+msgstr ""
+
+#: lib/Command/MemberAdd.php:37
+msgid "Add a user or a group to a project with a role"
+msgstr ""
+
+#: lib/Service/RepairService.php:174
+msgid "Add to group: %s"
+msgstr ""
+
+#: lib/Command/MemberList.php:70
+msgid "Added"
+msgstr ""
+
+#: lib/Command/Repair.php:42
+msgid "Also move mounts that members moved or renamed back to the standard place"
+msgstr ""
+
+#: lib/Command/MemberList.php:38
+msgid "Also show ended participations"
 msgstr ""
 
 #: appinfo/info.xml
 msgid "BIM CDE"
 msgstr ""
 
+#: lib/Command/Repair.php:39
+msgid "Check and repair folders, groups, shares and group members of the projects"
+msgstr ""
+
+#: lib/Command/ProjectList.php:60
+msgid "Code"
+msgstr ""
+
 #: src/App.vue:10
 msgid "Common Data Environment"
+msgstr ""
+
+#: lib/Command/ProjectCreate.php:33
+msgid "Create a project with the ISO 19650 folder structure, groups and shares"
+msgstr ""
+
+#: lib/Command/AccessCheck.php:57
+msgid "does not exist"
+msgstr ""
+
+#: lib/Command/Repair.php:88
+msgid "Dry run: nothing was changed."
+msgstr ""
+
+#: lib/Command/AccessCheck.php:71
+msgid "Effective permissions (Nextcloud): %1$s, seen by the user at %2$s"
+msgstr ""
+
+#: lib/Command/AccessCheck.php:69
+msgid "Effective permissions (Nextcloud): no access"
+msgstr ""
+
+#: lib/Command/MemberRemove.php:43
+msgid "End a participation in a project (the record is kept)"
+msgstr ""
+
+#: lib/Command/MemberList.php:70
+msgid "Ended"
+msgstr ""
+
+#: lib/Command/Repair.php:79
+msgid "error"
+msgstr ""
+
+#: lib/Command/AccessCheck.php:37
+msgid "Explain the permissions of a user on a path of a project"
+msgstr ""
+
+#: lib/Command/Repair.php:76
+msgid "fixed"
+msgstr ""
+
+#: lib/Service/RepairService.php:180
+msgid "Group not found, members not checked: %s"
 msgstr ""
 
 #: lib/Service/MemberService.php:143
@@ -33,19 +133,161 @@ msgstr ""
 msgid "Invalid member type."
 msgstr ""
 
-#: lib/Service/ProjectService.php:97
+#: lib/Service/AccessCheckService.php:73
+msgid "Invalid path."
+msgstr ""
+
+#: lib/Service/ProjectService.php:94
 msgid "Invalid project code \"%s\". Use 2 to 16 capital letters, digits or hyphens, starting and ending with a letter or digit."
 msgstr ""
 
-#: lib/Service/ProjectService.php:257
+#: lib/Command/Base.php:61
+msgid "Invalid role \"%1$s\". Use one of: %2$s."
+msgstr ""
+
+#: lib/Service/ProjectService.php:267
 msgid "Invalid team code \"%s\". Use up to 16 capital letters, digits, hyphens or underscores."
 msgstr ""
 
+#: lib/Command/AccessCheck.php:60
+msgid "Layer 1 (native shares covering the path):"
+msgstr ""
+
+#: lib/Command/AccessCheck.php:73
+msgid "Layer 2 (fine rules): %1$s%2$s – inactive until step 1.6"
+msgstr ""
+
+#: lib/Command/MemberList.php:36
+msgid "List the participations of a project"
+msgstr ""
+
+#: lib/Command/ProjectList.php:34
+msgid "List the projects"
+msgstr ""
+
+#: lib/Command/AccessCheck.php:59
+msgid "Managed groups: %s"
+msgstr ""
+
+#: lib/Command/MemberList.php:70
+msgid "Member"
+msgstr ""
+
+#: lib/Service/RepairService.php:94
+msgid "Missing folder: %s"
+msgstr ""
+
+#: lib/Service/RepairService.php:108
+msgid "Missing group: %s"
+msgstr ""
+
+#: lib/Service/RepairService.php:130
+#: lib/Service/RepairService.php:143
+msgid "Missing share \"%1$s\" for group %2$s."
+msgstr ""
+
+#: lib/Command/ProjectList.php:60
+msgid "Mode"
+msgstr ""
+
+#: lib/Service/RepairService.php:188
+msgid "Mount outside the standard place: %s"
+msgstr ""
+
+#: lib/Command/ProjectList.php:60
+msgid "Name"
+msgstr ""
+
+#: lib/Command/MemberList.php:66
+msgid "No participations."
+msgstr ""
+
+#: lib/Command/ProjectList.php:56
+msgid "No projects."
+msgstr ""
+
+#: lib/Service/RepairService.php:87
+msgid "Nothing was recreated: restore the folder from the trash bin or from a backup."
+msgstr ""
+
+#: lib/Command/Repair.php:41
+msgid "Only show what would be changed"
+msgstr ""
+
+#: lib/Command/MemberRemove.php:47
+msgid "Only the participation in this team"
+msgstr ""
+
+#: lib/Command/MemberRemove.php:46
+msgid "Only the participation with this role"
+msgstr ""
+
+#: lib/Command/TeamAdd.php:35
+msgid "Organization (company) of the team"
+msgstr ""
+
+#: lib/Command/MemberAdd.php:62
+msgid "Participation %1$d added: %2$s:%3$s as %4$s in project %5$s."
+msgstr ""
+
+#: lib/Command/MemberRemove.php:83
+msgid "Participation %1$d ended (%2$s:%3$s, %4$s)."
+msgstr ""
+
+#: lib/Command/MemberRemove.php:71
 #: lib/Service/MemberService.php:109
 msgid "Participation not found."
 msgstr ""
 
-#: lib/Service/ProjectService.php:209
+#: lib/Command/AccessCheck.php:40
+msgid "Path inside the project folder (e.g. Obra/01_COMPARTILHADO/ELE)"
+msgstr ""
+
+#: lib/Command/AccessCheck.php:57
+msgid "Path: %s"
+msgstr ""
+
+#: lib/Command/ProjectList.php:35
+msgid "Print JSON instead of a table"
+msgstr ""
+
+#: lib/Command/AccessCheck.php:41
+msgid "Print JSON instead of text"
+msgstr ""
+
+#: lib/Service/ProjectService.php:223
+msgid "Project \"%s\" not found."
+msgstr ""
+
+#: lib/Command/ProjectCreate.php:52
+msgid "Project %1$s created (id %2$d) in the folder %3$s of the service account."
+msgstr ""
+
+#: lib/Command/AccessCheck.php:39
+#: lib/Command/MemberAdd.php:38
+#: lib/Command/MemberList.php:37
+#: lib/Command/MemberRemove.php:44
+#: lib/Command/TeamAdd.php:32
+msgid "Project code"
+msgstr ""
+
+#: lib/Command/ProjectCreate.php:34
+msgid "Project code (2 to 16 capital letters, digits or hyphens)"
+msgstr ""
+
+#: lib/Command/Repair.php:40
+msgid "Project code (default: all active ISO projects)"
+msgstr ""
+
+#: lib/Command/ProjectCreate.php:37
+msgid "Project description"
+msgstr ""
+
+#: lib/Command/ProjectCreate.php:35
+msgid "Project name"
+msgstr ""
+
+#: lib/Service/ProjectService.php:206
 msgid "Project not found."
 msgstr ""
 
@@ -53,48 +295,118 @@ msgstr ""
 msgid "Projects, task teams and information containers will be listed here."
 msgstr ""
 
+#: lib/Command/MemberRemove.php:48
+msgid "Reason (kept in the record and in the audit trail)"
+msgstr ""
+
+#: lib/Service/RepairService.php:177
+msgid "Remove from group: %s"
+msgstr ""
+
+#: lib/Command/MemberList.php:70
+msgid "Role"
+msgstr ""
+
+#: lib/Command/MemberAdd.php:40
+msgid "Role: %s"
+msgstr ""
+
+#: lib/Command/AccessCheck.php:58
+msgid "Roles: %s"
+msgstr ""
+
+#: lib/Service/RepairService.php:154
+msgid "Share \"%1$s\" has permissions %2$s instead of %3$s."
+msgstr ""
+
+#: lib/Service/RepairService.php:151
+msgid "Share \"%s\" points to another folder. Check it manually."
+msgstr ""
+
+#: lib/Command/ProjectList.php:60
+msgid "Status"
+msgstr ""
+
+#: lib/Command/AccessCheck.php:73
+msgid "structural folder"
+msgstr ""
+
+#: lib/Command/ProjectCreate.php:36
+msgid "Structure template: %s"
+msgstr ""
+
+#: lib/Command/MemberList.php:70
+msgid "Team"
+msgstr ""
+
+#: lib/Command/TeamAdd.php:51
+msgid "Team %1$s added to project %2$s."
+msgstr ""
+
+#: lib/Command/TeamAdd.php:33
+msgid "Team code (e.g. ELE)"
+msgstr ""
+
+#: lib/Command/MemberAdd.php:41
+msgid "Team code (required for team_lead and team_member)"
+msgstr ""
+
+#: lib/Command/TeamAdd.php:34
+msgid "Team name"
+msgstr ""
+
+#: lib/Command/MemberAdd.php:55
+#: lib/Command/MemberRemove.php:61
 #: lib/Service/MemberService.php:65
 #: lib/Service/MemberService.php:68
 msgid "Team not found."
 msgstr ""
 
-#: lib/Service/ProjectService.php:109
+#: lib/Command/ProjectList.php:60
+msgid "Teams"
+msgstr ""
+
+#: lib/Service/RepairService.php:163
+msgid "The app record of share \"%s\" is out of date."
+msgstr ""
+
+#: lib/Service/ProjectService.php:106
 msgid "The folder \"%s\" already exists in the service account. Choose another code or move the folder away."
 msgstr ""
 
-#: lib/Service/ProjectService.php:335
+#: lib/Service/StructureBuilder.php:46
 msgid "The folder \"%s\" already exists."
 msgstr ""
 
-#: lib/Service/ProjectService.php:276
+#: lib/Service/StructureBuilder.php:128
 msgid "The folder of project \"%s\" was not found."
 msgstr ""
 
-#: lib/Service/ProjectService.php:185
+#: lib/Service/ProjectService.php:182
 msgid "The folder structure of project \"%s\" is incomplete. Run the repair command."
 msgstr ""
 
-#: lib/Service/ProjectService.php:348
+#: lib/Service/StructureBuilder.php:72
 msgid "The group \"%s\" already exists. Run the repair command."
 msgstr ""
 
-#: lib/Service/ProjectService.php:268
+#: lib/Service/ProjectService.php:278
 msgid "The group for team \"%s\" already exists. Run the repair command."
 msgstr ""
 
-#: lib/Service/ProjectService.php:420
+#: lib/Service/ProjectService.php:343
 msgid "The operation failed and all changes were undone. See the server log for details."
 msgstr ""
 
-#: lib/Service/ProjectService.php:421
+#: lib/Service/ProjectService.php:344
 msgid "The operation failed and some changes could not be undone. Run the repair command and see the server log."
 msgstr ""
 
-#: lib/Service/ProjectService.php:212
+#: lib/Service/ProjectService.php:209
 msgid "The project \"%s\" is closed."
 msgstr ""
 
-#: lib/Service/ProjectService.php:100
+#: lib/Service/ProjectService.php:97
 msgid "The project name must have between 1 and 255 characters."
 msgstr ""
 
@@ -110,12 +422,16 @@ msgstr ""
 msgid "The service account cannot be a project member."
 msgstr ""
 
-#: lib/Service/ProjectService.php:264
+#: lib/Service/ProjectService.php:274
 msgid "The team \"%s\" already exists in this project."
 msgstr ""
 
-#: lib/Service/ProjectService.php:260
+#: lib/Service/ProjectService.php:270
 msgid "The team name must have between 1 and 255 characters."
+msgstr ""
+
+#: lib/Command/MemberRemove.php:74
+msgid "There is more than one participation. Choose one with --role and --team: %s"
 msgstr ""
 
 #: lib/Service/MemberService.php:74
@@ -134,10 +450,36 @@ msgstr ""
 msgid "This role requires a team."
 msgstr ""
 
+#: lib/Command/Base.php:37
+msgid "Unexpected error: %s"
+msgstr ""
+
 #: lib/Service/TemplateService.php:39
 msgid "Unknown project template \"%s\"."
 msgstr ""
 
+#: lib/Command/AccessCheck.php:38
+msgid "User id"
+msgstr ""
+
+#: lib/Command/MemberAdd.php:39
+#: lib/Command/MemberRemove.php:45
+msgid "User id, or group:<group id>"
+msgstr ""
+
+#: lib/Service/AccessCheckService.php:68
 #: lib/Service/MemberService.php:131
 msgid "User not found."
+msgstr ""
+
+#: lib/Service/AccessCheckService.php:86
+msgid "via group %s"
+msgstr ""
+
+#: lib/Command/Repair.php:78
+msgid "warning"
+msgstr ""
+
+#: lib/Command/Repair.php:77
+msgid "would fix"
 msgstr ""
