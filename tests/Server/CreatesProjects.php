@@ -57,9 +57,6 @@ trait CreatesProjects {
 				} catch (\Throwable) {
 				}
 			}
-			foreach ($groups->search(ManagedGroups::PREFIX . $pid . '-') as $g) {
-				$g->delete();
-			}
 			$home = Server::get(ServiceAccount::class)->folder();
 			if ($home->nodeExists('CDE/' . $code)) {
 				$home->get('CDE/' . $code)->delete();
@@ -70,6 +67,10 @@ trait CreatesProjects {
 			}
 			$qb = $db->getQueryBuilder();
 			$qb->delete('bimcde_projects')->where($qb->expr()->eq('id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
+			// grupos por último: o listener de exclusão de grupo só reage a obras que ainda existem
+			foreach ($groups->search(ManagedGroups::PREFIX . $pid . '-') as $g) {
+				$g->delete();
+			}
 		}
 		$this->created = [];
 	}

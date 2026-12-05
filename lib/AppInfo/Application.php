@@ -13,15 +13,18 @@ use OCA\BimCde\Listener\FileSystemSetupListener;
 use OCA\BimCde\Listener\GroupMembershipListener;
 use OCA\BimCde\Listener\LoadSidebarListener;
 use OCA\BimCde\Listener\MountPointListener;
+use OCA\BimCde\Listener\ProjectLifecycleListener;
 use OCA\Files\Event\LoadSidebar;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Files\Events\BeforeFileSystemSetupEvent;
+use OCP\Group\Events\GroupDeletedEvent;
 use OCP\Group\Events\UserAddedEvent;
 use OCP\Group\Events\UserRemovedEvent;
 use OCP\Share\Events\VerifyMountPointEvent;
+use OCP\User\Events\UserDeletedEvent;
 
 /**
  * Ponto de entrada do app no Nextcloud.
@@ -49,6 +52,9 @@ class Application extends App implements IBootstrap {
 		// grupos gerenciados alterados por fora e grupos-principais de participações
 		$context->registerEventListener(UserAddedEvent::class, GroupMembershipListener::class);
 		$context->registerEventListener(UserRemovedEvent::class, GroupMembershipListener::class);
+		// conta ou grupo gerenciado excluído fora do app (1.9)
+		$context->registerEventListener(UserDeletedEvent::class, ProjectLifecycleListener::class);
+		$context->registerEventListener(GroupDeletedEvent::class, ProjectLifecycleListener::class);
 		// aba "CDE" na barra lateral do Files (1.8)
 		$context->registerEventListener(LoadSidebar::class, LoadSidebarListener::class);
 		// máscara de storage das obras legadas (camada 2, ADR-001)
