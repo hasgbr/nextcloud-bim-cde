@@ -93,6 +93,8 @@ class PermissionsApiTest extends IntegrationTestCase {
 
 		// obra ISO não tem regras
 		self::assertSame(400, $this->api('gestor1', 'PUT', "/projects/{$p->getId()}/rules", ['subject' => 'team:ELE', 'path' => 'WIP', 'permissions' => 'r'])[0]);
+		// remover regra em obra ISO também é recusado
+		self::assertSame(400, $this->api('gestor1', 'DELETE', "/projects/{$p->getId()}/rules", ['subject' => 'team:ELE', 'path' => 'WIP'])[0]);
 		// sem participação: mesma resposta de obra inexistente
 		self::assertSame(403, $this->api('externo1', 'GET', "/projects/{$p->getId()}/permissions")[0]);
 	}
@@ -139,6 +141,10 @@ class PermissionsApiTest extends IntegrationTestCase {
 		self::assertSame(400, $this->api('gestor1', 'PUT', "/projects/$pid/rules", ['permissions' => 'rx'] + $rule)[0]);
 		self::assertSame(400, $this->api('gestor1', 'PUT', "/projects/$pid/rules", ['path' => '../x'] + $rule)[0]);
 		self::assertSame(400, $this->api('gestor1', 'PUT', "/projects/$pid/rules", ['subject' => 'chefe'] + $rule)[0]);
+		// caracteres de controle/formatação (RTL override) e caminho gigante
+		self::assertSame(400, $this->api('gestor1', 'PUT', "/projects/$pid/rules", ['path' => "ARQ/a\u{202E}b"] + $rule)[0]);
+		self::assertSame(400, $this->api('gestor1', 'PUT', "/projects/$pid/rules", ['path' => "ARQ/a\nb"] + $rule)[0]);
+		self::assertSame(400, $this->api('gestor1', 'PUT', "/projects/$pid/rules", ['path' => 'ARQ/' . str_repeat('x', 1100)] + $rule)[0]);
 
 		[$status, $m] = $this->api('gestor1', 'DELETE', "/projects/$pid/rules", ['subject' => 'team:ELE', 'path' => 'ARQ/Coord']);
 		self::assertSame(200, $status);

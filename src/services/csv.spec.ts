@@ -25,4 +25,10 @@ describe('csv', () => {
 		expect(lines[0]).toBe('﻿id,created_at,actor,action,object_type,object_id,data')
 		expect(lines[1]).toBe('3,1970-01-01T00:00:00.000Z,gestor1,member.added,member,9,"{""role"":""reader""}"')
 	})
+
+	it('escapa ponto e vírgula dentro do JSON (planilhas pt_BR)', () => {
+		const csv = auditCsv([{ id: 1, createdAt: 0, actor: 'a', action: 'acl.set', objectType: 'acl_rule', objectId: '1', data: { path: 'x;=1+1' } }])
+		expect(csv).not.toContain(';')
+		expect(JSON.parse(csv.split('\r\n')[1].split(',').slice(6).join(',').replace(/^"|"$/g, '').replace(/""/g, '"'))).toEqual({ path: 'x;=1+1' })
+	})
 })

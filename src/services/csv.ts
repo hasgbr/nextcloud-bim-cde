@@ -36,7 +36,9 @@ export function auditCsv(entries: AuditEntry[]): string {
 		e.action,
 		e.objectType ?? '',
 		e.objectId ?? '',
-		JSON.stringify(e.data ?? {}),
+		// `;` escapado: planilhas em pt_BR separam colunas por ponto e vírgula, e um `;=...` dentro
+		// do JSON viraria uma célula de fórmula. \u003b continua sendo JSON válido.
+		JSON.stringify(e.data ?? {}).replace(/;/g, '\\u003b'),
 	])
 	return '﻿' + [head, ...rows].map((r) => r.map(csvField).join(',')).join('\r\n') + '\r\n'
 }

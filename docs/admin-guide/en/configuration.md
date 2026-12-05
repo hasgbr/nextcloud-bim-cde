@@ -10,6 +10,15 @@ people, put them in a Nextcloud group and store the group id in the `project_cre
 occ config:app:set bimcde project_creators --type=array --value='["cde-managers"]'
 ```
 
+To check the stored value:
+
+```bash
+occ config:app:get bimcde project_creators
+```
+
+With `--type=array`, the `--value` must be JSON (brackets and quotes), not a comma-separated list.
+Check the group id before saving: it is the name shown on the Nextcloud groups screen.
+
 To go back to the default:
 
 ```bash
