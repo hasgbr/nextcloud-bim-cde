@@ -33,6 +33,8 @@ jobs:
         env:
           CI: '1'
         run: composer run psalm
+      - name: openapi.json atualizado
+        run: composer run openapi && git diff --exit-code openapi.json
 
   js:
     runs-on: ubuntu-24.04

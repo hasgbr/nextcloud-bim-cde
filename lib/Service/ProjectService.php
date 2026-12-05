@@ -61,6 +61,8 @@ class ProjectService {
 	public const CODE_PATTERN = '/^[A-Z0-9][A-Z0-9-]{0,14}[A-Z0-9]$/';
 	/** Permissões das áreas de trabalho (WIP, gestão): sem SHARE (sem reshare; ADR-001 achado 3). */
 	public const PERMS_WORK = Permission::READ | Permission::UPDATE | Permission::CREATE | Permission::DELETE;
+	/** Tamanho máximo da descrição (caracteres). */
+	public const DESCRIPTION_MAX = 4000;
 
 	public function __construct(
 		private readonly ProjectMapper $projects,
@@ -225,6 +227,44 @@ class ProjectService {
 		} catch (DoesNotExistException $e) {
 			throw new ProjectException($this->l->t('Project "%s" not found.', [$code]), ProjectException::NOT_FOUND, $e);
 		}
+	}
+
+	/**
+	 * Altera nome e/ou descrição da obra (o código, a estrutura e os grupos não mudam).
+	 *
+	 * @param ?string $name null = mantém
+	 * @param ?string $description null = mantém; '' = apaga
+	 * @throws ProjectException NOT_FOUND, INVALID
+	 */
+	public function update(int $projectId, ?string $name, ?string $description, string $actor): Project {
+		$project = $this->getActiveProject($projectId);
+		$changes = [];
+		if ($name !== null) {
+			$name = trim($name);
+			if ($name === '' || mb_strlen($name) > 255) {
+				throw new ProjectException($this->l->t('The project name must have between 1 and 255 characters.'), ProjectException::INVALID);
+			}
+			if ($name !== $project->getName()) {
+				$changes['name'] = [$project->getName(), $name];
+				$project->setName($name);
+			}
+		}
+		if ($description !== null) {
+			$description = trim($description) === '' ? null : trim($description);
+			if ($description !== null && mb_strlen($description) > self::DESCRIPTION_MAX) {
+				throw new ProjectException($this->l->t('The description must have at most %d characters.', [self::DESCRIPTION_MAX]), ProjectException::INVALID);
+			}
+			if ($description !== $project->getDescription()) {
+				$changes['description'] = [$project->getDescription(), $description];
+				$project->setDescription($description);
+			}
+		}
+		if ($changes === []) {
+			return $project;
+		}
+		$project = $this->projects->update($project);
+		$this->audit->log($projectId, $actor, 'project.updated', 'project', (string)$projectId, $changes);
+		return $project;
 	}
 
 	/**

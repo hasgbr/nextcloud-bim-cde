@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\BimCde;
+
+/**
+ * Formatos das respostas da API interna (OCS), lidos pelo openapi-extractor.
+ *
+ * A API serve só à interface do próprio app (D5): não é um contrato público.
+ *
+ * @psalm-type BimCdeError = array{
+ *     message: string,
+ * }
+ *
+ * @psalm-type BimCdeTeam = array{
+ *     id: int,
+ *     code: string,
+ *     name: string,
+ *     organization: ?string,
+ * }
+ *
+ * @psalm-type BimCdeProject = array{
+ *     id: int,
+ *     code: string,
+ *     name: string,
+ *     description: ?string,
+ *     status: string,
+ *     mode: string,
+ *     createdAt: int,
+ *     createdBy: string,
+ *     roles: list<string>,
+ *     teams: list<BimCdeTeam>,
+ * }
+ *
+ * @psalm-type BimCdeMember = array{
+ *     id: int,
+ *     principalType: string,
+ *     principalId: string,
+ *     displayName: string,
+ *     role: string,
+ *     teamId: ?int,
+ *     addedAt: int,
+ *     addedBy: string,
+ *     endedAt: ?int,
+ *     endedBy: ?string,
+ *     endReason: ?string,
+ * }
+ *
+ * @psalm-type BimCdeAccessShare = array{
+ *     kind: string,
+ *     team: ?string,
+ *     group: string,
+ *     source: string,
+ *     permissions: int,
+ *     member: bool,
+ * }
+ *
+ * @psalm-type BimCdeAccess = array{
+ *     path: string,
+ *     exists: bool,
+ *     isDir: bool,
+ *     memberships: list<string>,
+ *     groups: list<string>,
+ *     shares: list<BimCdeAccessShare>,
+ *     effective: ?int,
+ *     userPath: ?string,
+ *     layer2: int,
+ *     layer2Active: bool,
+ *     structural: bool,
+ * }
+ *
+ * @psalm-type BimCdeAuditEntry = array{
+ *     id: int,
+ *     actor: ?string,
+ *     action: string,
+ *     objectType: ?string,
+ *     objectId: ?string,
+ *     data: array<string, mixed>,
+ *     createdAt: int,
+ * }
+ *
+ * @psalm-type BimCdeAuditPage = array{
+ *     total: int,
+ *     entries: list<BimCdeAuditEntry>,
+ * }
+ */
+class ResponseDefinitions {
+}

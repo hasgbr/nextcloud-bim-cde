@@ -330,6 +330,9 @@ msgstr "Equipes"
 msgid "The app record of share \"%s\" is out of date."
 msgstr "O registro do app para o compartilhamento \"%s\" está desatualizado."
 
+msgid "The description must have at most %d characters."
+msgstr "A descrição deve ter no máximo %d caracteres."
+
 msgid "The folder \"%s\" already exists in the service account. Choose another code or move the folder away."
 msgstr "A pasta \"%s\" já existe na conta de serviço. Escolha outro código ou mova a pasta."
 
@@ -414,6 +417,9 @@ msgstr "Este papel não pode ser vinculado a uma equipe."
 msgid "This role requires a team."
 msgstr "Este papel exige uma equipe."
 
+msgid "Unexpected error. See the server log."
+msgstr "Erro inesperado. Consulte o log do servidor."
+
 msgid "Unexpected error: %s"
 msgstr "Erro inesperado: %s"
 
@@ -443,3 +449,9 @@ msgstr "corrigiria"
 
 msgid "Write a CSV report to this file on the server"
 msgstr "Grava um relatório CSV neste arquivo do servidor"
+
+msgid "You are not allowed to create projects."
+msgstr "Você não tem permissão para criar obras."
+
+msgid "You do not have access to this project or action."
+msgstr "Você não tem acesso a esta obra ou ação."
