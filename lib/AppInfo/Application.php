@@ -9,12 +9,14 @@ declare(strict_types=1);
 
 namespace OCA\BimCde\AppInfo;
 
+use OCA\BimCde\Listener\FileSystemSetupListener;
 use OCA\BimCde\Listener\GroupMembershipListener;
 use OCA\BimCde\Listener\MountPointListener;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\Files\Events\BeforeFileSystemSetupEvent;
 use OCP\Group\Events\UserAddedEvent;
 use OCP\Group\Events\UserRemovedEvent;
 use OCP\Share\Events\VerifyMountPointEvent;
@@ -45,6 +47,8 @@ class Application extends App implements IBootstrap {
 		// grupos gerenciados alterados por fora e grupos-principais de participações
 		$context->registerEventListener(UserAddedEvent::class, GroupMembershipListener::class);
 		$context->registerEventListener(UserRemovedEvent::class, GroupMembershipListener::class);
+		// máscara de storage das obras legadas (camada 2, ADR-001)
+		$context->registerEventListener(BeforeFileSystemSetupEvent::class, FileSystemSetupListener::class);
 	}
 
 	/**

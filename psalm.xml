@@ -23,6 +23,9 @@
 		<!-- API pública do Nextcloud 35 (stubs do pacote nextcloud/ocp) -->
 		<directory name="vendor/nextcloud/ocp"/>
 	</extraFiles>
-	<!-- Quando lib/Storage/ (API privada OC\…) existir (etapa 0.9/1.6), suprimir UndefinedClass/UndefinedDocblockClass
-	     só para referencedClass="OC\*" ali. Supressões sem uso falham no CI (UnusedIssueHandlerSuppression). -->
+	<!-- Classes privadas que lib/Storage/ estende (ADR-001): assinaturas geradas por
+	     dev/tools/gen-psalm-stubs.py a partir do Nextcloud 35. Regerar a cada versão major. -->
+	<stubs>
+		<file name="tests/stubs/oc-private.php"/>
+	</stubs>
 </psalm>

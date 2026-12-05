@@ -19,7 +19,10 @@ lib/                      PHP, namespace OCA\BimCde (autoload pelo Nextcloud: OC
   Controller/             controllers; rotas declaradas por atributo (#[FrontpageRoute], #[ApiRoute])
   Dto/                    conversão de entidades para as respostas da API (formatos em lib/ResponseDefinitions.php)
   Db/                     entidades (OCP Entity) e mappers (QBMapper) das tabelas bimcde_*
+  Listener/               listeners de eventos do Nextcloud (montagens, grupos, máscara)
   Migration/              migrations (imutáveis depois de mergeadas)
+  Service/                regras de negócio (obras, participações, legado, máscara, auditoria)
+  Storage/                máscara de storage (camada 2); ÚNICO lugar com API privada OC\
 templates/main.php        casca HTML da SPA (div#bimcde-app)
 src/                      frontend Vue 3 + TypeScript (@nextcloud/vue 9)
   main.ts                 entrada da página principal → js/bimcde-main.mjs + css/bimcde-main.css
@@ -32,6 +35,7 @@ tests/
   Unit/                   PHPUnit sem servidor (stubs nextcloud/ocp)
   Server/                 PHPUnit com o Nextcloud carregado e banco real (dev/tools/test-server.sh, como www-data)
   Integration/            PHPUnit via HTTP (WebDAV/OCS) contra a instância
+  stubs/                  stubs das classes privadas do NC para o Psalm (dev/tools/gen-psalm-stubs.py)
 dev/                      scripts da instância de dev, seed, hooks e ferramentas
 docs/                     plano, pesquisas, ADRs, guias, relatórios de teste
 ```
@@ -105,6 +109,20 @@ Ordem da criação: validações e conflitos **antes** de qualquer efeito → li
 - Respostas montadas em `Dto` com os tipos de `ResponseDefinitions` (lidos pelo `openapi-extractor` e pelo Psalm). Nada interno (ids de arquivo, caminhos na conta de serviço, template) sai na API.
 - Contrato e exemplos em [`api.md`](api.md); não é API pública (D5).
 
+### Máscara de storage (etapa 1.6, camada 2)
+Algoritmo, diagramas e exemplos em [`permissions.md`](permissions.md); decisões no adendo do ADR-001.
+
+| Classe | Papel |
+|---|---|
+| `Listener\FileSystemSetupListener` | `BeforeFileSystemSetupEvent`: registra o wrapper `bimcde_mask` (prioridade 0) nas montagens de share (`ISharedStorage`). |
+| `Storage\ProjectMountResolver` | só OCP. Decide se a montagem precisa de máscara (o dono do share tem obra legada mascarada?) e monta a `MaskPolicy` com o carregamento preguiçoso das ligações share ↔ obra (fileid, relação, regras, sujeitos). Memo de obras por requisição; nada em cache entre requisições. |
+| `Storage\MaskPolicy` | PHP puro: `maskFor(caminho no share)`; relação dentro/contém, pastas acima da obra, SHARE retirado, *fail-closed*. |
+| `Storage\PermissionMaskWrapper`, `Storage\MaskedCache` | API privada (`OC\Files\Storage\Wrapper\Wrapper`, `CacheWrapper`), isolada aqui: aplicam a máscara nas permissões exibidas e nas operações de escrita. |
+| `Service\AclService` | liga/desliga a máscara (`settings.mask`), lista os shares que ela não alcança, grava e remove regras (`bimcde_acl_rules`), com auditoria. |
+| `Command\ProjectMask`, `AclSet`, `AclList` | `bimcde:project:mask`, `bimcde:acl:set`, `bimcde:acl:list`. |
+
+O Psalm checa `lib/Storage/` com stubs das classes privadas gerados do código do NC 35 (`dev/tools/gen-psalm-stubs.py` → `tests/stubs/oc-private.php`). Regenere ao mudar de versão do Nextcloud.
+
 ### Serviços de domínio (etapa 1.2)
 | Classe | Papel |
 |---|---|
@@ -131,4 +149,4 @@ Exemplo (obra legada, regras `role:team_member '' → READ|SHARE` e `team:1 'ELE
 | `ELE/planta.ifc` | tudo | `READ\|SHARE` |
 | `ELE2/x.pdf` | `READ\|SHARE` | `READ\|SHARE` |
 
-O modo legado retira `SHARE` na etapa 1.6 (ADR-001, achado 3); isso fica a cargo da máscara, não do resolvedor. Mais detalhes, com diagramas, em `docs/permissions.md` (etapa 1.6).
+O modo legado retira `SHARE` (ADR-001, achado 3); isso fica a cargo da máscara, não do resolvedor. Mais detalhes, com diagramas, em [`permissions.md`](permissions.md).

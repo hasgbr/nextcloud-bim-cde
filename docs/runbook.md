@@ -11,6 +11,14 @@ Procedimentos para o administrador do servidor. Os comandos estão detalhados no
    - **visto pelo usuário num caminho estranho** (ex.: `/Obra`): a montagem está fora do lugar. O reparo avisa; `--fix-mounts` devolve ao padrão.
 2. Se o reparo informar **erro** (pasta da obra ausente, arquivo no lugar de uma pasta), não insista: siga "Restauração" abaixo.
 
+## Máscara de permissões (obras legadas)
+
+- **"Não consigo salvar" numa obra legada:** `occ bimcde:access:check <usuário> <obra> <caminho>`. Se a camada 2 diz só leitura, falta participação ou regra (`member:add`, `acl:set`). Uma regra nova vale na requisição seguinte.
+- **Log `bimcde: máscara não calculada; montagem tratada como somente leitura`:** o app não achou, na home do dono, a pasta compartilhada ou houve erro de banco. Por segurança, todo o compartilhamento fica só leitura para quem o recebe. Confira se a pasta da obra existe (`bimcde:project:list`) e veja a exceção no log.
+- **Log `bimcde: escrita negada pela máscara da obra`** (nível info): escrita barrada pelo wrapper (segunda linha de defesa). Normal em clientes de sync que tentam enviar edições em pastas somente leitura.
+- **Emergência — liberar a escrita de todos:** `occ bimcde:project:mask <obra> --disable` (fica na auditoria). Religue com `--enable` depois de corrigir.
+- **Antes de atualizar o Nextcloud:** atualize o app primeiro. Se o app for desabilitado, a máscara some e os compartilhamentos voltam a dar edição total (R-11).
+
 ## Reparo de rotina
 
 - Depois de restaurar um backup ou de editar grupos à mão: `occ bimcde:repair --dry-run` e, se a lista fizer sentido, `occ bimcde:repair`.
@@ -31,4 +39,4 @@ Backup e restauração do banco e dos dados sempre **juntos** (R-09). O procedim
 4. `occ bimcde:project:migrate-legacy <CÓDIGO> <NOVO>` (simulação). Depois rode com `--execute --report=/caminho/migracao.csv`. A saída 1 indica `conflict` ou `failed`: veja as linhas marcadas.
 5. Confira pelo disco: `sudo -u www-data dev/tools/compare-trees.py "<datadir>/<dono>/files/<pasta>/<EQ>" "<datadir>/cde/files/CDE/<NOVO>/Obra/01_COMPARTILHADO/<EQ>" …`.
 6. Adicione os membros na obra nova (`member:add`) e avise que os arquivos estão em `/CDE/<NOVO> – CDE`.
-7. Deixe a pasta legada **somente leitura**: altere as permissões do compartilhamento existente ou, com a máscara (1.6), use uma regra. Não a apague antes de um ciclo de backup.
+7. Deixe a pasta legada **somente leitura**: altere as permissões do compartilhamento existente, ou ligue a máscara e remova as regras das equipes (`bimcde:acl:list` e `bimcde:acl:set … --remove`): sem regra, tudo fica somente leitura. Não a apague antes de um ciclo de backup.

@@ -16,6 +16,7 @@ use OCA\BimCde\Db\ProjectShareMapper;
 use OCA\BimCde\Db\TeamMapper;
 use OCA\BimCde\Exception\PathTraversalException;
 use OCA\BimCde\Exception\ProjectException;
+use OCA\BimCde\Storage\ProjectMountResolver;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IGroupManager;
@@ -152,8 +153,8 @@ class AccessCheckService {
 			'effective' => $effective,
 			'user_path' => $userPath,
 			'layer2' => $resolver->resolve($path, PathRuleResolver::subjectsFor($this->access->memberships($uid, $pid))),
-			// a máscara (camada 2) só entra na 1.6, e só para obras legadas ou com regras finas
-			'layer2_active' => false,
+			// a máscara (camada 2) só vale em obras legadas, depois de ligada (bimcde:project:mask)
+			'layer2_active' => ProjectMountResolver::isMasked($project),
 			'structural' => $resolver->isStructural($path),
 		];
 	}
