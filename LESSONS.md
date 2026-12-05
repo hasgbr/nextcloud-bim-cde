@@ -74,3 +74,15 @@ Contexto: esperar o CI logo após o push. | Problema: só o Privacy (que tem `pu
 
 ## [0.8] Bibliotecas do viewer buscam worker e WASM no unpkg por padrão — 2026-12-04
 Contexto: leitura dos `.d.ts`/`.mjs` da That Open 3.6. | Problema: `FragmentsManager.getWorker()` e `IfcLoader.setup()` (com `autoSetWasm`, ligado por padrão) baixam arquivos de `unpkg.com`. | Solução: servir de `js/vendor/` (`@thatopen/fragments/worker` e `web-ifc.wasm`) e usar `autoSetWasm: false`. | Como evitar: o e2e do viewer falha se houver requisição para outra origem. | Arquivos: docs/research/thatopen.md
+
+## [0.9] ForbiddenException dentro do rename via DAV vira 500 — 2026-12-04
+Contexto: spike da máscara. | Problema: MOVE da pasta `ELE` (mesma pasta-pai) respondeu 500. | Causa raiz: `Node::setName` não converte `ForbiddenException` em 403; o DAV anunciava `N`/`V` porque a pasta tinha UPDATE. | Solução: manter as permissões exibidas coerentes com as regras (pasta estrutural sem UPDATE), para a camada DAV recusar com 403 antes. | Como evitar: a máscara precisa ser coerente em `getPermissions`, `getMetaData`, `getCache` e `getDirectoryContent`; o wrapper é só a segunda linha. | Arquivos: lib/Storage/ (1.6)
+
+## [0.9] AppConfig tem cache local de 3 s por processo — 2026-12-04
+Contexto: medir o efeito de `occ config:app:set` e `app:disable` no Apache. | Problema: a primeira leitura depois da mudança devolvia o estado antigo. | Causa raiz: `LOCAL_CACHE_TTL = 3` em `lib/private/AppConfig.php`. | Solução: esperar 4 s nos scripts de teste; na 1.6, regras em tabela própria com cache distribuído e invalidação. | Arquivos: dev/tools/spike-mask.sh (branch spike/mask)
+
+## [0.9] Desativar a conta dona esconde todas as obras — 2026-12-04
+Contexto: teste 19 do spike. | Problema: com `cde` desativada, os membros recebem 404 nas obras. | Causa raiz: `files_sharing hide_disabled_user_shares` (ausente ou `yes`). | Solução: na 1.9, manter `cde` ativa com login bloqueado (recomendado no ADR-001). | Como evitar: nunca usar `user:disable` na conta de serviço. | Arquivos: docs/research/nc35-sharing.md
+
+## [0.9] firstrunwizard quebra o e2e — 2026-12-04
+Contexto: e2e com usuário que nunca abriu o Files. | Problema: o modal "Nextcloud Hub" intercepta os cliques. | Solução: `dev/setup-nextcloud.sh` desativa o `firstrunwizard`. | Arquivos: dev/setup-nextcloud.sh

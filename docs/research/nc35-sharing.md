@@ -102,7 +102,9 @@ Appconfig `files_sharing` → `hide_disabled_user_shares`. **Padrões inconsiste
 
 Com o valor efetivo `yes`, os shares cujo dono (ou `sharedBy`) está **desativado** são tratados como inexistentes. Portanto, **desativar a conta `cde` pode esconder todas as obras**. O teste 19 do spike (0.9) deve rodar com a chave ausente, `yes` e `no`, por WebDAV e pela UI, e registrar o resultado.
 
-**Hipótese de trabalho até lá:** a conta dona fica **ativada**, com o login bloqueado por outro meio (senha aleatória descartada + listener de login, 1.9).
+**Resultado do teste 19 (spike 0.9, WebDAV):** com `cde` desativada, `ele1` recebe 404 (PROPFIND e GET) com a chave **ausente** ou `yes`, e 207/200 com `no`. Logo, o padrão efetivo no caminho WebDAV é `yes`.
+
+**Decisão proposta (ADR-001, achado 5):** a conta dona fica **ativada**, com o login bloqueado por outro meio (senha aleatória descartada + listener de login, 1.9). Fixar `no` também resolveria, mas é global e manteria visíveis os shares de qualquer usuário desativado.
 
 ## 5. O app novo `sharing` (NC 35)
 

@@ -14,7 +14,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 0.6 — Qualidade e testes
 - [x] 0.7 — Pipeline de i18n
 - [x] 0.8 — CI (GitHub Actions)
-- [ ] 0.9 — SPIKE: máscara de permissões no storage (prova de conceito) → ADR-001
+- [x] 0.9 — SPIKE: máscara de permissões no storage (prova de conceito) → ADR-001 *(ADR-001 aceito em 2026-12-04)*
 
 ## FASE 1 — Obras, equipes, estrutura ISO e permissões
 
