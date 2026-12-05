@@ -45,6 +45,15 @@ class Notifier implements INotifier {
 				$notification->setParsedSubject($l->t('Deletion of the protected account "%s" was blocked', [(string)($p['account'] ?? '')]));
 				$notification->setParsedMessage($l->t('Attempt by "%s". The account holds the files of the CDE projects and must never be deleted or transferred.', [(string)($p['actor'] ?? '')]));
 				return $notification;
+			case 'trash_restored':
+				$p = $notification->getSubjectParameters();
+				$notification->setParsedSubject($l->t('"%1$s" was restored in project %2$s', [(string)($p['name'] ?? ''), (string)($p['project'] ?? '')]));
+				return $notification;
+			case 'trash_restore_failed':
+				$p = $notification->getSubjectParameters();
+				$notification->setParsedSubject($l->t('"%1$s" could not be restored in project %2$s', [(string)($p['name'] ?? ''), (string)($p['project'] ?? '')]));
+				$notification->setParsedMessage($l->t('The item may have expired from the trash or the destination is unavailable. See the project audit.'));
+				return $notification;
 		}
 		throw new UnknownNotificationException();
 	}
