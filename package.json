@@ -13,8 +13,8 @@
 		"extends @nextcloud/browserslist-config"
 	],
 	"scripts": {
-		"build": "vite --mode production build",
-		"dev": "vite --mode development build",
+		"build": "NODE_OPTIONS=--max-old-space-size=6144 vite --mode production build",
+		"dev": "NODE_OPTIONS=--max-old-space-size=6144 vite --mode development build",
 		"watch": "vite --mode development build --watch",
 		"lint": "eslint src tests/e2e",
 		"lint:fix": "eslint --fix src tests/e2e",
