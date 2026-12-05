@@ -15,7 +15,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+### Fixed
+- Máscara de storage (obras legadas): pastas acima de uma regra restritiva passam a ser estruturais (não podem ser renomeadas, movidas nem excluídas), o que impede contornar a regra renomeando a pasta acima (achado M2 da revisão da fase 1).
+
 ### Added
+- Teste destrutivo da trava da conta dona (`dev/tools/test-cde-deletion.sh`), executado só no job de integração efêmero do CI (recusa rodar fora de instância descartável): occ e OCS bloqueados, arquivos, lixeira e shares intactos (sha256), destrava em 2 etapas e exclusão liberada uma vez.
 - Segurança da fase 1 (etapa 1.9): conta de serviço protegida com `occ bimcde:service-account:harden` (senha aleatória descartada, e-mail removido, tokens revogados, login bloqueado por listener e job de hora em hora) e verificação "CDE BIM: conta de serviço e retenção de dados" no setup check; obra sensível com `occ bimcde:project:sensitive` (recusa links públicos, e-mail, federados, Teams, Talk e Deck na pasta da obra, por `RestrictInteractionEvent`); exclusão de conta encerra as participações dela, e grupo `bimcde-*` excluído fora do app é recriado e auditado; guia `docs/admin-guide/*/conta-dona.md`; `docs/test-reports/1.9.md`.
 - Aba "CDE" no app Arquivos (etapa 1.8): mostra obra, área, equipe, papel e acesso do arquivo selecionado, ou "Fora de obra CDE"; rota `GET …/files/{fileId}/context` (404 para item inexistente ou invisível), `FileContextService`, `LoadSidebarListener`; traduzida em en e pt_BR; `docs/test-reports/1.8.md`.
 - Interface Vue da etapa 1.7: lista de obras, assistente "Nova obra" em 5 passos (com "Nova obra" visível só para quem pode criar), página da obra com abas Membros, Equipes, Permissões (matriz em obra ISO, regras da máscara em obra legada e simulador de acesso) e Auditoria (só admin, com exportação CSV); rotas `GET …/permissions` e `PUT`/`DELETE …/rules`; `ProjectCreators` (`project_creators`); `docs/user-guide` e `docs/test-reports/1.7.md`; traduzida em en e pt_BR.

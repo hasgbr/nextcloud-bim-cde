@@ -496,6 +496,24 @@ class MaskTest extends IntegrationTestCase {
 		self::assertSame(1, $m->execute(['project' => $p->getCode(), '--enable' => true, '--disable' => true]));
 	}
 
+	/**
+	 * Revisão N3 da fase 1 (M2): uma regra restritiva numa subpasta não pode ser contornada
+	 * renomeando ou excluindo a pasta acima dela.
+	 */
+	public function testRestrictiveRuleCannotBeEscapedByRenamingTheParent(): void {
+		$p = $this->fixture();
+		$home = Server::get(ServiceAccount::class)->folder();
+		$home->get($this->path . '/ELE')->newFolder('Projeto')->newFolder('Emitidos');
+		$t = new CommandTester(Server::get(AclSet::class));
+		self::assertSame(0, $t->execute(['project' => $p->getCode(), 'subject' => 'team:ELE', 'path' => 'ELE/Projeto/Emitidos', 'permissions' => 'r']));
+		self::assertSame(403, $this->put('ele1', $this->m("ELE/Projeto/Emitidos/{$this->tag}.txt"), 'x'));
+		self::assertSame(201, $this->put('ele1', $this->m("ELE/Projeto/{$this->tag}.txt"), 'x'), 'o resto da pasta continua editável');
+		self::assertSame(403, $this->move('ele1', $this->m('ELE/Projeto'), $this->m('ELE/Outro')), 'renomear a pasta-mãe escaparia da regra');
+		self::assertSame(403, $this->delete('ele1', $this->m('ELE/Projeto')));
+		self::assertTrue($home->nodeExists($this->path . '/ELE/Projeto/Emitidos'));
+		self::assertSame(403, $this->put('ele1', $this->m("ELE/Projeto/Emitidos/{$this->tag}-2.txt"), 'x'));
+	}
+
 	/** Obra encerrada: tudo só leitura, inclusive para a própria equipe. */
 	public function testClosedProjectIsReadOnly(): void {
 		$p = $this->fixture();

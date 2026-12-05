@@ -1,6 +1,6 @@
 # ADR-004 — Importação e migração de obras legadas
 
-- **Status:** aceito (2026-12-05) pelo agente (N3), sob a autorização geral do usuário para seguir as recomendações do plano; entra na revisão do fim da fase 1
+- **Status:** aceito (2026-12-05), confirmado pelo usuário após a revisão do fim da fase 1
 - **Etapa:** 1.4 (parte 2) · **Nível:** N3
 
 ## Contexto

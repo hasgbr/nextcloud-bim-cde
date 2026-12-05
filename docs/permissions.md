@@ -100,6 +100,6 @@ Links públicos, compartilhamentos por e-mail, federados e reshares feitos **ant
 ## Diagnóstico
 `occ bimcde:access:check <usuário> <CÓDIGO> <caminho>` mostra papéis, shares, o resultado da regra (camada 2), se a máscara está ativa e a permissão efetiva que o Nextcloud calcula para o usuário. `occ bimcde:acl:list <CÓDIGO>` lista as regras.
 
-## Limitação conhecida da máscara (obras legadas)
+## Pastas acima de regras restritivas (obras legadas)
 
-Uma regra restritiva numa subpasta (por exemplo, somente leitura em `ELE/referencia`) pode ser contornada por quem pode **renomear ou excluir uma pasta acima dela** que a máscara permite alterar: depois de renomear, o caminho novo deixa de casar com a regra. Registrado na revisão N3 da fase 1 (achado M2, `docs/research/review-fase-1.md`). Mitigação atual: o modo legado é transitório; migre a obra para a estrutura ISO (`bimcde:project:migrate-legacy`). A correção da máscara (tratar como estruturais as pastas acima de regras restritivas) aguarda decisão do usuário.
+Uma regra que não concede todos os bits de alterar, criar e excluir (por exemplo, somente leitura em `ELE/referencia`) faz com que **todas as pastas acima dela** (`ELE`, e assim por diante até a raiz) sejam tratadas como **estruturais**: não podem ser renomeadas, movidas nem excluídas por quem recebe a máscara. Sem isso, renomear a pasta acima faria o caminho novo deixar de casar com a regra e a restrição seria contornada (achado M2 da revisão N3 da fase 1, corrigido em `PathRuleResolver`). Cobertura: `PathRuleResolverTest::testFoldersAboveARestrictiveRuleAreStructural` e `MaskTest::testRestrictiveRuleCannotBeEscapedByRenamingTheParent` (MOVE e DELETE de `ELE/Projeto` retornam 403).

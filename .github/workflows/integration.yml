@@ -74,6 +74,11 @@ jobs:
       - name: e2e
         run: npx playwright test --trace off
 
+      # Destrutivo: tenta excluir a conta de serviço real pelas 3 vias e depois a exclui com a
+      # destrava em 2 etapas. Só aqui (instância efêmera) e por último: depois dele a conta cde some.
+      - name: Trava contra a exclusão da conta de serviço (destrutivo, só no CI)
+        run: sudo --preserve-env=CI,NC_URL,ADMIN_PASS,DEV_USER_PASS bash dev/tools/test-cde-deletion.sh
+
       - name: Logs em caso de falha
         if: failure()
         run: |
