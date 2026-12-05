@@ -586,7 +586,7 @@ A máscara (camada 2), se aprovada, é usada **apenas** para:
   - `openapi.json` gerado sem erros.
 - **Aceite:** nenhum endpoint vaza dados de obra para não membros (teste específico com `externo1` em todas as rotas).
 
-### Etapa 1.6 — Máscara de storage definitiva (somente se ADR-001 = GO)
+### Etapa 1.6 — Máscara de storage definitiva (aprovada: ADR-001 aceito em 2026-12-04, restrita ao modo legado e a regras finas)
 - **Tarefas:**
   - `lib/Storage/PermissionMaskWrapper.php`, `MaskedCache.php` e `ProjectMountResolver.php`.
   - `ProjectMountResolver`:
@@ -643,9 +643,7 @@ A máscara (camada 2), se aprovada, é usada **apenas** para:
     - ou quando `files_versions` ou `files_trashbin` estão desabilitados;
   - listener `BeforeUserDeletedEvent` para a conta de serviço: registra auditoria crítica e envia notificação a todos os admins. Se a pesquisa mostrar que o evento permite abortar, abortar.
   - O guia do admin traz um **aviso em destaque**: nunca excluir nem transferir a conta de serviço; procedimento de backup antes de upgrades.
-  - Conforme o teste 19 do spike (resultado: com `cde` desativada os shares somem, salvo com `hide_disabled_user_shares=no`, que é global; ADR-001, achado 5):
-    - se shares de dono desativado continuam funcionando → manter `cde` **desativado**;
-    - senão → senha aleatória de 64 caracteres descartada, 2FA obrigatório, `login` bloqueado via listener `BeforeUserLoggedInEvent`.
+  - **Proteção (a), decidida no ADR-001 (achado 5):** a conta de serviço fica **ativa**, porque desativá-la esconde as obras (teste 19). Medidas: senha aleatória de 64 caracteres descartada, app passwords bloqueados, `login` bloqueado via listener (o evento que permite abortar vem da pesquisa obrigatória da 1.9) e o setup check alerta se algo disso falhar. **Nunca** usar `occ user:disable` nessa conta.
 - **Testes:**
   - integração para cada listener;
   - tentativa de link público numa obra sensível → negado;
@@ -1151,7 +1149,7 @@ Escalas: Prob. = probabilidade; Imp. = impacto (B/M/A = baixo/médio/alto).
 | R-08 | **Cliente de sync em pastas somente leitura** pode descartar ou restaurar uma edição local do usuário (perda do trabalho **local**, não do servidor). | M | M | Teste 11 do spike e teste na 1.3; guia do usuário explica "edite apenas no WIP"; o cliente marca as pastas como somente leitura | Comportamento depende da versão do cliente desktop; recomendar a versão mínima no guia. |
 | R-09 | **Deriva entre banco do app e o sistema de arquivos ou shares** (restauração parcial de backup, edição manual de grupos, share "deixado" pelo usuário). | M | M | `bimcde:repair`, `consistency:check` e integridade (1.4, 5.11); runbook: backup e restore sempre de banco + dados juntos | — |
 | R-10 | **Vazamento de nomes de obras** no autocompletar de compartilhamento ou nos nomes de grupos (ISO 19650-5). | M | M | Grupos com códigos neutros + recomendação `shareapi_only_share_with_group_members` (1.3); obra sensível bloqueia links e federação (1.9) | Configurações globais do NC estão fora do controle do app. |
-| R-11 | **Máscara de storage (camada 2) é *fail-open*:** se o app for desabilitado (ex.: atualização para NC 36 com `max-version=35` desabilita o app automaticamente), os usuários das obras legadas voltam a ter **escrita total**. | M | A | ADR-001 registra; modo legado é **transitório** e recomenda-se migrar para a estrutura ISO; o guia de upgrade manda atualizar o app **antes** do NC | Por isso a camada 1 (shares nativos), que é *fail-safe*, é o modelo principal. |
+| R-11 | **Máscara de storage (camada 2) é *fail-open*:** se o app for desabilitado (ex.: atualização para NC 36 com `max-version=35` desabilita o app automaticamente), os usuários das obras legadas voltam a ter **escrita total**. | M | A | ADR-001 registra; modo legado é **transitório** e recomenda-se migrar para a estrutura ISO; o guia de upgrade manda atualizar o app **antes** do NC | Por isso a camada 1 (shares nativos), que é *fail-safe*, é o modelo principal. Risco aceito pelo usuário (ADR-001, 2026-12-04). |
 | R-12 | **Envenenamento do cache de fragments** (um usuário envia um `.frag` falso que outros visualizam). | B | M | **Corrigido:** cache compartilhado só de quem tem escrita ou papel de gestão; demais ficam em cache por usuário (2.2) | — |
 | R-13 | **Atribuição de autoria em importação BCF** (e-mails forjados no zip atribuem comentários a terceiros). | B | M | Marcar entradas importadas como "importado por X em data" (3.7); a autoria original fica como texto | — |
 | R-14 | ~~Token OAuth2 sem escopo~~: **eliminado**. Não há API externa na v1. Fica um teste em 7.2 que garante que nenhuma rota pública, com CORS ou com token apareça. | — | — | — | Volta a ser avaliado só numa futura v2 com API. |

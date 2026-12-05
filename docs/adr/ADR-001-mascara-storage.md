@@ -1,6 +1,6 @@
 # ADR-001 — Máscara de permissões no storage (camada 2)
 
-- **Status:** **proposto** — aguardando a aprovação do usuário (etapa 0.9, 2026-12-04)
+- **Status:** **aceito** — aprovado pelo usuário em 2026-12-04 (etapa 0.9)
 - **Nível:** N3
 - **Evidências:** branch `spike/mask` (não mergeada), relatório [`docs/test-reports/0.9.md`](../test-reports/0.9.md) e pesquisa [`nc35-storage-wrappers.md`](../research/nc35-storage-wrappers.md)
 
@@ -56,7 +56,7 @@ O spike validou essa ideia no NC 35.0.3. Regra fixa testada: `ele1`, no share `c
    Recomendação: (a).
 6. **Raiz do share para o destinatário:** aparece com `D`/`N`, que é o comportamento nativo de "sair do compartilhamento" ou mover o ponto de montagem. Isso não apaga dados do dono e não é afetado pela máscara.
 
-## Decisão (proposta)
+## Decisão
 **Opção 2:** a camada 2 é aprovada como **complemento** e fica restrita a:
 - obras em **modo legado** (transitório; a migração para a estrutura ISO continua recomendada);
 - regras finas opcionais dentro do WIP.
@@ -76,6 +76,8 @@ Condições para a implementação definitiva (etapa 1.6):
 - **Desempenho:** sem impacto mensurável no PROPFIND.
 - **Escopo do usuário:** o caso "o elétrico vê tudo e edita só a pasta dele" é atendido nas obras legadas sem migrar arquivos.
 
-## Pendências para aprovação
-- [ ] Usuário aprova a **Opção 2** (camada 2 restrita ao modo legado + regras finas) e o risco *fail-open* (R-11).
-- [ ] Usuário escolhe a proteção da conta dona para a 1.9: **(a)** conta ativa com login bloqueado (recomendado) ou **(b)** conta desativada + `hide_disabled_user_shares=no` global.
+## Aprovação (2026-12-04)
+- [x] Usuário aprova a **Opção 2** (camada 2 restrita ao modo legado + regras finas) e o risco *fail-open* (R-11).
+- [x] Usuário escolhe a proteção da conta dona para a 1.9: **(a)** conta ativa com login bloqueado (recomendado) ou **(b)** conta desativada + `hide_disabled_user_shares=no` global.
+
+**Escolhas do usuário:** Opção 2 (com o risco *fail-open* R-11 aceito) e proteção **(a)**: a conta dona fica ativa, com senha aleatória descartada, sem app passwords e com o login bloqueado. Nunca usar `user:disable` na conta de serviço.
