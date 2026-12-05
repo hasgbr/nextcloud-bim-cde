@@ -19,6 +19,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
 use OCP\IL10N;
@@ -62,9 +63,11 @@ class TrashApiController extends OCSController {
 	 * 403: Obra inexistente ou sem acesso
 	 * 404: Não encontrado
 	 * 409: Conflito com o estado atual
+	 * 429: Muitas requisições
 	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/projects/{id}/trash')]
 	public function index(int $id, ?string $team = null, int $limit = 50, int $offset = 0): DataResponse {
 		return $this->guard(function () use ($id, $team, $limit, $offset): DataResponse {
@@ -85,9 +88,11 @@ class TrashApiController extends OCSController {
 	 * 403: Obra inexistente ou sem acesso
 	 * 404: Item não encontrado
 	 * 409: Obra encerrada
+	 * 429: Muitas requisições
 	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 20, period: 60)]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/projects/{id}/trash')]
 	public function restore(int $id, string $trashName, int $fileId): DataResponse {
 		return $this->guard(function () use ($id, $trashName, $fileId): DataResponse {

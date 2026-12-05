@@ -145,6 +145,9 @@ class ProjectTrashService {
 		try {
 			$project = $this->projectMapper->find($projectId);
 			$prefixes = $this->prefixesOf($project, $uid);
+			if ($project->getStatus() !== 'active') {
+				throw new ProjectException($this->l->t('The project is closed: nothing can be restored.'), ProjectException::CONFLICT);
+			}
 			$entry = $this->gateway->find($trashName, $fileId);
 			$loc = $entry === null ? null : self::normalize($entry->location);
 			if ($entry === null || $loc === null || !self::within($loc, $prefixes)) {
@@ -207,7 +210,7 @@ class ProjectTrashService {
 		if (!$target instanceof Folder) {
 			throw new ProjectException($this->l->t('The restored item was not found.'), ProjectException::FAILED);
 		}
-		$node->move($target->getFullPath($node->getName()));
+		$node->move($target->getFullPath($target->getNonExistingName($node->getName())));
 	}
 
 	/**
@@ -218,16 +221,22 @@ class ProjectTrashService {
 	 * @throws ProjectException obra legada (sem WIP no formato ISO)
 	 */
 	private function prefixesOf(Project $project, string $uid): array {
+		$pid = $project->getId();
+		$roles = $this->access->getRoles($uid, $pid);
+		$isAdmin = in_array(Role::Admin, $roles, true);
+		$leadTeams = $isAdmin ? [] : $this->access->teamsOf($uid, $pid, Role::TeamLead);
+		// o papel vem antes do modo: quem não participa não descobre quais obras são legadas
+		if (!$isAdmin && $leadTeams === []) {
+			throw new AccessDeniedException('No access to the project trash');
+		}
 		if ($project->getMode() !== 'iso') {
 			throw new ProjectException($this->l->t('The project trash is available only in projects with the ISO structure.'), ProjectException::INVALID);
 		}
-		$pid = $project->getId();
-		$roles = $this->access->getRoles($uid, $pid);
-		if (in_array(Role::Admin, $roles, true)) {
+		if ($isAdmin) {
 			return [$this->wipRootOf($project)];
 		}
 		$prefixes = [];
-		foreach ($this->access->teamsOf($uid, $pid, Role::TeamLead) as $teamId) {
+		foreach ($leadTeams as $teamId) {
 			try {
 				$prefixes[] = $this->wipRootOf($project) . '/' . $this->teams->find($teamId)->getCode();
 			} catch (DoesNotExistException) {

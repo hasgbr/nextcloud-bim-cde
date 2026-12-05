@@ -180,14 +180,28 @@ class AccountDeletionLockTest extends TestCase {
 		$cfg = Server::get(IAppConfig::class);
 
 		// liberação de outra conta
-		$cfg->setValueString(Application::APP_ID, 'unlock_grant', json_encode(['uid' => strtolower($b->getUID()), 'until' => time() + 600]), lazy: true);
+		$cfg->setValueString(Application::APP_ID, 'unlock_grant', Server::get(ProtectionUnlockService::class)->grantPayload(strtolower($b->getUID()), time() + 600), lazy: true);
 		try {
 			$a->delete();
 			self::fail('liberação de outra conta');
 		} catch (OCSForbiddenException) {
 		}
+		// liberação sem assinatura (gravada pela API de configuração por um admin web)
+		$cfg->setValueString(Application::APP_ID, 'unlock_grant', json_encode(['uid' => strtolower($a->getUID()), 'until' => time() + 600]), lazy: true);
+		try {
+			$a->delete();
+			self::fail('liberação sem assinatura');
+		} catch (OCSForbiddenException) {
+		}
+		// liberação com assinatura inválida
+		$cfg->setValueString(Application::APP_ID, 'unlock_grant', json_encode(['uid' => strtolower($a->getUID()), 'until' => time() + 600, 'sig' => str_repeat('0', 64)]), lazy: true);
+		try {
+			$a->delete();
+			self::fail('liberação com assinatura inválida');
+		} catch (OCSForbiddenException) {
+		}
 		// liberação expirada
-		$cfg->setValueString(Application::APP_ID, 'unlock_grant', json_encode(['uid' => strtolower($a->getUID()), 'until' => time() - 1]), lazy: true);
+		$cfg->setValueString(Application::APP_ID, 'unlock_grant', Server::get(ProtectionUnlockService::class)->grantPayload(strtolower($a->getUID()), time() - 1), lazy: true);
 		try {
 			$a->delete();
 			self::fail('liberação expirada');

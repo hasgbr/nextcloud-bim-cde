@@ -13,6 +13,7 @@ use OCA\BimCde\AppInfo\Application;
 use OCA\BimCde\Exception\ProjectException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use OCP\IConfig;
 use OCP\IL10N;
 use OCP\Security\ISecureRandom;
 
@@ -26,8 +27,10 @@ use OCP\Security\ISecureRandom;
  * 3. `consume()`: usado pelo listener da exclusão; gasta a liberação. Uma segunda exclusão exige
  *    um novo ciclo.
  *
- * Só existe pelo terminal do servidor (comandos `occ`), nunca pela interface web. Tudo é
- * auditado. Há um único pedido e uma única liberação pendentes por vez.
+ * Só existe pelo terminal do servidor (comandos `occ`), nunca pela interface web. A liberação é
+ * assinada (HMAC-SHA256 com o `secret` do `config.php`): um administrador web que gravasse a
+ * chave pela API de configuração de apps não consegue forjá-la (revisão de segurança da 1.10, M1).
+ * Tudo é auditado. Há um único pedido e uma única liberação pendentes por vez.
  */
 class ProtectionUnlockService {
 	public const TTL = 600;
@@ -36,6 +39,7 @@ class ProtectionUnlockService {
 
 	public function __construct(
 		private readonly IAppConfig $config,
+		private readonly IConfig $systemConfig,
 		private readonly ITimeFactory $time,
 		private readonly ISecureRandom $random,
 		private readonly ProtectedAccounts $protected,
@@ -79,7 +83,7 @@ class ProtectionUnlockService {
 		}
 		$this->config->deleteKey(Application::APP_ID, self::KEY_PENDING);
 		$until = $now + self::TTL;
-		$this->config->setValueString(Application::APP_ID, self::KEY_GRANT, json_encode(['uid' => $pending['uid'], 'until' => $until], JSON_THROW_ON_ERROR), lazy: true);
+		$this->config->setValueString(Application::APP_ID, self::KEY_GRANT, $this->grantPayload((string)$pending['uid'], $until), lazy: true);
 		$this->audit->log(null, $actor, 'account.unlock_confirmed', 'user', (string)$pending['uid'], ['until' => $until]);
 		return ['uid' => (string)$pending['uid'], 'until' => $until];
 	}
@@ -92,7 +96,24 @@ class ProtectionUnlockService {
 		}
 		// a liberação some de qualquer jeito: vale para uma tentativa só
 		$this->config->deleteKey(Application::APP_ID, self::KEY_GRANT);
-		return ($grant['uid'] ?? null) === strtolower($uid) && ($grant['until'] ?? 0) >= $this->time->getTime();
+		$grantUid = $grant['uid'] ?? null;
+		$until = $grant['until'] ?? null;
+		return is_string($grantUid) && is_int($until) && is_string($grant['sig'] ?? null)
+			&& hash_equals($this->signature($grantUid, $until), $grant['sig'])
+			&& $grantUid === strtolower($uid) && $until >= $this->time->getTime();
+	}
+
+	/**
+	 * Conteúdo gravado da liberação (com a assinatura). Público para os testes.
+	 *
+	 * @return string JSON
+	 */
+	public function grantPayload(string $uid, int $until): string {
+		return json_encode(['uid' => $uid, 'until' => $until, 'sig' => $this->signature($uid, $until)], JSON_THROW_ON_ERROR);
+	}
+
+	private function signature(string $uid, int $until): string {
+		return hash_hmac('sha256', 'bimcde-unlock|' . $uid . '|' . $until, $this->systemConfig->getSystemValueString('secret'));
 	}
 
 	/** @return array<string, mixed>|null */

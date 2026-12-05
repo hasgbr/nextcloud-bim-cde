@@ -119,7 +119,7 @@ class TrashGateway {
 	 * @return ?\OCA\Files_Trashbin\Trash\ITrashItem
 	 */
 	private function item(string $trashName, int $fileId): ?object {
-		if ($trashName === '' || str_contains($trashName, '/') || $fileId <= 0) {
+		if ($trashName === '' || $trashName === '.' || $trashName === '..' || str_contains($trashName, '/') || $fileId <= 0) {
 			return null;
 		}
 		$manager = $this->manager();
