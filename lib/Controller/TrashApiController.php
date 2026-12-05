@@ -63,7 +63,6 @@ class TrashApiController extends OCSController {
 	 * 403: Obra inexistente ou sem acesso
 	 * 404: Não encontrado
 	 * 409: Conflito com o estado atual
-	 * 429: Muitas requisições
 	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
@@ -88,7 +87,6 @@ class TrashApiController extends OCSController {
 	 * 403: Obra inexistente ou sem acesso
 	 * 404: Item não encontrado
 	 * 409: Obra encerrada
-	 * 429: Muitas requisições
 	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
