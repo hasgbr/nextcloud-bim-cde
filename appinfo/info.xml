@@ -51,6 +51,9 @@
 		<command>OCA\BimCde\Command\ProjectMask</command>
 		<command>OCA\BimCde\Command\ProjectSensitive</command>
 		<command>OCA\BimCde\Command\ServiceAccountHarden</command>
+		<command>OCA\BimCde\Command\ProtectionUnlock</command>
+		<command>OCA\BimCde\Command\ProtectionConfirm</command>
+		<command>OCA\BimCde\Command\BackupMarkVerified</command>
 		<command>OCA\BimCde\Command\AclList</command>
 		<command>OCA\BimCde\Command\AclSet</command>
 		<command>OCA\BimCde\Command\TeamAdd</command>

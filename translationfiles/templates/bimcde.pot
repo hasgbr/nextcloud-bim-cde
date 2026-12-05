@@ -139,6 +139,10 @@ msgstr ""
 msgid "Area"
 msgstr ""
 
+#: lib/Notification/Notifier.php:46
+msgid "Attempt by \"%s\". The account holds the files of the CDE projects and must never be deleted or transferred."
+msgstr ""
+
 #: src/views/AuditTab.vue:7
 #: src/views/ProjectView.vue:62
 msgid "Audit trail"
@@ -149,6 +153,10 @@ msgstr ""
 #: src/views/ProjectWizard.vue:115
 #: src/views/ProjectWizard.vue:142
 msgid "Back"
+msgstr ""
+
+#: lib/Command/BackupMarkVerified.php:45
+msgid "Backup verification recorded: %s."
 msgstr ""
 
 #: src/views/PermissionsTab.vue:95
@@ -191,6 +199,14 @@ msgstr ""
 msgid "CDE administrator"
 msgstr ""
 
+#: lib/Notification/Notifier.php:33
+msgid "CDE BIM"
+msgstr ""
+
+#: lib/SetupCheck/BackupCheck.php:40
+msgid "CDE BIM: backup restoration test"
+msgstr ""
+
 #: lib/SetupCheck/ServiceAccountCheck.php:59
 msgid "CDE BIM: service account and data retention"
 msgstr ""
@@ -227,8 +243,20 @@ msgstr ""
 msgid "Code of the legacy project"
 msgstr ""
 
+#: lib/Command/ProtectionConfirm.php:34
+msgid "Code printed by bimcde:protection:unlock"
+msgstr ""
+
+#: lib/Command/ProtectionUnlock.php:43
+msgid "Code: %s"
+msgstr ""
+
 #: src/views/ProjectList.vue:7
 msgid "Common Data Environment"
+msgstr ""
+
+#: lib/Command/ProtectionUnlock.php:44
+msgid "Confirm within 10 minutes with: occ bimcde:protection:confirm <code>. Then one deletion of this account is allowed for 10 minutes."
 msgstr ""
 
 #: lib/Command/ProjectMigrateLegacy.php:38
@@ -279,6 +307,14 @@ msgstr ""
 #: src/services/labels.ts:84
 #: src/views/PermissionsTab.vue:103
 msgid "delete"
+msgstr ""
+
+#: lib/Command/ProtectionUnlock.php:45
+msgid "Deleting this account removes the files of every project. Make sure there is a verified backup."
+msgstr ""
+
+#: lib/Notification/Notifier.php:45
+msgid "Deletion of the protected account \"%s\" was blocked"
 msgstr ""
 
 #: src/views/ProjectWizard.vue:29
@@ -431,12 +467,20 @@ msgstr ""
 msgid "Ignored folder (read only for everyone): %s"
 msgstr ""
 
+#: lib/Service/ProtectionUnlockService.php:57
+msgid "Inform the reason with --reason."
+msgstr ""
+
 #: lib/Command/ProjectImportLegacy.php:88
 msgid "Invalid --map entry \"%s\". Use FOLDER=TEAM."
 msgstr ""
 
 #: lib/Service/MemberService.php:147
 msgid "Invalid member type."
+msgstr ""
+
+#: lib/Service/ProtectionUnlockService.php:78
+msgid "Invalid or expired code. Start again with bimcde:protection:unlock."
 msgstr ""
 
 #: lib/Service/AccessCheckService.php:78
@@ -477,6 +521,10 @@ msgstr ""
 
 #: src/views/ProjectWizard.vue:211
 msgid "ISO 19650 – folder names in Portuguese"
+msgstr ""
+
+#: lib/SetupCheck/BackupCheck.php:52
+msgid "Last restoration test of the backup: %s."
 msgstr ""
 
 #: lib/Command/AccessCheck.php:60
@@ -653,6 +701,10 @@ msgstr ""
 msgid "No projects."
 msgstr ""
 
+#: lib/SetupCheck/BackupCheck.php:46
+msgid "No restoration test of the backup was recorded. Test restoring the database, the data folder and config.php together, then run: occ bimcde:backup:mark-verified"
+msgstr ""
+
 #: lib/Service/LegacyService.php:199
 msgid "No team folders found. Map them with --map FOLDER=TEAM."
 msgstr ""
@@ -668,6 +720,10 @@ msgstr ""
 
 #: src/views/AuditTab.vue:45
 msgid "Older"
+msgstr ""
+
+#: lib/Command/ProtectionConfirm.php:40
+msgid "One deletion of \"%s\" is allowed until %s."
 msgstr ""
 
 #: lib/Command/Repair.php:41
@@ -877,6 +933,10 @@ msgstr ""
 msgid "Projects"
 msgstr ""
 
+#: lib/Command/ProtectionUnlock.php:35
+msgid "Protected account (user ID)"
+msgstr ""
+
 #: src/components/AccessSimulator.vue:62
 msgid "Protected folder"
 msgstr ""
@@ -903,6 +963,10 @@ msgstr ""
 
 #: src/views/MembersTab.vue:70
 msgid "Reason (required)"
+msgstr ""
+
+#: lib/Command/BackupMarkVerified.php:38
+msgid "Record that a restoration of the backup was tested today"
 msgstr ""
 
 #: src/services/labels.ts:42
@@ -1063,6 +1127,14 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
+#: lib/Command/ProtectionUnlock.php:34
+msgid "Step 1 of 2 to allow deleting a protected account: prints a one-time code"
+msgstr ""
+
+#: lib/Command/ProtectionConfirm.php:33
+msgid "Step 2 of 2: allows one deletion of the protected account for 10 minutes"
+msgstr ""
+
 #: src/views/ProjectWizard.vue:10
 msgid "Steps"
 msgstr ""
@@ -1191,20 +1263,28 @@ msgstr ""
 msgid "Teams"
 msgstr ""
 
-#: lib/Service/ServiceAccountHardening.php:59
+#: lib/Service/ServiceAccountHardening.php:64
 msgid "The account \"%s\" does not exist."
 msgstr ""
 
-#: lib/Service/ServiceAccountHardening.php:62
+#: lib/Service/ProtectionUnlockService.php:53
+msgid "The account \"%s\" is not protected against deletion."
+msgstr ""
+
+#: lib/Service/ServiceAccountHardening.php:67
 msgid "The account \"%s\" must be a local account (backend \"Database\"), not %s."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:100
+#: lib/SetupCheck/ServiceAccountCheck.php:103
 msgid "The app \"%s\" is disabled: deleted and overwritten files of the projects cannot be recovered."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:93
+#: lib/SetupCheck/ServiceAccountCheck.php:96
 msgid "The app \"AppAPI\" is enabled: external apps can act as any user, including the service account, without going through the login block."
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:93
+msgid "The app \"User retention\" is enabled: it deletes inactive accounts, and the service account never signs in. Exclude the group \"%s\" (the service account is a member) in its settings and confirm it."
 msgstr ""
 
 #: lib/Service/RepairService.php:163
@@ -1227,7 +1307,7 @@ msgstr ""
 msgid "The folder of project \"%s\" was not found."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:117
+#: lib/SetupCheck/ServiceAccountCheck.php:120
 msgid "The folder of the sensitive project(s) %s was not found: nothing is protected there. Check the folder or run: occ bimcde:repair"
 msgstr ""
 
@@ -1252,6 +1332,10 @@ msgstr ""
 msgid "The import failed and nothing was recorded: %s"
 msgstr ""
 
+#: lib/SetupCheck/BackupCheck.php:50
+msgid "The last restoration test of the backup was %d days ago (%s). Test again and run: occ bimcde:backup:mark-verified"
+msgstr ""
+
 #: lib/Service/LegacyService.php:84
 msgid "The legacy folder cannot be the root of the user's files."
 msgstr ""
@@ -1272,11 +1356,11 @@ msgstr ""
 msgid "The operation failed and some changes could not be undone. Run the repair command and see the server log."
 msgstr ""
 
-#: lib/Service/ServiceAccountHardening.php:78
+#: lib/Service/ServiceAccountHardening.php:83
 msgid "The password of \"%s\" could not be replaced."
 msgstr ""
 
-#: lib/Service/ServiceAccountHardening.php:83
+#: lib/Service/ServiceAccountHardening.php:88
 msgid "The password of \"%s\" could not be replaced: %s"
 msgstr ""
 
@@ -1314,7 +1398,7 @@ msgstr ""
 msgid "The server could not be reached. Try again."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:96
+#: lib/SetupCheck/ServiceAccountCheck.php:99
 msgid "The service account \"%s\" belongs to a group excluded from sharing: the app cannot create the project shares."
 msgstr ""
 
@@ -1322,7 +1406,7 @@ msgstr ""
 msgid "The service account \"%s\" does not exist. Create it before creating projects."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:104
+#: lib/SetupCheck/ServiceAccountCheck.php:107
 msgid "The service account \"%s\" has a quota (%s): the projects stop accepting files when it fills up. Use unlimited."
 msgstr ""
 
@@ -1334,7 +1418,7 @@ msgstr ""
 msgid "The service account \"%s\" is protected, but without the baseline to detect a password reset. Run again: occ bimcde:service-account:harden"
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:139
+#: lib/SetupCheck/ServiceAccountCheck.php:142
 msgid "The service account \"%s\" is set up correctly."
 msgstr ""
 
@@ -1358,7 +1442,7 @@ msgstr ""
 msgid "The storage mask is disabled: the existing shares apply and everyone they reach can write. A server administrator enables it with occ (see the administrator guide)."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:125
+#: lib/SetupCheck/ServiceAccountCheck.php:128
 msgid "The storage mask is enabled in at least one legacy project. If the app is disabled (for example by a Nextcloud upgrade), the restrictions stop applying. Update the app before the server and migrate the legacy projects."
 msgstr ""
 
@@ -1398,11 +1482,11 @@ msgstr ""
 msgid "The teams of a legacy project come from the folder map of the import."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:110
+#: lib/SetupCheck/ServiceAccountCheck.php:113
 msgid "The trash bin retention (%s) removes deleted files in less than %d days."
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:111
+#: lib/SetupCheck/ServiceAccountCheck.php:114
 msgid "The versions retention (%s) removes old versions in less than %d days."
 msgstr ""
 
@@ -1420,6 +1504,10 @@ msgstr ""
 
 #: lib/Listener/ProtectedAccountLoginListener.php:62
 msgid "This account cannot be used to sign in."
+msgstr ""
+
+#: lib/Listener/ProtectedAccountDeletionListener.php:72
+msgid "This account holds the files of the CDE projects and is protected against deletion."
 msgstr ""
 
 #: src/files/SidebarTab.vue:15
@@ -1524,6 +1612,10 @@ msgstr ""
 
 #: lib/Command/AclSet.php:36
 msgid "Who: team:<TEAM>, role:<role> or role:<role>@team:<TEAM>"
+msgstr ""
+
+#: lib/Command/ProtectionUnlock.php:36
+msgid "Why the account must be deleted (goes to the audit trail)"
 msgstr ""
 
 #: lib/Command/AclList.php:57

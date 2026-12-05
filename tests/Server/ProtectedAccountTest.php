@@ -90,6 +90,7 @@ class ProtectedAccountTest extends TestCase {
 		self::assertSame('', (string)$user->getSystemEMailAddress());
 		self::assertTrue(Server::get(ProtectedAccounts::class)->isProtectedUid($this->uid));
 		self::assertSame('ok', $hardening->status($user));
+		self::assertTrue(Server::get(\OCP\IGroupManager::class)->isInGroup($this->uid, ServiceAccountHardening::PROTECTED_GROUP), 'no grupo que o admin exclui do User retention');
 		self::waitForConfigCache();
 		self::assertSame(503, $this->dav($this->uid), 'a senha antiga não vale mais e o login está bloqueado');
 		self::assertSame(503, $this->dav($this->uid, 'qualquer'));

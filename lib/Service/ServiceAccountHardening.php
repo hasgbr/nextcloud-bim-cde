@@ -13,6 +13,7 @@ use OCA\BimCde\AppInfo\Application;
 use OCA\BimCde\Exception\ProjectException;
 use OCP\Authentication\Token\IProvider;
 use OCP\IAppConfig;
+use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -26,18 +27,22 @@ use Throwable;
  * 1. senha aleatória de 64 caracteres, gerada e **descartada** (nunca impressa nem gravada);
  * 2. sem e-mail (a troca de senha não envia aviso a ninguém);
  * 3. todos os tokens (app passwords e sessões) invalidados;
- * 4. entra em `protected_accounts`, o que bloqueia o login pelo listener;
+ * 4. entra em `protected_accounts` (bloqueia o login pelo listener e protege contra exclusão) e no
+ *    grupo `bimcde-protegidos`, que o admin deve excluir de apps que apagam contas inativas;
  * 5. grava a impressão digital do hash da senha e a linha de base do último login, para o
  *    setup check detectar uma redefinição de senha ou um login posterior.
  *
  * Nunca desativa nem exclui a conta.
  */
 class ServiceAccountHardening {
+	/** Grupo que o admin deve excluir de apps de limpeza de contas inativas (ex.: User retention). */
+	public const PROTECTED_GROUP = 'bimcde-protegidos';
 	public const KEY_FINGERPRINT = 'protected_pw_fp';
 	public const KEY_LAST_LOGIN = 'protected_last_login';
 
 	public function __construct(
 		private readonly IUserManager $users,
+		private readonly IGroupManager $groups,
 		private readonly ServiceAccount $account,
 		private readonly ProtectedAccounts $protected,
 		private readonly IProvider $tokens,
@@ -88,6 +93,11 @@ class ServiceAccountHardening {
 
 		$this->tokens->invalidateTokensOfUser($uid, null);
 		$this->protected->add($uid);
+		$group = $this->groups->get(self::PROTECTED_GROUP) ?? $this->groups->createGroup(self::PROTECTED_GROUP);
+		if ($group !== null) {
+			$group->setDisplayName('CDE BIM – protected accounts');
+			$group->addUser($user);
+		}
 
 		$key = strtolower($uid);
 		$this->config->setValueString(Application::APP_ID, self::KEY_FINGERPRINT . ':' . $key, hash('sha256', (string)$user->getPasswordHash()), lazy: true);

@@ -89,6 +89,9 @@ class ServiceAccountCheck implements ISetupCheck {
 				$errors[] = $this->l->t('The service account "%s" signed in after the protection. Investigate and run again: occ bimcde:service-account:harden', [$uid]);
 				break;
 		}
+		if ($this->apps->isEnabledForAnyone('user_retention')) {
+			$warnings[] = $this->l->t('The app "User retention" is enabled: it deletes inactive accounts, and the service account never signs in. Exclude the group "%s" (the service account is a member) in its settings and confirm it.', [ServiceAccountHardening::PROTECTED_GROUP]);
+		}
 		if ($this->apps->isEnabledForAnyone('app_api')) {
 			$warnings[] = $this->l->t('The app "AppAPI" is enabled: external apps can act as any user, including the service account, without going through the login block.');
 		}
