@@ -213,7 +213,7 @@ class GroupSyncService {
 				}
 				$current = null;
 				foreach ($this->shares->getSharedWith($uid, IShare::TYPE_GROUP, $share->getNode(), -1) as $userShare) {
-					if ((string)$userShare->getId() === (string)$share->getId()) {
+					if ($userShare->getId() === $share->getId()) {
 						$current = $userShare->getTarget();
 					}
 				}
