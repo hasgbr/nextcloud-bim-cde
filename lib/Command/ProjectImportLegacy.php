@@ -66,7 +66,7 @@ class ProjectImportLegacy extends Base {
 		if ($project === null) {
 			$output->writeln($this->l->t('Dry run: nothing was changed.'));
 		} else {
-			$output->writeln($this->l->t('Legacy project %1$s registered (id %2$d). The existing shares were not changed; the per-team rules take effect with the permission mask (step 1.6).', [$project->getCode(), $project->getId()]));
+			$output->writeln($this->l->t('Legacy project %1$s registered (id %2$d). The existing shares were not changed. The storage mask is disabled: add the participations, check them with bimcde:access:check and then run bimcde:project:mask %1$s --enable.', [$project->getCode(), $project->getId()]));
 		}
 		return self::SUCCESS;
 	}

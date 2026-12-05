@@ -604,6 +604,7 @@ A máscara (camada 2), se aprovada, é usada **apenas** para:
     - grupo aninhado;
     - remoção do membro durante a sessão (o cache é invalidado em ≤ 1 requisição).
 - **Aceite:** matriz verde; `docs/permissions.md` explica o algoritmo com diagramas e exemplos.
+  - > **Implementado (adendo do ADR-001):** máscara só em obras legadas, ligada por `bimcde:project:mask --enable` (o `import-legacy` a deixa desligada); pasta da obra localizada pelo fileid; share de pasta acima da obra mascara a obra e trava as pastas intermediárias; SHARE sempre retirado; obra encerrada só leitura; *fail-closed* quando o cálculo falha. **Desvio:** sem o cache distribuído `bimcde-mounts`: regras e participações são lidas do banco a cada requisição (o APCu do `occ` não invalidaria o do Apache; janelas de cache seriam *fail-open*; custo medido ≤ 4%). Comandos `bimcde:acl:set|list`. "Grupo aninhado" virou "participação por grupo do NC" (o NC não tem grupos aninhados). Regras finas dentro do WIP de obras ISO ficam para quando a UI de regras existir (1.7).
 - **Se NO-GO:** pular esta etapa. O modo legado passa a significar "somente leitura para todos, exceto o dono", aplicado por shares nativos, e a migração (1.4) é o caminho recomendado.
 
 ### Etapa 1.7 — Interface: obras, equipes, membros, permissões

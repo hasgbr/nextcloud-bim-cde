@@ -1,0 +1,231 @@
+<?php
+
+// SPDX-FileCopyrightText: Nextcloud GmbH and Nextcloud contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Gerado por dev/tools/gen-psalm-stubs.py a partir do Nextcloud; só para o Psalm.
+
+namespace OC\Files\Storage\Wrapper {
+	use OCP\Files\Cache\ICache;
+	use OCP\Files\Cache\IPropagator;
+	use OCP\Files\Cache\IScanner;
+	use OCP\Files\Cache\IUpdater;
+	use OCP\Files\Cache\IWatcher;
+	use OCP\Files\Storage\IStorage;
+	use OCP\Lock\ILockingProvider;
+
+	class Wrapper implements \OCP\Files\Storage\IStorage, \OCP\Files\Storage\ILockingStorage, \OCP\Files\Storage\IWriteStreamStorage {
+		protected ?IStorage $storage;
+		public ?ICache $cache;
+		public ?IScanner $scanner;
+		public ?IWatcher $watcher;
+		public ?IPropagator $propagator;
+		public ?IUpdater $updater;
+		public function __construct(array $parameters) {
+		}
+		public function getWrapperStorage(): IStorage {
+		}
+		public function getId(): string {
+		}
+		public function mkdir(string $path): bool {
+		}
+		public function rmdir(string $path): bool {
+		}
+		public function opendir(string $path) {
+		}
+		public function is_dir(string $path): bool {
+		}
+		public function is_file(string $path): bool {
+		}
+		public function stat(string $path): array|false {
+		}
+		public function filetype(string $path): string|false {
+		}
+		public function filesize(string $path): int|float|false {
+		}
+		public function isCreatable(string $path): bool {
+		}
+		public function isReadable(string $path): bool {
+		}
+		public function isUpdatable(string $path): bool {
+		}
+		public function isDeletable(string $path): bool {
+		}
+		public function isSharable(string $path): bool {
+		}
+		public function getPermissions(string $path): int {
+		}
+		public function file_exists(string $path): bool {
+		}
+		public function filemtime(string $path): int|false {
+		}
+		public function file_get_contents(string $path): string|false {
+		}
+		public function file_put_contents(string $path, mixed $data): int|float|false {
+		}
+		public function unlink(string $path): bool {
+		}
+		public function rename(string $source, string $target): bool {
+		}
+		public function copy(string $source, string $target): bool {
+		}
+		public function fopen(string $path, string $mode) {
+		}
+		public function getMimeType(string $path): string|false {
+		}
+		public function hash(string $type, string $path, bool $raw = false): string|false {
+		}
+		public function free_space(string $path): int|float|false {
+		}
+		public function touch(string $path, ?int $mtime = null): bool {
+		}
+		public function getLocalFile(string $path): string|false {
+		}
+		public function hasUpdated(string $path, int $time): bool {
+		}
+		public function getCache(string $path = '', ?IStorage $storage = null): ICache {
+		}
+		public function getScanner(string $path = '', ?IStorage $storage = null): IScanner {
+		}
+		public function getOwner(string $path): string|false {
+		}
+		public function getWatcher(string $path = '', ?IStorage $storage = null): IWatcher {
+		}
+		public function getPropagator(?IStorage $storage = null): IPropagator {
+		}
+		public function getUpdater(?IStorage $storage = null): IUpdater {
+		}
+		public function getStorageCache(): \OC\Files\Cache\Storage {
+		}
+		public function getETag(string $path): string|false {
+		}
+		public function test(): bool {
+		}
+		public function isLocal(): bool {
+		}
+		public function instanceOfStorage(string $class): bool {
+		}
+		public function getInstanceOfStorage(string $class): ?IStorage {
+		}
+		public function __call(string $method, array $args) {
+		}
+		public function getDirectDownload(string $path): array|false {
+		}
+		public function getDirectDownloadById(string $fileId): array|false {
+		}
+		public function getAvailability(): array {
+		}
+		public function setAvailability(bool $isAvailable): void {
+		}
+		public function verifyPath(string $path, string $fileName): void {
+		}
+		public function copyFromStorage(IStorage $sourceStorage, string $sourceInternalPath, string $targetInternalPath): bool {
+		}
+		public function moveFromStorage(IStorage $sourceStorage, string $sourceInternalPath, string $targetInternalPath): bool {
+		}
+		public function getMetaData(string $path): ?array {
+		}
+		public function acquireLock(string $path, int $type, ILockingProvider $provider): void {
+		}
+		public function releaseLock(string $path, int $type, ILockingProvider $provider): void {
+		}
+		public function changeLock(string $path, int $type, ILockingProvider $provider): void {
+		}
+		public function needsPartFile(): bool {
+		}
+		public function writeStream(string $path, $stream, ?int $size = null): int {
+		}
+		protected function writeStreamFallback(string $path, $stream): int {
+		}
+		public function getDirectoryContent(string $directory): \Traversable {
+		}
+		public function isWrapperOf(IStorage $storage): bool {
+		}
+		public function setOwner(?string $user): void {
+		}
+	}
+}
+
+namespace OC\Files\Cache\Wrapper {
+	use OCP\Files\Cache\ICache;
+	use OCP\Files\Cache\ICacheEntry;
+	use OCP\Files\Search\ISearchOperator;
+	use OCP\Files\Search\ISearchQuery;
+
+	class CacheWrapper implements \OCP\Files\Cache\ICache {
+		public function __construct(
+			protected ?ICache $cache,
+			mixed $dependencies = null,
+		) {
+		}
+		public function getCache(): ICache {
+		}
+		protected function hasEncryptionWrapper(): bool {
+		}
+		protected function shouldEncrypt(string $targetPath): bool {
+		}
+		protected function formatCacheEntry($entry) {
+		}
+		public function get($file) {
+		}
+		public function getFolderContents(string $folder, ?string $mimeTypeFilter = null): array {
+		}
+		public function getFolderContentsById(int $fileId, ?string $mimeTypeFilter = null) {
+		}
+		public function put($file, array $data) {
+		}
+		public function insert($file, array $data) {
+		}
+		public function update($id, array $data) {
+		}
+		public function getId($file) {
+		}
+		public function getParentId($file) {
+		}
+		public function inCache($file) {
+		}
+		public function remove($file) {
+		}
+		public function move($source, $target) {
+		}
+		protected function getMoveInfo($path) {
+		}
+		public function moveFromCache(ICache $sourceCache, $sourcePath, $targetPath) {
+		}
+		public function clear() {
+		}
+		public function getStatus($file) {
+		}
+		public function searchQuery(ISearchQuery $query) {
+		}
+		public function correctFolderSize(string $path, $data = null, bool $isBackgroundScan = false): void {
+		}
+		public function calculateFolderSize($path, $entry = null) {
+		}
+		public function getAll() {
+		}
+		public function getIncomplete() {
+		}
+		public function getPathById($id) {
+		}
+		public function getNumericStorageId() {
+		}
+		public static function getById($id) {
+		}
+		public function getQueryFilterForStorage(): ISearchOperator {
+		}
+		public function getCacheEntryFromSearchResult(ICacheEntry $rawEntry): ?ICacheEntry {
+		}
+		public function getStorageCache(): IStorage {
+		}
+		public function search($pattern) {
+		}
+		public function searchByMime($mimetype) {
+		}
+		public function getIncompleteChildrenCount($fileId) {
+		}
+		public function normalize($path) {
+		}
+		public function copyFromCache(ICache $sourceCache, ICacheEntry $sourceEntry, string $targetPath): int {
+		}
+	}
+}

@@ -30,6 +30,9 @@ msgstr "Já existe uma obra com o código \"%s\"."
 msgid "Active participations"
 msgstr "Participações ativas"
 
+msgid "Active participations: %d. Whoever receives the shares of this folder without a participation can only read."
+msgstr "Participações ativas: %d. Quem recebe os compartilhamentos desta pasta sem participação só pode ler."
+
 msgid "Add a task team to a project"
 msgstr "Adiciona uma equipe de tarefa a uma obra"
 
@@ -78,6 +81,9 @@ msgstr "Não foi possível criar o arquivo de relatório \"%s\" (ele não pode e
 msgid "Create a project with the ISO 19650 folder structure, groups and shares"
 msgstr "Cria uma obra com a estrutura de pastas ISO 19650, os grupos e os compartilhamentos"
 
+msgid "Disable the mask: the permissions of the existing shares apply again"
+msgstr "Desliga a máscara: as permissões dos compartilhamentos existentes voltam a valer"
+
 msgid "does not exist"
 msgstr "não existe"
 
@@ -89,6 +95,9 @@ msgstr "Permissões efetivas (Nextcloud): %1$s, vistas pelo usuário em %2$s"
 
 msgid "Effective permissions (Nextcloud): no access"
 msgstr "Permissões efetivas (Nextcloud): sem acesso"
+
+msgid "Enable the mask: from the next request on, only the project rules allow writing"
+msgstr "Liga a máscara: a partir da próxima requisição, só as regras da obra permitem escrita"
 
 msgid "End a participation in a project (the record is kept)"
 msgstr "Encerra uma participação numa obra (o registro é mantido)"
@@ -114,6 +123,12 @@ msgstr "Pasta \"%s\" não encontrada na obra legada."
 msgid "Folder path in the files of the owner"
 msgstr "Caminho da pasta nos arquivos do dono"
 
+msgid "Folder relative to the project folder (\"/\" = the project folder)"
+msgstr "Pasta relativa à pasta da obra (\"/\" = a pasta da obra)"
+
+msgid "Give the permissions or use --remove."
+msgstr "Informe as permissões ou use --remove."
+
 msgid "Group not found, members not checked: %s"
 msgstr "Grupo não encontrado, membros não verificados: %s"
 
@@ -135,11 +150,17 @@ msgstr "Tipo de membro inválido."
 msgid "Invalid path."
 msgstr "Caminho inválido."
 
+msgid "Invalid permissions \"%s\". Use letters r, w, c, d or the words read and work."
+msgstr "Permissões inválidas \"%s\". Use as letras r, w, c, d ou as palavras read e work."
+
 msgid "Invalid project code \"%s\". Use 2 to 16 capital letters, digits or hyphens, starting and ending with a letter or digit."
 msgstr "Código de obra inválido: \"%s\". Use de 2 a 16 letras maiúsculas, dígitos ou hifens, começando e terminando com letra ou dígito."
 
 msgid "Invalid role \"%1$s\". Use one of: %2$s."
 msgstr "Papel inválido \"%1$s\". Use um destes: %2$s."
+
+msgid "Invalid subject \"%s\". Use team:<TEAM>, role:<role> or role:<role>@team:<TEAM>."
+msgstr "Sujeito inválido \"%s\". Use team:<EQUIPE>, role:<papel> ou role:<papel>@team:<EQUIPE>."
 
 msgid "Invalid team code \"%s\". Use up to 16 capital letters, digits, hyphens or underscores."
 msgstr "Código de equipe inválido: \"%s\". Use até 16 letras maiúsculas, dígitos, hifens ou sublinhados."
@@ -150,14 +171,20 @@ msgstr "Camada 1 (compartilhamentos nativos que cobrem o caminho):"
 msgid "Layer 2 (fine rules): %1$s%2$s – inactive until step 1.6"
 msgstr "Camada 2 (regras finas): %1$s%2$s – inativa até a etapa 1.6"
 
-msgid "Legacy project %1$s registered (id %2$d). The existing shares were not changed; the per-team rules take effect with the permission mask (step 1.6)."
-msgstr "Obra legada %1$s registrada (id %2$d). Os compartilhamentos existentes não foram alterados; as regras por equipe passam a valer com a máscara de permissões (etapa 1.6)."
+msgid "Legacy project %1$s registered (id %2$d). The existing shares were not changed. The storage mask is disabled: add the participations, check them with bimcde:access:check and then run bimcde:project:mask %1$s --enable."
+msgstr "Obra legada %1$s registrada (id %2$d). Os compartilhamentos existentes não foram alterados. A máscara de storage está desligada: adicione as participações, confira com bimcde:access:check e depois rode bimcde:project:mask %1$s --enable."
+
+msgid "Letters r (read), w (change), c (create), d (delete), or the words read and work"
+msgstr "Letras r (ler), w (alterar), c (criar), d (excluir), ou as palavras read e work"
 
 msgid "List the participations of a project"
 msgstr "Lista as participações de uma obra"
 
 msgid "List the projects"
 msgstr "Lista as obras"
+
+msgid "List the storage mask rules of a project"
+msgstr "Lista as regras da máscara de storage de uma obra"
 
 msgid "Managed groups: %s"
 msgstr "Grupos gerenciados: %s"
@@ -210,6 +237,9 @@ msgstr "Só a participação com este papel"
 msgid "Organization (company) of the team"
 msgstr "Organização (empresa) da equipe"
 
+msgid "Output as JSON"
+msgstr "Saída em JSON"
+
 msgid "Participation %1$d added: %2$s:%3$s as %4$s in project %5$s."
 msgstr "Participação %1$d adicionada: %2$s:%3$s como %4$s na obra %5$s."
 
@@ -219,11 +249,17 @@ msgstr "Participação %1$d encerrada (%2$s:%3$s, %4$s)."
 msgid "Participation not found."
 msgstr "Participação não encontrada."
 
+msgid "Path"
+msgstr "Caminho"
+
 msgid "Path inside the project folder (e.g. Obra/01_COMPARTILHADO/ELE)"
 msgstr "Caminho dentro da pasta da obra (ex.: Obra/01_COMPARTILHADO/ELE)"
 
 msgid "Path: %s"
 msgstr "Caminho: %s"
+
+msgid "Permissions"
+msgstr "Permissões"
 
 msgid "Print JSON instead of a table"
 msgstr "Imprime JSON em vez de tabela"
@@ -273,6 +309,9 @@ msgstr "Registra uma pasta existente como obra legada, sem mover nem compartilha
 msgid "Remove from group: %s"
 msgstr "Remover do grupo: %s"
 
+msgid "Remove the rule instead of setting it"
+msgstr "Remove a regra em vez de defini-la"
+
 msgid "Role"
 msgstr "Papel"
 
@@ -282,14 +321,35 @@ msgstr "Papel: %s"
 msgid "Roles: %s"
 msgstr "Papéis: %s"
 
+msgid "Rule removed."
+msgstr "Regra removida."
+
+msgid "Rule saved: %1$s on \"%2$s\" = %3$s."
+msgstr "Regra salva: %1$s em \"%2$s\" = %3$s."
+
+msgid "Set or remove a storage mask rule of a legacy project"
+msgstr "Define ou remove uma regra da máscara de storage de uma obra legada"
+
 msgid "Share \"%1$s\" has permissions %2$s instead of %3$s."
 msgstr "O compartilhamento \"%1$s\" tem permissões %2$s em vez de %3$s."
 
 msgid "Share \"%s\" points to another folder. Check it manually."
 msgstr "O compartilhamento \"%s\" aponta para outra pasta. Verifique manualmente."
 
+msgid "Shares the mask does not reach (public links, e-mail, federated and re-shares keep the permissions they had when created). Review them:"
+msgstr "Compartilhamentos que a máscara não alcança (links públicos, e-mail, federados e recompartilhamentos mantêm as permissões que tinham ao serem criados). Revise-os:"
+
+msgid "Show, enable or disable the storage mask of a legacy project"
+msgstr "Mostra, liga ou desliga a máscara de storage de uma obra legada"
+
 msgid "Status"
 msgstr "Situação"
+
+msgid "Storage mask of %s: disabled."
+msgstr "Máscara de storage de %s: desligada."
+
+msgid "Storage mask of %s: enabled."
+msgstr "Máscara de storage de %s: ligada."
 
 msgid "structural folder"
 msgstr "pasta estrutural"
@@ -297,11 +357,17 @@ msgstr "pasta estrutural"
 msgid "Structure template: %s"
 msgstr "Template da estrutura: %s"
 
+msgid "Subject"
+msgstr "Sujeito"
+
 msgid "Summary: %s"
 msgstr "Resumo: %s"
 
 msgid "Team"
 msgstr "Equipe"
+
+msgid "Team \"%1$s\" not found in project \"%2$s\"."
+msgstr "Equipe \"%1$s\" não encontrada na obra \"%2$s\"."
 
 msgid "Team %1$s added to project %2$s."
 msgstr "Equipe %1$s adicionada à obra %2$s."
@@ -384,6 +450,9 @@ msgstr "A conta de serviço \"%s\", que guarda os arquivos das obras, não exist
 msgid "The service account cannot be a project member."
 msgstr "A conta de serviço não pode ser membro de uma obra."
 
+msgid "The storage mask is only available for legacy projects. ISO projects use native shares."
+msgstr "A máscara de storage só existe para obras legadas. Obras ISO usam compartilhamentos nativos."
+
 msgid "The target project \"%s\" must use the ISO structure."
 msgstr "A obra de destino \"%s\" precisa usar a estrutura ISO."
 
@@ -404,6 +473,12 @@ msgstr "As equipes de uma obra legada vêm do mapa de pastas da importação."
 
 msgid "There is more than one participation. Choose one with --role and --team: %s"
 msgstr "Há mais de uma participação. Escolha uma com --role e --team: %s"
+
+msgid "There is no rule for \"%1$s\" on \"%2$s\"."
+msgstr "Não há regra para \"%1$s\" em \"%2$s\"."
+
+msgid "This item is read-only by the project rules."
+msgstr "Este item é somente leitura pelas regras da obra."
 
 msgid "This participation already exists."
 msgstr "Esta participação já existe."
@@ -426,6 +501,9 @@ msgstr "Erro inesperado: %s"
 msgid "Unknown project template \"%s\"."
 msgstr "Template de obra desconhecido: \"%s\"."
 
+msgid "Use either --enable or --disable."
+msgstr "Use --enable ou --disable, não os dois."
+
 msgid "User id"
 msgstr "Id do usuário"
 
@@ -443,6 +521,12 @@ msgstr "pelo grupo %s"
 
 msgid "warning"
 msgstr "aviso"
+
+msgid "Who: team:<TEAM>, role:<role> or role:<role>@team:<TEAM>"
+msgstr "Quem: team:<EQUIPE>, role:<papel> ou role:<papel>@team:<EQUIPE>"
+
+msgid "Without a matching rule, a path is read-only."
+msgstr "Sem regra correspondente, o caminho é somente leitura."
 
 msgid "would fix"
 msgstr "corrigiria"

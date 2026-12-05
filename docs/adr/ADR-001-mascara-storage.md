@@ -81,3 +81,23 @@ Condições para a implementação definitiva (etapa 1.6):
 - [x] Usuário escolhe a proteção da conta dona para a 1.9: **(a)** conta ativa com login bloqueado (recomendado) ou **(b)** conta desativada + `hide_disabled_user_shares=no` global.
 
 **Escolhas do usuário:** Opção 2 (com o risco *fail-open* R-11 aceito) e proteção **(a)**: a conta dona fica ativa, com senha aleatória descartada, sem app passwords e com o login bloqueado. Nunca usar `user:disable` na conta de serviço.
+
+## Adendo — implementação definitiva (etapa 1.6, 2026-12-05)
+Decisões de implementação tomadas na 1.6 (N3), dentro da Opção 2 aprovada. A matriz e as medições estão em `docs/test-reports/1.6.md`; o algoritmo, em `docs/permissions.md`.
+
+1. **Liga/desliga explícito por obra.** A máscara vale só para obras `mode=legacy` com `settings.mask = true`, ligada por `occ bimcde:project:mask <CÓDIGO> --enable`. O `import-legacy` deixa a máscara **desligada**: o administrador primeiro cadastra as participações e confere com `bimcde:access:check`, porque, ao ligar, quem recebe o share sem participação fica só com leitura. Ao ligar, o comando lista os shares que a máscara não alcança (links públicos, e-mail, federados e reshares; achado 3), para revisão manual. Obras ISO recusam a máscara.
+2. **Pasta da obra pelo fileid.** O resolvedor localiza a pasta da obra na home do dono pelo `root_fileid` gravado, e não pelo caminho. Renomear a pasta da obra, ou a pasta compartilhada que a contém, não desliga a máscara.
+3. **Share acima da obra.** Se o share é uma pasta que **contém** a obra (ex.: `Obras/`), os caminhos dentro da obra são mascarados, e as pastas entre a raiz do share e a obra ficam `READ|CREATE`: não podem ser renomeadas, apagadas nem compartilhadas. Sem isso, renomear ou mover uma dessas pastas tiraria a obra do alcance das regras.
+4. **SHARE sempre retirado** dentro da obra mascarada (achado 3): sem reshare e sem link criado a partir da montagem mascarada.
+5. **Obra encerrada:** continua mascarada e fica somente leitura para todos.
+6. **Fail-closed:** se o cálculo da máscara falhar (pasta de origem não encontrada, erro de banco), a montagem inteira fica só leitura, e o erro vai para o log. O *fail-open* do R-11 continua valendo só para o app desabilitado.
+7. **Sem cache distribuído** (desvio do plano, que previa o cache `bimcde-mounts` invalidado por evento). Obras, regras e participações são lidas do banco a cada requisição, preguiçosamente, só quando uma montagem de share de um dono com obra mascarada é usada. Motivos:
+   - o APCu do `occ` (CLI) é separado do APCu do Apache, então uma regra alterada pelo `occ` não invalidaria o cache do servidor web;
+   - cada janela de cache desatualizado é uma janela de *fail-open* (uma participação encerrada continuaria escrevendo);
+   - o custo medido é desprezível: PROPFIND Depth 1 com 500 itens ficou entre −2,6% e +4,0% (teste #17, mediana de 10).
+   Com isso, uma regra nova ou uma participação encerrada vale **na requisição seguinte**, em todos os servidores. Reavaliar na 7.1 (massa grande).
+8. **Upload pelo WebDAV:** o PUT grava `<nome>.ocTransferId<n>.part` e renomeia para o nome final. Como no `PermissionsMask` do core, renomear o arquivo parcial para a mesma pasta exige só poder escrever o destino (não DELETE na origem), e apagar um `.part` exige só CREATE na pasta.
+9. **Regras:** guardadas em `bimcde_acl_rules` (sujeitos `team:<EQ>`, `role:<papel>` e `role:<papel>@team:<EQ>`), editadas por `occ bimcde:acl:set|list`. Os bits aceitos são ler, alterar, criar e excluir; ler é sempre mantido.
+10. **Stubs do Psalm:** as classes privadas usadas (`Wrapper`, `CacheWrapper`) ganham stubs gerados do código do NC 35 por `dev/tools/gen-psalm-stubs.py` (`tests/stubs/oc-private.php`), para o Psalm checar `lib/Storage/` sem carregar o servidor.
+
+Fica para depois: a edição das regras pela UI (1.7) e o setup check do R-11 (1.9).

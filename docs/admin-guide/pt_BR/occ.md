@@ -29,7 +29,7 @@ A conta de serviço e os grupos `bimcde-*` não podem ser participantes.
 - os grupos gerenciados da obra em que o usuário está;
 - os compartilhamentos nativos (camada 1) que cobrem o caminho e se o usuário está no grupo de cada um;
 - a **permissão efetiva**, que vem do próprio Nextcloud, e o caminho onde o usuário vê o item;
-- o resultado das regras finas (camada 2). Elas ficam inativas até a etapa 1.6 e só valem para obras legadas.
+- o resultado das regras finas (camada 2). Só valem para obras legadas com a máscara ligada (ver "Máscara de permissões"); a saída diz se a máscara está ativa.
 
 As letras seguem o WebDAV: `G` ler, `C`/`K` criar, `W`/`N`/`V` alterar ou renomear, `D` excluir, `R` compartilhar.
 
@@ -50,7 +50,7 @@ Para pastas de obra que já existem e são compartilhadas com todos, há dois pa
 
 1. **Registrar**: `bimcde:project:import-legacy <dono> <caminho> <CÓDIGO> [--name=…] [--map PASTA=EQUIPE,…] [--dry-run]`.
    - Não move, não renomeia e não compartilha nada. Os acessos continuam os do compartilhamento existente.
-   - Cada pasta do mapa vira uma equipe, com escrita só para ela. Sem `--map`, as subpastas com nome de código de equipe (ex.: `ARQ`, `ELE`) são usadas. Essas regras passam a valer com a máscara de permissões (etapa 1.6).
+   - Cada pasta do mapa vira uma equipe, com escrita só para ela. Sem `--map`, as subpastas com nome de código de equipe (ex.: `ARQ`, `ELE`) são usadas. Essas regras passam a valer quando a máscara é ligada (abaixo).
    - Depois do registro, adicione as pessoas com `bimcde:member:add`. Equipes de obras legadas vêm só do mapa: `team:add` é recusado.
 2. **Migrar** para a estrutura ISO: `bimcde:project:migrate-legacy <legada> <obra ISO> [--execute] [--report=arquivo.csv]`.
    - Crie antes a obra ISO (`project:create`) e as equipes que faltarem (`team:add`). A obra precisa ter todas as equipes do mapa.
@@ -61,3 +61,31 @@ Para pastas de obra que já existem e são compartilhadas com todos, há dois pa
    - Só o conteúdo atual é copiado, sem as versões antigas do Nextcloud.
 
 Para conferir a cópia pelo disco, sem depender do app: `dev/tools/compare-trees.py <origem> <destino> …` (no diretório de dados, como o usuário do servidor web).
+
+## Máscara de permissões (obras legadas)
+
+Numa obra legada, o compartilhamento existente dá edição a todos. A máscara restringe, dentro dele, o que cada pessoa pode fazer, conforme as regras da obra. Algoritmo e exemplos em [`docs/permissions.md`](../../permissions.md).
+
+| Comando | O que faz |
+|---|---|
+| `bimcde:project:mask <CÓDIGO>` | Mostra se a máscara está ligada, quantas participações ativas há e os compartilhamentos que ela não alcança. |
+| `bimcde:project:mask <CÓDIGO> --enable` | Liga a máscara. Vale a partir da próxima requisição, em todos os servidores. |
+| `bimcde:project:mask <CÓDIGO> --disable` | Desliga: voltam a valer as permissões dos compartilhamentos. |
+| `bimcde:acl:list <CÓDIGO> [--json]` | Lista as regras (sujeito, caminho, permissões). |
+| `bimcde:acl:set <CÓDIGO> <sujeito> <caminho> <permissões>` | Cria ou substitui uma regra. Sujeito: `team:<EQUIPE>`, `role:<papel>` ou `role:<papel>@team:<EQUIPE>`. Caminho relativo à pasta da obra (`/` = a pasta da obra). Permissões: letras `r` (ler), `w` (alterar), `c` (criar), `d` (excluir), ou as palavras `read` e `work` (= `rwcd`). Ler é sempre mantido. |
+| `bimcde:acl:set <CÓDIGO> <sujeito> <caminho> --remove` | Remove a regra. |
+
+Antes de ligar:
+1. cadastre **todas** as participações (`member:add`). Quem recebe o compartilhamento sem participar da obra fica só com leitura;
+2. confira com `bimcde:access:check <usuário> <CÓDIGO> <caminho>`: a linha da camada 2 mostra o que a regra dará;
+3. ao ligar, o comando lista links públicos, compartilhamentos por e-mail, federados e recompartilhamentos da pasta. A máscara **não** os alcança: eles mantêm as permissões que tinham. Revise-os e apague os que não devem continuar.
+
+Com a máscara ligada:
+- sem regra, um caminho é somente leitura; vale a regra de prefixo mais longo; o resultado de várias participações é a soma;
+- as pastas das equipes e a raiz da obra não podem ser renomeadas nem excluídas;
+- ninguém (exceto o dono) recompartilha nem cria link dentro da obra;
+- a obra encerrada fica somente leitura para todos;
+- se o compartilhamento for de uma pasta **acima** da obra, as pastas entre ela e a obra também ficam travadas (sem renomear, excluir nem compartilhar);
+- renomear ou mover a pasta da obra não desliga a máscara.
+
+> **Atenção (R-11):** a máscara depende do app. Com o app desabilitado (inclusive quando uma atualização do Nextcloud o desabilita), os compartilhamentos voltam a dar edição total. Atualize o app **antes** do Nextcloud e prefira migrar a obra para a estrutura ISO.

@@ -38,6 +38,10 @@ msgstr ""
 msgid "Active participations"
 msgstr ""
 
+#: lib/Command/ProjectMask.php:65
+msgid "Active participations: %d. Whoever receives the shares of this folder without a participation can only read."
+msgstr ""
+
 #: lib/Command/TeamAdd.php:31
 msgid "Add a task team to a project"
 msgstr ""
@@ -102,6 +106,10 @@ msgstr ""
 msgid "Create a project with the ISO 19650 folder structure, groups and shares"
 msgstr ""
 
+#: lib/Command/ProjectMask.php:43
+msgid "Disable the mask: the permissions of the existing shares apply again"
+msgstr ""
+
 #: lib/Command/AccessCheck.php:57
 msgid "does not exist"
 msgstr ""
@@ -118,6 +126,10 @@ msgstr ""
 
 #: lib/Command/AccessCheck.php:69
 msgid "Effective permissions (Nextcloud): no access"
+msgstr ""
+
+#: lib/Command/ProjectMask.php:42
+msgid "Enable the mask: from the next request on, only the project rules allow writing"
 msgstr ""
 
 #: lib/Command/MemberRemove.php:43
@@ -152,6 +164,14 @@ msgstr ""
 msgid "Folder path in the files of the owner"
 msgstr ""
 
+#: lib/Command/AclSet.php:37
+msgid "Folder relative to the project folder (\"/\" = the project folder)"
+msgstr ""
+
+#: lib/Command/AclSet.php:54
+msgid "Give the permissions or use --remove."
+msgstr ""
+
 #: lib/Service/RepairService.php:180
 msgid "Group not found, members not checked: %s"
 msgstr ""
@@ -176,10 +196,16 @@ msgstr ""
 msgid "Invalid member type."
 msgstr ""
 
-#: lib/Service/AccessCheckService.php:77
+#: lib/Service/AccessCheckService.php:78
+#: lib/Service/AclService.php:256
 #: lib/Service/LegacyService.php:81
 #: lib/Service/LegacyService.php:179
 msgid "Invalid path."
+msgstr ""
+
+#: lib/Service/AclService.php:202
+#: lib/Service/AclService.php:207
+msgid "Invalid permissions \"%s\". Use letters r, w, c, d or the words read and work."
 msgstr ""
 
 #: lib/Service/LegacyService.php:73
@@ -188,8 +214,12 @@ msgid "Invalid project code \"%s\". Use 2 to 16 capital letters, digits or hyphe
 msgstr ""
 
 #: lib/Command/Base.php:61
-#: lib/Controller/ProjectApiController.php:227
+#: lib/Controller/ProjectApiController.php:241
 msgid "Invalid role \"%1$s\". Use one of: %2$s."
+msgstr ""
+
+#: lib/Service/AclService.php:246
+msgid "Invalid subject \"%s\". Use team:<TEAM>, role:<role> or role:<role>@team:<TEAM>."
 msgstr ""
 
 #: lib/Service/LegacyService.php:186
@@ -206,7 +236,11 @@ msgid "Layer 2 (fine rules): %1$s%2$s – inactive until step 1.6"
 msgstr ""
 
 #: lib/Command/ProjectImportLegacy.php:69
-msgid "Legacy project %1$s registered (id %2$d). The existing shares were not changed; the per-team rules take effect with the permission mask (step 1.6)."
+msgid "Legacy project %1$s registered (id %2$d). The existing shares were not changed. The storage mask is disabled: add the participations, check them with bimcde:access:check and then run bimcde:project:mask %1$s --enable."
+msgstr ""
+
+#: lib/Command/AclSet.php:38
+msgid "Letters r (read), w (change), c (create), d (delete), or the words read and work"
 msgstr ""
 
 #: lib/Command/MemberList.php:36
@@ -215,6 +249,10 @@ msgstr ""
 
 #: lib/Command/ProjectList.php:34
 msgid "List the projects"
+msgstr ""
+
+#: lib/Command/AclList.php:34
+msgid "List the storage mask rules of a project"
 msgstr ""
 
 #: lib/Command/AccessCheck.php:59
@@ -286,6 +324,10 @@ msgstr ""
 msgid "Organization (company) of the team"
 msgstr ""
 
+#: lib/Command/AclList.php:36
+msgid "Output as JSON"
+msgstr ""
+
 #: lib/Command/MemberAdd.php:62
 msgid "Participation %1$d added: %2$s:%3$s as %4$s in project %5$s."
 msgstr ""
@@ -295,10 +337,14 @@ msgid "Participation %1$d ended (%2$s:%3$s, %4$s)."
 msgstr ""
 
 #: lib/Command/MemberRemove.php:71
-#: lib/Controller/ProjectApiController.php:255
-#: lib/Controller/ProjectApiController.php:258
+#: lib/Controller/ProjectApiController.php:271
+#: lib/Controller/ProjectApiController.php:274
 #: lib/Service/MemberService.php:109
 msgid "Participation not found."
+msgstr ""
+
+#: lib/Command/AclList.php:59
+msgid "Path"
 msgstr ""
 
 #: lib/Command/AccessCheck.php:40
@@ -307,6 +353,10 @@ msgstr ""
 
 #: lib/Command/AccessCheck.php:57
 msgid "Path: %s"
+msgstr ""
+
+#: lib/Command/AclList.php:59
+msgid "Permissions"
 msgstr ""
 
 #: lib/Command/ProjectList.php:35
@@ -330,9 +380,12 @@ msgid "Project %1$s created (id %2$d) in the folder %3$s of the service account.
 msgstr ""
 
 #: lib/Command/AccessCheck.php:39
+#: lib/Command/AclList.php:35
+#: lib/Command/AclSet.php:35
 #: lib/Command/MemberAdd.php:38
 #: lib/Command/MemberList.php:37
 #: lib/Command/MemberRemove.php:44
+#: lib/Command/ProjectMask.php:41
 #: lib/Command/TeamAdd.php:32
 msgid "Project code"
 msgstr ""
@@ -378,6 +431,10 @@ msgstr ""
 msgid "Remove from group: %s"
 msgstr ""
 
+#: lib/Command/AclSet.php:39
+msgid "Remove the rule instead of setting it"
+msgstr ""
+
 #: lib/Command/MemberList.php:70
 msgid "Role"
 msgstr ""
@@ -390,6 +447,18 @@ msgstr ""
 msgid "Roles: %s"
 msgstr ""
 
+#: lib/Command/AclSet.php:49
+msgid "Rule removed."
+msgstr ""
+
+#: lib/Command/AclSet.php:57
+msgid "Rule saved: %1$s on \"%2$s\" = %3$s."
+msgstr ""
+
+#: lib/Command/AclSet.php:34
+msgid "Set or remove a storage mask rule of a legacy project"
+msgstr ""
+
 #: lib/Service/RepairService.php:154
 msgid "Share \"%1$s\" has permissions %2$s instead of %3$s."
 msgstr ""
@@ -398,8 +467,26 @@ msgstr ""
 msgid "Share \"%s\" points to another folder. Check it manually."
 msgstr ""
 
+#: lib/Command/ProjectMask.php:68
+msgid "Shares the mask does not reach (public links, e-mail, federated and re-shares keep the permissions they had when created). Review them:"
+msgstr ""
+
+#: lib/Command/ProjectMask.php:40
+msgid "Show, enable or disable the storage mask of a legacy project"
+msgstr ""
+
 #: lib/Command/ProjectList.php:60
 msgid "Status"
+msgstr ""
+
+#: lib/Command/AclList.php:56
+#: lib/Command/ProjectMask.php:60
+msgid "Storage mask of %s: disabled."
+msgstr ""
+
+#: lib/Command/AclList.php:55
+#: lib/Command/ProjectMask.php:59
+msgid "Storage mask of %s: enabled."
 msgstr ""
 
 #: lib/Command/AccessCheck.php:73
@@ -410,12 +497,20 @@ msgstr ""
 msgid "Structure template: %s"
 msgstr ""
 
+#: lib/Command/AclList.php:59
+msgid "Subject"
+msgstr ""
+
 #: lib/Command/ProjectMigrateLegacy.php:74
 msgid "Summary: %s"
 msgstr ""
 
 #: lib/Command/MemberList.php:70
 msgid "Team"
+msgstr ""
+
+#: lib/Service/AclService.php:238
+msgid "Team \"%1$s\" not found in project \"%2$s\"."
 msgstr ""
 
 #: lib/Command/TeamAdd.php:51
@@ -531,6 +626,10 @@ msgstr ""
 msgid "The service account cannot be a project member."
 msgstr ""
 
+#: lib/Service/AclService.php:272
+msgid "The storage mask is only available for legacy projects. ISO projects use native shares."
+msgstr ""
+
 #: lib/Service/LegacyService.php:231
 msgid "The target project \"%s\" must use the ISO structure."
 msgstr ""
@@ -559,6 +658,14 @@ msgstr ""
 msgid "There is more than one participation. Choose one with --role and --team: %s"
 msgstr ""
 
+#: lib/Service/AclService.php:176
+msgid "There is no rule for \"%1$s\" on \"%2$s\"."
+msgstr ""
+
+#: lib/Storage/PermissionMaskWrapper.php:102
+msgid "This item is read-only by the project rules."
+msgstr ""
+
 #: lib/Service/MemberService.php:74
 msgid "This participation already exists."
 msgstr ""
@@ -575,7 +682,7 @@ msgstr ""
 msgid "This role requires a team."
 msgstr ""
 
-#: lib/Controller/ProjectApiController.php:452
+#: lib/Controller/ProjectApiController.php:484
 msgid "Unexpected error. See the server log."
 msgstr ""
 
@@ -587,6 +694,10 @@ msgstr ""
 msgid "Unknown project template \"%s\"."
 msgstr ""
 
+#: lib/Command/ProjectMask.php:51
+msgid "Use either --enable or --disable."
+msgstr ""
+
 #: lib/Command/AccessCheck.php:38
 msgid "User id"
 msgstr ""
@@ -596,7 +707,7 @@ msgstr ""
 msgid "User id, or group:<group id>"
 msgstr ""
 
-#: lib/Service/AccessCheckService.php:72
+#: lib/Service/AccessCheckService.php:73
 #: lib/Service/LegacyService.php:76
 #: lib/Service/MemberService.php:131
 msgid "User not found."
@@ -606,12 +717,20 @@ msgstr ""
 msgid "User that owns the folder"
 msgstr ""
 
-#: lib/Service/AccessCheckService.php:90
+#: lib/Service/AccessCheckService.php:91
 msgid "via group %s"
 msgstr ""
 
 #: lib/Command/Repair.php:78
 msgid "warning"
+msgstr ""
+
+#: lib/Command/AclSet.php:36
+msgid "Who: team:<TEAM>, role:<role> or role:<role>@team:<TEAM>"
+msgstr ""
+
+#: lib/Command/AclList.php:57
+msgid "Without a matching rule, a path is read-only."
 msgstr ""
 
 #: lib/Command/Repair.php:77
@@ -622,10 +741,10 @@ msgstr ""
 msgid "Write a CSV report to this file on the server"
 msgstr ""
 
-#: lib/Controller/ProjectApiController.php:131
+#: lib/Controller/ProjectApiController.php:133
 msgid "You are not allowed to create projects."
 msgstr ""
 
-#: lib/Controller/ProjectApiController.php:442
+#: lib/Controller/ProjectApiController.php:474
 msgid "You do not have access to this project or action."
 msgstr ""

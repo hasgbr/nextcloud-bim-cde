@@ -29,7 +29,7 @@ The service account and the `bimcde-*` groups cannot be participants.
 - the project's managed groups the user is in;
 - the native shares (layer 1) covering the path, and whether the user is in each share's group;
 - the **effective permission**, taken from Nextcloud itself, and the path where the user sees the item;
-- the result of the fine rules (layer 2). They are inactive until step 1.6 and only apply to legacy projects.
+- the result of the fine rules (layer 2). They only apply to legacy projects with the mask enabled (see "Permission mask"); the output says whether the mask is active.
 
 The letters follow WebDAV: `G` read, `C`/`K` create, `W`/`N`/`V` change or rename, `D` delete, `R` share.
 
@@ -50,7 +50,7 @@ For project folders that already exist and are shared with everyone, there are t
 
 1. **Register**: `bimcde:project:import-legacy <owner> <path> <CODE> [--name=…] [--map FOLDER=TEAM,…] [--dry-run]`.
    - Nothing is moved, renamed or shared. Access stays as granted by the existing share.
-   - Each mapped folder becomes a team, with write access only for that team. Without `--map`, the subfolders named like team codes (e.g. `ARQ`, `ELE`) are used. These rules take effect with the permission mask (step 1.6).
+   - Each mapped folder becomes a team, with write access only for that team. Without `--map`, the subfolders named like team codes (e.g. `ARQ`, `ELE`) are used. These rules take effect once the mask is enabled (below).
    - After registering, add people with `bimcde:member:add`. Teams of legacy projects come only from the map: `team:add` is refused.
 2. **Migrate** to the ISO structure: `bimcde:project:migrate-legacy <legacy> <ISO project> [--execute] [--report=file.csv]`.
    - First create the ISO project (`project:create`) and any missing teams (`team:add`). The project must have all the teams in the map.
@@ -61,3 +61,31 @@ For project folders that already exist and are shared with everyone, there are t
    - Only the current content is copied, without the older Nextcloud versions.
 
 To check the copy on disk without relying on the app: `dev/tools/compare-trees.py <source> <target> …` (in the data directory, as the web server user).
+
+## Permission mask (legacy projects)
+
+In a legacy project, the existing share gives everyone edit access. The mask restricts, inside it, what each person can do, according to the project rules. Algorithm and examples in [`docs/permissions.md`](../../permissions.md) (Portuguese).
+
+| Command | What it does |
+|---|---|
+| `bimcde:project:mask <CODE>` | Shows whether the mask is enabled, how many active participations there are and the shares it does not reach. |
+| `bimcde:project:mask <CODE> --enable` | Enables the mask. It applies from the next request on, on every server. |
+| `bimcde:project:mask <CODE> --disable` | Disables it: the permissions of the shares apply again. |
+| `bimcde:acl:list <CODE> [--json]` | Lists the rules (subject, path, permissions). |
+| `bimcde:acl:set <CODE> <subject> <path> <permissions>` | Creates or replaces a rule. Subject: `team:<TEAM>`, `role:<role>` or `role:<role>@team:<TEAM>`. Path relative to the project folder (`/` = the project folder). Permissions: letters `r` (read), `w` (change), `c` (create), `d` (delete), or the words `read` and `work` (= `rwcd`). Read is always kept. |
+| `bimcde:acl:set <CODE> <subject> <path> --remove` | Removes the rule. |
+
+Before enabling:
+1. add **all** participations (`member:add`). Whoever receives the share without taking part in the project can only read;
+2. check with `bimcde:access:check <user> <CODE> <path>`: the layer 2 line shows what the rule will give;
+3. when enabling, the command lists public links, e-mail shares, federated shares and re-shares of the folder. The mask does **not** reach them: they keep the permissions they had. Review them and delete those that should not remain.
+
+With the mask enabled:
+- without a rule, a path is read-only; the longest prefix rule applies; several participations add up;
+- the team folders and the project root cannot be renamed or deleted;
+- nobody (except the owner) re-shares or creates links inside the project;
+- a closed project is read-only for everyone;
+- if the share is of a folder **above** the project, the folders between it and the project are locked too (no rename, delete or share);
+- renaming or moving the project folder does not disable the mask.
+
+> **Warning (R-11):** the mask depends on the app. With the app disabled (including when a Nextcloud upgrade disables it), the shares give full edit access again. Upgrade the app **before** Nextcloud and prefer migrating the project to the ISO structure.

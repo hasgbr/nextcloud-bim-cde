@@ -6,6 +6,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 ## [Unreleased]
 
 ### Added
+- Máscara de storage definitiva para obras legadas (etapa 1.6, camada 2, adendo do ADR-001): wrapper registrado por `BeforeFileSystemSetupEvent`, regras por equipe e papel com prefixo mais longo, SHARE sempre retirado, pastas acima da obra travadas, obra encerrada só leitura, *fail-closed* se o cálculo falhar, sem cache entre requisições (regra nova vale na requisição seguinte). Comandos `bimcde:project:mask` (liga/desliga e lista os shares fora do alcance), `bimcde:acl:set` e `bimcde:acl:list`; `docs/permissions.md`; matriz do spike como suíte permanente (`MaskTest`), com cliente de sync e medição de desempenho opcionais.
 - API interna OCS (etapa 1.5): obras (listar, criar, ler, alterar), equipes, participações (adicionar, encerrar, listar), simulador de acesso e auditoria paginada em `/ocs/v2.php/apps/bimcde/api/v1`; obra inexistente e sem acesso dão a mesma resposta; configuração `project_creators`; `openapi.json` gerado pelo `nextcloud/openapi-extractor` e conferido no CI; `docs/api.md` (API **não** pública) e guia de configuração.
 - Obras legadas (etapa 1.4, parte 2, ADR-004): `bimcde:project:import-legacy` (registra uma pasta existente sem mover nem compartilhar nada; regras por equipe para a máscara), `bimcde:project:migrate-legacy` (copia para a área Compartilhado de uma obra ISO conferindo sha256, simulação por padrão, relatório CSV, reexecução idempotente) e `dev/tools/compare-trees.py`.
 - Comandos `occ` (etapa 1.4, parte 1): `bimcde:project:create|list`, `bimcde:team:add`, `bimcde:member:add|remove|list`, `bimcde:access:check` (papéis, grupos, shares que cobrem o caminho e permissão efetiva do Nextcloud) e `bimcde:repair` (pastas, grupos, shares, membros e montagens; `--dry-run` sem efeitos, `--fix-mounts`). Guia do administrador (`docs/admin-guide/*/occ.md`) e `docs/runbook.md`.
@@ -25,6 +26,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 - Scripts da instância Nextcloud 35.0.3 de desenvolvimento (`dev/setup-nextcloud.sh`, `start.sh`, `occ`, `reset.sh`, `logs.sh`) e receptor SMTP de teste (`dev/tools/smtp-sink.py`, `mail.py`).
 
 ### Changed
+- `bimcde:project:import-legacy` deixa a máscara desligada; ela é ligada depois, com `bimcde:project:mask --enable`.
 - Plano ajustado com os achados da 0.4 (prioridade do wrapper, montagem via `VerifyMountPointEvent`, CSP por resposta, aba Web Component, tabela `topic_events`, colunas só em View própria).
 - O Redis de dev grava o snapshot em `/var/lib/redis` (antes caía no repositório).
 - Requisito de PHP do app ajustado para 8.3–8.5 (exigência do Nextcloud 35).

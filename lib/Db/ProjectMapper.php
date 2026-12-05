@@ -56,6 +56,15 @@ class ProjectMapper extends QBMapper {
 		return $this->findEntities($qb);
 	}
 
+	/** @return list<Project> obras de um modo (`iso` ou `legacy`), ordenadas pelo código */
+	public function findByMode(string $mode): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from($this->getTableName())
+			->where($qb->expr()->eq('mode', $qb->createNamedParameter($mode)))
+			->orderBy('code', 'ASC');
+		return $this->findEntities($qb);
+	}
+
 	/**
 	 * @param list<int> $ids
 	 * @return list<Project> as obras com esses ids (ignora ids inexistentes), ordenadas pelo código
