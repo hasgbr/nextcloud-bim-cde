@@ -24,11 +24,8 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\DB\Exception as DbException;
 use OCP\Files\Folder;
-use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IL10N;
-use OCP\Share\IManager as IShareManager;
-use OCP\Share\IShare;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -74,8 +71,8 @@ class ProjectService {
 		private readonly TemplateService $templates,
 		private readonly ServiceAccount $serviceAccount,
 		private readonly IGroupManager $groups,
-		private readonly IShareManager $shares,
 		private readonly GroupSyncService $groupSync,
+		private readonly StructureBuilder $builder,
 		private readonly AuditService $audit,
 		private readonly ITimeFactory $time,
 		private readonly IL10N $l,
@@ -118,26 +115,26 @@ class ProjectService {
 				$this->deleteRows($pid);
 			});
 
-			$base = $this->ensureFolder($home, self::BASE_FOLDER, $comp);
-			$root = $this->newFolder($base, $code, $comp);
-			$tree = $this->newFolder($root, $template->root, $comp);
+			$base = $this->builder->ensureFolder($home, self::BASE_FOLDER, $comp);
+			$root = $this->builder->folder($base, $code, $comp);
+			$tree = $this->builder->folder($root, $template->root, $comp);
 			$areas = [];
 			foreach (ProjectTemplate::AREAS as $area) {
-				$areas[$area] = $this->newFolder($tree, $template->areas[$area], $comp);
+				$areas[$area] = $this->builder->folder($tree, $template->areas[$area], $comp);
 			}
-			$wip = $this->newFolder($root, $template->wip, $comp);
-			$this->newFolder($root, $template->staging, $comp);
+			$wip = $this->builder->folder($root, $template->wip, $comp);
+			$this->builder->folder($root, $template->staging, $comp);
 
-			$gMembers = $this->newGroup(ManagedGroups::members($pid), $code . ' – ' . $template->groups['members'], $comp);
-			$gReaders = $this->newGroup(ManagedGroups::readers($pid), $code . ' – ' . $template->groups['readers'], $comp);
-			$gMgmt = $this->newGroup(ManagedGroups::management($pid), $code . ' – ' . $template->groups['mgmt'], $comp);
+			$gMembers = $this->builder->group(ManagedGroups::members($pid), $code . ' – ' . $template->groups['members'], $comp);
+			$gReaders = $this->builder->group(ManagedGroups::readers($pid), $code . ' – ' . $template->groups['readers'], $comp);
+			$gMgmt = $this->builder->group(ManagedGroups::management($pid), $code . ' – ' . $template->groups['mgmt'], $comp);
 
 			$settings = $project->getSettings() ?? [];
 			$rootPerms = Permission::READ | (($settings['allow_reshare'] ?? false) === true ? Permission::SHARE : 0);
-			$this->newShare($project, ProjectShare::KIND_ROOT, null, $tree, $gMembers, $rootPerms, $template->mounts['root'], $comp);
-			$this->newShare($project, ProjectShare::KIND_PUBLISHED, null, $areas['published'], $gReaders, Permission::READ, $template->mounts['published'], $comp);
-			$this->newShare($project, ProjectShare::KIND_MGMT, null, $areas['mgmt'], $gMgmt, self::PERMS_WORK, $template->mounts['mgmt'], $comp);
-			$this->newShare($project, ProjectShare::KIND_REF, null, $areas['reference'], $gMgmt, self::PERMS_WORK, $template->mounts['reference'], $comp);
+			$this->builder->share($project, ProjectShare::KIND_ROOT, null, $tree, $gMembers, $rootPerms, $template->mounts['root'], $comp);
+			$this->builder->share($project, ProjectShare::KIND_PUBLISHED, null, $areas['published'], $gReaders, Permission::READ, $template->mounts['published'], $comp);
+			$this->builder->share($project, ProjectShare::KIND_MGMT, null, $areas['mgmt'], $gMgmt, self::PERMS_WORK, $template->mounts['mgmt'], $comp);
+			$this->builder->share($project, ProjectShare::KIND_REF, null, $areas['reference'], $gMgmt, self::PERMS_WORK, $template->mounts['reference'], $comp);
 
 			foreach ($template->teams as $t) {
 				$this->createTeam($project, $template, $t['code'], $t['name'], null, $wip, $areas, $comp);
@@ -170,7 +167,7 @@ class ProjectService {
 		$project = $this->getActiveProject($projectId);
 		$template = $this->templateOf($project);
 		$this->validateTeam($project, $code, $name);
-		$root = $this->projectRoot($project);
+		$root = $this->builder->projectRoot($project);
 		try {
 			$wip = $root->get($template->wip);
 			$tree = $root->get($template->root);
@@ -214,6 +211,19 @@ class ProjectService {
 		return $project;
 	}
 
+	/**
+	 * Obra pelo código (ativa ou não).
+	 *
+	 * @throws ProjectException NOT_FOUND
+	 */
+	public function getByCode(string $code): Project {
+		try {
+			return $this->projects->findByCode(trim($code));
+		} catch (DoesNotExistException $e) {
+			throw new ProjectException($this->l->t('Project "%s" not found.', [$code]), ProjectException::NOT_FOUND, $e);
+		}
+	}
+
 	/** Template gravado na obra. */
 	public function templateOf(Project $project): ProjectTemplate {
 		return ProjectTemplate::fromArray($project->getTemplate() ?? []);
@@ -225,16 +235,16 @@ class ProjectService {
 	private function createTeam(Project $project, ProjectTemplate $template, string $code, string $name, ?string $organization, Folder $wip, array $areas, Compensation $comp): Team {
 		$pid = $project->getId();
 		ProjectTemplate::assertTeamCode($code);
-		$wipTeam = $this->newFolder($wip, $code, $comp);
+		$wipTeam = $this->builder->folder($wip, $code, $comp);
 		foreach (ProjectTemplate::TEAM_AREAS as $area) {
 			$folder = $areas[$area];
 			if (!$folder instanceof Folder) {
 				throw new \RuntimeException('área não é pasta: ' . $area);
 			}
-			$this->newFolder($folder, $code, $comp);
+			$this->builder->folder($folder, $code, $comp);
 		}
 		$gid = ManagedGroups::team($pid, $code);
-		$group = $this->newGroup($gid, $project->getCode() . ' – ' . $template->teamGroupLabel($code), $comp);
+		$group = $this->builder->group($gid, $project->getCode() . ' – ' . $template->teamGroupLabel($code), $comp);
 
 		$team = new Team();
 		$team->setProjectId($pid);
@@ -248,7 +258,7 @@ class ProjectService {
 			$this->teams->delete($team);
 		});
 
-		$this->newShare($project, ProjectShare::KIND_WIP, $team->getId(), $wipTeam, $group, self::PERMS_WORK, $template->wipMountLabel($code), $comp);
+		$this->builder->share($project, ProjectShare::KIND_WIP, $team->getId(), $wipTeam, $group, self::PERMS_WORK, $template->wipMountLabel($code), $comp);
 		return $team;
 	}
 
@@ -267,15 +277,6 @@ class ProjectService {
 		if ($this->groups->groupExists(ManagedGroups::team($project->getId(), $code))) {
 			throw new ProjectException($this->l->t('The group for team "%s" already exists. Run the repair command.', [$code]), ProjectException::CONFLICT);
 		}
-	}
-
-	/** Pasta da obra (`CDE/<CÓDIGO>`) na conta de serviço. */
-	private function projectRoot(Project $project): Folder {
-		$node = $this->serviceAccount->folder()->get($project->getRootPath() ?? (self::BASE_FOLDER . '/' . $project->getCode()));
-		if (!$node instanceof Folder) {
-			throw new ProjectException($this->l->t('The folder of project "%s" was not found.', [$project->getCode()]), ProjectException::FAILED);
-		}
-		return $node;
 	}
 
 	private function codeExists(string $code): bool {
@@ -315,84 +316,6 @@ class ProjectService {
 		$this->aclRules->deleteByProject($projectId);
 		$this->teams->deleteByProject($projectId);
 		$this->projects->delete($this->projects->find($projectId));
-	}
-
-	/** Pasta existente é reaproveitada sem compensação; senão é criada. */
-	private function ensureFolder(Folder $parent, string $name, Compensation $comp): Folder {
-		if ($parent->nodeExists($name)) {
-			$node = $parent->get($name);
-			if (!$node instanceof Folder) {
-				throw new ProjectException($this->l->t('"%s" exists in the service account and is not a folder.', [$name]), ProjectException::CONFLICT);
-			}
-			return $node;
-		}
-		return $this->newFolder($parent, $name, $comp);
-	}
-
-	/** Cria a pasta; a compensação só a apaga se continuar vazia (nunca apaga conteúdo). */
-	private function newFolder(Folder $parent, string $name, Compensation $comp): Folder {
-		if ($parent->nodeExists($name)) {
-			throw new ProjectException($this->l->t('The folder "%s" already exists.', [$parent->getName() . '/' . $name]), ProjectException::CONFLICT);
-		}
-		$folder = $parent->newFolder($name);
-		$comp->add('folder', static function () use ($folder): void {
-			if ($folder->getDirectoryListing() === []) {
-				$folder->delete();
-			}
-		});
-		return $folder;
-	}
-
-	private function newGroup(string $gid, string $displayName, Compensation $comp): IGroup {
-		if ($this->groups->groupExists($gid)) {
-			throw new ProjectException($this->l->t('The group "%s" already exists. Run the repair command.', [$gid]), ProjectException::CONFLICT);
-		}
-		$group = $this->groups->createGroup($gid);
-		if ($group === null) {
-			throw new \RuntimeException('createGroup falhou: ' . $gid);
-		}
-		$comp->add('group', static function () use ($group): void {
-			$group->delete();
-		});
-		$group->setDisplayName($displayName);
-		// a conta de serviço participa de todos os grupos gerenciados (ver GroupSyncService)
-		$service = $this->serviceAccount->user();
-		GroupSyncService::asApp(static fn () => $group->addUser($service));
-		return $group;
-	}
-
-	/**
-	 * Share nativo de grupo, como a conta de serviço, com alvo `/CDE/<CÓDIGO> – <rótulo>`.
-	 */
-	private function newShare(Project $project, string $kind, ?int $teamId, Folder $node, IGroup $group, int $permissions, string $mountLabel, Compensation $comp): IShare {
-		$owner = $project->getOwnerUid();
-		$share = $this->shares->newShare();
-		$share->setNode($node);
-		$share->setShareType(IShare::TYPE_GROUP);
-		$share->setSharedWith($group->getGID());
-		$share->setPermissions($permissions);
-		$share->setSharedBy($owner);
-		$share->setShareOwner($owner);
-		$share->setTarget(self::MOUNT_PARENT . '/' . $project->getCode() . ' – ' . $mountLabel);
-		// os avisos são do app (fase 4), não um e-mail por share
-		$share->setMailSend(false);
-		$share = $this->shares->createShare($share);
-		$comp->add('share', function () use ($share): void {
-			$this->shares->deleteShare($share);
-		});
-
-		$row = new ProjectShare();
-		$row->setProjectId($project->getId());
-		$row->setKind($kind);
-		$row->setTeamId($teamId);
-		$row->setNcShareId((int)$share->getId());
-		$row->setGroupId($group->getGID());
-		$row->setPermissions($permissions);
-		$row = $this->projectShares->insert($row);
-		$comp->add('share row', function () use ($row): void {
-			$this->projectShares->delete($row);
-		});
-		return $share;
 	}
 
 	/**

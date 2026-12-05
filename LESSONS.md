@@ -104,3 +104,13 @@ Contexto: membro adicionado à obra depois da criação. | Problema: as montagen
 
 ## [1.3] `IGroup::getUsers()` desatualizado dentro de UserAdded/UserRemovedEvent — 2026-12-05
 Contexto: ressincronizar quando muda um grupo que participa de uma obra. | Problema: quem saiu do grupo continuava no grupo da equipe. | Causa raiz: `OC\Group\Group::removeUser` dispara o evento **antes** de atualizar a lista em cache do objeto. | Solução: ler a composição do backend com `searchUsers('')`. | Arquivos: lib/Service/GroupSyncService.php
+
+## [1.4] Montagens do usuário ficam em cache no processo — 2026-12-05
+Contexto: teste do repair no mesmo processo que adicionou os membros. | Problema: `getUserFolder('arq1')->get('CDE/<C> – …')` dava NotFound, apesar de o WebDAV mostrar a pasta. | Causa raiz: o `placeMounts` inicializa o sistema de arquivos do membro antes do `moveShare`; as montagens ficam em cache até o fim do processo. | Solução: conferir o que o membro vê (e mover pastas como ele) pelo WebDAV, em outro processo. | Como evitar: nos testes server, usar a API de arquivos só para a conta de serviço; para membros, WebDAV. | Arquivos: tests/Server/Command/CommandsTest.php
+
+## [1.4] Share recriado aparece como `/<pasta>` para quem já está no grupo — 2026-12-05
+Contexto: `bimcde:repair` recriando um share apagado. | Problema: os membros viam a raiz da obra em `/Obra` em vez de `/CDE/<C> – CDE`. | Causa raiz: mesmo achado 2 do ADR-003, agora na criação do share (e não na entrada no grupo): o NC grava o sub-share de cada membro com o nome da pasta. | Solução: `GroupSyncService::placeShareForGroup()` logo depois de criar o share. | Como evitar: todo código que cria share de grupo com membros já existentes precisa posicionar as montagens. | Arquivos: lib/Service/RepairService.php, GroupSyncService.php
+
+## [1.4] `TestCase::run()` é final no PHPUnit 11 — 2026-12-05
+Contexto: helper `run()` para o CommandTester. | Problema: erro fatal "Cannot override final method". | Solução: helper com outro nome (`exec`). | Arquivos: tests/Server/Command/CommandsTest.php
+

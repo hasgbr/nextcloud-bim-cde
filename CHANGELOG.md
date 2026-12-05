@@ -6,6 +6,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 ## [Unreleased]
 
 ### Added
+- Comandos `occ` (etapa 1.4, parte 1): `bimcde:project:create|list`, `bimcde:team:add`, `bimcde:member:add|remove|list`, `bimcde:access:check` (papéis, grupos, shares que cobrem o caminho e permissão efetiva do Nextcloud) e `bimcde:repair` (pastas, grupos, shares, membros e montagens; `--dry-run` sem efeitos, `--fix-mounts`). Guia do administrador (`docs/admin-guide/*/occ.md`) e `docs/runbook.md`.
 - Criação de obra na camada 1 (etapa 1.3): `ProjectService` (pastas na conta de serviço, grupos `bimcde-<id>-*`, shares nativos de grupo, equipes, compensação em caso de falha), `MemberService` (adicionar e encerrar participação), sincronização derivada dos grupos, montagens em `/CDE/<CÓDIGO> – <área>` na home dos membros e templates `iso-ptbr`/`iso-en` (ADR-003).
 - Serviços de domínio (etapa 1.2): `ProjectAccessService` (papéis por obra, diretos e por grupo; `assertMember`/`assertRole`), `PathRuleResolver` (permissões da camada 2 por prefixo mais longo, pastas estruturais protegidas, rejeição de `..`), `Permission`, `Role` e `AuditService`; checagem de cobertura ≥ 90% (`composer run test:coverage`, pcov no CI).
 - Banco de dados (etapa 1.1): tabelas `bimcde_*` (obras, equipes, membros, shares, regras da camada 2, auditoria somente inserção), entidades e mappers; suíte de testes "server" (Nextcloud carregado).

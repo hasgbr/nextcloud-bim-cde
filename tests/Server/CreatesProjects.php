@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\BimCde\Tests\Server;
+
+use OCA\BimCde\Db\Project;
+use OCA\BimCde\Db\ProjectMapper;
+use OCA\BimCde\Db\ProjectShareMapper;
+use OCA\BimCde\Service\ManagedGroups;
+use OCA\BimCde\Service\ProjectService;
+use OCA\BimCde\Service\ServiceAccount;
+use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IDBConnection;
+use OCP\IGroupManager;
+use OCP\Server;
+use OCP\Share\IManager as IShareManager;
+
+/**
+ * Obras de teste com código aleatório (`T` + 6 hex) e limpeza completa no fim: shares, grupos,
+ * pasta na conta de serviço e linhas. A conta de serviço em si nunca é alterada.
+ */
+trait CreatesProjects {
+	/** @var array<int, string> id → código das obras a limpar */
+	private array $created = [];
+
+	private static function code(): string {
+		return 'T' . strtoupper(bin2hex(random_bytes(3)));
+	}
+
+	private function createProject(?string $code = null, ?ProjectService $svc = null): Project {
+		$p = ($svc ?? Server::get(ProjectService::class))->create($code ?? self::code(), 'Obra de teste', 'iso-ptbr', 'gestor1');
+		$this->created[$p->getId()] = $p->getCode();
+		return $p;
+	}
+
+	/** Registra para limpeza uma obra criada por outro caminho (ex.: comando occ). */
+	private function track(string $code): Project {
+		$p = Server::get(ProjectMapper::class)->findByCode($code);
+		$this->created[$p->getId()] = $p->getCode();
+		return $p;
+	}
+
+	private function cleanupProjects(): void {
+		$db = Server::get(IDBConnection::class);
+		$shares = Server::get(IShareManager::class);
+		$groups = Server::get(IGroupManager::class);
+		foreach ($this->created as $pid => $code) {
+			foreach (Server::get(ProjectShareMapper::class)->findByProject($pid) as $row) {
+				try {
+					$shares->deleteShare($shares->getShareById('ocinternal:' . $row->getNcShareId()));
+				} catch (\Throwable) {
+				}
+			}
+			foreach ($groups->search(ManagedGroups::PREFIX . $pid . '-') as $g) {
+				$g->delete();
+			}
+			$home = Server::get(ServiceAccount::class)->folder();
+			if ($home->nodeExists('CDE/' . $code)) {
+				$home->get('CDE/' . $code)->delete();
+			}
+			foreach (['bimcde_shares', 'bimcde_members', 'bimcde_teams', 'bimcde_acl_rules', 'bimcde_audit'] as $t) {
+				$qb = $db->getQueryBuilder();
+				$qb->delete($t)->where($qb->expr()->eq('project_id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
+			}
+			$qb = $db->getQueryBuilder();
+			$qb->delete('bimcde_projects')->where($qb->expr()->eq('id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
+		}
+		$this->created = [];
+	}
+}

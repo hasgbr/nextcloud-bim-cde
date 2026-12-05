@@ -40,6 +40,16 @@
 		<php min-version="8.3" max-version="8.5"/>
 		<nextcloud min-version="35" max-version="35"/>
 	</dependencies>
+	<commands>
+		<command>OCA\BimCde\Command\ProjectCreate</command>
+		<command>OCA\BimCde\Command\ProjectList</command>
+		<command>OCA\BimCde\Command\TeamAdd</command>
+		<command>OCA\BimCde\Command\MemberAdd</command>
+		<command>OCA\BimCde\Command\MemberRemove</command>
+		<command>OCA\BimCde\Command\MemberList</command>
+		<command>OCA\BimCde\Command\AccessCheck</command>
+		<command>OCA\BimCde\Command\Repair</command>
+	</commands>
 	<navigations>
 		<navigation>
 			<name>BIM CDE</name>
