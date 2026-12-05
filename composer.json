@@ -41,6 +41,7 @@
 		"psalm": "dev/tools/psalm.sh",
 		"test:unit": "phpunit -c tests/phpunit.unit.xml --colors=always",
 		"test:integration": "phpunit -c tests/phpunit.integration.xml --colors=always",
-		"check:private-api": "dev/tools/check-private-api.sh"
+		"check:private-api": "dev/tools/check-private-api.sh",
+		"test:server": "dev/tools/test-server.sh"
 	}
 }

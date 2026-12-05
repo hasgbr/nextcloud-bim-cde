@@ -16,6 +16,8 @@ appinfo/info.xml          metadados do app (id bimcde, NC 35, PHP 8.3–8.5, nav
 lib/                      PHP, namespace OCA\BimCde (autoload pelo Nextcloud: OCA\BimCde\X → lib/X.php)
   AppInfo/Application.php IBootstrap: registro de serviços/listeners (register) e boot
   Controller/             controllers; rotas declaradas por atributo (#[FrontpageRoute], #[ApiRoute])
+  Db/                     entidades (OCP Entity) e mappers (QBMapper) das tabelas bimcde_*
+  Migration/              migrations (imutáveis depois de mergeadas)
 templates/main.php        casca HTML da SPA (div#bimcde-app)
 src/                      frontend Vue 3 + TypeScript (@nextcloud/vue 9)
   main.ts                 entrada da página principal → js/bimcde-main.mjs + css/bimcde-main.css
@@ -25,7 +27,9 @@ l10n/                     traduções compiladas (pt_BR.js/.json); pipeline de e
 tests/
   e2e/                    Playwright contra a instância de dev (smoke, fluxos)
   fixtures/               IFC/PDF próprios (CC0), gerados por dev/tools/gen-fixtures.py
-  Unit/, Integration/     PHPUnit (configurados na etapa 0.6)
+  Unit/                   PHPUnit sem servidor (stubs nextcloud/ocp)
+  Server/                 PHPUnit com o Nextcloud carregado e banco real (dev/tools/test-server.sh, como www-data)
+  Integration/            PHPUnit via HTTP (WebDAV/OCS) contra a instância
 dev/                      scripts da instância de dev, seed, hooks e ferramentas
 docs/                     plano, pesquisas, ADRs, guias, relatórios de teste
 ```
@@ -35,7 +39,24 @@ docs/                     plano, pesquisas, ADRs, guias, relatórios de teste
 **Ferramentas:** npm **11** (o npm 10 quebra ao resolver as peers do jsdom/vitest; use `npx -y npm@11 …` se o npm do sistema for o 10), composer 2, PHP 8.3+.
 
 ## Modelo de dados
-_A preencher na etapa 1.1._
+
+Migration `lib/Migration/Version000100Date20261210000000.php` (etapa 1.1). Convenções:
+- prefixo `bimcde_`, nomes ≤ 27 caracteres, colunas em snake_case e chave `id` BIGINT autoincremento;
+- datas em segundos Unix (BIGINT);
+- **sem chaves estrangeiras** (convenção do Nextcloud): a integridade fica com os serviços e com `occ bimcde:repair` (1.4);
+- regras do Oracle: NOT NULL sem default `''`/`0`, `path` da raiz = `NULL`, textos longos em TEXT;
+- JSON em `Types::JSON`.
+
+| Tabela | Entidade | Conteúdo | Índices |
+|---|---|---|---|
+| `bimcde_projects` | `Project` | obra: `code` (único), `name`, `status` (active/closed), `mode` (iso/legacy), `owner_uid` (conta de serviço), `root_fileid`/`root_path`, `wip_fileid`, `template`/`settings` (JSON), criação | `bimcde_proj_code` (único) |
+| `bimcde_teams` | `Team` | equipe de tarefa: `code`, `name`, `organization`, `discipline_code`, `wip_fileid`, `group_id` gerenciado | (`project_id`, `code`) único |
+| `bimcde_members` | `Member` | participação de usuário ou grupo (`principal_type`/`principal_id`), `role`, `team_id`; encerrar = `ended_at`/`ended_by`/`end_reason` (nunca apaga) | (`project_id`, `principal_id`), (`principal_type`, `principal_id`), `team_id` |
+| `bimcde_shares` | `ProjectShare` | shares nativos criados pelo app: `kind` (root/published/wip/mgmt/ref), `nc_share_id`, `group_id`, `permissions` | `project_id`, `nc_share_id` |
+| `bimcde_acl_rules` | `AclRule` | regras da camada 2 (ADR-001): papel e/ou equipe, `path` relativo, `permissions` | `project_id` |
+| `bimcde_audit` | `AuditEntry` | auditoria **somente inserção** (o mapper recusa update/delete): ator, ação, objeto, `data` JSON | (`project_id`, `created_at`) |
+
+**Armadilha do `Entity`:** o setter ignora um valor igual ao atual. Por isso os construtores marcam como alterados os campos com valor inicial não nulo; sem isso, eles ficariam fora do INSERT (LESSONS [1.1]).
 
 ## Permissões
 _A preencher nas etapas 1.3 e 1.6. Ver também `docs/permissions.md`._

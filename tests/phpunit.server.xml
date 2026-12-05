@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  - SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+  - Suíte "server": Nextcloud carregado, banco real. Rodar com dev/tools/test-server.sh (como www-data).
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="bootstrap-server.php"
+         cacheResult="false"
+         colors="true"
+         failOnWarning="true"
+         failOnRisky="true"
+         beStrictAboutOutputDuringTests="true">
+	<testsuites>
+		<testsuite name="server">
+			<directory>Server</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>
