@@ -66,7 +66,7 @@ msgid "Account or group"
 msgstr ""
 
 #: src/views/MembersTab.vue:25
-#: src/views/PermissionsTab.vue:57
+#: src/views/PermissionsTab.vue:61
 msgid "Actions"
 msgstr ""
 
@@ -127,6 +127,10 @@ msgstr ""
 msgid "Archived"
 msgstr ""
 
+#: src/files/SidebarTab.vue:21
+msgid "Area"
+msgstr ""
+
 #: src/views/AuditTab.vue:7
 #: src/views/ProjectView.vue:62
 msgid "Audit trail"
@@ -139,7 +143,7 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:91
+#: src/views/PermissionsTab.vue:95
 msgid "Besides reading"
 msgstr ""
 
@@ -171,12 +175,16 @@ msgstr ""
 msgid "Capital letters, digits, - or _, up to 16 characters."
 msgstr ""
 
+#: src/files.ts:18
+msgid "CDE"
+msgstr ""
+
 #: src/services/labels.ts:21
 msgid "CDE administrator"
 msgstr ""
 
-#: src/services/labels.ts:62
-#: src/views/PermissionsTab.vue:93
+#: src/services/labels.ts:78
+#: src/views/PermissionsTab.vue:97
 msgid "change"
 msgstr ""
 
@@ -223,8 +231,12 @@ msgstr ""
 msgid "Could not create the report file \"%s\" (it must not exist yet)."
 msgstr ""
 
-#: src/services/labels.ts:65
-#: src/views/PermissionsTab.vue:96
+#: src/files/SidebarTab.vue:10
+msgid "Could not load the CDE information."
+msgstr ""
+
+#: src/services/labels.ts:81
+#: src/views/PermissionsTab.vue:100
 msgid "create"
 msgstr ""
 
@@ -252,8 +264,8 @@ msgstr ""
 msgid "Data"
 msgstr ""
 
-#: src/services/labels.ts:68
-#: src/views/PermissionsTab.vue:99
+#: src/services/labels.ts:84
+#: src/views/PermissionsTab.vue:103
 msgid "delete"
 msgstr ""
 
@@ -329,11 +341,15 @@ msgstr ""
 msgid "Export CSV"
 msgstr ""
 
+#: lib/Controller/FileApiController.php:63
+msgid "File not found."
+msgstr ""
+
 #: lib/Command/Repair.php:76
 msgid "fixed"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:53
+#: src/views/PermissionsTab.vue:57
 msgid "Folder"
 msgstr ""
 
@@ -345,7 +361,7 @@ msgstr ""
 msgid "Folder \"%s\" not found in the legacy project."
 msgstr ""
 
-#: src/views/PermissionsTab.vue:89
+#: src/views/PermissionsTab.vue:93
 msgid "Folder (relative to the project folder)"
 msgstr ""
 
@@ -371,7 +387,7 @@ msgid "Give the permissions or use --remove."
 msgstr ""
 
 #: src/components/PrincipalSelect.vue:58
-#: src/services/api.ts:98
+#: src/services/api.ts:99
 msgid "Group"
 msgstr ""
 
@@ -404,14 +420,15 @@ msgid "Invalid member type."
 msgstr ""
 
 #: lib/Service/AccessCheckService.php:78
-#: lib/Service/AclService.php:256
+#: lib/Service/AclService.php:257
+#: lib/Service/AclService.php:262
 #: lib/Service/LegacyService.php:81
 #: lib/Service/LegacyService.php:179
 msgid "Invalid path."
 msgstr ""
 
-#: lib/Service/AclService.php:202
-#: lib/Service/AclService.php:207
+#: lib/Service/AclService.php:203
+#: lib/Service/AclService.php:208
 msgid "Invalid permissions \"%s\". Use letters r, w, c, d or the words read and work."
 msgstr ""
 
@@ -425,7 +442,7 @@ msgstr ""
 msgid "Invalid role \"%1$s\". Use one of: %2$s."
 msgstr ""
 
-#: lib/Service/AclService.php:246
+#: lib/Service/AclService.php:247
 msgid "Invalid subject \"%s\". Use team:<TEAM>, role:<role> or role:<role>@team:<TEAM>."
 msgstr ""
 
@@ -458,14 +475,15 @@ msgstr ""
 msgid "Legacy project %1$s registered (id %2$d). The existing shares were not changed. The storage mask is disabled: add the participations, check them with bimcde:access:check and then run bimcde:project:mask %1$s --enable."
 msgstr ""
 
-#: src/services/labels.ts:122
+#: src/services/labels.ts:138
 msgid "Legacy project migrated"
 msgstr ""
 
-#: src/services/labels.ts:119
+#: src/services/labels.ts:135
 msgid "Legacy project registered"
 msgstr ""
 
+#: src/services/labels.ts:59
 #: src/views/ProjectList.vue:28
 #: src/views/ProjectView.vue:18
 msgid "Legacy structure"
@@ -487,6 +505,10 @@ msgstr ""
 msgid "List the storage mask rules of a project"
 msgstr ""
 
+#: src/files/SidebarTab.vue:7
+msgid "Loading CDE information"
+msgstr ""
+
 #: src/views/MembersTab.vue:16
 msgid "Loading members"
 msgstr ""
@@ -503,7 +525,7 @@ msgstr ""
 msgid "Loading projects"
 msgstr ""
 
-#: src/services/labels.ts:125
+#: src/services/labels.ts:141
 msgid "Managed group changed outside the app"
 msgstr ""
 
@@ -572,7 +594,7 @@ msgstr ""
 msgid "New project"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:81
+#: src/views/PermissionsTab.vue:85
 msgid "New rule"
 msgstr ""
 
@@ -591,7 +613,7 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: src/services/labels.ts:58
+#: src/services/labels.ts:74
 msgid "no access"
 msgstr ""
 
@@ -653,8 +675,16 @@ msgstr ""
 msgid "Organization (optional)"
 msgstr ""
 
+#: src/services/labels.ts:60
+msgid "Other folder of the project"
+msgstr ""
+
 #: lib/Command/AclList.php:36
 msgid "Output as JSON"
+msgstr ""
+
+#: src/files/SidebarTab.vue:14
+msgid "Outside a CDE project"
 msgstr ""
 
 #: src/views/AuditTab.vue:43
@@ -673,11 +703,11 @@ msgstr ""
 msgid "Participation %1$d ended (%2$s:%3$s, %4$s)."
 msgstr ""
 
-#: src/services/labels.ts:126
+#: src/services/labels.ts:142
 msgid "Participation added"
 msgstr ""
 
-#: src/services/labels.ts:127
+#: src/services/labels.ts:143
 msgid "Participation ended"
 msgstr ""
 
@@ -713,12 +743,13 @@ msgid "Path: %s"
 msgstr ""
 
 #: lib/Command/AclList.php:59
-#: src/views/PermissionsTab.vue:55
+#: src/views/PermissionsTab.vue:59
 #: src/views/ProjectView.vue:61
 msgid "Permissions"
 msgstr ""
 
 #: src/views/PermissionsTab.vue:10
+#: src/views/PermissionsTab.vue:18
 msgid "Permissions by role and area"
 msgstr ""
 
@@ -734,6 +765,7 @@ msgstr ""
 msgid "Print JSON instead of text"
 msgstr ""
 
+#: src/files/SidebarTab.vue:17
 #: src/views/ProjectWizard.vue:125
 msgid "Project"
 msgstr ""
@@ -750,7 +782,7 @@ msgstr ""
 msgid "Project %1$s created (id %2$d) in the folder %3$s of the service account."
 msgstr ""
 
-#: src/services/labels.ts:117
+#: src/services/labels.ts:133
 msgid "Project changed"
 msgstr ""
 
@@ -775,16 +807,20 @@ msgstr ""
 msgid "Project code (default: all active ISO projects)"
 msgstr ""
 
-#: src/services/labels.ts:115
+#: src/services/labels.ts:131
 msgid "Project created"
 msgstr ""
 
-#: src/services/labels.ts:116
+#: src/services/labels.ts:132
 msgid "Project creation failed"
 msgstr ""
 
 #: lib/Command/ProjectCreate.php:37
 msgid "Project description"
+msgstr ""
+
+#: src/services/labels.ts:57
+msgid "Project folder"
 msgstr ""
 
 #: lib/Command/ProjectCreate.php:35
@@ -799,7 +835,7 @@ msgstr ""
 msgid "Project not found."
 msgstr ""
 
-#: src/services/labels.ts:118
+#: src/services/labels.ts:134
 msgid "Project repaired"
 msgstr ""
 
@@ -820,7 +856,7 @@ msgstr ""
 msgid "Protected folder"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:78
+#: src/views/PermissionsTab.vue:82
 msgid "Protected folders (cannot be renamed or deleted): {list}"
 msgstr ""
 
@@ -828,7 +864,7 @@ msgstr ""
 msgid "Published"
 msgstr ""
 
-#: src/services/labels.ts:60
+#: src/services/labels.ts:76
 msgid "read"
 msgstr ""
 
@@ -852,7 +888,7 @@ msgstr ""
 msgid "Register an existing folder as a legacy project, without moving or sharing anything"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:71
+#: src/views/PermissionsTab.vue:75
 #: src/views/ProjectWizard.vue:71
 #: src/views/ProjectWizard.vue:108
 msgid "Remove"
@@ -870,7 +906,7 @@ msgstr ""
 msgid "Remove the rule instead of setting it"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:69
+#: src/views/PermissionsTab.vue:73
 msgid "Remove the rule of {who} on {path}"
 msgstr ""
 
@@ -885,7 +921,7 @@ msgstr ""
 #: lib/Command/MemberList.php:70
 #: src/components/MemberForm.vue:12
 #: src/views/MembersTab.vue:21
-#: src/views/PermissionsTab.vue:19
+#: src/views/PermissionsTab.vue:23
 msgid "Role"
 msgstr ""
 
@@ -897,20 +933,20 @@ msgstr ""
 msgid "Roles: %s"
 msgstr ""
 
-#: src/services/labels.ts:129
+#: src/services/labels.ts:145
 msgid "Rule removed"
 msgstr ""
 
 #: lib/Command/AclSet.php:49
-#: src/views/PermissionsTab.vue:203
+#: src/views/PermissionsTab.vue:207
 msgid "Rule removed."
 msgstr ""
 
-#: src/services/labels.ts:128
+#: src/services/labels.ts:144
 msgid "Rule saved"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:186
+#: src/views/PermissionsTab.vue:190
 msgid "Rule saved."
 msgstr ""
 
@@ -918,7 +954,7 @@ msgstr ""
 msgid "Rule saved: %1$s on \"%2$s\" = %3$s."
 msgstr ""
 
-#: src/views/PermissionsTab.vue:104
+#: src/views/PermissionsTab.vue:108
 msgid "Save rule"
 msgstr ""
 
@@ -938,7 +974,7 @@ msgstr ""
 msgid "Set or remove a storage mask rule of a legacy project"
 msgstr ""
 
-#: src/services/labels.ts:71
+#: src/services/labels.ts:87
 msgid "share"
 msgstr ""
 
@@ -986,11 +1022,11 @@ msgstr ""
 msgid "Steps"
 msgstr ""
 
-#: src/services/labels.ts:121
+#: src/services/labels.ts:137
 msgid "Storage mask disabled"
 msgstr ""
 
-#: src/services/labels.ts:120
+#: src/services/labels.ts:136
 msgid "Storage mask enabled"
 msgstr ""
 
@@ -1008,7 +1044,7 @@ msgstr ""
 msgid "Storage mask rule"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:41
+#: src/views/PermissionsTab.vue:45
 msgid "Storage mask rules"
 msgstr ""
 
@@ -1046,11 +1082,12 @@ msgstr ""
 
 #: lib/Command/MemberList.php:70
 #: src/components/MemberForm.vue:19
+#: src/files/SidebarTab.vue:24
 #: src/views/MembersTab.vue:22
 msgid "Team"
 msgstr ""
 
-#: lib/Service/AclService.php:238
+#: lib/Service/AclService.php:239
 msgid "Team \"%1$s\" not found in project \"%2$s\"."
 msgstr ""
 
@@ -1070,11 +1107,11 @@ msgstr ""
 msgid "Team code (required for team_lead and team_member)"
 msgstr ""
 
-#: src/services/labels.ts:123
+#: src/services/labels.ts:139
 msgid "Team created"
 msgstr ""
 
-#: src/services/labels.ts:124
+#: src/services/labels.ts:140
 msgid "Team creation failed"
 msgstr ""
 
@@ -1098,7 +1135,7 @@ msgstr ""
 msgid "Team {code} created."
 msgstr ""
 
-#: src/services/labels.ts:100
+#: src/services/labels.ts:116
 msgid "Team {team}"
 msgstr ""
 
@@ -1174,6 +1211,7 @@ msgstr ""
 msgid "the person is not in this share"
 msgstr ""
 
+#: lib/Service/AclService.php:283
 #: lib/Service/ProjectService.php:214
 msgid "The project \"%s\" is closed."
 msgstr ""
@@ -1203,15 +1241,15 @@ msgstr ""
 msgid "The service account cannot be a project member."
 msgstr ""
 
-#: src/views/PermissionsTab.vue:47
+#: src/views/PermissionsTab.vue:51
 msgid "The storage mask is disabled: the existing shares apply and everyone they reach can write. A server administrator enables it with occ (see the administrator guide)."
 msgstr ""
 
-#: src/views/PermissionsTab.vue:44
+#: src/views/PermissionsTab.vue:48
 msgid "The storage mask is enabled: inside the shared folder, only these rules allow writing. Without a matching rule, a path is read-only."
 msgstr ""
 
-#: lib/Service/AclService.php:272
+#: lib/Service/AclService.php:280
 msgid "The storage mask is only available for legacy projects. ISO projects use native shares."
 msgstr ""
 
@@ -1247,12 +1285,16 @@ msgstr ""
 msgid "There is more than one participation. Choose one with --role and --team: %s"
 msgstr ""
 
-#: lib/Service/AclService.php:176
+#: lib/Service/AclService.php:177
 msgid "There is no rule for \"%1$s\" on \"%2$s\"."
 msgstr ""
 
 #: src/views/ProjectWizard.vue:61
 msgid "These task teams will be created. Each one gets its own work in progress folder."
+msgstr ""
+
+#: src/files/SidebarTab.vue:15
+msgid "This item is not part of a CDE project."
 msgstr ""
 
 #: lib/Storage/PermissionMaskWrapper.php:102
@@ -1279,6 +1321,11 @@ msgstr ""
 msgid "This role requires a team."
 msgstr ""
 
+#: src/services/labels.ts:58
+msgid "Under review (staging)"
+msgstr ""
+
+#: lib/Controller/FileApiController.php:68
 #: lib/Controller/ProjectApiController.php:550
 msgid "Unexpected error. See the server log."
 msgstr ""
@@ -1335,8 +1382,8 @@ msgid "Where the person sees it"
 msgstr ""
 
 #: src/views/AuditTab.vue:23
-#: src/views/PermissionsTab.vue:54
-#: src/views/PermissionsTab.vue:87
+#: src/views/PermissionsTab.vue:58
+#: src/views/PermissionsTab.vue:91
 msgid "Who"
 msgstr ""
 
@@ -1346,6 +1393,10 @@ msgstr ""
 
 #: lib/Command/AclList.php:57
 msgid "Without a matching rule, a path is read-only."
+msgstr ""
+
+#: src/services/labels.ts:56
+msgid "Work in progress"
 msgstr ""
 
 #: src/services/labels.ts:44
@@ -1381,6 +1432,14 @@ msgstr ""
 msgid "You will be the administrator of the project. Add the other members now or later."
 msgstr ""
 
+#: src/files/SidebarTab.vue:29
+msgid "Your access"
+msgstr ""
+
+#: src/files/SidebarTab.vue:27
+msgid "Your role"
+msgstr ""
+
 #: src/views/ProjectView.vue:16
 msgid "Your role: {roles}"
 msgstr ""
@@ -1394,6 +1453,6 @@ msgstr ""
 msgid "{name} will lose the access given by this participation. The record is kept in the audit trail."
 msgstr ""
 
-#: src/services/labels.ts:97
+#: src/services/labels.ts:113
 msgid "{role} of team {team}"
 msgstr ""

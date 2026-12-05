@@ -27,5 +27,7 @@
 	     dev/tools/gen-psalm-stubs.py a partir do Nextcloud 35. Regerar a cada versão major. -->
 	<stubs>
 		<file name="tests/stubs/oc-private.php"/>
+		<!-- evento do app Files (fora do pacote OCP) -->
+		<file name="tests/stubs/files-app.php"/>
 	</stubs>
 </psalm>

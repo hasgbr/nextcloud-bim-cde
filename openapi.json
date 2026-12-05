@@ -190,6 +190,85 @@
                     }
                 }
             },
+            "FileContext": {
+                "type": "object",
+                "required": [
+                    "inProject",
+                    "project",
+                    "area",
+                    "team",
+                    "roles",
+                    "permissions",
+                    "canWrite",
+                    "isDir"
+                ],
+                "properties": {
+                    "inProject": {
+                        "type": "boolean"
+                    },
+                    "project": {
+                        "type": "object",
+                        "nullable": true,
+                        "required": [
+                            "id",
+                            "code",
+                            "name",
+                            "mode"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "format": "int64"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "mode": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "area": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "team": {
+                        "type": "object",
+                        "nullable": true,
+                        "required": [
+                            "code",
+                            "name"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "permissions": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "canWrite": {
+                        "type": "boolean"
+                    },
+                    "isDir": {
+                        "type": "boolean"
+                    }
+                }
+            },
             "MatrixColumn": {
                 "type": "object",
                 "required": [
@@ -458,6 +537,165 @@
         }
     },
     "paths": {
+        "/ocs/v2.php/apps/bimcde/api/v1/files/{fileId}/context": {
+            "get": {
+                "operationId": "file_api-context",
+                "summary": "Contexto CDE de um arquivo ou pasta",
+                "tags": [
+                    "file_api"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "fileId",
+                        "in": "path",
+                        "description": "Id do arquivo no Nextcloud",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    {
+                        "name": "OCS-APIRequest",
+                        "in": "header",
+                        "description": "Required to be true for the API request to pass",
+                        "required": true,
+                        "schema": {
+                            "type": "boolean",
+                            "default": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Contexto (`inProject` é falso para itens fora de obras CDE)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {
+                                                    "$ref": "#/components/schemas/FileContext"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Item inexistente ou invisível para o usuário",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {
+                                                    "$ref": "#/components/schemas/Error"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Erro do servidor",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {
+                                                    "$ref": "#/components/schemas/Error"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Current user is not logged in",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/ocs/v2.php/apps/bimcde/api/v1/projects": {
             "get": {
                 "operationId": "project_api-index",
@@ -4019,6 +4257,10 @@
         }
     },
     "tags": [
+        {
+            "name": "file_api",
+            "description": "Contexto CDE de um arquivo (aba da barra lateral do Files, etapa 1.8). Serve só à interface do app (D5): sessão + `OCS-APIRequest`. O `fileId` é resolvido na home do próprio usuário; quem não enxerga o item recebe 404, igual a um item que não existe."
+        },
         {
             "name": "project_api",
             "description": "API interna de obras, equipes, participações, simulador de acesso e auditoria (etapa 1.5). Serve só à interface do app (D5): sessão do Nextcloud + `OCS-APIRequest` (proteção CSRF do OCS); nenhuma rota pública, CORS ou token próprio. Autorização, sempre antes de qualquer leitura: - obra inexistente e obra de que o usuário não participa dão a mesma resposta (403), para não revelar quais obras existem; - ler a obra, equipes e participações: qualquer participante; - alterar a obra, equipes e participações, ver a auditoria e simular o acesso de outra pessoa: papel `admin` na obra; - criar obra: administrador do Nextcloud ou membro de um grupo da configuração `project_creators`; quem cria entra como `admin` da obra. Erros: `{message}` traduzido, com 400 (dados), 403, 404 (item dentro de uma obra acessível), 409 (conflito) ou 500."

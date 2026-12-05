@@ -99,6 +99,9 @@ msgstr "Parte requerente"
 msgid "Archived"
 msgstr "Arquivado"
 
+msgid "Area"
+msgstr "Área"
+
 msgid "Audit trail"
 msgstr "Auditoria"
 
@@ -128,6 +131,9 @@ msgstr "Letras maiúsculas, dígitos, - ou _, até 16 caracteres, sem repetir."
 
 msgid "Capital letters, digits, - or _, up to 16 characters."
 msgstr "Letras maiúsculas, dígitos, - ou _, até 16 caracteres."
+
+msgid "CDE"
+msgstr "CDE"
 
 msgid "CDE administrator"
 msgstr "Administrador do CDE"
@@ -164,6 +170,9 @@ msgstr "Copia os arquivos de uma obra legada para a área Compartilhado de uma o
 
 msgid "Could not create the report file \"%s\" (it must not exist yet)."
 msgstr "Não foi possível criar o arquivo de relatório \"%s\" (ele não pode existir ainda)."
+
+msgid "Could not load the CDE information."
+msgstr "Não foi possível carregar as informações do CDE."
 
 msgid "create"
 msgstr "criar"
@@ -239,6 +248,9 @@ msgstr "Explica as permissões de um usuário num caminho de uma obra"
 
 msgid "Export CSV"
 msgstr "Exportar CSV"
+
+msgid "File not found."
+msgstr "Arquivo não encontrado."
 
 msgid "fixed"
 msgstr "corrigido"
@@ -350,6 +362,9 @@ msgstr "Lista as obras"
 
 msgid "List the storage mask rules of a project"
 msgstr "Lista as regras da máscara de storage de uma obra"
+
+msgid "Loading CDE information"
+msgstr "Carregando as informações do CDE"
 
 msgid "Loading members"
 msgstr "Carregando membros"
@@ -465,8 +480,14 @@ msgstr "Organização (empresa) da equipe"
 msgid "Organization (optional)"
 msgstr "Organização (opcional)"
 
+msgid "Other folder of the project"
+msgstr "Outra pasta da obra"
+
 msgid "Output as JSON"
 msgstr "Saída em JSON"
+
+msgid "Outside a CDE project"
+msgstr "Fora de obra CDE"
 
 msgid "Page {page} of {pages}"
 msgstr "Página {page} de {pages}"
@@ -554,6 +575,9 @@ msgstr "Falha ao criar a obra"
 
 msgid "Project description"
 msgstr "Descrição da obra"
+
+msgid "Project folder"
+msgstr "Pasta da obra"
 
 msgid "Project name"
 msgstr "Nome da obra"
@@ -891,6 +915,9 @@ msgstr "Não há regra para \"%1$s\" em \"%2$s\"."
 msgid "These task teams will be created. Each one gets its own work in progress folder."
 msgstr "Estas equipes de tarefa serão criadas. Cada uma recebe a própria pasta Em andamento."
 
+msgid "This item is not part of a CDE project."
+msgstr "Este item não faz parte de uma obra do CDE."
+
 msgid "This item is read-only by the project rules."
 msgstr "Este item é somente leitura pelas regras da obra."
 
@@ -908,6 +935,9 @@ msgstr "Este papel não pode ser vinculado a uma equipe."
 
 msgid "This role requires a team."
 msgstr "Este papel exige uma equipe."
+
+msgid "Under review (staging)"
+msgstr "Em revisão (preparação)"
 
 msgid "Unexpected error. See the server log."
 msgstr "Erro inesperado. Consulte o log do servidor."
@@ -957,6 +987,9 @@ msgstr "Quem: team:<EQUIPE>, role:<papel> ou role:<papel>@team:<EQUIPE>"
 msgid "Without a matching rule, a path is read-only."
 msgstr "Sem regra correspondente, o caminho é somente leitura."
 
+msgid "Work in progress"
+msgstr "Em andamento"
+
 msgid "Work in progress (other teams)"
 msgstr "Em andamento (outras equipes)"
 
@@ -980,6 +1013,12 @@ msgstr "Você não participa de nenhuma obra. Peça a um administrador do CDE pa
 
 msgid "You will be the administrator of the project. Add the other members now or later."
 msgstr "Você será o administrador da obra. Adicione os outros membros agora ou depois."
+
+msgid "Your access"
+msgstr "Seu acesso"
+
+msgid "Your role"
+msgstr "Seu papel"
 
 msgid "Your role: {roles}"
 msgstr "Seu papel: {roles}"

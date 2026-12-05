@@ -46,6 +46,22 @@ export function areaLabel(key: string): string {
 	}
 }
 
+/**
+ * Área de um arquivo dentro da obra (aba CDE do Files): WIP, Compartilhado etc.
+ *
+ * @param area código devolvido por FileContextService
+ */
+export function contextAreaLabel(area: string | null): string {
+	switch (area) {
+		case 'wip': return t('bimcde', 'Work in progress')
+		case 'root': return t('bimcde', 'Project folder')
+		case 'staging': return t('bimcde', 'Under review (staging)')
+		case 'legacy': return t('bimcde', 'Legacy structure')
+		case null: return t('bimcde', 'Other folder of the project')
+		default: return areaLabel(area)
+	}
+}
+
 export const PERM = { READ: 1, UPDATE: 2, CREATE: 4, DELETE: 8, SHARE: 16 } as const
 
 /**

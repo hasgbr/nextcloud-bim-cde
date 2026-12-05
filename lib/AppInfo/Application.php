@@ -11,7 +11,9 @@ namespace OCA\BimCde\AppInfo;
 
 use OCA\BimCde\Listener\FileSystemSetupListener;
 use OCA\BimCde\Listener\GroupMembershipListener;
+use OCA\BimCde\Listener\LoadSidebarListener;
 use OCA\BimCde\Listener\MountPointListener;
+use OCA\Files\Event\LoadSidebar;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -47,6 +49,8 @@ class Application extends App implements IBootstrap {
 		// grupos gerenciados alterados por fora e grupos-principais de participações
 		$context->registerEventListener(UserAddedEvent::class, GroupMembershipListener::class);
 		$context->registerEventListener(UserRemovedEvent::class, GroupMembershipListener::class);
+		// aba "CDE" na barra lateral do Files (1.8)
+		$context->registerEventListener(LoadSidebar::class, LoadSidebarListener::class);
 		// máscara de storage das obras legadas (camada 2, ADR-001)
 		$context->registerEventListener(BeforeFileSystemSetupEvent::class, FileSystemSetupListener::class);
 	}

@@ -9,7 +9,7 @@
  * O `@nextcloud/axios` envia o token CSRF da sessão; o cabeçalho `OCS-APIRequest` é obrigatório.
  * Erros viram `ApiError` com a mensagem já traduzida pelo servidor.
  */
-import type { Access, AuditPage, Member, Permissions, Principal, Project, Role, Team } from '../types.ts'
+import type { Access, AuditPage, FileContext, Member, Permissions, Principal, Project, Role, Team } from '../types.ts'
 
 import axios from '@nextcloud/axios'
 import { t } from '@nextcloud/l10n'
@@ -67,6 +67,7 @@ export const api = {
 	endMember: (id: number, memberId: number, reason: string) => call<Member>('DELETE', `/projects/${id}/members/${memberId}`, { reason }),
 	access: (id: number, path: string, user?: string) => call<Access>('GET', `/projects/${id}/access`, user ? { path, user } : { path }),
 	audit: (id: number, limit: number, offset: number) => call<AuditPage>('GET', `/projects/${id}/audit`, { limit, offset }),
+	fileContext: (fileId: number) => call<FileContext>('GET', `/files/${fileId}/context`),
 	permissions: (id: number) => call<Permissions>('GET', `/projects/${id}/permissions`),
 	setRule: (id: number, r: { subject: string, path: string, permissions: string }) => call<Permissions>('PUT', `/projects/${id}/rules`, r),
 	removeRule: (id: number, r: { subject: string, path: string }) => call<Permissions>('DELETE', `/projects/${id}/rules`, r),
