@@ -224,7 +224,9 @@ final class BcfXml {
 		}
 		$w->writeAttribute('TopicType', self::text((string)(($t['topic_type'] ?? '') !== '' ? $t['topic_type'] : 'comment')));
 		$w->writeAttribute('TopicStatus', self::text((string)(($t['topic_status'] ?? '') !== '' ? $t['topic_status'] : 'open')));
-		$w->writeElement('Title', self::text((string)$t['title']));
+		// o XSD recusa título vazio (e um texto só de controles/brancos vira vazio ao sair)
+		$title = trim(self::text((string)$t['title']));
+		$w->writeElement('Title', $title === '' ? '(untitled)' : $title);
 		self::optional($w, 'Priority', $t['priority'] ?? null);
 		if (isset($t['index']) && is_int($t['index'])) {
 			$w->writeElement('Index', (string)$t['index']);
@@ -259,7 +261,8 @@ final class BcfXml {
 			$w->startElement('DocumentReference');
 			$w->writeAttribute('Guid', self::guid($r['guid']));
 			if (!$v30) {
-				$w->writeAttribute('isExternal', 'false');
+				// uma URL fica fora do zip (`true`); `false` faria a ferramenta procurar uma entrada com esse nome
+				$w->writeAttribute('isExternal', is_string($r['url'] ?? null) && $r['url'] !== '' ? 'true' : 'false');
 			}
 			if (is_string($r['url'] ?? null) && $r['url'] !== '') {
 				$w->writeElement($v30 ? 'Url' : 'ReferencedDocument', self::text($r['url']));
@@ -328,9 +331,9 @@ final class BcfXml {
 		$w->writeAttribute('Guid', self::guid($c['guid']));
 		$w->writeElement('Date', (string)$c['date']);
 		$w->writeElement('Author', self::text($author((string)$c['author'])));
-		$text = (string)($c['comment'] ?? '');
+		$text = trim(self::text((string)($c['comment'] ?? '')));
 		if ($version === self::V21 || $text !== '') {
-			$w->writeElement('Comment', self::text($text));
+			$w->writeElement('Comment', $text);
 		}
 		if (is_string($c['viewpoint_guid'] ?? null) && $c['viewpoint_guid'] !== '') {
 			$w->startElement('Viewpoint');
@@ -453,8 +456,8 @@ final class BcfXml {
 		$out = [];
 		if (is_array($v)) {
 			foreach ($v as $item) {
-				if (is_string($item) && $item !== '') {
-					$out[] = $item;
+				if (is_string($item) && trim(self::text($item)) !== '') {
+					$out[] = trim(self::text($item));
 				}
 			}
 		}
@@ -475,7 +478,8 @@ final class BcfXml {
 	}
 
 	private static function optional(XMLWriter $w, string $name, mixed $value): void {
-		if (is_string($value) && $value !== '') {
+		// texto que fica vazio depois de tirar controles e brancos é omitido (o XSD recusa elemento vazio)
+		if (is_string($value) && trim(self::text($value)) !== '') {
 			$w->writeElement($name, self::text($value));
 		}
 	}

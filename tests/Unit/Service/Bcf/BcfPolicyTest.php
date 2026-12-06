@@ -79,4 +79,18 @@ class BcfPolicyTest extends TestCase {
 			$p->topicActions('outro', null),
 		);
 	}
+
+	public function testClosedProjectIsReadOnly(): void {
+		$p = new BcfPolicy('gestor1', [Role::Admin], true);
+		self::assertTrue($p->canView(), 'ler continua valendo');
+		self::assertFalse($p->canCreate());
+		self::assertFalse($p->canEditTopic('gestor1'));
+		self::assertFalse($p->canChangeStatus('gestor1', 'gestor1'));
+		self::assertFalse($p->canDeleteTopic());
+		self::assertFalse($p->canEditComment('gestor1'));
+		self::assertFalse($p->canDeleteComment('gestor1'));
+		self::assertFalse($p->canDeleteViewpoint('gestor1'));
+		self::assertSame([], $p->topicActions('gestor1', 'gestor1'));
+		self::assertSame([], $p->commentActions('gestor1'));
+	}
 }

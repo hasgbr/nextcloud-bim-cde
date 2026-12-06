@@ -74,11 +74,11 @@ msgstr ""
 msgid "3D viewpoint"
 msgstr ""
 
-#: lib/Service/Bcf/CommentService.php:90
+#: lib/Service/Bcf/CommentService.php:92
 msgid "A comment with this GUID already exists."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:573
+#: lib/Service/Bcf/TopicService.php:576
 msgid "A document reference needs either a file or a URL."
 msgstr ""
 
@@ -100,8 +100,8 @@ msgstr ""
 msgid "A viewpoint was imported without part of its 3D data (%s)."
 msgstr ""
 
-#: lib/Service/Bcf/ViewpointService.php:135
-#: lib/Service/Bcf/ViewpointService.php:146
+#: lib/Service/Bcf/ViewpointService.php:137
+#: lib/Service/Bcf/ViewpointService.php:148
 msgid "A viewpoint with this GUID already exists."
 msgstr ""
 
@@ -181,7 +181,7 @@ msgstr ""
 msgid "added a comment"
 msgstr ""
 
-#: src/services/issueLabels.ts:69
+#: src/services/issueLabels.ts:71
 msgid "added a viewpoint"
 msgstr ""
 
@@ -343,11 +343,11 @@ msgstr ""
 msgid "changed the assignee"
 msgstr ""
 
-#: src/services/issueLabels.ts:71
+#: src/services/issueLabels.ts:73
 msgid "changed the linked files"
 msgstr ""
 
-#: src/services/issueLabels.ts:72
+#: src/services/issueLabels.ts:74
 msgid "changed the related issues"
 msgstr ""
 
@@ -436,7 +436,7 @@ msgstr ""
 msgid "Comment"
 msgstr ""
 
-#: lib/Service/Bcf/CommentService.php:143
+#: lib/Service/Bcf/CommentService.php:151
 msgid "Comment not found."
 msgstr ""
 
@@ -464,7 +464,7 @@ msgstr ""
 msgid "Copy the files of a legacy project into the Shared area of an ISO project (the source is never changed)"
 msgstr ""
 
-#: lib/Service/Bcf/BcfExportService.php:124
+#: lib/Service/Bcf/BcfExportService.php:136
 msgid "Could not create the export file."
 msgstr ""
 
@@ -476,7 +476,7 @@ msgstr ""
 msgid "Could not load the CDE information."
 msgstr ""
 
-#: lib/Service/Bcf/BcfExportService.php:114
+#: lib/Service/Bcf/BcfExportService.php:122
 msgid "Could not prepare the export file."
 msgstr ""
 
@@ -546,6 +546,14 @@ msgstr ""
 
 #: src/views/TrashTab.vue:22
 msgid "Deleted"
+msgstr ""
+
+#: src/services/issueLabels.ts:69
+msgid "deleted a comment"
+msgstr ""
+
+#: src/services/issueLabels.ts:70
+msgid "deleted a viewpoint"
 msgstr ""
 
 #: src/views/TrashTab.vue:23
@@ -709,9 +717,9 @@ msgstr ""
 #: lib/Controller/FragmentController.php:69
 #: lib/Controller/FragmentController.php:104
 #: lib/Controller/FragmentController.php:141
-#: lib/Service/Bcf/TopicService.php:546
-#: lib/Service/Bcf/TopicService.php:576
-#: lib/Service/Bcf/ViewpointService.php:101
+#: lib/Service/Bcf/TopicService.php:549
+#: lib/Service/Bcf/TopicService.php:579
+#: lib/Service/Bcf/ViewpointService.php:103
 msgid "File not found."
 msgstr ""
 
@@ -858,7 +866,7 @@ msgstr ""
 msgid "imported as a new issue"
 msgstr ""
 
-#: src/services/issueLabels.ts:70
+#: src/services/issueLabels.ts:72
 msgid "imported this issue from a BCF file"
 msgstr ""
 
@@ -878,8 +886,8 @@ msgstr ""
 msgid "Inform the reason with --reason."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:441
-#: lib/Service/Bcf/TopicService.php:452
+#: lib/Service/Bcf/TopicService.php:442
+#: lib/Service/Bcf/TopicService.php:453
 msgid "Invalid %s for this project."
 msgstr ""
 
@@ -887,14 +895,14 @@ msgstr ""
 msgid "Invalid --map entry \"%s\". Use FOLDER=TEAM."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:495
+#: lib/Service/Bcf/TopicService.php:498
 msgid "Invalid due date."
 msgstr ""
 
-#: lib/Service/Bcf/CommentService.php:76
-#: lib/Service/Bcf/CommentService.php:166
+#: lib/Service/Bcf/CommentService.php:78
+#: lib/Service/Bcf/CommentService.php:175
 #: lib/Service/Bcf/TopicService.php:143
-#: lib/Service/Bcf/ViewpointService.php:82
+#: lib/Service/Bcf/ViewpointService.php:84
 msgid "Invalid GUID."
 msgstr ""
 
@@ -902,26 +910,26 @@ msgstr ""
 msgid "Invalid import policy."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:502
+#: lib/Service/Bcf/TopicService.php:505
 msgid "Invalid index."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:468
-#: lib/Service/Bcf/TopicService.php:472
+#: lib/Service/Bcf/TopicService.php:470
+#: lib/Service/Bcf/TopicService.php:475
 msgid "Invalid labels."
 msgstr ""
 
-#: lib/Service/Bcf/BcfAccess.php:96
+#: lib/Service/Bcf/BcfAccess.php:103
 msgid "Invalid list \"%s\"."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:563
-#: lib/Service/Bcf/TopicService.php:568
+#: lib/Service/Bcf/TopicService.php:566
+#: lib/Service/Bcf/TopicService.php:571
 msgid "Invalid list of document references."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:534
-#: lib/Service/Bcf/TopicService.php:539
+#: lib/Service/Bcf/TopicService.php:537
+#: lib/Service/Bcf/TopicService.php:542
 msgid "Invalid list of files."
 msgstr ""
 
@@ -983,15 +991,15 @@ msgstr ""
 msgid "Invalid team code \"%s\". Use up to 16 capital letters, digits, hyphens or underscores."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:579
+#: lib/Service/Bcf/TopicService.php:582
 msgid "Invalid URL."
 msgstr ""
 
-#: lib/Service/Bcf/BcfAccess.php:101
+#: lib/Service/Bcf/BcfAccess.php:110
 msgid "Invalid value in list \"%s\"."
 msgstr ""
 
-#: lib/Service/Bcf/ViewpointService.php:130
+#: lib/Service/Bcf/ViewpointService.php:132
 msgid "Invalid viewpoint: %s"
 msgstr ""
 
@@ -1605,7 +1613,7 @@ msgid "Priority"
 msgstr ""
 
 #: lib/Service/Bcf/BcfImportService.php:340
-#: lib/Service/Bcf/TopicService.php:452
+#: lib/Service/Bcf/TopicService.php:453
 msgid "priority"
 msgstr ""
 
@@ -2011,7 +2019,7 @@ msgstr ""
 msgid "skipped (already exists)"
 msgstr ""
 
-#: lib/Service/Bcf/ViewpointService.php:164
+#: lib/Service/Bcf/ViewpointService.php:166
 msgid "Snapshot not found."
 msgstr ""
 
@@ -2020,7 +2028,7 @@ msgid "Snapshot of the viewpoint by {user}"
 msgstr ""
 
 #: lib/Service/Bcf/BcfImportService.php:340
-#: lib/Service/Bcf/TopicService.php:452
+#: lib/Service/Bcf/TopicService.php:453
 msgid "stage"
 msgstr ""
 
@@ -2036,7 +2044,7 @@ msgid "Status"
 msgstr ""
 
 #: lib/Service/Bcf/BcfImportService.php:336
-#: lib/Service/Bcf/TopicService.php:435
+#: lib/Service/Bcf/TopicService.php:436
 msgid "status"
 msgstr ""
 
@@ -2225,20 +2233,24 @@ msgstr ""
 msgid "The assignee \"%s\" is not a participant of this project and was left empty."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:482
+#: lib/Service/Bcf/TopicService.php:485
 msgid "The assignee must be a participant of this project."
 msgstr ""
 
-#: lib/Service/Bcf/CommentService.php:155
+#: lib/Service/Bcf/CommentService.php:164
 msgid "The comment is required and has at most %d characters."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:461
+#: lib/Service/Bcf/TopicService.php:462
 msgid "The description is too long."
 msgstr ""
 
 #: lib/Service/ProjectService.php:255
 msgid "The description must have at most %d characters."
+msgstr ""
+
+#: lib/Service/Bcf/BcfExportService.php:132
+msgid "The export is too large. Narrow the filter."
 msgstr ""
 
 #: lib/Controller/FragmentController.php:155
@@ -2339,7 +2351,7 @@ msgstr ""
 msgid "The legacy folder cannot be the root of the user's files."
 msgstr ""
 
-#: lib/Service/Bcf/BcfAccess.php:107
+#: lib/Service/Bcf/BcfAccess.php:116
 msgid "The list \"%s\" cannot be empty."
 msgstr ""
 
@@ -2520,7 +2532,7 @@ msgstr ""
 msgid "The teams of a legacy project come from the folder map of the import."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:431
+#: lib/Service/Bcf/TopicService.php:432
 msgid "The title is required and has at most %d characters."
 msgstr ""
 
@@ -2606,11 +2618,11 @@ msgstr ""
 msgid "This is not a valid .bcfzip file."
 msgstr ""
 
-#: lib/Service/Bcf/CommentService.php:71
+#: lib/Service/Bcf/CommentService.php:73
 msgid "This issue already has the maximum number of comments."
 msgstr ""
 
-#: lib/Service/Bcf/ViewpointService.php:77
+#: lib/Service/Bcf/ViewpointService.php:79
 msgid "This issue already has the maximum number of viewpoints."
 msgstr ""
 
@@ -2648,6 +2660,10 @@ msgstr ""
 
 #: src/views/TeamsTab.vue:25
 msgid "This project has no teams."
+msgstr ""
+
+#: lib/Service/Bcf/BcfAccess.php:93
+msgid "This project is closed."
 msgstr ""
 
 #: lib/Listener/SensitiveDirectDownloadListener.php:58
@@ -2690,7 +2706,7 @@ msgstr ""
 msgid "Too many issues match; narrow the filter before filtering by label."
 msgstr ""
 
-#: lib/Service/Bcf/BcfExportService.php:67
+#: lib/Service/Bcf/BcfExportService.php:64
 msgid "Too many issues to export at once (limit %d). Narrow the filter."
 msgstr ""
 
@@ -2713,7 +2729,7 @@ msgid "Type"
 msgstr ""
 
 #: lib/Service/Bcf/BcfImportService.php:332
-#: lib/Service/Bcf/TopicService.php:435
+#: lib/Service/Bcf/TopicService.php:436
 msgid "type"
 msgstr ""
 
@@ -2824,8 +2840,8 @@ msgstr ""
 msgid "Viewpoint added to {id}."
 msgstr ""
 
-#: lib/Service/Bcf/CommentService.php:174
-#: lib/Service/Bcf/ViewpointService.php:217
+#: lib/Service/Bcf/CommentService.php:183
+#: lib/Service/Bcf/ViewpointService.php:230
 msgid "Viewpoint not found."
 msgstr ""
 

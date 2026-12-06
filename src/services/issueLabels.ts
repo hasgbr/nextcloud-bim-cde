@@ -66,6 +66,8 @@ export function eventLabel(type: string): string {
 		case 'assigned_to_updated': return t('bimcde', 'changed the assignee')
 		case 'comment_added': return t('bimcde', 'added a comment')
 		case 'comment_updated': return t('bimcde', 'edited a comment')
+		case 'comment_deleted': return t('bimcde', 'deleted a comment')
+		case 'viewpoint_deleted': return t('bimcde', 'deleted a viewpoint')
 		case 'viewpoint_added': return t('bimcde', 'added a viewpoint')
 		case 'imported': return t('bimcde', 'imported this issue from a BCF file')
 		case 'file_updated': return t('bimcde', 'changed the linked files')

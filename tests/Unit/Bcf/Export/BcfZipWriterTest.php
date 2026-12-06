@@ -109,7 +109,7 @@ class BcfZipWriterTest extends TestCase {
 				'orthogonal_camera' => ['camera_view_point' => $this->point(0, 0, 50), 'camera_direction' => $this->point(0, 0, -1), 'camera_up_vector' => $this->point(0, 1, 0), 'view_to_world_scale' => 12.5],
 			],
 			[
-				'guid' => self::VPPDF, 'index' => 2, 'kind' => 'pdf',
+				'guid' => self::VPPDF, 'index' => 2, 'kind' => 'pdf', 'document_name' => 'planta.pdf',
 				'pdf_markup' => ['file_id' => 9, 'page' => 2, 'rect' => ['x' => 0.1, 'y' => 0.1, 'w' => 0.5, 'h' => 0.5], 'shapes' => [['type' => 'pin', 'points' => [['x' => 0.2, 'y' => 0.2]], 'color' => 'FF0000']]],
 				'snapshot' => ['snapshot_type' => 'png'], 'snapshot_path' => $this->png(), 'snapshot_type' => 'png',
 			],
@@ -273,5 +273,42 @@ class BcfZipWriterTest extends TestCase {
 	public function testRejectsUnknownVersion(): void {
 		$this->expectException(\RuntimeException::class);
 		(new BcfZipWriter())->write((string)tempnam(sys_get_temp_dir(), 'x'), '9.9', ['code' => 'A', 'name' => 'A', 'lists' => [], 'topics' => []], static fn (string $u): string => $u);
+	}
+
+	public function testControlOnlyTextNeverProducesEmptyElementsTheXsdRejects(): void {
+		$topic = ['guid' => self::T1, 'server_assigned_id' => 'OBR1-0001', 'topic_type' => 'comment', 'topic_status' => 'open', 'title' => "\x01", 'priority' => '   ', 'labels' => [' ', "\x02", 'ok'], 'creation_date' => '2026-03-01T10:00:00Z', 'creation_author' => 'a', 'description' => "  \n", 'document_references' => [['guid' => self::VPPDF, 'url' => 'https://example.test/x', 'description' => null, 'visible' => true]]];
+		$comments = [['guid' => self::VPORTHO, 'date' => '2026-03-01T10:00:00Z', 'author' => 'a', 'comment' => "\x02\x03", 'viewpoint_guid' => null]];
+		foreach (['3.0', '2.1'] as $version) {
+			$xml = BcfXml::markup($version, $topic, $comments, [], static fn (string $u): string => $u);
+			self::assertStringContainsString('<Title>(untitled)</Title>', $xml, $version);
+			self::assertStringNotContainsString('<Priority', $xml, $version);
+			self::assertStringNotContainsString('<Description>', $xml, $version);
+			self::assertSame(1, substr_count($xml, '>ok<'), $version . ': só o rótulo com texto sai');
+			$this->validate($xml, $version, 'markup.xsd');
+		}
+		self::assertStringContainsString('isExternal="true"', BcfXml::markup('2.1', $topic, [], [], static fn (string $u): string => $u), 'uma URL não está dentro do zip');
+	}
+
+	public function testStreamsTopicsFromAGeneratorAndEnforcesTheByteBudget(): void {
+		$path = (string)tempnam(sys_get_temp_dir(), 'bcfw');
+		$this->tmp[] = $path;
+		$bundle = $this->bundle();
+		$gen = (static function () use ($bundle): \Generator {
+			yield from $bundle['topics'];
+		})();
+		(new BcfZipWriter())->write($path, '3.0', ['topics' => $gen] + $bundle, static fn (string $u): string => $u);
+		$zip = new ZipArchive();
+		self::assertTrue($zip->open($path));
+		self::assertNotFalse($zip->locateName('extensions.xml'));
+		$zip->close();
+
+		// com um teto de 2 KB o mesmo pacote estoura (e os arquivos temporários não ficam para trás)
+		$before = count(glob(sys_get_temp_dir() . '/bcfx*') ?: []);
+		try {
+			(new BcfZipWriter(2048))->write($path, '3.0', $bundle, static fn (string $u): string => $u);
+			self::fail('deveria passar do teto');
+		} catch (\LengthException) {
+		}
+		self::assertSame($before, count(glob(sys_get_temp_dir() . '/bcfx*') ?: []));
 	}
 }

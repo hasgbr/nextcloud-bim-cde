@@ -28,7 +28,7 @@
 - notificações, atividades e trilha de auditoria.
 
 **Situação:** em desenvolvimento inicial. Não use em produção.]]></description>
-	<version>0.2.1</version>
+	<version>0.3.0</version>
 	<licence>AGPL-3.0-or-later</licence>
 	<author>nextcloud-bim-cde contributors</author>
 	<namespace>BimCde</namespace>

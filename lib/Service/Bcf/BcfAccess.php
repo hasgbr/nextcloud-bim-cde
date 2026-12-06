@@ -16,6 +16,7 @@ use OCA\BimCde\Exception\AccessDeniedException;
 use OCA\BimCde\Exception\ProjectException;
 use OCA\BimCde\Model\BcfDefaults;
 use OCA\BimCde\Model\Role;
+use OCA\BimCde\Service\AuditService;
 use OCA\BimCde\Service\ProjectAccessService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -35,6 +36,7 @@ class BcfAccess {
 	public function __construct(
 		private readonly ProjectAccessService $access,
 		private readonly ProjectExtensionMapper $extensions,
+		private readonly AuditService $audit,
 		private readonly IRootFolder $rootFolder,
 		private readonly ITimeFactory $time,
 		private readonly IL10N $l,
@@ -43,7 +45,7 @@ class BcfAccess {
 
 	/** @throws AccessDeniedException se o usuário não pode ver apontamentos desta obra */
 	public function policy(Project $project, string $uid): BcfPolicy {
-		$policy = new BcfPolicy($uid, $this->access->getRoles($uid, $project->getId()));
+		$policy = new BcfPolicy($uid, $this->access->getRoles($uid, $project->getId()), $project->getStatus() !== Project::STATUS_ACTIVE);
 		if (!$policy->canView()) {
 			throw new AccessDeniedException('No access to the issues of this project');
 		}
@@ -78,14 +80,19 @@ class BcfAccess {
 	}
 
 	/**
-	 * Troca as listas da obra. Só `admin` (conferido pelo chamador). Os status e tipos precisam
-	 * continuar a conter os códigos padrão usados pela interface.
+	 * Troca as listas da obra. Só `admin` (conferido pelo chamador). Tipo e situação não podem ficar
+	 * vazios; a interface mostra o código cru de um valor que saiu da lista. A troca é auditada
+	 * (`bcf.extensions_changed`, com as listas antes e depois).
 	 *
 	 * @param array<mixed> $in
 	 * @return array<string, list<string>>
 	 * @throws ProjectException
 	 */
-	public function saveExtensions(Project $project, array $in): array {
+	public function saveExtensions(Project $project, array $in, string $uid): array {
+		if ($project->getStatus() !== Project::STATUS_ACTIVE) {
+			throw new ProjectException($this->l->t('This project is closed.'), ProjectException::CONFLICT);
+		}
+		$before = $this->extensions($project);
 		$data = [];
 		foreach (['topic_type', 'topic_status', 'priority', 'topic_label', 'stage'] as $key) {
 			if (!array_key_exists($key, $in)) {
@@ -97,7 +104,9 @@ class BcfAccess {
 			}
 			$clean = [];
 			foreach ($list as $v) {
-				if (!is_string($v) || preg_match('/^[\p{L}\p{N}_ .-]{1,64}$/u', $v) !== 1) {
+				// os três primeiros vão para colunas de 32 caracteres; etapa e rótulo, 64
+				$max = in_array($key, ['topic_type', 'topic_status', 'priority'], true) ? 32 : 64;
+				if (!is_string($v) || $v !== trim($v) || preg_match('/^[\p{L}\p{N}_ .-]{1,' . $max . '}$/u', $v) !== 1) {
 					throw new ProjectException($this->l->t('Invalid value in list "%s".', [$key]), ProjectException::INVALID);
 				}
 				$clean[] = $v;
@@ -119,7 +128,9 @@ class BcfAccess {
 			$this->extensions->insert($row);
 		}
 		unset($this->extensionsCache[$project->getId()]);
-		return $this->extensions($project);
+		$after = $this->extensions($project);
+		$this->audit->log($project->getId(), $uid, 'bcf.extensions_changed', 'project', (string)$project->getId(), ['before' => $before, 'after' => $after]);
+		return $after;
 	}
 
 	/** O arquivo, se o usuário o enxerga com leitura; senão null (nunca confiar no `fileId` do cliente). */
