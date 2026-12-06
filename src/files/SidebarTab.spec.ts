@@ -20,6 +20,7 @@ const inProject = {
 	permissions: 31,
 	canWrite: true,
 	isDir: false,
+	name: 'a.txt',
 }
 
 describe('SidebarTab', () => {

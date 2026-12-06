@@ -160,6 +160,8 @@ export interface FileContext {
 	permissions: number
 	canWrite: boolean
 	isDir: boolean
+	/** Nome do arquivo ou pasta (o viewer escolhe o leitor pela extensão). */
+	name: string
 }
 
 /** Modelo IFC de uma obra que o usuário pode abrir no visualizador (GET /models?project=). */

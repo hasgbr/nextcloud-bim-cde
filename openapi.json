@@ -200,7 +200,8 @@
                     "roles",
                     "permissions",
                     "canWrite",
-                    "isDir"
+                    "isDir",
+                    "name"
                 ],
                 "properties": {
                     "inProject": {
@@ -266,6 +267,9 @@
                     },
                     "isDir": {
                         "type": "boolean"
+                    },
+                    "name": {
+                        "type": "string"
                     }
                 }
             },

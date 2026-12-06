@@ -191,7 +191,8 @@ o papel e o acesso de `$U`. Não é contrato: a aba é o único cliente.
  "roles": ["team_member"],
  "permissions": 15,
  "canWrite": true,
- "isDir": false}
+ "isDir": false,
+ "name": "arquitetura.ifc"}
 ```
 
 Item fora de obra (por exemplo, numa pasta pessoal): `inProject` é `false` e `project`, `area` e

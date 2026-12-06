@@ -27,6 +27,7 @@ namespace OCA\BimCde;
  *     permissions: int,
  *     canWrite: bool,
  *     isDir: bool,
+ *     name: string,
  * }
  *
  * @psalm-type BimCdeModelFile = array{

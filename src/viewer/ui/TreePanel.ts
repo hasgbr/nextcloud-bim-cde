@@ -113,7 +113,7 @@ export class TreePanel {
 			toggle.textContent = expand ? '▾' : '▸'
 			li.setAttribute('aria-expanded', String(expand))
 		}
-		toggle.addEventListener('click', () => open(children.hidden))
+		toggle.addEventListener('click', () => open(children.hidden === true))
 		li.append(h('div', { class: 'bimcde-tree__row' }, toggle, eye, label), children)
 		this.rows.push({ modelId, node, eye })
 		if (expandable && depth < AUTO_EXPAND_DEPTH) {

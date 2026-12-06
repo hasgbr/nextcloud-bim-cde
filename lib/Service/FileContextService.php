@@ -58,6 +58,7 @@ class FileContextService {
 	 *     permissions: int,
 	 *     canWrite: bool,
 	 *     isDir: bool,
+	 *     name: string,
 	 * } null se o usuário não enxerga o item
 	 */
 	public function resolve(string $uid, int $fileId): ?array {
@@ -76,6 +77,7 @@ class FileContextService {
 			'permissions' => $permissions,
 			'canWrite' => ($permissions & ($isDir ? Constants::PERMISSION_CREATE : Constants::PERMISSION_UPDATE)) !== 0,
 			'isDir' => $isDir,
+			'name' => $node->getName(),
 		];
 
 		foreach ($this->access->projectIdsOf($uid) as $pid) {
