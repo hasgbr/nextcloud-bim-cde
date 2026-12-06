@@ -183,6 +183,9 @@ msgstr "Área"
 msgid "Arrow"
 msgstr "Seta"
 
+msgid "As built"
+msgstr "Como construído"
+
 msgid "Assigned to me"
 msgstr "Atribuídos a mim"
 
@@ -221,6 +224,9 @@ msgstr "CDE BIM"
 
 msgid "Board"
 msgstr "Quadro"
+
+msgid "Both labels are required and have at most %d characters."
+msgstr "Os dois rótulos são obrigatórios e têm no máximo %d caracteres."
 
 msgid "Bottom"
 msgstr "Inferior"
@@ -584,6 +590,21 @@ msgstr "Pasta relativa à pasta da obra (\"/\" = a pasta da obra)"
 
 msgid "Folder structure"
 msgstr "Estrutura de pastas"
+
+msgid "For construction"
+msgstr "Para execução"
+
+msgid "For contractual approval"
+msgstr "Para aprovação contratual"
+
+msgid "For coordination"
+msgstr "Para coordenação"
+
+msgid "For information"
+msgstr "Para informação"
+
+msgid "For review and comments"
+msgstr "Para revisão e comentários"
 
 msgid "from the template"
 msgstr "do template"
@@ -1491,6 +1512,18 @@ msgstr "etapa"
 msgid "Standard views"
 msgstr "Vistas padrão"
 
+msgid "state-letter:archived"
+msgstr "A"
+
+msgid "state-letter:published"
+msgstr "P"
+
+msgid "state-letter:shared"
+msgstr "C"
+
+msgid "state-letter:wip"
+msgstr "E"
+
 msgid "Status"
 msgstr "Situação"
 
@@ -1535,6 +1568,9 @@ msgstr "Template da estrutura: %s"
 
 msgid "Subject"
 msgstr "Sujeito"
+
+msgid "Suitability only applies to shared and published containers."
+msgstr "A adequação só vale para contêineres compartilhados e publicados."
 
 msgid "Summary: %s"
 msgstr "Resumo: %s"
@@ -1634,6 +1670,9 @@ msgstr "O responsável \"%s\" não é participante desta obra e ficou em branco.
 
 msgid "The assignee must be a participant of this project."
 msgstr "O responsável precisa participar desta obra."
+
+msgid "The code must have 2 to 32 characters: lowercase letters, digits and underscore, starting with a letter."
+msgstr "O código deve ter de 2 a 32 caracteres: letras minúsculas, dígitos e sublinhado, começando por uma letra."
 
 msgid "The comment is required and has at most %d characters."
 msgstr "O comentário é obrigatório e tem no máximo %d caracteres."
@@ -1901,6 +1940,9 @@ msgstr "Esta conta não pode ser usada para entrar."
 
 msgid "This account holds the files of the CDE projects and is protected against deletion."
 msgstr "Esta conta guarda os arquivos das obras do CDE e está protegida contra exclusão."
+
+msgid "This code already exists."
+msgstr "Este código já existe."
 
 msgid "This element has no property sets."
 msgstr "Este elemento não tem conjuntos de propriedades."

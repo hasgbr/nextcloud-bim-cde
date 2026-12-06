@@ -227,7 +227,9 @@ msgstr ""
 msgid "Appointing party"
 msgstr ""
 
+#: lib/Workflow/StateFormatter.php:52
 #: src/services/labels.ts:41
+#: src/services/stateFormatter.ts:45
 msgid "Archived"
 msgstr ""
 
@@ -239,6 +241,10 @@ msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:374
 msgid "Arrow"
+msgstr ""
+
+#: lib/Model/SuitabilityCatalog.php:47
+msgid "As built"
 msgstr ""
 
 #: src/views/IssuesTab.vue:75
@@ -299,6 +305,10 @@ msgstr ""
 
 #: src/views/IssuesTab.vue:22
 msgid "Board"
+msgstr ""
+
+#: lib/Service/SuitabilityService.php:72
+msgid "Both labels are required and have at most %d characters."
 msgstr ""
 
 #: src/viewer/ui/ViewerUi.ts:44
@@ -815,6 +825,26 @@ msgstr ""
 #: src/views/ProjectWizard.vue:39
 #: src/views/ProjectWizard.vue:127
 msgid "Folder structure"
+msgstr ""
+
+#: lib/Model/SuitabilityCatalog.php:46
+msgid "For construction"
+msgstr ""
+
+#: lib/Model/SuitabilityCatalog.php:45
+msgid "For contractual approval"
+msgstr ""
+
+#: lib/Model/SuitabilityCatalog.php:42
+msgid "For coordination"
+msgstr ""
+
+#: lib/Model/SuitabilityCatalog.php:43
+msgid "For information"
+msgstr ""
+
+#: lib/Model/SuitabilityCatalog.php:44
+msgid "For review and comments"
 msgstr ""
 
 #: src/views/ProjectWizard.vue:64
@@ -1791,7 +1821,9 @@ msgstr ""
 msgid "Protected folders (cannot be renamed or deleted): {list}"
 msgstr ""
 
+#: lib/Workflow/StateFormatter.php:51
 #: src/services/labels.ts:40
+#: src/services/stateFormatter.ts:44
 msgid "Published"
 msgstr ""
 
@@ -2038,7 +2070,9 @@ msgstr ""
 msgid "Share \"%s\" points to another folder. Check it manually."
 msgstr ""
 
+#: lib/Workflow/StateFormatter.php:50
 #: src/services/labels.ts:39
+#: src/services/stateFormatter.ts:43
 msgid "Shared"
 msgstr ""
 
@@ -2107,6 +2141,26 @@ msgstr ""
 msgid "Standard views"
 msgstr ""
 
+#: lib/Workflow/StateFormatter.php:40
+#: src/services/stateFormatter.ts:34
+msgid "state-letter:archived"
+msgstr ""
+
+#: lib/Workflow/StateFormatter.php:39
+#: src/services/stateFormatter.ts:33
+msgid "state-letter:published"
+msgstr ""
+
+#: lib/Workflow/StateFormatter.php:38
+#: src/services/stateFormatter.ts:32
+msgid "state-letter:shared"
+msgstr ""
+
+#: lib/Workflow/StateFormatter.php:37
+#: src/services/stateFormatter.ts:31
+msgid "state-letter:wip"
+msgstr ""
+
 #: lib/Command/ProjectList.php:60
 #: src/components/IssueDetail.vue:28
 #: src/views/IssuesTab.vue:66
@@ -2171,6 +2225,10 @@ msgstr ""
 
 #: lib/Command/AclList.php:59
 msgid "Subject"
+msgstr ""
+
+#: lib/Service/SuitabilityService.php:68
+msgid "Suitability only applies to shared and published containers."
 msgstr ""
 
 #: lib/Command/ProjectMigrateLegacy.php:74
@@ -2316,6 +2374,10 @@ msgstr ""
 
 #: lib/Service/Bcf/TopicService.php:518
 msgid "The assignee must be a participant of this project."
+msgstr ""
+
+#: lib/Service/SuitabilityService.php:65
+msgid "The code must have 2 to 32 characters: lowercase letters, digits and underscore, starting with a letter."
 msgstr ""
 
 #: lib/Service/Bcf/CommentService.php:196
@@ -2687,6 +2749,11 @@ msgstr ""
 msgid "This account holds the files of the CDE projects and is protected against deletion."
 msgstr ""
 
+#: lib/Service/SuitabilityService.php:76
+#: lib/Service/SuitabilityService.php:88
+msgid "This code already exists."
+msgstr ""
+
 #: src/viewer/ui/PropertiesPanel.ts:45
 msgid "This element has no property sets."
 msgstr ""
@@ -2977,7 +3044,9 @@ msgstr ""
 msgid "Without a matching rule, a path is read-only."
 msgstr ""
 
+#: lib/Workflow/StateFormatter.php:49
 #: src/services/labels.ts:56
+#: src/services/stateFormatter.ts:42
 msgid "Work in progress"
 msgstr ""
 
