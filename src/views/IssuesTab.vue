@@ -22,6 +22,24 @@
 					{{ t('bimcde', 'Board') }}
 				</NcButton>
 			</div>
+			<div class="bimcde-issues__export" role="group" :aria-label="t('bimcde', 'Export')">
+				<NcButton
+					variant="tertiary"
+					:disabled="exporting"
+					data-cy="export-bcf-30"
+					:title="t('bimcde', 'Exports the issues in the filter (all, if none) as a .bcfzip file.')"
+					@click="exportBcf('3.0')">
+					{{ t('bimcde', 'Export BCF 3.0') }}
+				</NcButton>
+				<NcButton
+					variant="tertiary"
+					:disabled="exporting"
+					data-cy="export-bcf-21"
+					:title="t('bimcde', 'Exports the issues in the filter (all, if none) as a .bcfzip file.')"
+					@click="exportBcf('2.1')">
+					{{ t('bimcde', 'Export BCF 2.1') }}
+				</NcButton>
+			</div>
 			<NcButton
 				v-if="canCreate"
 				variant="primary"
@@ -226,6 +244,7 @@ const statusFilter = ref<Option | null>(null)
 const assigneeFilter = ref<Option | null>(null)
 const onlyMine = ref(false)
 const creating = ref(false)
+const exporting = ref(false)
 const createError = ref('')
 const saving = ref(false)
 const form = reactive({ title: '', description: '', type: null as Option | null, priority: null as Option | null, assignee: null as Option | null, due: '' })
@@ -274,6 +293,26 @@ const dueText = (x: Topic): string => (x.due_date ? new Date(x.due_date).toLocal
 function setView(v: 'list' | 'board'): void {
 	view.value = v
 	localStorage.setItem('bimcde.issues.view', v)
+}
+
+/**
+ * Exporta os apontamentos do filtro atual como `.bcfzip`.
+ *
+ * @param version versão do BCF-XML
+ */
+async function exportBcf(version: '3.0' | '2.1'): Promise<void> {
+	exporting.value = true
+	error.value = ''
+	try {
+		await bcf.exportZip(props.project.code, version, {
+			status: statusFilter.value?.id,
+			assignee: onlyMine.value ? me : assigneeFilter.value?.id,
+		})
+	} catch (e) {
+		error.value = (e as Error).message
+	} finally {
+		exporting.value = false
+	}
 }
 
 /**
@@ -391,7 +430,8 @@ watch(() => props.project.code, init)
 	margin: 0;
 }
 
-.bimcde-issues__view {
+.bimcde-issues__view,
+.bimcde-issues__export {
 	display: flex;
 	gap: 4px;
 }

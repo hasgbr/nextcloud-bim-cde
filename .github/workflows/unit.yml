@@ -25,6 +25,8 @@ jobs:
           coverage: pcov
           tools: composer:v2
       - run: composer install --no-interaction --no-progress
+      - name: XSD oficiais do BCF-XML (validam o .bcfzip gerado; não ficam no repositório)
+        run: dev/tools/fetch-bcf-xsd.sh
       - name: PHPUnit (unit) + cobertura mínima de 90% nas classes críticas
         run: composer run test:coverage
 

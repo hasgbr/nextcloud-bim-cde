@@ -39,3 +39,5 @@ docs/normas/
 dump.rdb
 .phpunit.cache/
 tests/contract/schemas/
+
+tests/contract/bcf-xsd/

@@ -46,7 +46,27 @@ O visualizador converte o estado do That Open (mundo Y para cima) para a BCF (Z 
 | `viewpoints` (`3d`) | `viewpoints` (`perspective_camera`, `orthogonal_camera`, `lines`, `clipping_planes`, `components`) | `Viewpoints/ViewPoint` + `.bcfv` | idem |
 | `viewpoints` (`pdf`) | extensão do app | arquivo extra `bimcde-pdf-markup.json` + snapshot | idem |
 
-A tabela da BCF-XML é a referência para a 3.6; conferir os nomes exatos contra os XSD na própria etapa.
+A tabela foi conferida na 3.6: os `.bcfzip` gerados validam contra os XSD oficiais (`dev/tools/fetch-bcf-xsd.sh`, só no teste).
+
+## Exportação `.bcfzip` (3.6)
+
+`lib/Bcf/Export/BcfXml.php` (texto XML, puro) + `BcfZipWriter.php` (zip) + `lib/Service/Bcf/BcfExportService.php` (carrega os dados com as regras de acesso). Layout: `bcf.version`, `project.bcfp`, `extensions.xml` (só 3.0), e por apontamento `<guid>/markup.bcf`, `<guid>/<vp>.bcfv`, `<guid>/<vp>.png|jpg` e, havendo marcação em PDF, `<guid>/bimcde-pdf-markup.json`.
+
+Decisões onde as duas versões divergem ou o modelo interno não tem o dado:
+
+| Ponto | Tratamento |
+|---|---|
+| Autor/responsável | e-mail da conta (ou o uid); `extensions.xml` (3.0) lista os usuários citados |
+| `TopicType`/`TopicStatus` (obrigatórios na 3.0) | código interno; se vazio, `comment`/`open` |
+| `AspectRatio` (obrigatório na 3.0, não guardado) | largura/altura do PNG do ponto de vista; sem imagem, 16:9 |
+| `FieldOfView` na 2.1 | limitado a 45–60 (o XSD da 2.1 exige) |
+| `Components` na 2.1 | `Visibility` sempre presente; listas vazias (`Selection`, `Exceptions`, `Lines`) omitidas |
+| Ponto de vista sem câmera | sai no `markup.bcf` (com imagem, se houver) mas sem `.bcfv` (a 3.0 exige câmera) |
+| Ponto de vista `pdf` | só imagem + `ViewPoint` no markup; os dados da marcação em `bimcde-pdf-markup.json` (`{format, version, markups[{viewpoint_guid, document, pdf_markup}]}`) |
+| Referência a documento do app | `DocumentReference` com `Description` = nome do arquivo (sem `DocumentGuid`/`Url`: o arquivo não vai no zip) |
+| GUIDs | sempre em minúsculas (a 3.0 só aceita assim) |
+| Textos vazios | o elemento é omitido (`NonEmptyOrBlankString`); caracteres de controle do XML são removidos |
+
 
 ## Regras de domínio (aplicadas pelo serviço da 3.2)
 

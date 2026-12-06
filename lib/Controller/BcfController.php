@@ -15,6 +15,7 @@ use OCA\BimCde\Db\ProjectMapper;
 use OCA\BimCde\Exception\AccessDeniedException;
 use OCA\BimCde\Exception\ProjectException;
 use OCA\BimCde\Service\Bcf\BcfAccess;
+use OCA\BimCde\Service\Bcf\BcfExportService;
 use OCA\BimCde\Service\Bcf\CommentService;
 use OCA\BimCde\Service\Bcf\TopicService;
 use OCA\BimCde\Service\Bcf\ViewpointService;
@@ -29,6 +30,7 @@ use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Response;
+use OCP\AppFramework\Http\StreamResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -56,6 +58,7 @@ class BcfController extends Controller {
 		private readonly CommentService $comments,
 		private readonly ViewpointService $viewpoints,
 		private readonly BcfAccess $access,
+		private readonly BcfExportService $exporter,
 		private readonly IL10N $l,
 		private readonly LoggerInterface $logger,
 	) {
@@ -239,6 +242,27 @@ class BcfController extends Controller {
 		$response->addHeader('X-Content-Type-Options', 'nosniff');
 		$response->addHeader('Content-Security-Policy', "default-src 'none'; sandbox");
 		$response->addHeader('Cache-Control', 'private, no-cache');
+		return $response;
+	}
+
+	/**
+	 * Exporta os apontamentos (os do `$filter`, ou todos) como `.bcfzip`, versão `3.0` (padrão) ou `2.1`.
+	 * É GET e só lê, mas o download sai pelo cliente do app (com o token), não por link.
+	 */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 10, period: 60)]
+	#[FrontpageRoute(verb: 'GET', url: '/bcf/export/{projectCode}')]
+	public function export(string $projectCode): Response {
+		$result = $this->run($projectCode, fn (Project $p, string $uid): array => $this->exporter->export($p, $uid, $this->param('version') ?? '3.0', $this->param('$filter')));
+		if (!$result instanceof DataResponse || $result->getStatus() !== Http::STATUS_OK) {
+			return $result;
+		}
+		$file = $result->getData();
+		$response = new StreamResponse($file['path']);
+		$response->addHeader('Content-Type', 'application/zip');
+		$response->addHeader('Content-Disposition', 'attachment; filename="' . $file['name'] . '"');
+		$response->addHeader('X-Content-Type-Options', 'nosniff');
+		$response->addHeader('Cache-Control', 'private, no-store');
 		return $response;
 	}
 
