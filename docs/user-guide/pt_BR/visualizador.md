@@ -95,3 +95,15 @@ Abra dois PDFs juntos (`files=<id da revisão 1>,<id da revisão 2>`) e aparece 
 ![Comparação de revisões](../../test-reports/img/2.4-comparacao.png)
 
 A comparação ajusta a segunda revisão à largura da primeira, página a página.
+
+## Abrir o visualizador
+
+Você não precisa digitar o endereço:
+
+- **Pelo app Arquivos:** abra o menu **⋯** de um arquivo IFC, PDF, PNG ou JPG que esteja dentro de
+  uma obra (na pasta `CDE`) e escolha **Abrir no visualizador BIM**. Ele abre em uma nova aba. A
+  opção não aparece para outros tipos de arquivo nem para arquivos fora de uma obra.
+- **Pela página da obra:** clique em **Abrir modelo federado**. O visualizador abre com a lista de
+  modelos da obra que você pode ver (aba **Modelos**); marque os que quer carregar juntos.
+
+![Abrir no visualizador BIM no menu do Arquivos](../../test-reports/img/2.5-acao-files.png)

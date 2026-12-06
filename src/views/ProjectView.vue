@@ -12,6 +12,15 @@
 				<p v-if="project.description" class="bimcde-muted">
 					{{ project.description }}
 				</p>
+				<p class="bimcde-project__actions">
+					<NcButton
+						:href="viewerHref"
+						target="_blank"
+						rel="noopener"
+						data-cy="open-federated">
+						{{ t('bimcde', 'Open federated model') }}
+					</NcButton>
+				</p>
 				<p class="bimcde-muted">
 					{{ t('bimcde', 'Your role: {roles}', { roles: project.roles.map(roleLabel).join(', ') }) }}
 					<template v-if="project.mode === 'legacy'">
@@ -41,10 +50,13 @@
 import type { Project } from '../types.ts'
 
 import { t } from '@nextcloud/l10n'
+import { generateUrl } from '@nextcloud/router'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
+import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
+import { viewerPath } from '../files/viewerEntry.ts'
 import { api } from '../services/api.ts'
 import { roleLabel } from '../services/labels.ts'
 import { upsertProject } from '../services/store.ts'
@@ -53,6 +65,9 @@ const props = defineProps<{ id: number }>()
 
 const project = ref<Project | null>(null)
 const error = ref('')
+
+/** Visualizador aberto na lista de modelos da obra (o usuário escolhe quais federar). */
+const viewerHref = computed(() => generateUrl(viewerPath([], project.value?.code ?? '')))
 
 const isAdmin = computed(() => project.value?.roles.includes('admin') ?? false)
 const canRestore = computed(() => isAdmin.value || (project.value?.roles.includes('team_lead') ?? false))
@@ -83,6 +98,10 @@ watch(() => props.id, () => {
 </script>
 
 <style scoped lang="scss">
+.bimcde-project__actions {
+	margin-block: calc(var(--default-grid-baseline) * 2);
+}
+
 .bimcde-tabs {
 	display: flex;
 	flex-wrap: wrap;

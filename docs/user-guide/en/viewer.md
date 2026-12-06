@@ -93,3 +93,15 @@ button appears. It shows the current page of both files in one view:
 ![Revision comparison](../../test-reports/img/2.4-comparacao.png)
 
 The comparison scales the second revision to the width of the first one, page by page.
+
+## Opening the viewer
+
+You do not need to type the address:
+
+- **From the Files app:** open the **⋯** menu of an IFC, PDF, PNG or JPG file that is inside a
+  project (under the `CDE` folder) and choose **Open in BIM viewer**. It opens in a new tab. The
+  option does not appear for other file types or for files outside a project.
+- **From the project page:** press **Open federated model**. The viewer opens with the list of
+  models you can see in that project (**Models** tab); tick the ones to load together.
+
+![Open in BIM viewer in the Files menu](../../test-reports/img/2.5-acao-files.png)
