@@ -5,7 +5,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+### Fixed
+- As imagens dos pontos de vista (`…/viewpoints/{guid}/snapshot`) só abriam com o token CSRF, que o `<img>` do navegador não envia; a rota é leitura e agora aceita só a sessão (`NoCSRFRequired`).
+
 ### Added
+- Pontos de vista 3D (etapa 3.4): o visualizador cria apontamentos a partir da vista (câmera, seleção por IfcGuid, visibilidade, cores, cortes e imagem) e reabre cada ponto de vista pela miniatura, pelo painel **Apontamentos** ou pelo link da tela de apontamentos (`/viewer?issue=&viewpoint=`). Conversão Y-up ↔ Z-up com matriz de coordenação base e vetor "para cima" real (`src/viewer/viewpoints/`).
 - Interface de apontamentos (etapa 3.3): aba **Apontamentos** na obra com lista e quadro por situação, filtros, criação, detalhe (campos conforme o papel, comentários com menções, imagens dos pontos de vista, histórico) e exclusão pelo administrador. Guia do usuário em `docs/user-guide/*/issues.md` / `apontamentos.md`.
 - API interna de apontamentos (etapa 3.2): 20 rotas no formato da BCF-API 3.0 (`/apps/bimcde/bcf/3.0/projects/{código}/…`) só com sessão + CSRF: apontamentos, comentários, pontos de vista 3D e PDF com imagem, arquivos, referências, ligações, histórico e extensões por obra; filtros OData (`$filter`, `$orderby`, `$top`, `$skip`); bloco `authorization`; respostas validadas contra os JSON Schemas oficiais. Ver `docs/api.md`.
 - Modelo de dados dos apontamentos (etapa 3.1): tabelas `bimcde_topics`, `topic_files`, `comments`, `viewpoints`, `doc_refs`, `related_topics`, `proj_extensions` e `topic_events` (histórico somente inserção), com entidades e mappers; listas padrão em códigos neutros (`BcfDefaults`); `docs/bcf-model.md` com o mapeamento para a BCF 3.0. App 0.2.1.

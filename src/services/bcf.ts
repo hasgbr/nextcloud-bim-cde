@@ -66,6 +66,8 @@ export interface IssueViewpoint {
 	author: string
 	creation_date: string
 	snapshot?: { snapshot_type: string }
+	/** Câmera e componentes no formato BCF-API 3.0 (só nos pontos de vista 3D). */
+	[key: string]: unknown
 }
 
 export interface Extensions {
@@ -77,7 +79,10 @@ export interface Extensions {
 }
 
 /** Campos editáveis de um apontamento (corpo do POST/PUT). */
-export type TopicInput = Partial<Pick<Topic, 'title' | 'description' | 'topic_type' | 'topic_status' | 'priority' | 'assigned_to' | 'due_date' | 'labels' | 'stage'>>
+export type TopicInput = Partial<Pick<Topic, 'title' | 'description' | 'topic_type' | 'topic_status' | 'priority' | 'assigned_to' | 'due_date' | 'labels' | 'stage'>> & {
+	/** Arquivos (modelos IFC, PDFs) a que o apontamento se refere. */
+	files?: Array<{ file_id: number }>
+}
 
 export interface TopicFilters {
 	status?: string
@@ -178,5 +183,7 @@ export const bcf = {
 	updateComment: (code: string, guid: string, commentGuid: string, comment: string) => call<TopicComment>('PUT', code, `/topics/${guid}/comments/${commentGuid}`, { comment }),
 	deleteComment: (code: string, guid: string, commentGuid: string) => call<void>('DELETE', code, `/topics/${guid}/comments/${commentGuid}`),
 	viewpoints: (code: string, guid: string) => call<IssueViewpoint[]>('GET', code, `/topics/${guid}/viewpoints`),
-	snapshotUrl: (code: string, guid: string, viewpointGuid: string) => generateUrl(`/apps/bimcde/bcf/3.0/projects/${encodeURIComponent(code)}/topics/${guid}/viewpoints/${viewpointGuid}/snapshot`),
+	viewpoint: (code: string, guid: string, viewpointGuid: string) => call<IssueViewpoint>('GET', code, `/topics/${guid}/viewpoints/${viewpointGuid}`),
+	createViewpoint: (code: string, guid: string, body: object) => call<IssueViewpoint>('POST', code, `/topics/${guid}/viewpoints`, body),
+	snapshotUrl: (code: string, guid: string, viewpointGuid: string) => generateUrl(`/apps/bimcde/bcf/3.0/projects/${encodeURIComponent(code)}/topics/${encodeURIComponent(guid)}/viewpoints/${encodeURIComponent(viewpointGuid)}/snapshot`),
 }

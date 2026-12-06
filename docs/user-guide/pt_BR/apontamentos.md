@@ -50,5 +50,7 @@ de vista, com data e hora. Ela não pode ser editada.
 
 ## Arquivos e pontos de vista
 
-As imagens dos pontos de vista aparecem no apontamento. Criar pontos de vista pelo visualizador 3D e pelas páginas de
-PDF vem nas próximas versões.
+As imagens dos pontos de vista aparecem no apontamento. Clique numa imagem 3D para abrir o visualizador nessa vista
+(é preciso haver um modelo IFC ligado ao apontamento que você possa ver). Crie pontos de vista 3D no visualizador, na
+aba **Apontamentos** do painel lateral (veja o guia do visualizador). As marcações em páginas de PDF vêm nas próximas
+versões.

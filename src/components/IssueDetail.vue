@@ -78,12 +78,18 @@
 				<h4>{{ t('bimcde', 'Viewpoints') }}</h4>
 				<ul>
 					<li v-for="v in viewpoints" :key="v.guid">
-						<img
-							v-if="v.snapshot"
-							:src="snapshotUrl(v.guid)"
-							:alt="t('bimcde', 'Snapshot of the viewpoint by {user}', { user: nameOf(v.author) })"
-							loading="lazy">
-						<span v-else class="bimcde-muted">{{ v.kind === 'pdf' ? t('bimcde', 'PDF markup') : t('bimcde', '3D viewpoint') }}</span>
+						<component
+							:is="viewerLink(v) ? 'a' : 'span'"
+							:href="viewerLink(v) || undefined"
+							:title="viewerLink(v) ? t('bimcde', 'Open in the 3D viewer') : undefined"
+							data-cy="viewpoint">
+							<img
+								v-if="v.snapshot"
+								:src="snapshotUrl(v.guid)"
+								:alt="t('bimcde', 'Snapshot of the viewpoint by {user}', { user: nameOf(v.author) })"
+								loading="lazy">
+							<span v-else class="bimcde-muted">{{ v.kind === 'pdf' ? t('bimcde', 'PDF markup') : t('bimcde', '3D viewpoint') }}</span>
+						</component>
 					</li>
 				</ul>
 			</section>
@@ -174,6 +180,7 @@ import type { Member, Project } from '../types.ts'
 
 import { getCurrentUser } from '@nextcloud/auth'
 import { getCanonicalLocale, n, t } from '@nextcloud/l10n'
+import { generateUrl } from '@nextcloud/router'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
@@ -184,6 +191,7 @@ import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import CommentText from './CommentText.vue'
+import { viewerPath } from '../files/viewerEntry.ts'
 import { bcf, dateFromApi, dateToApi } from '../services/bcf.ts'
 import { eventLabel, priorityLabel, statusLabel, typeLabel } from '../services/issueLabels.ts'
 import { decodeEditorText } from '../services/mentions.ts'
@@ -318,6 +326,20 @@ function dateTime(iso: string): string {
 	return new Date(iso).toLocaleString(getCanonicalLocale(), { dateStyle: 'medium', timeStyle: 'short' })
 }
 
+/**
+ * Link para abrir um ponto de vista 3D no visualizador (só se o apontamento tem um modelo IFC que
+ * o usuário enxerga; senão não há onde reproduzi-lo).
+ *
+ * @param v ponto de vista
+ * @return a URL, ou '' se não há como abrir
+ */
+function viewerLink(v: IssueViewpoint): string {
+	const models = (topic.value?.files ?? []).filter((f) => f.file_id !== null && f.visible && /\.ifc$/i.test(f.filename ?? ''))
+	if (v.kind !== '3d' || models.length === 0) {
+		return ''
+	}
+	return generateUrl(viewerPath(models.map((f) => f.file_id as number), props.project.code, { topic: props.guid, viewpoint: v.guid }))
+}
 const snapshotUrl = (viewpointGuid: string): string => bcf.snapshotUrl(props.project.code, props.guid, viewpointGuid)
 
 /**

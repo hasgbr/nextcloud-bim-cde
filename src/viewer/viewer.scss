@@ -529,3 +529,71 @@
 		color: var(--color-error-text);
 	}
 }
+
+// Painel de apontamentos (3.4)
+.bimcde-issue-form {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-block-end: 8px;
+}
+
+.bimcde-panel .bimcde-input {
+	inline-size: 100%;
+	min-block-size: var(--default-clickable-area, 34px);
+	padding: 0 8px;
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+}
+
+.bimcde-issue {
+	padding-block: 6px;
+	border-block-end: 1px solid var(--color-border);
+	list-style: none;
+}
+
+.bimcde-panel .bimcde-issue__head {
+	display: block;
+	inline-size: 100%;
+	padding: 6px 4px;
+	border: 0;
+	background: transparent;
+	color: var(--color-main-text);
+	text-align: start;
+	cursor: pointer;
+	overflow-wrap: anywhere;
+
+	&:hover {
+		background: var(--color-background-hover);
+	}
+}
+
+.bimcde-issue__thumbs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-block: 6px;
+}
+
+.bimcde-panel .bimcde-issue__thumb {
+	padding: 0;
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-background-dark);
+	color: var(--color-main-text);
+	cursor: pointer;
+	overflow: hidden;
+
+	img {
+		display: block;
+		max-inline-size: 120px;
+		max-block-size: 80px;
+	}
+
+	&:hover,
+	&:focus-visible {
+		border-color: var(--color-primary-element);
+	}
+}

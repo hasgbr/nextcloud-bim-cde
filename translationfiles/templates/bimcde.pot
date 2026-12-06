@@ -20,7 +20,7 @@ msgstr ""
 msgid "\"%s\" exists in the service account and is not a folder."
 msgstr ""
 
-#: src/components/IssueDetail.vue:92
+#: src/components/IssueDetail.vue:98
 msgid "%n comment"
 msgid_plural "%n comments"
 msgstr[0] ""
@@ -64,7 +64,7 @@ msgstr ""
 msgid "2 to 16 capital letters, digits or hyphens. It names the folders and cannot be changed later."
 msgstr ""
 
-#: src/components/IssueDetail.vue:86
+#: src/components/IssueDetail.vue:91
 msgid "3D viewpoint"
 msgstr ""
 
@@ -122,7 +122,7 @@ msgstr ""
 msgid "Active participations: %d. Whoever receives the shares of this folder without a participation can only read."
 msgstr ""
 
-#: src/components/IssueDetail.vue:126
+#: src/components/IssueDetail.vue:132
 msgid "Add a comment (use @ to mention someone)"
 msgstr ""
 
@@ -132,6 +132,10 @@ msgstr ""
 
 #: lib/Command/MemberAdd.php:37
 msgid "Add a user or a group to a project with a role"
+msgstr ""
+
+#: src/viewer/ui/IssuesPanel.ts:225
+msgid "Add current view"
 msgstr ""
 
 #: src/components/MemberForm.vue:63
@@ -190,7 +194,7 @@ msgstr ""
 
 #: src/files/SidebarTab.vue:21
 #: src/viewer/ui/ToolsPanels.ts:151
-#: src/viewer/ui/ViewerUi.ts:168
+#: src/viewer/ui/ViewerUi.ts:173
 msgid "Area"
 msgstr ""
 
@@ -218,7 +222,7 @@ msgstr ""
 msgid "Audit trail"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:43
+#: src/viewer/ui/ViewerUi.ts:46
 #: src/views/ProjectWizard.vue:52
 #: src/views/ProjectWizard.vue:92
 #: src/views/ProjectWizard.vue:115
@@ -242,7 +246,7 @@ msgstr ""
 msgid "Board"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:41
+#: src/viewer/ui/ViewerUi.ts:44
 msgid "Bottom"
 msgstr ""
 
@@ -250,8 +254,8 @@ msgstr ""
 msgid "Calculated from the shares of the project. Only the app changes them."
 msgstr ""
 
-#: src/components/IssueDetail.vue:108
-#: src/components/IssueDetail.vue:285
+#: src/components/IssueDetail.vue:114
+#: src/components/IssueDetail.vue:294
 #: src/views/MembersTab.vue:106
 msgid "Cancel"
 msgstr ""
@@ -377,7 +381,7 @@ msgstr ""
 msgid "Code: %s"
 msgstr ""
 
-#: src/components/IssueDetail.vue:102
+#: src/components/IssueDetail.vue:108
 #: src/services/issueLabels.ts:36
 msgid "Comment"
 msgstr ""
@@ -463,7 +467,7 @@ msgstr ""
 msgid "Data"
 msgstr ""
 
-#: src/components/IssueDetail.vue:118
+#: src/components/IssueDetail.vue:124
 msgid "Delete"
 msgstr ""
 
@@ -473,8 +477,8 @@ msgid "delete"
 msgstr ""
 
 #: src/components/IssueDetail.vue:72
-#: src/components/IssueDetail.vue:158
-#: src/components/IssueDetail.vue:286
+#: src/components/IssueDetail.vue:164
+#: src/components/IssueDetail.vue:295
 msgid "Delete issue"
 msgstr ""
 
@@ -520,7 +524,7 @@ msgid "Disable the sensitive mode"
 msgstr ""
 
 #: src/viewer/ui/ToolsPanels.ts:151
-#: src/viewer/ui/ViewerUi.ts:167
+#: src/viewer/ui/ViewerUi.ts:172
 msgid "Distance"
 msgstr ""
 
@@ -544,11 +548,11 @@ msgstr ""
 msgid "Due date"
 msgstr ""
 
-#: src/components/IssueDetail.vue:115
+#: src/components/IssueDetail.vue:121
 msgid "Edit"
 msgstr ""
 
-#: src/components/IssueDetail.vue:98
+#: src/components/IssueDetail.vue:104
 msgid "edited"
 msgstr ""
 
@@ -640,7 +644,7 @@ msgstr ""
 msgid "Finish area"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:159
+#: src/viewer/ui/ViewerUi.ts:164
 msgid "Fit to view"
 msgstr ""
 
@@ -690,7 +694,7 @@ msgstr ""
 msgid "from the template"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:42
+#: src/viewer/ui/ViewerUi.ts:45
 msgid "Front"
 msgstr ""
 
@@ -719,7 +723,7 @@ msgstr ""
 msgid "Groups managed by the CDE app cannot be added as members."
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:163
+#: src/viewer/ui/ViewerUi.ts:168
 msgid "Hide"
 msgstr ""
 
@@ -727,7 +731,7 @@ msgstr ""
 msgid "High"
 msgstr ""
 
-#: src/components/IssueDetail.vue:144
+#: src/components/IssueDetail.vue:150
 msgid "History"
 msgstr ""
 
@@ -876,11 +880,11 @@ msgstr ""
 msgid "ISO 19650 – folder names in Portuguese"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:164
+#: src/viewer/ui/ViewerUi.ts:169
 msgid "Isolate"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:46
+#: src/viewer/ui/ViewerUi.ts:49
 msgid "Isometric"
 msgstr ""
 
@@ -894,9 +898,23 @@ msgstr ""
 msgid "Issue not found."
 msgstr ""
 
+#: src/viewer/ui/IssuesPanel.ts:171
+#: src/viewer/ui/IssuesPanel.ts:171
+msgid "Issue title"
+msgstr ""
+
+#: src/viewer/ui/IssuesPanel.ts:112
+msgid "Issue {id} created."
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:82
 #: src/views/IssuesTab.vue:8
 #: src/views/ProjectView.vue:79
 msgid "Issues"
+msgstr ""
+
+#: src/viewer/ui/IssuesPanel.ts:168
+msgid "Issues are available for files that belong to a project."
 msgstr ""
 
 #: src/views/IssuesTab.vue:58
@@ -927,7 +945,7 @@ msgstr ""
 msgid "Lead appointed party"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:44
+#: src/viewer/ui/ViewerUi.ts:47
 msgid "Left"
 msgstr ""
 
@@ -1037,7 +1055,7 @@ msgstr ""
 msgid "Me ({name})"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:77
+#: src/viewer/ui/ViewerUi.ts:81
 msgid "Measurements"
 msgstr ""
 
@@ -1077,7 +1095,7 @@ msgstr ""
 msgid "Model ready (opened from the optimized cache)."
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:75
+#: src/viewer/ui/ViewerUi.ts:79
 msgid "Models"
 msgstr ""
 
@@ -1105,6 +1123,10 @@ msgstr ""
 #: src/views/IssuesTab.vue:30
 #: src/views/IssuesTab.vue:141
 msgid "New issue"
+msgstr ""
+
+#: src/viewer/ui/IssuesPanel.ts:180
+msgid "New issue from this view"
 msgstr ""
 
 #: src/App.vue:11
@@ -1140,8 +1162,12 @@ msgstr ""
 msgid "Next page"
 msgstr ""
 
-#: src/viewer/engine/IfcEngine.ts:276
+#: src/viewer/engine/IfcEngine.ts:414
 msgid "No"
+msgstr ""
+
+#: src/viewer/ui/IssuesPanel.ts:221
+msgid "No 3D viewpoints yet."
 msgstr ""
 
 #: src/services/labels.ts:74
@@ -1246,6 +1272,14 @@ msgstr ""
 msgid "Open in BIM viewer"
 msgstr ""
 
+#: src/components/IssueDetail.vue:84
+msgid "Open in the 3D viewer"
+msgstr ""
+
+#: src/viewer/ui/IssuesPanel.ts:214
+msgid "Open viewpoint"
+msgstr ""
+
 #: src/views/TeamsTab.vue:13
 msgid "Organization"
 msgstr ""
@@ -1259,7 +1293,7 @@ msgstr ""
 msgid "Organization (optional)"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:177
+#: src/viewer/ui/ViewerUi.ts:182
 msgid "Orthographic"
 msgstr ""
 
@@ -1344,7 +1378,7 @@ msgstr ""
 msgid "Path: %s"
 msgstr ""
 
-#: src/components/IssueDetail.vue:86
+#: src/components/IssueDetail.vue:91
 msgid "PDF markup"
 msgstr ""
 
@@ -1363,7 +1397,7 @@ msgstr ""
 msgid "Person"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:177
+#: src/viewer/ui/ViewerUi.ts:182
 msgid "Perspective"
 msgstr ""
 
@@ -1371,7 +1405,7 @@ msgstr ""
 msgid "Pick a measuring tool in the toolbar."
 msgstr ""
 
-#: src/components/IssueDetail.vue:137
+#: src/components/IssueDetail.vue:143
 msgid "Post comment"
 msgstr ""
 
@@ -1498,7 +1532,7 @@ msgstr ""
 msgid "Projects"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:73
+#: src/viewer/ui/ViewerUi.ts:77
 msgid "Properties"
 msgstr ""
 
@@ -1634,7 +1668,7 @@ msgstr ""
 msgid "Review"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:45
+#: src/viewer/ui/ViewerUi.ts:48
 msgid "Right"
 msgstr ""
 
@@ -1678,7 +1712,7 @@ msgstr ""
 msgid "Rule saved: %1$s on \"%2$s\" = %3$s."
 msgstr ""
 
-#: src/components/IssueDetail.vue:105
+#: src/components/IssueDetail.vue:111
 msgid "Save"
 msgstr ""
 
@@ -1715,7 +1749,7 @@ msgstr ""
 msgid "Section position"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:76
+#: src/viewer/ui/ViewerUi.ts:80
 msgid "Sections"
 msgstr ""
 
@@ -1767,7 +1801,7 @@ msgstr ""
 msgid "Shares the mask does not reach (public links, e-mail, federated and re-shares keep the permissions they had when created). Review them:"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:165
+#: src/viewer/ui/ViewerUi.ts:170
 msgid "Show all"
 msgstr ""
 
@@ -1799,7 +1833,7 @@ msgstr ""
 msgid "Snapshot not found."
 msgstr ""
 
-#: src/components/IssueDetail.vue:84
+#: src/components/IssueDetail.vue:89
 msgid "Snapshot of the viewpoint by {user}"
 msgstr ""
 
@@ -1807,7 +1841,7 @@ msgstr ""
 msgid "stage"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:128
+#: src/viewer/ui/ViewerUi.ts:133
 msgid "Standard views"
 msgstr ""
 
@@ -2051,7 +2085,7 @@ msgstr ""
 msgid "The import failed and nothing was recorded: %s"
 msgstr ""
 
-#: src/components/IssueDetail.vue:161
+#: src/components/IssueDetail.vue:167
 msgid "The issue, its comments and its viewpoints will be deleted. This cannot be undone."
 msgstr ""
 
@@ -2156,7 +2190,7 @@ msgstr ""
 msgid "The project was created, but not everything was set up: {error}"
 msgstr ""
 
-#: lib/Controller/BcfController.php:287
+#: lib/Controller/BcfController.php:292
 msgid "The request is too large."
 msgstr ""
 
@@ -2170,7 +2204,7 @@ msgid "The saved cache could not be used, so the model was converted again."
 msgstr ""
 
 #: src/services/api.ts:53
-#: src/services/bcf.ts:160
+#: src/services/bcf.ts:165
 msgid "The server could not be reached. Try again."
 msgstr ""
 
@@ -2300,12 +2334,16 @@ msgid "The viewer cannot open this type of file."
 msgstr ""
 
 #: src/viewer.ts:62
-#: src/viewer/ifcPage.ts:94
+#: src/viewer/ifcPage.ts:147
 msgid "The viewer could not be started. Reload the page or contact the administrator."
 msgstr ""
 
 #: src/viewer/ui/ModelsPanel.ts:71
 msgid "There are no IFC models you can open in this project."
+msgstr ""
+
+#: src/viewer/ui/IssuesPanel.ts:190
+msgid "There are no issues in this project yet."
 msgstr ""
 
 #: lib/Command/MemberRemove.php:74
@@ -2338,6 +2376,10 @@ msgstr ""
 
 #: lib/Service/Bcf/ViewpointService.php:77
 msgid "This issue already has the maximum number of viewpoints."
+msgstr ""
+
+#: src/viewer/ui/IssuesPanel.ts:81
+msgid "This issue has no 3D viewpoint."
 msgstr ""
 
 #: src/files/SidebarTab.vue:15
@@ -2373,6 +2415,10 @@ msgstr ""
 msgid "This role requires a team."
 msgstr ""
 
+#: src/viewer/viewpoints/ViewpointService.ts:236
+msgid "This viewpoint has no valid camera."
+msgstr ""
+
 #: src/viewer/pdf/PdfViewer.ts:210
 #: src/viewer/pdf/PdfViewer.ts:230
 msgid "Thumbnails"
@@ -2384,15 +2430,27 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
+#: src/viewer/viewpoints/ViewpointService.ts:154
+msgid "Too many coloured elements: the colours were not saved in this viewpoint."
+msgstr ""
+
+#: src/viewer/viewpoints/ViewpointService.ts:150
+msgid "Too many hidden elements: the visibility was not saved in this viewpoint."
+msgstr ""
+
 #: lib/Service/Bcf/TopicService.php:93
 msgid "Too many issues match; narrow the filter before filtering by label."
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:40
+#: src/viewer/viewpoints/ViewpointService.ts:158
+msgid "Too many selected elements: the selection was not saved in this viewpoint."
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:43
 msgid "Top"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:74
+#: src/viewer/ui/ViewerUi.ts:78
 msgid "Tree"
 msgstr ""
 
@@ -2410,7 +2468,7 @@ msgstr ""
 msgid "Under review (staging)"
 msgstr ""
 
-#: lib/Controller/BcfController.php:272
+#: lib/Controller/BcfController.php:277
 #: lib/Controller/FileApiController.php:68
 #: lib/Controller/FragmentController.php:80
 #: lib/Controller/FragmentController.php:169
@@ -2476,13 +2534,21 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:70
+#: src/viewer/ui/ViewerUi.ts:74
 msgid "Viewer panels"
 msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:209
-#: src/viewer/ui/ViewerUi.ts:158
+#: src/viewer/ui/ViewerUi.ts:163
 msgid "Viewer tools"
+msgstr ""
+
+#: src/viewer/ui/IssuesPanel.ts:218
+msgid "Viewpoint"
+msgstr ""
+
+#: src/viewer/ui/IssuesPanel.ts:140
+msgid "Viewpoint added to {id}."
 msgstr ""
 
 #: lib/Service/Bcf/CommentService.php:174
@@ -2494,12 +2560,12 @@ msgstr ""
 msgid "Viewpoints"
 msgstr ""
 
-#: src/viewer/ui/ViewerUi.ts:136
+#: src/viewer/ui/ViewerUi.ts:141
 msgid "Views"
 msgstr ""
 
 #: src/viewer/ui/ToolsPanels.ts:151
-#: src/viewer/ui/ViewerUi.ts:169
+#: src/viewer/ui/ViewerUi.ts:174
 msgid "Volume"
 msgstr ""
 
@@ -2553,7 +2619,7 @@ msgstr ""
 msgid "would fix"
 msgstr ""
 
-#: src/components/IssueDetail.vue:127
+#: src/components/IssueDetail.vue:133
 msgid "Write a comment"
 msgstr ""
 
@@ -2561,7 +2627,7 @@ msgstr ""
 msgid "Write a CSV report to this file on the server"
 msgstr ""
 
-#: src/viewer/engine/IfcEngine.ts:276
+#: src/viewer/engine/IfcEngine.ts:414
 msgid "Yes"
 msgstr ""
 
@@ -2570,8 +2636,8 @@ msgstr ""
 msgid "You are not allowed to create projects."
 msgstr ""
 
-#: lib/Controller/BcfController.php:256
 #: lib/Controller/BcfController.php:261
+#: lib/Controller/BcfController.php:266
 #: lib/Controller/ModelApiController.php:80
 #: lib/Controller/ProjectApiController.php:540
 #: lib/Controller/TrashApiController.php:129
@@ -2617,6 +2683,14 @@ msgstr ""
 
 #: src/views/MembersTab.vue:68
 msgid "{name} will lose the access given by this participation. The record is kept in the audit trail."
+msgstr ""
+
+#: src/viewer/viewpoints/ViewpointService.ts:194
+msgid "{n} clipping planes were skipped because they are not aligned to an axis."
+msgstr ""
+
+#: src/viewer/viewpoints/ViewpointService.ts:230
+msgid "{n} elements of this viewpoint are not in the loaded models."
 msgstr ""
 
 #: src/services/labels.ts:113

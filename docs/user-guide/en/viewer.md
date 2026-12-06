@@ -42,6 +42,21 @@ as many sections as you need.
 
 ![Horizontal section](../../test-reports/img/2.3-corte.png)
 
+## Issues and viewpoints
+
+When the file belongs to a project, the **Issues** tab lists the project's issues. Type a title and choose
+**New issue from this view** to create an issue that remembers what you see: the camera, the selected elements,
+what is hidden, the colours and the sections, plus a picture. The issue is linked to the open models.
+
+![Issues panel](../../test-reports/img/3.4-painel.png)
+
+Open an issue in the list and click one of its thumbnails to restore that view; **Add current view** adds another
+viewpoint to an issue that already exists. The same thumbnails in the **Issues** tab of the project open the viewer
+directly on the saved view. If a viewpoint refers to elements that are not in the loaded models, or to sections that
+are not aligned to an axis, the panel says so and restores the rest.
+
+![View restored](../../test-reports/img/3.4-reaberto.png)
+
 ## Measurements
 
 - **Distance:** click two points on the model.

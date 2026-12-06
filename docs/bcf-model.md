@@ -24,6 +24,10 @@ Convenções: datas em segundos Unix (BIGINT); nomes ≤ 27 caracteres; sem chav
 - **Prioridades:** `low`, `normal`, `high`, `critical`.
 - O banco guarda só o código; a interface traduz o rótulo (glossário em `docs/glossario.md`).
 
+## Pontos de vista 3D no visualizador (3.4)
+
+O visualizador converte o estado do That Open (mundo Y para cima) para a BCF (Z para cima) em `src/viewer/viewpoints/bcfSpace.ts`: ponto BCF `(x, y, z)` ↔ mundo `(x, z, -y)`, descontando a matriz de coordenação base dos modelos (pontos usam a matriz inteira, direções só a rotação). Diferenças em relação ao `Viewpoint.toJSON()` da biblioteca (ver `docs/research/thatopen.md` §9): o vetor "para cima" gravado é o real da câmera (a biblioteca grava um valor fixo), a importação ortogonaliza um "para cima" nulo ou paralelo à direção, e a ortográfica guarda a altura da janela em metros. Planos de corte inclinados não têm representação no visualizador (os cortes de lá são alinhados aos eixos): são ignorados ao abrir, com aviso.
+
 ## Mapeamento para a BCF
 
 | Campo interno | BCF-API 3.0 (JSON) | BCF-XML 3.0 (`markup.bcf`) | BCF-XML 2.1 |

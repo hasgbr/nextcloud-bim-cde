@@ -7,5 +7,9 @@
 export interface ViewerState {
 	project: string
 	files: number[]
+	/** GUID do apontamento a abrir ('' se nenhum). */
+	issue?: string
+	/** GUID do ponto de vista a reproduzir ('' se o primeiro 3D). */
+	viewpoint?: string
 	assetBase: string
 }

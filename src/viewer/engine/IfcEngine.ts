@@ -15,18 +15,20 @@
  * primeiro; sem cache, converte o IFC no navegador e guarda o resultado para as próximas vezes).
  */
 import type { FragmentsModel } from '@thatopen/fragments'
-import type { OrthographicCamera, PerspectiveCamera } from 'three'
+import type { Matrix4, OrthographicCamera, PerspectiveCamera } from 'three'
+import type { WorldCamera } from '../viewpoints/bcfSpace.ts'
 import type { LoadOptions, LoadResult, ModelOps } from './modelLoader.ts'
-import type { EngineContext } from './tools/context.ts'
+import type { EngineContext, ItemMap } from './tools/context.ts'
 import type { ElementProperties, RawItem } from './tools/properties.ts'
 import type { SpatialNode, TreeNode } from './tools/tree.ts'
 import type { ViewPreset } from './tools/viewPresets.ts'
 
 import { t } from '@nextcloud/l10n'
 import * as OBC from '@thatopen/components'
-import { Box3, Vector3 } from 'three'
+import { Box3, OrthographicCamera as ThreeOrtho, PerspectiveCamera as ThreePersp, Vector3 } from 'three'
 import { fileApi } from '../services/fileApi.ts'
 import { loadModel } from './modelLoader.ts'
+import { Coloring } from './tools/Coloring.ts'
 import { Emitter } from './tools/context.ts'
 import { Measure } from './tools/Measure.ts'
 import { toElementProperties } from './tools/properties.ts'
@@ -51,6 +53,8 @@ export class IfcEngine {
 	sections!: Sections
 	/** Medições de distância, área e volume. */
 	measure!: Measure
+	/** Cores atribuídas a itens (pontos de vista). */
+	coloring!: Coloring
 	/** Avisa quando a lista de modelos carregados muda. */
 	readonly onModels = new Emitter<number[]>()
 	/**
@@ -90,6 +94,7 @@ export class IfcEngine {
 		this.components.init()
 		this.selection = new Selection(this.context)
 		this.sections = new Sections(this.context)
+		this.coloring = new Coloring(this.context)
 		this.measure = new Measure(this.context, () => {
 			const box = this.bounds
 			return box.isEmpty() ? 1 : box.getSize(new Vector3()).length()
@@ -182,6 +187,7 @@ export class IfcEngine {
 			this.world?.scene.three.remove(model.object)
 			await fragments.core.disposeModel(modelId)
 			this.selection.forget(modelId)
+			this.coloring.forget(modelId)
 		}
 	}
 
@@ -243,6 +249,138 @@ export class IfcEngine {
 		const { position, target } = placeCamera(box, preset)
 		await camera.controls.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, true)
 		await camera.controls.fitToBox(box, true, this.fitPadding(box))
+	}
+
+	/**
+	 * IfcGuids de itens de um modelo (null para o que não tem GUID).
+	 *
+	 * @param modelId modelo
+	 * @param localIds ids locais
+	 */
+	async guidsOf(modelId: string, localIds: number[]): Promise<Array<string | null>> {
+		const model = this.components.get(OBC.FragmentsManager).list.get(modelId)
+		return model && localIds.length > 0 ? model.getGuidsByLocalIds(localIds) : []
+	}
+
+	/**
+	 * Ids locais dos itens com estes IfcGuids (null para o que o modelo não tem).
+	 *
+	 * @param modelId modelo
+	 * @param guids IfcGuids
+	 */
+	async localIdsOf(modelId: string, guids: string[]): Promise<Array<number | null>> {
+		const model = this.components.get(OBC.FragmentsManager).list.get(modelId)
+		return model && guids.length > 0 ? model.getLocalIdsByGuids(guids) : guids.map(() => null)
+	}
+
+	/** Modelos carregados que o worker já conhece. */
+	get readyModelIds(): string[] {
+		return this.readyIds.map(String)
+	}
+
+	/** Quantidade de itens com geometria, em todos os modelos. */
+	async totalItemsWithGeometry(): Promise<number> {
+		let total = 0
+		for (const model of this.components.get(OBC.FragmentsManager).list.values()) {
+			total += (await model.getItemsIdsWithGeometry()).length
+		}
+		return total
+	}
+
+	/** Itens com geometria que estão visíveis, por modelo. */
+	async visibleItems(): Promise<ItemMap> {
+		const out: ItemMap = new Map()
+		for (const [modelId, model] of this.components.get(OBC.FragmentsManager).list) {
+			const hidden = this.selection.hidden.get(modelId) ?? new Set<number>()
+			const ids = (await model.getItemsIdsWithGeometry()).filter((id) => !hidden.has(id))
+			out.set(modelId, new Set(ids))
+		}
+		return out
+	}
+
+	/**
+	 * Todos os itens com geometria, menos os dados (o complemento, por modelo).
+	 *
+	 * @param keep itens que ficam fora do resultado
+	 */
+	async itemsExcept(keep: ItemMap): Promise<ItemMap> {
+		const out: ItemMap = new Map()
+		for (const [modelId, model] of this.components.get(OBC.FragmentsManager).list) {
+			const kept = keep.get(modelId) ?? new Set<number>()
+			out.set(modelId, new Set((await model.getItemsIdsWithGeometry()).filter((id) => !kept.has(id))))
+		}
+		return out
+	}
+
+	/** Matriz de coordenação base dos modelos (desloca o mundo em relação às coordenadas do IFC). */
+	get baseMatrix(): Matrix4 {
+		return this.components.get(OBC.FragmentsManager).baseCoordinationMatrix.clone()
+	}
+
+	/** Estado atual da câmera, no mundo do visualizador. */
+	cameraState(): WorldCamera {
+		const { camera } = this.requireWorld()
+		const three = camera.three
+		const direction = three.getWorldDirection(new Vector3())
+		const up = new Vector3(0, 1, 0).applyQuaternion(three.quaternion)
+		const position = three.getWorldPosition(new Vector3())
+		if (three instanceof ThreeOrtho) {
+			return { position, direction, up, projection: 'orthographic', fov: 60, viewHeight: (three.top - three.bottom) / three.zoom }
+		}
+		return { position, direction, up, projection: 'perspective', fov: (three as ThreePersp).fov, viewHeight: 0 }
+	}
+
+	/**
+	 * Põe a câmera no estado dado (projeção, posição, direção, para-cima e campo de visão ou escala).
+	 *
+	 * @param state estado da câmera no mundo
+	 * @param animate suaviza o movimento
+	 */
+	async setCameraState(state: WorldCamera, animate = false): Promise<void> {
+		const { camera } = this.requireWorld()
+		const wanted = state.projection === 'perspective' ? 'Perspective' : 'Orthographic'
+		if (camera.projection.current !== wanted) {
+			await camera.projection.set(wanted)
+		}
+		const three = camera.three
+		const controls = camera.controls
+		if (three instanceof ThreePersp) {
+			three.fov = state.fov
+			three.updateProjectionMatrix()
+		}
+		// o alvo fica à frente da câmera, a uma distância que o camera-controls usa como raio de órbita.
+		// O eixo "para cima" do controle continua sendo o do mundo (Y): a órbita depende dele, e
+		// mudá-lo no meio da sessão faria a câmera pular. Por isso o giro (roll) de um ponto de
+		// vista de outra ferramenta não é reproduzido.
+		const box = this.bounds
+		const radius = box.isEmpty() ? 10 : Math.max(box.getSize(new Vector3()).length() / 4, 1)
+		const target = state.position.clone().addScaledVector(state.direction, radius)
+		await controls.setLookAt(state.position.x, state.position.y, state.position.z, target.x, target.y, target.z, animate)
+		if (three instanceof ThreeOrtho && state.viewHeight > 0) {
+			// o zoom pertence ao camera-controls: escrever em `three.zoom` seria desfeito no quadro seguinte
+			await controls.zoomTo((three.top - three.bottom) / state.viewHeight, animate)
+		}
+		void this.components.get(OBC.FragmentsManager).core.update(true)
+	}
+
+	/**
+	 * Imagem PNG do que está na tela (miniatura do ponto de vista), com largura máxima.
+	 *
+	 * @param maxWidth largura máxima em pixels
+	 * @return a imagem em base64 (sem o prefixo `data:`)
+	 */
+	snapshot(maxWidth = 640): string {
+		const world = this.requireWorld()
+		const renderer = world.renderer!.three
+		// desenha de novo logo antes de ler: sem `preserveDrawingBuffer` o buffer pode já estar vazio
+		renderer.render(world.scene.three, world.camera.three)
+		const source = renderer.domElement
+		const scale = Math.min(1, maxWidth / Math.max(source.width, 1))
+		const out = document.createElement('canvas')
+		out.width = Math.max(1, Math.round(source.width * scale))
+		out.height = Math.max(1, Math.round(source.height * scale))
+		out.getContext('2d')!.drawImage(source, 0, 0, out.width, out.height)
+		return out.toDataURL('image/png').replace(/^data:image\/png;base64,/, '')
 	}
 
 	/** Projeção atual da câmera. */

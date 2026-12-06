@@ -105,6 +105,9 @@ msgstr "Adiciona uma equipe de tarefa a uma obra"
 msgid "Add a user or a group to a project with a role"
 msgstr "Adiciona um usuário ou grupo a uma obra, com um papel"
 
+msgid "Add current view"
+msgstr "Adicionar a vista atual"
+
 msgid "Add member"
 msgstr "Adicionar membro"
 
@@ -630,8 +633,17 @@ msgstr "Apontamento"
 msgid "Issue not found."
 msgstr "Apontamento não encontrado."
 
+msgid "Issue title"
+msgstr "Título do apontamento"
+
+msgid "Issue {id} created."
+msgstr "Apontamento {id} criado."
+
 msgid "Issues"
 msgstr "Apontamentos"
+
+msgid "Issues are available for files that belong to a project."
+msgstr "Os apontamentos estão disponíveis para arquivos que pertencem a uma obra."
 
 msgid "Issues created in this project appear here."
 msgstr "Os apontamentos criados nesta obra aparecem aqui."
@@ -780,6 +792,9 @@ msgstr "Nunca exclua nem transfira esta conta: ela é dona dos arquivos de todas
 msgid "New issue"
 msgstr "Novo apontamento"
 
+msgid "New issue from this view"
+msgstr "Novo apontamento desta vista"
+
 msgid "New project"
 msgstr "Nova obra"
 
@@ -803,6 +818,9 @@ msgstr "Próxima página"
 
 msgid "No"
 msgstr "Não"
+
+msgid "No 3D viewpoints yet."
+msgstr "Ainda não há pontos de vista 3D."
 
 msgid "no access"
 msgstr "sem acesso"
@@ -878,6 +896,12 @@ msgstr "Abrir modelo federado"
 
 msgid "Open in BIM viewer"
 msgstr "Abrir no visualizador BIM"
+
+msgid "Open in the 3D viewer"
+msgstr "Abrir no visualizador 3D"
+
+msgid "Open viewpoint"
+msgstr "Abrir ponto de vista"
 
 msgid "Organization"
 msgstr "Organização"
@@ -1632,6 +1656,9 @@ msgstr "Não foi possível iniciar o visualizador. Recarregue a página ou fale 
 msgid "There are no IFC models you can open in this project."
 msgstr "Não há modelos IFC que você possa abrir nesta obra."
 
+msgid "There are no issues in this project yet."
+msgstr "Ainda não há apontamentos nesta obra."
+
 msgid "There is more than one participation. Choose one with --role and --team: %s"
 msgstr "Há mais de uma participação. Escolha uma com --role e --team: %s"
 
@@ -1655,6 +1682,9 @@ msgstr "Este apontamento já tem o número máximo de comentários."
 
 msgid "This issue already has the maximum number of viewpoints."
 msgstr "Este apontamento já tem o número máximo de pontos de vista."
+
+msgid "This issue has no 3D viewpoint."
+msgstr "Este apontamento não tem ponto de vista 3D."
 
 msgid "This item is not part of a CDE project."
 msgstr "Este item não faz parte de uma obra do CDE."
@@ -1680,14 +1710,26 @@ msgstr "Este papel não pode ser vinculado a uma equipe."
 msgid "This role requires a team."
 msgstr "Este papel exige uma equipe."
 
+msgid "This viewpoint has no valid camera."
+msgstr "Este ponto de vista não tem uma câmera válida."
+
 msgid "Thumbnails"
 msgstr "Miniaturas"
 
 msgid "Title"
 msgstr "Título"
 
+msgid "Too many coloured elements: the colours were not saved in this viewpoint."
+msgstr "Há elementos coloridos demais: as cores não foram gravadas neste ponto de vista."
+
+msgid "Too many hidden elements: the visibility was not saved in this viewpoint."
+msgstr "Há elementos ocultos demais: a visibilidade não foi gravada neste ponto de vista."
+
 msgid "Too many issues match; narrow the filter before filtering by label."
 msgstr "Apontamentos demais atendem ao filtro; restrinja-o antes de filtrar por rótulo."
+
+msgid "Too many selected elements: the selection was not saved in this viewpoint."
+msgstr "Há elementos selecionados demais: a seleção não foi gravada neste ponto de vista."
 
 msgid "Top"
 msgstr "Superior"
@@ -1751,6 +1793,12 @@ msgstr "Painéis do visualizador"
 
 msgid "Viewer tools"
 msgstr "Ferramentas do visualizador"
+
+msgid "Viewpoint"
+msgstr "Ponto de vista"
+
+msgid "Viewpoint added to {id}."
+msgstr "Ponto de vista adicionado a {id}."
 
 msgid "Viewpoint not found."
 msgstr "Ponto de vista não encontrado."
@@ -1844,6 +1892,12 @@ msgstr "{name} adicionado(a)."
 
 msgid "{name} will lose the access given by this participation. The record is kept in the audit trail."
 msgstr "{name} perderá o acesso dado por esta participação. O registro fica na auditoria."
+
+msgid "{n} clipping planes were skipped because they are not aligned to an axis."
+msgstr "{n} planos de corte foram ignorados porque não são alinhados a um eixo."
+
+msgid "{n} elements of this viewpoint are not in the loaded models."
+msgstr "{n} elementos deste ponto de vista não estão nos modelos carregados."
 
 msgid "{role} of team {team}"
 msgstr "{role} da equipe {team}"

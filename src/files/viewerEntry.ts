@@ -35,14 +35,23 @@ export function canOpenInViewer(path: string, name: string): boolean {
  *
  * @param fileIds arquivos a abrir (vazio: só a lista de modelos da obra)
  * @param project código da obra (opcional)
+ * @param issue apontamento (e ponto de vista) a abrir quando os modelos carregarem (opcional)
+ * @param issue.topic
+ * @param issue.viewpoint
  */
-export function viewerPath(fileIds: number[], project = ''): string {
+export function viewerPath(fileIds: number[], project = '', issue?: { topic: string, viewpoint?: string }): string {
 	const query = new URLSearchParams()
 	if (project !== '') {
 		query.set('project', project)
 	}
 	if (fileIds.length > 0) {
 		query.set('files', fileIds.join(','))
+	}
+	if (issue) {
+		query.set('issue', issue.topic)
+		if (issue.viewpoint) {
+			query.set('viewpoint', issue.viewpoint)
+		}
 	}
 	const text = query.toString()
 	return '/apps/bimcde/viewer' + (text === '' ? '' : `?${text}`)

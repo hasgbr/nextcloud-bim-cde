@@ -86,12 +86,14 @@ class PageController extends Controller {
 	 *
 	 * @param string $project código da obra (opcional)
 	 * @param string $files IDs de arquivo separados por vírgula (opcional)
+	 * @param string $issue GUID de um apontamento a abrir (opcional)
+	 * @param string $viewpoint GUID do ponto de vista dele a reproduzir (opcional)
 	 * @return TemplateResponse página com o script e o estilo `bimcde-viewer` e a CSP ajustada
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	#[FrontpageRoute(verb: 'GET', url: '/viewer')]
-	public function viewer(string $project = '', string $files = ''): TemplateResponse {
+	public function viewer(string $project = '', string $files = '', string $issue = '', string $viewpoint = ''): TemplateResponse {
 		Util::addScript(Application::APP_ID, Application::APP_ID . '-viewer');
 		Util::addStyle(Application::APP_ID, Application::APP_ID . '-viewer');
 		$ids = [];
@@ -103,6 +105,8 @@ class PageController extends Controller {
 		$this->initialState->provideInitialState('viewer', [
 			'project' => preg_match('/^[A-Za-z0-9-]{1,32}$/', $project) === 1 ? strtoupper($project) : '',
 			'files' => array_slice(array_values(array_unique($ids)), 0, 20),
+			'issue' => preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $issue) === 1 ? strtolower($issue) : '',
+			'viewpoint' => preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $viewpoint) === 1 ? strtolower($viewpoint) : '',
 			'assetBase' => $this->urls->linkTo(Application::APP_ID, 'js/vendor'),
 		]);
 		$response = new TemplateResponse(Application::APP_ID, 'viewer');

@@ -12,6 +12,7 @@
  */
 import type { IfcEngine } from '../engine/IfcEngine.ts'
 import type { ViewPreset } from '../engine/tools/viewPresets.ts'
+import type { IssuesPanel } from './IssuesPanel.ts'
 
 import { t } from '@nextcloud/l10n'
 import { VIEW_PRESETS } from '../engine/tools/viewPresets.ts'
@@ -26,6 +27,8 @@ export interface ViewerUiOptions {
 	onLoad: (fileId: number) => Promise<void>
 	/** Descarrega um modelo. */
 	onUnload: (fileId: number) => Promise<void>
+	/** Painel de apontamentos (ausente quando o arquivo não pertence a uma obra). */
+	issues?: IssuesPanel
 }
 
 /** Deslocamento máximo (px) entre apertar e soltar para ainda contar como clique, não arrasto. */
@@ -65,6 +68,7 @@ export class ViewerUi {
 			models: this.models.el,
 			sections: sections.el,
 			measure: measure.el,
+			...(options.issues ? { issues: options.issues.el } : {}),
 		}
 
 		const side = h('aside', { class: 'bimcde-panel', attrs: { 'aria-label': t('bimcde', 'Viewer panels') } })
@@ -75,6 +79,7 @@ export class ViewerUi {
 			['models', t('bimcde', 'Models')],
 			['sections', t('bimcde', 'Sections')],
 			['measure', t('bimcde', 'Measurements')],
+			...(options.issues ? [['issues', t('bimcde', 'Issues')] as [string, string]] : []),
 		]
 		for (const [key, title] of titles) {
 			const tab = h('button', { class: 'bimcde-tab', text: title, attrs: { type: 'button', role: 'tab', 'data-tab': key }, on: { click: () => this.select(key) } })
