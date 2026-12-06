@@ -129,6 +129,8 @@ export function subjectText(subject: string): string {
 export function actionLabel(action: string): string {
 	switch (action) {
 		case 'project.created': return t('bimcde', 'Project created')
+		case 'naming.changed': return t('bimcde', 'Naming convention changed')
+		case 'classification.imported': return t('bimcde', 'Classification table imported')
 		case 'project.create_failed': return t('bimcde', 'Project creation failed')
 		case 'project.updated': return t('bimcde', 'Project changed')
 		case 'project.repaired': return t('bimcde', 'Project repaired')

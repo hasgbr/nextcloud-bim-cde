@@ -36,6 +36,18 @@ msgstr[0] "%n registro"
 msgstr[1] "%n registros"
 msgstr[2] "%n registros"
 
+msgid "%n item imported."
+msgid_plural "%n items imported."
+msgstr[0] "%n item importado."
+msgstr[1] "%n itens importados."
+msgstr[2] "%n itens importados."
+
+msgid "%n item in the table."
+msgid_plural "%n items in the table."
+msgstr[0] "%n item na tabela."
+msgstr[1] "%n itens na tabela."
+msgstr[2] "%n itens na tabela."
+
 msgid "%n label is not in the project list and was ignored."
 msgid_plural "%n labels are not in the project list and were ignored."
 msgstr[0] "%n rótulo não está na lista da obra e foi ignorado."
@@ -96,6 +108,9 @@ msgstr "Um ponto de vista foi importado sem parte dos seus dados 3D (%s)."
 msgid "A viewpoint with this GUID already exists."
 msgstr "Já existe um ponto de vista com este GUID."
 
+msgid "Accepted codes (one per line; empty = use the character rule)"
+msgstr "Códigos aceitos (um por linha; vazio = vale a regra de caracteres)"
+
 msgid "Access simulator"
 msgstr "Simulador de acesso"
 
@@ -131,6 +146,9 @@ msgstr "Adicionar a marcação atual"
 
 msgid "Add current view"
 msgstr "Adicionar a vista atual"
+
+msgid "Add field"
+msgstr "Adicionar campo"
 
 msgid "Add member"
 msgstr "Adicionar membro"
@@ -282,6 +300,15 @@ msgstr "alterou os apontamentos relacionados"
 msgid "changed the status"
 msgstr "alterou o status"
 
+msgid "Characters"
+msgstr "Caracteres"
+
+msgid "Check"
+msgstr "Conferir"
+
+msgid "Check a file name"
+msgstr "Conferir um nome de arquivo"
+
 msgid "Check and repair folders, groups, shares and group members of the projects"
 msgstr "Verifica e repara pastas, grupos, compartilhamentos e membros dos grupos das obras"
 
@@ -290,6 +317,12 @@ msgstr "Escolha um arquivo .bcfzip para importar."
 
 msgid "Clash"
 msgstr "Interferência"
+
+msgid "Classification table"
+msgstr "Tabela de classificação"
+
+msgid "Classification table imported"
+msgstr "Tabela de classificação importada"
 
 msgid "Clear markup"
 msgstr "Limpar marcação"
@@ -336,6 +369,9 @@ msgstr "Código mostrado por bimcde:protection:unlock"
 msgid "Code: %s"
 msgstr "Código: %s"
 
+msgid "Codes must be letters and digits only (no delimiter), at most 64 characters, at most %d per field."
+msgstr "Os códigos devem ter só letras e dígitos (sem o delimitador), até 64 caracteres, no máximo %d por campo."
+
 msgid "Comment"
 msgstr "Comentário"
 
@@ -350,6 +386,9 @@ msgstr "Comparar revisões"
 
 msgid "Confirm within 10 minutes with: occ bimcde:protection:confirm <code>. Then one deletion of this account is allowed for 10 minutes."
 msgstr "Confirme em até 10 minutos com: occ bimcde:protection:confirm <código>. Depois, uma exclusão desta conta fica permitida por 10 minutos."
+
+msgid "Convention saved."
+msgstr "Convenção salva."
 
 msgid "Converting the model…"
 msgstr "Convertendo o modelo…"
@@ -405,6 +444,9 @@ msgstr "Criar uma equipe cria a pasta Em andamento dela, o grupo e o compartilha
 msgid "Critical"
 msgstr "Crítica"
 
+msgid "CSV file"
+msgstr "Arquivo CSV"
+
 msgid "Data"
 msgstr "Dados"
 
@@ -435,6 +477,9 @@ msgstr "Excluir esta conta apaga os arquivos de todas as obras. Confirme que há
 msgid "Deletion of the protected account \"%s\" was blocked"
 msgstr "A exclusão da conta protegida \"%s\" foi bloqueada"
 
+msgid "Delimiter"
+msgstr "Delimitador"
+
 msgid "Description"
 msgstr "Descrição"
 
@@ -446,6 +491,9 @@ msgstr "Detalhes"
 
 msgid "Difference"
 msgstr "Diferença"
+
+msgid "digits only"
+msgstr "só dígitos"
 
 msgid "Disable the mask: the permissions of the existing shares apply again"
 msgstr "Desliga a máscara: as permissões dos compartilhamentos existentes voltam a valer"
@@ -476,6 +524,15 @@ msgstr[2] "Vence em %n dias"
 
 msgid "Due today"
 msgstr "Vence hoje"
+
+msgid "Each field needs a label in at least one language, with at most 64 characters."
+msgstr "Cada campo precisa de um rótulo em pelo menos um idioma, com até 64 caracteres."
+
+msgid "Each field needs a unique key of lowercase letters, digits and underscore, starting with a letter."
+msgstr "Cada campo precisa de uma chave única de letras minúsculas, dígitos e sublinhado, começando por letra."
+
+msgid "Each field needs a valid character set and a length between 1 and 64."
+msgstr "Cada campo precisa de um conjunto de caracteres válido e de um comprimento entre 1 e 64."
 
 msgid "Edit"
 msgstr "Editar"
@@ -522,6 +579,12 @@ msgstr "Encerrada em {date}: {reason}"
 msgid "error"
 msgstr "erro"
 
+msgid "Every container has a unique name made of fields separated by a delimiter. Each field uses a list of agreed codes or a rule of characters and length. The name is checked when a file is sent for review."
+msgstr "Cada contêiner tem um nome único formado por campos separados por um delimitador. Cada campo usa uma lista de códigos combinados ou uma regra de caracteres e comprimento. O nome é conferido quando um arquivo é enviado para revisão."
+
+msgid "Example:"
+msgstr "Exemplo:"
+
 msgid "Expand or collapse"
 msgstr "Expandir ou recolher"
 
@@ -545,6 +608,27 @@ msgstr "Exporta os apontamentos do filtro (todos, se não houver filtro) como ar
 
 msgid "failed"
 msgstr "com falha"
+
+msgid "Field"
+msgstr "Campo"
+
+msgid "Field \"%1$s\": \"%2$s\" does not match the rule (%3$s, %4$s characters)."
+msgstr "Campo \"%1$s\": \"%2$s\" não atende à regra (%3$s, %4$s caracteres)."
+
+msgid "Field \"%1$s\": \"%2$s\" is not an accepted code. Accepted: %3$s."
+msgstr "Campo \"%1$s\": \"%2$s\" não é um código aceito. Aceitos: %3$s."
+
+msgid "Field \"%s\" is missing."
+msgstr "Falta o campo \"%s\"."
+
+msgid "File name"
+msgstr "Nome do arquivo"
+
+msgid "File name convention"
+msgstr "Convenção de nomes de arquivo"
+
+msgid "File names"
+msgstr "Nomes de arquivo"
 
 msgid "File not found."
 msgstr "Arquivo não encontrado."
@@ -807,6 +891,15 @@ msgstr "Continue clicando nos cantos ou conclua a área."
 msgid "Keep the other side"
 msgstr "Manter o outro lado"
 
+msgid "Key"
+msgstr "Chave"
+
+msgid "Label (English)"
+msgstr "Rótulo (inglês)"
+
+msgid "Label (pt_BR)"
+msgstr "Rótulo (pt_BR)"
+
 msgid "Last restoration test of the backup: %s."
 msgstr "Último teste de restauração do backup: %s."
 
@@ -834,8 +927,29 @@ msgstr "Obra legada registrada"
 msgid "Legacy structure"
 msgstr "Estrutura legada"
 
+msgid "letters and digits"
+msgstr "letras e dígitos"
+
+msgid "letters only"
+msgstr "só letras"
+
 msgid "Letters r (read), w (change), c (create), d (delete), or the words read and work"
 msgstr "Letras r (ler), w (alterar), c (criar), d (excluir), ou as palavras read e work"
+
+msgid "Line %1$d: the code \"%2$s\" is repeated (first at line %3$d)."
+msgstr "Linha %1$d: o código \"%2$s\" está repetido (primeiro na linha %3$d)."
+
+msgid "Line %d: code and description are required."
+msgstr "Linha %d: código e descrição são obrigatórios."
+
+msgid "Line %d: control characters are not allowed."
+msgstr "Linha %d: caracteres de controle não são permitidos."
+
+msgid "Line %d: the code has more than %d characters."
+msgstr "Linha %d: o código tem mais de %d caracteres."
+
+msgid "Line %d: the description has more than %d characters."
+msgstr "Linha %d: a descrição tem mais de %d caracteres."
 
 msgid "List"
 msgstr "Lista"
@@ -848,6 +962,9 @@ msgstr "Lista as obras"
 
 msgid "List the storage mask rules of a project"
 msgstr "Lista as regras da máscara de storage de uma obra"
+
+msgid "Loading"
+msgstr "Carregando"
 
 msgid "Loading CDE information"
 msgstr "Carregando as informações do CDE"
@@ -906,6 +1023,9 @@ msgstr "máscara ligada"
 msgid "Matches: {count} · Pages: {pages}"
 msgstr "Ocorrências: {count} · Páginas: {pages}"
 
+msgid "Maximum length"
+msgstr "Comprimento máximo"
+
 msgid "Me ({name})"
 msgstr "Eu ({name})"
 
@@ -917,6 +1037,9 @@ msgstr "Membro"
 
 msgid "Members"
 msgstr "Membros"
+
+msgid "Minimum length"
+msgstr "Comprimento mínimo"
 
 msgid "Missing folder: %s"
 msgstr "Pasta ausente: %s"
@@ -942,6 +1065,12 @@ msgstr "Modelos"
 msgid "Mount outside the standard place: %s"
 msgstr "Montagem fora do lugar padrão: %s"
 
+msgid "Move down"
+msgstr "Mover para baixo"
+
+msgid "Move up"
+msgstr "Mover para cima"
+
 msgid "Move {title} to"
 msgstr "Mover {title} para"
 
@@ -953,6 +1082,9 @@ msgstr "Meus apontamentos e pendências"
 
 msgid "Name"
 msgstr "Nome"
+
+msgid "Naming convention changed"
+msgstr "Convenção de nomes alterada"
 
 msgid "Never delete or transfer this account: it owns the files of every project."
 msgstr "Nunca exclua nem transfira esta conta: ela é dona dos arquivos de todas as obras."
@@ -1329,6 +1461,9 @@ msgstr "Remover todos os cortes"
 msgid "Remove every usable credential of the service account and block its login (the account stays enabled)"
 msgstr "Remove toda credencial utilizável da conta de serviço e bloqueia o login dela (a conta continua ativa)"
 
+msgid "Remove field"
+msgstr "Remover campo"
+
 msgid "Remove from group: %s"
 msgstr "Remover do grupo: %s"
 
@@ -1349,6 +1484,9 @@ msgstr "Solicitação"
 
 msgid "Request for information"
 msgstr "Solicitação de informação"
+
+msgid "Required"
+msgstr "Obrigatório"
 
 msgid "Resolved"
 msgstr "Resolvido"
@@ -1392,6 +1530,9 @@ msgstr "Papéis: %s"
 msgid "Rotate"
 msgstr "Girar"
 
+msgid "Rule"
+msgstr "Regra"
+
 msgid "Rule removed"
 msgstr "Regra removida"
 
@@ -1413,6 +1554,9 @@ msgstr "Salvar"
 msgid "Save changes"
 msgstr "Salvar alterações"
 
+msgid "Save convention"
+msgstr "Salvar convenção"
+
 msgid "Save rule"
 msgstr "Salvar regra"
 
@@ -1421,6 +1565,9 @@ msgstr "Guardando o modelo otimizado para a próxima vez…"
 
 msgid "Search accounts or groups"
 msgstr "Buscar contas ou grupos"
+
+msgid "Search by code or description"
+msgstr "Buscar por código ou descrição"
 
 msgid "Search by title or number"
 msgstr "Buscar por título ou número"
@@ -1677,6 +1824,12 @@ msgstr "O código deve ter de 2 a 32 caracteres: letras minúsculas, dígitos e 
 msgid "The comment is required and has at most %d characters."
 msgstr "O comentário é obrigatório e tem no máximo %d caracteres."
 
+msgid "The convention needs between 1 and %d fields."
+msgstr "A convenção precisa de 1 a %d campos."
+
+msgid "The delimiter must be \"-\" or \"_\"."
+msgstr "O delimitador deve ser \"-\" ou \"_\"."
+
 msgid "The description is too long."
 msgstr "A descrição é longa demais."
 
@@ -1692,8 +1845,23 @@ msgstr "O arquivo mudou depois de lido. Recarregue-o."
 msgid "The file could not be opened."
 msgstr "Não foi possível abrir o arquivo."
 
+msgid "The file has no items."
+msgstr "O arquivo não tem itens."
+
+msgid "The file is too large (limit: %d MB)."
+msgstr "O arquivo é grande demais (limite: %d MB)."
+
 msgid "The file is too large to import."
 msgstr "O arquivo é grande demais para importar."
+
+msgid "The file must be UTF-8 text."
+msgstr "O arquivo deve ser texto UTF-8."
+
+msgid "The file name is empty."
+msgstr "O nome do arquivo está vazio."
+
+msgid "The file name is too long."
+msgstr "O nome do arquivo é longo demais."
 
 msgid "The file was rejected because it is not safe to import."
 msgstr "O arquivo foi recusado porque não é seguro importá-lo."
@@ -1770,6 +1938,12 @@ msgstr "As pastas mapeadas \"%1$s\" e \"%2$s\" se sobrepõem."
 msgid "The model could not be loaded. You may not have access to it, or the file is not a valid IFC."
 msgstr "Não foi possível carregar o modelo. Talvez você não tenha acesso a ele, ou o arquivo não é um IFC válido."
 
+msgid "The name follows the convention."
+msgstr "O nome segue a convenção."
+
+msgid "The name has extra parts after the last field: \"%s\"."
+msgstr "O nome tem partes a mais depois do último campo: \"%s\"."
+
 msgid "The operation failed and all changes were undone. See the server log for details."
 msgstr "A operação falhou e todas as alterações foram desfeitas. Veja o log do servidor para detalhes."
 
@@ -1811,6 +1985,9 @@ msgstr "A lixeira da obra só existe em obras com a estrutura ISO."
 
 msgid "The project was created, but not everything was set up: {error}"
 msgstr "A obra foi criada, mas nem tudo foi configurado: {error}"
+
+msgid "The project's own classification table (for example, the Brazilian construction classification), imported from a CSV file with the columns \"code;description\". Importing replaces the whole table."
+msgstr "A tabela de classificação da própria obra (por exemplo, a classificação brasileira da construção), importada de um arquivo CSV com as colunas \"código;descrição\". Importar substitui a tabela inteira."
 
 msgid "The request is too large."
 msgstr "A requisição é grande demais."
@@ -1865,6 +2042,9 @@ msgstr "A máscara de storage está ligada: dentro da pasta compartilhada, só e
 
 msgid "The storage mask is only available for legacy projects. ISO projects use native shares."
 msgstr "A máscara de storage só existe para obras legadas. Obras ISO usam compartilhamentos nativos."
+
+msgid "The table has more than %d items."
+msgstr "A tabela tem mais de %d itens."
 
 msgid "The target project \"%s\" must use the ISO structure."
 msgstr "A obra de destino \"%s\" precisa usar a estrutura ISO."
@@ -1992,6 +2172,9 @@ msgstr "Esta obra está encerrada."
 msgid "This project is marked as sensitive: public links, e-mail and federated shares are not allowed."
 msgstr "Esta obra é sensível: links públicos, compartilhamento por e-mail e federado não são permitidos."
 
+msgid "This project uses the default convention."
+msgstr "Esta obra usa a convenção padrão."
+
 msgid "This role cannot be linked to a team."
 msgstr "Este papel não pode ser vinculado a uma equipe."
 
@@ -2060,6 +2243,9 @@ msgstr "Atualizar os campos e acrescentar os comentários e pontos de vista que 
 
 msgid "updated"
 msgstr "atualizado"
+
+msgid "uppercase letters and digits"
+msgstr "letras maiúsculas e dígitos"
 
 msgid "Use either --enable or --disable."
 msgstr "Use --enable ou --disable, não os dois."

@@ -43,6 +43,17 @@ foreach (['bimcde_topics', 'bimcde_proj_extensions', 'bimcde_topic_events'] as $
 	$q = $db->getQueryBuilder();
 	$q->delete($t)->where($q->expr()->eq('project_id', $q->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
 }
+// contêineres (fase 5): o histórico de revisões pelo id do contêiner, depois as tabelas da obra
+$cq = $db->getQueryBuilder();
+$cids = $cq->select('id')->from('bimcde_containers')->where($cq->expr()->eq('project_id', $cq->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeQuery()->fetchFirstColumn();
+foreach (array_chunk($cids, 500) as $chunk) {
+	$q = $db->getQueryBuilder();
+	$q->delete('bimcde_container_revisions')->where($q->expr()->in('container_id', $q->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))->executeStatement();
+}
+foreach (['bimcde_containers', 'bimcde_suitability_codes', 'bimcde_classifications'] as $t) {
+	$q = $db->getQueryBuilder();
+	$q->delete($t)->where($q->expr()->eq('project_id', $q->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
+}
 foreach (['bimcde_shares', 'bimcde_members', 'bimcde_teams', 'bimcde_acl_rules', 'bimcde_audit'] as $t) {
 	$q = $db->getQueryBuilder();
 	$q->delete($t)->where($q->expr()->eq('project_id', $q->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();

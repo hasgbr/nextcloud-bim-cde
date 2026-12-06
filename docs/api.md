@@ -61,6 +61,19 @@ Rotas internas do visualizador, **fora do OCS** (as respostas são binárias): `
 | `GET …/fragments` | O `.frag` em cache para a versão atual do `.ifc`, com `X-Bimcde-Fragments-Source: shared` ou `user`. 404 se não há cache. |
 | `PUT …/fragments?etag=<etag>` | Corpo = o `.frag` (binário). 201 `{"source": "shared"|"user"}`; 400 etag ou corpo inválidos; 404 arquivo invisível; 409 o etag não é mais o do arquivo; 413 acima de `fragments_max_mb` ou da cota do usuário (`fragments_user_max_mb`); 429 limite de 10 gravações por minuto. |
 
+## Nomenclatura e classificação (etapa 5.2)
+Rotas internas, **fora do OCS**: `/index.php/apps/bimcde/api/v1/projects/{id}/…`. Exigem sessão e o token CSRF; não são API pública. Quem não participa da obra (ou a obra não existe) recebe **403**.
+
+| Rota | Quem | Resposta |
+|---|---|---|
+| `GET …/naming` | participante | `{convention: {delimiter, fields[]}, custom, classification_count}`; sem convenção gravada vale o padrão (com o código da obra) e `custom` é `false` |
+| `PUT …/naming` | `admin` | corpo `{delimiter: "-"\|"_", fields: [{key, label_pt, label_en, required, codes[], charset, min, max}]}`; 400 com mensagem traduzida se a configuração é inválida; grava e audita (`naming.changed`) |
+| `POST …/naming/validate` | participante | corpo `{filename}`; `{valid, errors: [{field, kind, value, message}]}` com a mensagem no idioma de quem pergunta (`kind`: `missing`, `extra`, `invalid`, `empty_name`) |
+| `GET …/classifications?q=&limit=` | participante | `{items: [{code, description}], total}`; busca em código e descrição, sem diferenciar caixa (até 50) |
+| `PUT …/classifications` | `admin` | corpo `{csv}` (`codigo;descricao`, UTF-8, até 2 MB e 20 000 linhas); substitui a tabela inteira, tudo ou nada; 400 lista as linhas com defeito; 413 acima dos limites; 10 importações por hora por usuário; audita (`classification.imported`) |
+
+Regra de um campo: **lista de códigos** (comparação exata) **ou** conjunto de caracteres (`digits`, `letters`, `upper_alnum`, `alnum`) com comprimento entre `min` e `max`. Não há expressão regular escrita pelo administrador (risco de negação de serviço). Ver `docs/naming.md`.
+
 ## Rotas
 
 Exemplos com dados fictícios. `$U` é o usuário logado.
