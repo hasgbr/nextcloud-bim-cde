@@ -5,6 +5,10 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06
+
+Fase 3 completa: apontamentos (BCF). Tag `v0.3` (a criar). O pacote instalável (`bimcde-0.3.0.tar.gz` + `.sha256`) é anexado pelo workflow `Release package` ao publicar a release.
+
 ### Fixed
 - Visualizador de PDF: o ajuste à largura inicial é refeito quando o painel de apontamentos entra, e a rolagem programática (miniatura, link) não troca mais a página pedida.
 - As imagens dos pontos de vista (`…/viewpoints/{guid}/snapshot`) só abriam com o token CSRF, que o `<img>` do navegador não envia; a rota é leitura e agora aceita só a sessão (`NoCSRFRequired`).

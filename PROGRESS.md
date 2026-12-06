@@ -52,6 +52,9 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 3.6 — Exportar `.bcfzip`
 - [x] 3.7 — Importar `.bcfzip`
 
+- [x] **Revisão N3 e relatório da fase 3** (`docs/test-reports/fase-3.md`, `docs/research/review-fase-3.md`)
+- [ ] **Release v0.3** (versão do app 0.3.0): código, relatório e pacote prontos na `main`. Falta criar a tag `v0.3` e publicar a release (pré-lançamento) para o workflow `Release package` anexar `bimcde-0.3.0.tar.gz`; a criação de tags e releases é recusada (403) na sessão do agente.
+
 ## FASE 4 — Notificações
 
 - [ ] 4.1 — Barramento de eventos do app
