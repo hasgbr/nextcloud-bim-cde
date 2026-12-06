@@ -105,6 +105,9 @@ msgstr "Adiciona uma equipe de tarefa a uma obra"
 msgid "Add a user or a group to a project with a role"
 msgstr "Adiciona um usuário ou grupo a uma obra, com um papel"
 
+msgid "Add current markup"
+msgstr "Adicionar a marcação atual"
+
 msgid "Add current view"
 msgstr "Adicionar a vista atual"
 
@@ -149,6 +152,9 @@ msgstr "Arquivado"
 
 msgid "Area"
 msgstr "Área"
+
+msgid "Arrow"
+msgstr "Seta"
 
 msgid "Assigned to me"
 msgstr "Atribuídos a mim"
@@ -240,6 +246,9 @@ msgstr "Verifica e repara pastas, grupos, compartilhamentos e membros dos grupos
 msgid "Clash"
 msgstr "Interferência"
 
+msgid "Clear markup"
+msgstr "Limpar marcação"
+
 msgid "Clear measurements"
 msgstr "Limpar medições"
 
@@ -257,6 +266,9 @@ msgstr "Clique no segundo ponto."
 
 msgid "Closed"
 msgstr "Encerrada"
+
+msgid "Cloud"
+msgstr "Nuvem"
 
 msgid "Code"
 msgstr "Código"
@@ -735,6 +747,15 @@ msgstr "Grupos gerenciados: %s"
 msgid "Management"
 msgstr "Gestão"
 
+msgid "Mark something on the page first."
+msgstr "Marque algo na página primeiro."
+
+msgid "Markup"
+msgstr "Marcação"
+
+msgid "Markup colour"
+msgstr "Cor da marcação"
+
 msgid "mask disabled"
 msgstr "máscara desligada"
 
@@ -792,6 +813,9 @@ msgstr "Nunca exclua nem transfira esta conta: ela é dona dos arquivos de todas
 msgid "New issue"
 msgstr "Novo apontamento"
 
+msgid "New issue from this markup"
+msgstr "Novo apontamento desta marcação"
+
 msgid "New issue from this view"
 msgstr "Novo apontamento desta vista"
 
@@ -843,6 +867,9 @@ msgstr "Nenhum modelo carregado."
 msgid "No participations."
 msgstr "Nenhuma participação."
 
+msgid "No PDF markups yet."
+msgstr "Ainda não há marcações de PDF."
+
 msgid "No projects yet"
 msgstr "Nenhuma obra ainda"
 
@@ -860,6 +887,9 @@ msgstr "nenhuma"
 
 msgid "Normal"
 msgstr "Normal"
+
+msgid "Note"
+msgstr "Nota"
 
 msgid "Nothing was recreated: restore the folder from the trash bin or from a backup."
 msgstr "Nada foi recriado: restaure a pasta da lixeira ou de um backup."
@@ -897,8 +927,8 @@ msgstr "Abrir modelo federado"
 msgid "Open in BIM viewer"
 msgstr "Abrir no visualizador BIM"
 
-msgid "Open in the 3D viewer"
-msgstr "Abrir no visualizador 3D"
+msgid "Open in the viewer"
+msgstr "Abrir no visualizador"
 
 msgid "Open viewpoint"
 msgstr "Abrir ponto de vista"
@@ -989,6 +1019,9 @@ msgstr "Perspectiva"
 
 msgid "Pick a measuring tool in the toolbar."
 msgstr "Escolha uma ferramenta de medição na barra."
+
+msgid "Pin"
+msgstr "Pino"
 
 msgid "Post comment"
 msgstr "Publicar comentário"
@@ -1106,6 +1139,9 @@ msgstr "Motivo (obrigatório)"
 
 msgid "Record that a restoration of the backup was tested today"
 msgstr "Registra que uma restauração do backup foi testada hoje"
+
+msgid "Rectangle"
+msgstr "Retângulo"
 
 msgid "Reference"
 msgstr "Referência"
@@ -1401,6 +1437,9 @@ msgstr "Equipe {team}"
 msgid "Teams"
 msgstr "Equipes"
 
+msgid "Text of the note"
+msgstr "Texto da nota"
+
 msgid "The account \"%s\" does not exist."
 msgstr "A conta \"%s\" não existe."
 
@@ -1686,11 +1725,17 @@ msgstr "Este apontamento já tem o número máximo de pontos de vista."
 msgid "This issue has no 3D viewpoint."
 msgstr "Este apontamento não tem ponto de vista 3D."
 
+msgid "This issue has no PDF markup."
+msgstr "Este apontamento não tem marcação de PDF."
+
 msgid "This item is not part of a CDE project."
 msgstr "Este item não faz parte de uma obra do CDE."
 
 msgid "This item is read-only by the project rules."
 msgstr "Este item é somente leitura pelas regras da obra."
+
+msgid "This markup belongs to another file."
+msgstr "Esta marcação pertence a outro arquivo."
 
 msgid "This participation already exists."
 msgstr "Esta participação já existe."
@@ -1745,6 +1790,9 @@ msgstr "tipo"
 
 msgid "Under review (staging)"
 msgstr "Em revisão (preparação)"
+
+msgid "Undo"
+msgstr "Desfazer"
 
 msgid "Unexpected error. See the server log."
 msgstr "Erro inesperado. Consulte o log do servidor."

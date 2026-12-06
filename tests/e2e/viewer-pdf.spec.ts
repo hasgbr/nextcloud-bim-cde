@@ -100,6 +100,8 @@ test('zoom, ajuste à largura, rotação e navegação entre páginas', async ({
 	const problems = watch(page)
 	await login(page, 'arq1')
 	const root = await openViewer(page, [ids.pdf])
+	// o painel de apontamentos entra depois e estreita a área; o ajuste inicial é refeito
+	await expect(root).toHaveClass(/bimcde-pdf--with-panel/)
 	const fitted = Number(await root.getAttribute('data-zoom'))
 	expect(fitted).toBeGreaterThan(0.25)
 	await root.locator('[data-tool="pdf-zoom-in"]').click()

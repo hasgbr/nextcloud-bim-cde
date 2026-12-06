@@ -15,10 +15,13 @@
  */
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist'
 import type { FileApi } from '../services/fileApi.ts'
+import type { MarkupTool, NormRect, Shape } from './markupMath.ts'
 
 import { t } from '@nextcloud/l10n'
 import { getDocument, GlobalWorkerOptions, TextLayer } from 'pdfjs-dist'
 import { button, clear, h } from '../ui/dom.ts'
+import { MarkupLayer } from './MarkupLayer.ts'
+import { boundsOf, MARKUP_TOOLS, toDisplayed } from './markupMath.ts'
 import {
 	canvasRatio,
 	clampZoom,
@@ -54,6 +57,8 @@ interface PageView {
 	canvas: HTMLCanvasElement
 	text: HTMLElement
 	overlay: SVGSVGElement
+	/** Grupo (em espaço sem rotação) onde as marcações são desenhadas. */
+	layer: SVGGElement | null
 	task: RenderTask | null
 	/** `zoom|rotação` com que o canvas foi desenhado; vazio = ainda não desenhado. */
 	drawn: string
@@ -91,6 +96,11 @@ export class PdfViewer {
 	private compareToken = 0
 	private imageUrl: string | null = null
 	private imageSize = { width: 0, height: 0 }
+	private mainFileId = 0
+	/** Ferramentas de marcação (rascunho e marcação aberta). */
+	readonly markup: MarkupLayer
+	private markupButtons = new Map<MarkupTool, HTMLButtonElement>()
+	private markupText!: HTMLInputElement
 
 	private scroller!: HTMLElement
 	private sidebar!: HTMLElement
@@ -107,6 +117,18 @@ export class PdfViewer {
 
 	constructor(private readonly root: HTMLElement, private readonly options: PdfViewerOptions) {
 		GlobalWorkerOptions.workerSrc = `${options.assetBase}/pdf.worker.mjs`
+		this.markup = new MarkupLayer({
+			pageCount: () => this.views.length,
+			onChange: () => this.syncMarkupState(),
+			surface: (page) => {
+				const view = this.views[page - 1]
+				if (!view) {
+					return undefined
+				}
+				const unrotated = view.page.getViewport({ scale: 1, rotation: 0 })
+				return { wrap: view.wrap, layer: view.layer, rotation: view.page.rotate + this.rotation, aspect: unrotated.width / unrotated.height }
+			},
+		})
 	}
 
 	/**
@@ -117,6 +139,7 @@ export class PdfViewer {
 	 */
 	async open(sources: PdfSource[], kind: 'pdf' | 'image'): Promise<void> {
 		this.build(kind)
+		this.mainFileId = sources[0].fileId
 		this.root.dataset.pdfMode = kind
 		this.root.dataset.pdfState = 'loading'
 		this.say(t('bimcde', 'Loading…'))
@@ -147,6 +170,98 @@ export class PdfViewer {
 	 */
 	overlayOf(page: number): SVGSVGElement | undefined {
 		return this.views[page - 1]?.overlay
+	}
+
+	/** Id do arquivo principal aberto. */
+	get fileId(): number {
+		return this.mainFileId
+	}
+
+	/** Número de páginas (0 enquanto não abriu ou se é imagem). */
+	get pageCount(): number {
+		return this.views.length
+	}
+
+	/**
+	 * Rola até uma página.
+	 *
+	 * @param page número da página (a partir de 1)
+	 */
+	showPage(page: number): void {
+		this.goTo(page)
+	}
+
+	/**
+	 * Marcação do rascunho como ponto de vista: página, região, formas e uma imagem da região.
+	 *
+	 * @param maxWidth largura máxima da imagem, em px
+	 * @return null se não há nada marcado
+	 */
+	async captureMarkup(maxWidth = 800): Promise<{ page: number, rect: NormRect, shapes: Shape[], snapshot: string } | null> {
+		const draft = this.markup.draft
+		if (draft === null || draft.shapes.length === 0) {
+			return null
+		}
+		const rect = boundsOf(draft.shapes)
+		const snapshot = await this.snapshotOf(draft.page, rect, maxWidth)
+		return { page: draft.page, rect, shapes: draft.shapes.map((s) => ({ ...s, points: s.points.map((p) => ({ ...p })) })), snapshot }
+	}
+
+	/**
+	 * Imagem PNG (base64, sem prefixo) de uma região da página, com as marcações por cima.
+	 *
+	 * @param page número da página
+	 * @param rect região, em espaço normalizado e sem rotação
+	 * @param maxWidth largura máxima em px
+	 */
+	private async snapshotOf(page: number, rect: NormRect, maxWidth: number): Promise<string> {
+		const view = this.views[page - 1]
+		if (!view) {
+			throw new Error('page not found')
+		}
+		// a página precisa estar desenhada no zoom e na rotação atuais
+		this.goTo(page)
+		await this.renderPage(view)
+		await view.task?.promise.catch(() => undefined)
+		const width = view.canvas.width
+		const height = view.canvas.height
+		const page2d = document.createElement('canvas')
+		page2d.width = width
+		page2d.height = height
+		const ctx = page2d.getContext('2d')!
+		ctx.fillStyle = '#ffffff'
+		ctx.fillRect(0, 0, width, height)
+		ctx.drawImage(view.canvas, 0, 0)
+		if (view.layer) {
+			const svg = document.createElementNS(SVG_NS, 'svg')
+			svg.setAttribute('xmlns', SVG_NS)
+			svg.setAttribute('viewBox', '0 0 1 1')
+			svg.setAttribute('width', String(width))
+			svg.setAttribute('height', String(height))
+			svg.setAttribute('preserveAspectRatio', 'none')
+			svg.append(view.layer.cloneNode(true))
+			const image = new Image()
+			await new Promise<void>((resolve, reject) => {
+				image.onload = () => resolve()
+				image.onerror = () => reject(new Error('markup image failed'))
+				image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg))
+			})
+			ctx.drawImage(image, 0, 0, width, height)
+		}
+		// a região está no espaço sem rotação: leva os cantos para a página como exibida
+		const rotation = view.page.rotate + this.rotation
+		const a = toDisplayed({ x: rect.x, y: rect.y }, rotation)
+		const b = toDisplayed({ x: rect.x + rect.w, y: rect.y + rect.h }, rotation)
+		const sx = Math.min(a.x, b.x) * width
+		const sy = Math.min(a.y, b.y) * height
+		const sw = Math.max(1, Math.abs(a.x - b.x) * width)
+		const sh = Math.max(1, Math.abs(a.y - b.y) * height)
+		const scale = Math.min(1, maxWidth / sw)
+		const out = document.createElement('canvas')
+		out.width = Math.max(1, Math.round(sw * scale))
+		out.height = Math.max(1, Math.round(sh * scale))
+		out.getContext('2d')!.drawImage(page2d, sx, sy, sw, sh, 0, 0, out.width, out.height)
+		return out.toDataURL('image/png').replace(/^data:image\/png;base64,/, '')
 	}
 
 	/** Libera o documento, o worker e as URLs temporárias. */
@@ -225,6 +340,8 @@ export class PdfViewer {
 			isPdf && this.searchInfo,
 			isPdf && this.compareButton(),
 			this.compareControls,
+			isPdf && h('span', { class: 'bimcde-toolbar__sep' }),
+			isPdf && this.markupToolbar(),
 		)
 
 		this.sidebar = h('div', { class: 'bimcde-pdf__thumbs', attrs: { 'aria-label': t('bimcde', 'Thumbnails') } })
@@ -237,9 +354,64 @@ export class PdfViewer {
 
 		this.root.append(toolbar, h('div', { class: 'bimcde-pdf__body' }, this.sidebar, this.scroller, this.compareView), this.message)
 		this.scroller.addEventListener('scroll', () => this.onScroll(), { passive: true })
+		// com a página pedida (miniatura, link, marcação) a rolagem programática não deve trocá-la
+		for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) {
+			this.scroller.addEventListener(type, () => {
+				this.pinned = false
+			}, { passive: true })
+		}
 		this.root.dataset.zoom = String(this.zoom)
 		this.root.dataset.rotation = '0'
 		this.root.dataset.compare = 'off'
+	}
+
+	/** Botões das ferramentas de marcação, cor, texto da nota, desfazer e limpar. */
+	private markupToolbar(): HTMLElement {
+		const labels: Record<MarkupTool, string> = {
+			pin: t('bimcde', 'Pin'),
+			rect: t('bimcde', 'Rectangle'),
+			cloud: t('bimcde', 'Cloud'),
+			arrow: t('bimcde', 'Arrow'),
+			text: t('bimcde', 'Note'),
+		}
+		const group = h('span', { class: 'bimcde-pdf__markup', attrs: { role: 'group', 'aria-label': t('bimcde', 'Markup') } })
+		for (const tool of MARKUP_TOOLS) {
+			const b = button(labels[tool], () => this.markup.setTool(tool), `markup-${tool}`)
+			b.setAttribute('aria-pressed', 'false')
+			this.markupButtons.set(tool, b)
+			group.append(b)
+		}
+		this.markupText = h('input', {
+			class: 'bimcde-pdf__search',
+			attrs: { type: 'text', maxlength: '120', placeholder: t('bimcde', 'Text of the note'), 'aria-label': t('bimcde', 'Text of the note'), 'data-tool': 'markup-note-text' },
+			on: { input: () => {
+				this.markup.text = this.markupText.value
+			} },
+		})
+		const color = h('input', {
+			attrs: { type: 'color', value: '#e5231b', 'aria-label': t('bimcde', 'Markup colour'), 'data-tool': 'markup-color' },
+			on: { input: () => {
+				this.markup.color = color.value.replace('#', '').toUpperCase()
+			} },
+		})
+		group.append(
+			this.markupText,
+			color,
+			button(t('bimcde', 'Undo'), () => this.markup.undo(), 'markup-undo'),
+			button(t('bimcde', 'Clear markup'), () => this.markup.clear(), 'markup-clear'),
+		)
+		return group
+	}
+
+	/** Reflete a ferramenta e o rascunho na interface e nos atributos de teste. */
+	private syncMarkupState(): void {
+		for (const [tool, b] of this.markupButtons) {
+			b.setAttribute('aria-pressed', String(this.markup.tool === tool))
+		}
+		this.root.classList.toggle('bimcde-pdf--marking', this.markup.tool !== null)
+		this.root.dataset.markupTool = this.markup.tool ?? ''
+		this.root.dataset.markupCount = String(this.markup.count)
+		this.root.dataset.markupPage = String(this.markup.draft?.page ?? 0)
 	}
 
 	private compareButton(): HTMLButtonElement {
@@ -300,7 +472,8 @@ export class PdfViewer {
 			overlay.setAttribute('preserveAspectRatio', 'none')
 			const wrap = h('div', { class: 'bimcde-pdf__page', attrs: { 'data-page': String(index + 1) } }, canvas, text, overlay)
 			this.scroller.append(wrap)
-			return { number: index + 1, page, wrap, canvas, text, overlay, task: null, drawn: '' }
+			this.markup.bind(index + 1, wrap)
+			return { number: index + 1, page, wrap, canvas, text, overlay, layer: null, task: null, drawn: '' }
 		})
 		this.layout()
 		for (const view of this.views) {
@@ -330,7 +503,9 @@ export class PdfViewer {
 			group.setAttribute('class', 'bimcde-pdf__overlay-layer')
 			group.setAttribute('transform', overlayTransform(view.page.rotate + this.rotation))
 			view.overlay.append(group)
+			view.layer = group
 		}
+		this.markup.renderAll()
 		this.root.dataset.zoom = String(this.zoom)
 		this.root.dataset.rotation = String(this.rotation)
 		this.zoomLabel.textContent = `${Math.round(this.zoom * 100)}%`
@@ -391,6 +566,7 @@ export class PdfViewer {
 			return
 		}
 		this.zoom = next
+		this.autoFit = false
 		this.refresh()
 	}
 
@@ -399,7 +575,18 @@ export class PdfViewer {
 		this.refresh()
 	}
 
+	/** Verdadeiro enquanto o zoom é o do ajuste à largura (o usuário ainda não o mexeu). */
+	private autoFit = true
+
+	/** Reajusta à largura se o usuário ainda não mexeu no zoom (o layout pode ter mudado). */
+	refitIfAuto(): void {
+		if (this.autoFit && this.views.length > 0) {
+			this.fitWidth()
+		}
+	}
+
 	private fitWidth(): void {
+		this.autoFit = true
 		if (this.views.length === 0) {
 			this.fitImage()
 			return
@@ -444,11 +631,18 @@ export class PdfViewer {
 			void this.renderCompare()
 			return
 		}
+		this.pinned = true
 		this.scroller.scrollTop = this.views[this.current - 1].wrap.offsetTop - 8
 		this.markThumbnail()
 	}
 
+	/** Verdadeiro logo depois de `goTo`: a página corrente é a pedida, não a deduzida da rolagem. */
+	private pinned = false
+
 	private onScroll(): void {
+		if (this.pinned) {
+			return
+		}
 		const probe = this.scroller.scrollTop + this.scroller.clientHeight / 3
 		let found = this.views[0]
 		for (const view of this.views) {

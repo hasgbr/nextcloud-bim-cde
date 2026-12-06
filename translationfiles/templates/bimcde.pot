@@ -134,7 +134,11 @@ msgstr ""
 msgid "Add a user or a group to a project with a role"
 msgstr ""
 
-#: src/viewer/ui/IssuesPanel.ts:225
+#: src/viewer/ui/IssuesPanel.ts:239
+msgid "Add current markup"
+msgstr ""
+
+#: src/viewer/ui/IssuesPanel.ts:239
 msgid "Add current view"
 msgstr ""
 
@@ -196,6 +200,10 @@ msgstr ""
 #: src/viewer/ui/ToolsPanels.ts:151
 #: src/viewer/ui/ViewerUi.ts:173
 msgid "Area"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:368
+msgid "Arrow"
 msgstr ""
 
 #: src/views/IssuesTab.vue:49
@@ -329,6 +337,10 @@ msgstr ""
 msgid "Clash"
 msgstr ""
 
+#: src/viewer/pdf/PdfViewer.ts:395
+msgid "Clear markup"
+msgstr ""
+
 #: src/viewer/ui/ToolsPanels.ts:146
 msgid "Clear measurements"
 msgstr ""
@@ -353,6 +365,10 @@ msgstr ""
 #: src/views/ProjectList.vue:29
 #: src/views/ProjectView.vue:30
 msgid "Closed"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:367
+msgid "Cloud"
 msgstr ""
 
 #: lib/Command/ProjectList.php:60
@@ -394,7 +410,7 @@ msgstr ""
 msgid "Common Data Environment"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:246
+#: src/viewer/pdf/PdfViewer.ts:412
 msgid "Compare revisions"
 msgstr ""
 
@@ -511,7 +527,7 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:201
+#: src/viewer/pdf/PdfViewer.ts:316
 msgid "Difference"
 msgstr ""
 
@@ -648,7 +664,7 @@ msgstr ""
 msgid "Fit to view"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:219
+#: src/viewer/pdf/PdfViewer.ts:334
 msgid "Fit to width"
 msgstr ""
 
@@ -898,22 +914,24 @@ msgstr ""
 msgid "Issue not found."
 msgstr ""
 
-#: src/viewer/ui/IssuesPanel.ts:171
-#: src/viewer/ui/IssuesPanel.ts:171
+#: src/viewer/ui/IssuesPanel.ts:185
+#: src/viewer/ui/IssuesPanel.ts:185
 msgid "Issue title"
 msgstr ""
 
-#: src/viewer/ui/IssuesPanel.ts:112
+#: src/viewer/ui/IssuesPanel.ts:126
 msgid "Issue {id} created."
 msgstr ""
 
+#: src/viewer/pdfPage.ts:81
+#: src/viewer/pdfPage.ts:82
 #: src/viewer/ui/ViewerUi.ts:82
 #: src/views/IssuesTab.vue:8
 #: src/views/ProjectView.vue:79
 msgid "Issues"
 msgstr ""
 
-#: src/viewer/ui/IssuesPanel.ts:168
+#: src/viewer/ui/IssuesPanel.ts:182
 msgid "Issues are available for files that belong to a project."
 msgstr ""
 
@@ -1019,7 +1037,7 @@ msgstr ""
 msgid "Loading the trash"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:122
+#: src/viewer/pdf/PdfViewer.ts:145
 msgid "Loading…"
 msgstr ""
 
@@ -1039,6 +1057,18 @@ msgstr ""
 msgid "Management"
 msgstr ""
 
+#: src/viewer/pdfPage.ts:55
+msgid "Mark something on the page first."
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:371
+msgid "Markup"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:386
+msgid "Markup colour"
+msgstr ""
+
 #: src/components/AccessSimulator.vue:58
 msgid "mask disabled"
 msgstr ""
@@ -1047,7 +1077,7 @@ msgstr ""
 msgid "mask enabled"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:550
+#: src/viewer/pdf/PdfViewer.ts:719
 msgid "Matches: {count} · Pages: {pages}"
 msgstr ""
 
@@ -1125,7 +1155,11 @@ msgstr ""
 msgid "New issue"
 msgstr ""
 
-#: src/viewer/ui/IssuesPanel.ts:180
+#: src/viewer/ui/IssuesPanel.ts:194
+msgid "New issue from this markup"
+msgstr ""
+
+#: src/viewer/ui/IssuesPanel.ts:194
 msgid "New issue from this view"
 msgstr ""
 
@@ -1154,11 +1188,11 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:224
+#: src/viewer/pdf/PdfViewer.ts:339
 msgid "Next match"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:214
+#: src/viewer/pdf/PdfViewer.ts:329
 msgid "Next page"
 msgstr ""
 
@@ -1166,7 +1200,7 @@ msgstr ""
 msgid "No"
 msgstr ""
 
-#: src/viewer/ui/IssuesPanel.ts:221
+#: src/viewer/ui/IssuesPanel.ts:235
 msgid "No 3D viewpoints yet."
 msgstr ""
 
@@ -1186,7 +1220,7 @@ msgstr ""
 msgid "No issues"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:549
+#: src/viewer/pdf/PdfViewer.ts:718
 msgid "No matches"
 msgstr ""
 
@@ -1196,6 +1230,10 @@ msgstr ""
 
 #: lib/Command/MemberList.php:66
 msgid "No participations."
+msgstr ""
+
+#: src/viewer/ui/IssuesPanel.ts:235
+msgid "No PDF markups yet."
 msgstr ""
 
 #: src/views/ProjectList.vue:12
@@ -1221,6 +1259,10 @@ msgstr ""
 
 #: src/services/issueLabels.ts:49
 msgid "Normal"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:369
+msgid "Note"
 msgstr ""
 
 #: lib/Service/RepairService.php:87
@@ -1256,7 +1298,7 @@ msgstr ""
 msgid "Only the participation with this role"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:195
+#: src/viewer/pdf/PdfViewer.ts:310
 msgid "Opacity of the second revision"
 msgstr ""
 
@@ -1273,10 +1315,10 @@ msgid "Open in BIM viewer"
 msgstr ""
 
 #: src/components/IssueDetail.vue:84
-msgid "Open in the 3D viewer"
+msgid "Open in the viewer"
 msgstr ""
 
-#: src/viewer/ui/IssuesPanel.ts:214
+#: src/viewer/ui/IssuesPanel.ts:228
 msgid "Open viewpoint"
 msgstr ""
 
@@ -1309,15 +1351,15 @@ msgstr ""
 msgid "Outside a CDE project"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:202
+#: src/viewer/pdf/PdfViewer.ts:317
 msgid "Overlay"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:179
+#: src/viewer/pdf/PdfViewer.ts:294
 msgid "Page"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:477
+#: src/viewer/pdf/PdfViewer.ts:646
 msgid "Page {page}"
 msgstr ""
 
@@ -1405,6 +1447,10 @@ msgstr ""
 msgid "Pick a measuring tool in the toolbar."
 msgstr ""
 
+#: src/viewer/pdf/PdfViewer.ts:365
+msgid "Pin"
+msgstr ""
+
 #: src/components/IssueDetail.vue:143
 msgid "Post comment"
 msgstr ""
@@ -1413,11 +1459,11 @@ msgstr ""
 msgid "Preparing the model…"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:223
+#: src/viewer/pdf/PdfViewer.ts:338
 msgid "Previous match"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:211
+#: src/viewer/pdf/PdfViewer.ts:326
 msgid "Previous page"
 msgstr ""
 
@@ -1576,6 +1622,10 @@ msgstr ""
 msgid "Record that a restoration of the backup was tested today"
 msgstr ""
 
+#: src/viewer/pdf/PdfViewer.ts:366
+msgid "Rectangle"
+msgstr ""
+
 #: src/services/labels.ts:42
 msgid "Reference"
 msgstr ""
@@ -1687,7 +1737,7 @@ msgstr ""
 msgid "Roles: %s"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:220
+#: src/viewer/pdf/PdfViewer.ts:335
 msgid "Rotate"
 msgstr ""
 
@@ -1736,12 +1786,12 @@ msgstr ""
 msgid "Search by title or number"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:186
-#: src/viewer/pdf/PdfViewer.ts:186
+#: src/viewer/pdf/PdfViewer.ts:301
+#: src/viewer/pdf/PdfViewer.ts:301
 msgid "Search in the document"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:540
+#: src/viewer/pdf/PdfViewer.ts:709
 msgid "Searching…"
 msgstr ""
 
@@ -1992,6 +2042,11 @@ msgstr ""
 msgid "Teams"
 msgstr ""
 
+#: src/viewer/pdf/PdfViewer.ts:380
+#: src/viewer/pdf/PdfViewer.ts:380
+msgid "Text of the note"
+msgstr ""
+
 #: lib/Service/ServiceAccountHardening.php:64
 msgid "The account \"%s\" does not exist."
 msgstr ""
@@ -2040,7 +2095,7 @@ msgstr ""
 msgid "The file changed since it was read. Reload it."
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:139
+#: src/viewer/pdf/PdfViewer.ts:162
 msgid "The file could not be opened."
 msgstr ""
 
@@ -2204,7 +2259,7 @@ msgid "The saved cache could not be used, so the model was converted again."
 msgstr ""
 
 #: src/services/api.ts:53
-#: src/services/bcf.ts:165
+#: src/services/bcf.ts:167
 msgid "The server could not be reached. Try again."
 msgstr ""
 
@@ -2334,7 +2389,7 @@ msgid "The viewer cannot open this type of file."
 msgstr ""
 
 #: src/viewer.ts:62
-#: src/viewer/ifcPage.ts:147
+#: src/viewer/ifcPage.ts:152
 msgid "The viewer could not be started. Reload the page or contact the administrator."
 msgstr ""
 
@@ -2342,7 +2397,7 @@ msgstr ""
 msgid "There are no IFC models you can open in this project."
 msgstr ""
 
-#: src/viewer/ui/IssuesPanel.ts:190
+#: src/viewer/ui/IssuesPanel.ts:204
 msgid "There are no issues in this project yet."
 msgstr ""
 
@@ -2378,8 +2433,12 @@ msgstr ""
 msgid "This issue already has the maximum number of viewpoints."
 msgstr ""
 
-#: src/viewer/ui/IssuesPanel.ts:81
+#: src/viewer/ui/IssuesPanel.ts:96
 msgid "This issue has no 3D viewpoint."
+msgstr ""
+
+#: src/viewer/ui/IssuesPanel.ts:96
+msgid "This issue has no PDF markup."
 msgstr ""
 
 #: src/files/SidebarTab.vue:15
@@ -2388,6 +2447,10 @@ msgstr ""
 
 #: lib/Storage/PermissionMaskWrapper.php:102
 msgid "This item is read-only by the project rules."
+msgstr ""
+
+#: src/viewer/pdfPage.ts:69
+msgid "This markup belongs to another file."
 msgstr ""
 
 #: lib/Service/MemberService.php:74
@@ -2419,8 +2482,8 @@ msgstr ""
 msgid "This viewpoint has no valid camera."
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:210
-#: src/viewer/pdf/PdfViewer.ts:230
+#: src/viewer/pdf/PdfViewer.ts:325
+#: src/viewer/pdf/PdfViewer.ts:347
 msgid "Thumbnails"
 msgstr ""
 
@@ -2466,6 +2529,10 @@ msgstr ""
 
 #: src/services/labels.ts:58
 msgid "Under review (staging)"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:394
+msgid "Undo"
 msgstr ""
 
 #: lib/Controller/BcfController.php:277
@@ -2538,16 +2605,16 @@ msgstr ""
 msgid "Viewer panels"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:209
+#: src/viewer/pdf/PdfViewer.ts:324
 #: src/viewer/ui/ViewerUi.ts:163
 msgid "Viewer tools"
 msgstr ""
 
-#: src/viewer/ui/IssuesPanel.ts:218
+#: src/viewer/ui/IssuesPanel.ts:232
 msgid "Viewpoint"
 msgstr ""
 
-#: src/viewer/ui/IssuesPanel.ts:140
+#: src/viewer/ui/IssuesPanel.ts:154
 msgid "Viewpoint added to {id}."
 msgstr ""
 
@@ -2664,11 +2731,11 @@ msgstr ""
 msgid "Your role: {roles}"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:218
+#: src/viewer/pdf/PdfViewer.ts:333
 msgid "Zoom in"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:216
+#: src/viewer/pdf/PdfViewer.ts:331
 msgid "Zoom out"
 msgstr ""
 

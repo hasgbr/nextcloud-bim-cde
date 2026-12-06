@@ -11,22 +11,36 @@
  * Os textos dos apontamentos (títulos) entram sempre como `textContent`, via `h()`.
  */
 import type { IssueViewpoint, Topic } from '../../services/bcf.ts'
-import type { ViewpointService } from '../viewpoints/ViewpointService.ts'
+import type { TopicInput } from '../../services/bcf.ts'
 
 import { t } from '@nextcloud/l10n'
 import { bcf } from '../../services/bcf.ts'
 import { statusLabel } from '../../services/issueLabels.ts'
 import { clear, h } from './dom.ts'
 
+/** O que muda entre o visualizador 3D e o de PDF: como gravar e como reproduzir um ponto de vista. */
+export interface ViewpointAdapter {
+	/** Tipo de ponto de vista que este visualizador cria e abre. */
+	kind: '3d' | 'pdf'
+	/**
+	 * Lê o estado atual como corpo do ponto de vista.
+	 *
+	 * @throws {Error} com a mensagem para o usuário se não há o que gravar
+	 */
+	capture: () => Promise<{ body: object, warnings: string[] }>
+	/** Reproduz um ponto de vista; devolve os avisos. */
+	apply: (viewpoint: IssueViewpoint) => Promise<string[]>
+	/** Ligações do apontamento novo (modelos abertos, ou o PDF como referência de documento). */
+	links: () => Pick<TopicInput, 'files' | 'document_references'>
+}
+
 export interface IssuesPanelOptions {
-	service: ViewpointService
+	adapter: ViewpointAdapter
 	/** Código da obra ('' enquanto não se sabe ou se o arquivo não pertence a uma obra). */
 	project: () => string
-	/** Ids dos arquivos IFC carregados (o apontamento novo fica ligado a eles). */
-	loadedFiles: () => number[]
 	/** Avisa quando um ponto de vista foi aberto (o que sobrou de aviso, se houver). */
 	onOpened?: (warnings: string[]) => void
-	/** Avisa depois de gravar um ponto de vista (a página guarda a câmera em `data-*` para os testes). */
+	/** Avisa depois de ler o estado para gravar (a página guarda a câmera em `data-*` para os testes). */
 	onCaptured?: () => void
 }
 
@@ -76,15 +90,16 @@ export class IssuesPanel {
 		try {
 			const all = await bcf.viewpoints(code, topicGuid)
 			this.viewpoints.set(topicGuid, all)
-			const target = all.find((v) => v.guid === viewpointGuid) ?? all.find((v) => v.kind === '3d')
-			if (target === undefined || target.kind !== '3d') {
-				this.message = t('bimcde', 'This issue has no 3D viewpoint.')
+			const kind = this.options.adapter.kind
+			const target = all.find((v) => v.guid === viewpointGuid && v.kind === kind) ?? all.find((v) => v.kind === kind)
+			if (target === undefined) {
+				this.message = kind === 'pdf' ? t('bimcde', 'This issue has no PDF markup.') : t('bimcde', 'This issue has no 3D viewpoint.')
 				this.render()
 				return
 			}
-			const result = await this.options.service.apply(target as never)
-			this.message = result.warnings.join(' ')
-			this.options.onOpened?.(result.warnings)
+			const warnings = await this.options.adapter.apply(target)
+			this.message = warnings.join(' ')
+			this.options.onOpened?.(warnings)
 		} catch (e) {
 			this.message = e instanceof Error ? e.message : String(e)
 		}
@@ -104,10 +119,9 @@ export class IssuesPanel {
 		this.busy = true
 		this.message = ''
 		try {
-			const { body, warnings } = await this.options.service.capture()
+			const { body, warnings } = await this.options.adapter.capture()
 			this.options.onCaptured?.()
-			const files = this.options.loadedFiles().map((id) => ({ file_id: id }))
-			const topic = await bcf.createTopic(code, { title: title.trim(), files })
+			const topic = await bcf.createTopic(code, { title: title.trim(), ...this.options.adapter.links() })
 			await bcf.createViewpoint(code, topic.guid, body)
 			this.message = [t('bimcde', 'Issue {id} created.', { id: topic.server_assigned_id }), ...warnings].join(' ')
 			this.expanded = topic.guid
@@ -134,7 +148,7 @@ export class IssuesPanel {
 		}
 		this.busy = true
 		try {
-			const { body, warnings } = await this.options.service.capture()
+			const { body, warnings } = await this.options.adapter.capture()
 			this.options.onCaptured?.()
 			await bcf.createViewpoint(code, topic.guid, body)
 			this.message = [t('bimcde', 'Viewpoint added to {id}.', { id: topic.server_assigned_id }), ...warnings].join(' ')
@@ -177,7 +191,7 @@ export class IssuesPanel {
 				input.value = ''
 				void this.create(title)
 			} },
-		}, input, h('button', { class: 'bimcde-btn', text: t('bimcde', 'New issue from this view'), attrs: { type: 'submit', 'data-tool': 'issue-create' } }))
+		}, input, h('button', { class: 'bimcde-btn', text: this.options.adapter.kind === 'pdf' ? t('bimcde', 'New issue from this markup') : t('bimcde', 'New issue from this view'), attrs: { type: 'submit', 'data-tool': 'issue-create' } }))
 		this.el.append(form)
 		if (this.message !== '') {
 			this.el.append(h('p', { class: 'bimcde-hint', text: this.message, attrs: { role: 'status', 'data-role': 'issue-message' } }))
@@ -206,7 +220,7 @@ export class IssuesPanel {
 		}, h('strong', { text: topic.server_assigned_id }), ' ', h('span', { text: topic.title }), ' ', h('small', { text: statusLabel(topic.topic_status) }))
 		const li = h('li', { class: 'bimcde-issue' }, head)
 		if (open) {
-			const vps = (this.viewpoints.get(topic.guid) ?? []).filter((v) => v.kind === '3d')
+			const vps = (this.viewpoints.get(topic.guid) ?? []).filter((v) => v.kind === this.options.adapter.kind)
 			const thumbs = h('div', { class: 'bimcde-issue__thumbs' })
 			for (const vp of vps) {
 				thumbs.append(h('button', {
@@ -218,11 +232,11 @@ export class IssuesPanel {
 					: h('span', { text: t('bimcde', 'Viewpoint') })))
 			}
 			if (vps.length === 0) {
-				thumbs.append(h('small', { text: t('bimcde', 'No 3D viewpoints yet.') }))
+				thumbs.append(h('small', { text: this.options.adapter.kind === 'pdf' ? t('bimcde', 'No PDF markups yet.') : t('bimcde', 'No 3D viewpoints yet.') }))
 			}
 			li.append(thumbs, h('button', {
 				class: 'bimcde-btn',
-				text: t('bimcde', 'Add current view'),
+				text: this.options.adapter.kind === 'pdf' ? t('bimcde', 'Add current markup') : t('bimcde', 'Add current view'),
 				attrs: { type: 'button', 'data-tool': 'issue-add-viewpoint' },
 				on: { click: () => void this.addViewpoint(topic) },
 			}))
