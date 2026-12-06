@@ -58,7 +58,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 ## FASE 4 — Notificações
 
 - [x] 4.1 — Barramento de eventos do app
-- [ ] 4.2 — Notificações (sino)
+- [x] 4.2 — Notificações (sino)
 - [ ] 4.3 — Activity + e-mail
 - [ ] 4.4 — Dashboard e prazos
 

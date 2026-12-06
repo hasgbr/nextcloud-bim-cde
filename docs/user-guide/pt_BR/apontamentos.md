@@ -98,3 +98,10 @@ O que vale saber:
 - Valores fora das listas da obra (tipo, situação, prioridade, rótulos) são ajustados para o código mais próximo ou para o padrão, e o relatório avisa. As listas da obra nunca são alteradas por uma importação.
 - Modelos e documentos **não** vão dentro de um arquivo BCF: os arquivos ligados aparecem só pelo nome. Uma marcação de PDF feita por este app só é restaurada se você enxerga aquele PDF.
 - Arquivos inseguros (truques de zip, entidades XML, tamanhos absurdos) são recusados com mensagem clara antes de salvar qualquer coisa.
+
+## Notificações
+
+O sino do Nextcloud avisa quando: um apontamento é **atribuído a você**; a **situação** de um apontamento seu (ou que
+está com você) muda; alguém **comenta** nele ou **menciona** você (`@seu.usuario`); você é **adicionado** a uma obra ou
+tem a participação **encerrada**. A parte fornecedora líder também é avisada de apontamentos novos. Você nunca é avisado
+do que você mesmo fez, e leitores não recebem avisos de apontamentos. O texto sai no idioma do seu perfil.

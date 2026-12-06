@@ -1236,6 +1236,9 @@ msgstr "Motivo (fica no registro e na trilha de auditoria)"
 msgid "Reason (required)"
 msgstr "Motivo (obrigatório)"
 
+msgid "Reason: %s"
+msgstr "Motivo: %s"
+
 msgid "Record that a restoration of the backup was tested today"
 msgstr "Registra que uma restauração do backup foi testada hoje"
 
@@ -2099,6 +2102,45 @@ msgstr "Aproximar"
 
 msgid "Zoom out"
 msgstr "Afastar"
+
+msgid "{actor} accepted the package {package} in {project}"
+msgstr "{actor} aceitou o pacote {package} em {project}"
+
+msgid "{actor} added you to the project {project} as {role}"
+msgstr "{actor} adicionou você à obra {project} como {role}"
+
+msgid "{actor} approved {container} for sharing in {project}"
+msgstr "{actor} aprovou {container} para compartilhamento em {project}"
+
+msgid "{actor} assigned the issue {issue} to you"
+msgstr "{actor} atribuiu a você o apontamento {issue}"
+
+msgid "{actor} authorized the package {package} in {project}; it awaits your acceptance"
+msgstr "{actor} autorizou o pacote {package} em {project}; ele aguarda a sua aceitação"
+
+msgid "{actor} changed the status of {issue} to {status}"
+msgstr "{actor} mudou a situação de {issue} para {status}"
+
+msgid "{actor} commented on {issue}"
+msgstr "{actor} comentou em {issue}"
+
+msgid "{actor} created the issue {issue}"
+msgstr "{actor} criou o apontamento {issue}"
+
+msgid "{actor} ended your participation in the project {project}"
+msgstr "{actor} encerrou a sua participação na obra {project}"
+
+msgid "{actor} mentioned you in {issue}"
+msgstr "{actor} mencionou você em {issue}"
+
+msgid "{actor} rejected the package {package} in {project}"
+msgstr "{actor} rejeitou o pacote {package} em {project}"
+
+msgid "{actor} rejected {container} in {project}"
+msgstr "{actor} rejeitou {container} em {project}"
+
+msgid "{actor} submitted {container} for review in {project}"
+msgstr "{actor} enviou {container} para revisão em {project}"
 
 msgid "{count} elements selected. Showing the last one."
 msgstr "{count} elementos selecionados. Mostrando o último."

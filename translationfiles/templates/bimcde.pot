@@ -4,11 +4,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: lib/Notification/Notifier.php:54
+#: lib/Notification/Notifier.php:65
 msgid "\"%1$s\" could not be restored in project %2$s"
 msgstr ""
 
-#: lib/Notification/Notifier.php:50
+#: lib/Notification/Notifier.php:61
 msgid "\"%1$s\" was restored in project %2$s"
 msgstr ""
 
@@ -74,11 +74,11 @@ msgstr ""
 msgid "3D viewpoint"
 msgstr ""
 
-#: lib/Service/Bcf/CommentService.php:92
+#: lib/Service/Bcf/CommentService.php:97
 msgid "A comment with this GUID already exists."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:576
+#: lib/Service/Bcf/TopicService.php:609
 msgid "A document reference needs either a file or a URL."
 msgstr ""
 
@@ -197,11 +197,12 @@ msgstr ""
 msgid "Also show ended participations"
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:162
-#: lib/Service/Bcf/TopicService.php:179
+#: lib/Service/Bcf/TopicService.php:167
+#: lib/Service/Bcf/TopicService.php:184
 msgid "An issue with this GUID already exists."
 msgstr ""
 
+#: lib/Notification/Notifier.php:212
 #: src/services/labels.ts:22
 msgid "Appointing party"
 msgstr ""
@@ -231,7 +232,7 @@ msgstr ""
 msgid "Assignee"
 msgstr ""
 
-#: lib/Notification/Notifier.php:46
+#: lib/Notification/Notifier.php:57
 msgid "Attempt by \"%s\". The account holds the files of the CDE projects and must never be deleted or transferred."
 msgstr ""
 
@@ -318,11 +319,13 @@ msgstr ""
 msgid "CDE"
 msgstr ""
 
+#: lib/Notification/Notifier.php:211
 #: src/services/labels.ts:21
 msgid "CDE administrator"
 msgstr ""
 
-#: lib/Notification/Notifier.php:33
+#: lib/Notification/Notifier.php:44
+#: lib/Notification/Notifier.php:181
 msgid "CDE BIM"
 msgstr ""
 
@@ -395,6 +398,7 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
+#: lib/Notification/Notifier.php:204
 #: src/services/issueLabels.ts:22
 #: src/views/ProjectList.vue:29
 #: src/views/ProjectView.vue:30
@@ -436,7 +440,7 @@ msgstr ""
 msgid "Comment"
 msgstr ""
 
-#: lib/Service/Bcf/CommentService.php:151
+#: lib/Service/Bcf/CommentService.php:178
 msgid "Comment not found."
 msgstr ""
 
@@ -564,7 +568,7 @@ msgstr ""
 msgid "Deleting this account removes the files of every project. Make sure there is a verified backup."
 msgstr ""
 
-#: lib/Notification/Notifier.php:45
+#: lib/Notification/Notifier.php:56
 msgid "Deletion of the protected account \"%s\" was blocked"
 msgstr ""
 
@@ -717,8 +721,8 @@ msgstr ""
 #: lib/Controller/FragmentController.php:69
 #: lib/Controller/FragmentController.php:104
 #: lib/Controller/FragmentController.php:141
-#: lib/Service/Bcf/TopicService.php:549
-#: lib/Service/Bcf/TopicService.php:579
+#: lib/Service/Bcf/TopicService.php:582
+#: lib/Service/Bcf/TopicService.php:612
 #: lib/Service/Bcf/ViewpointService.php:103
 msgid "File not found."
 msgstr ""
@@ -806,11 +810,11 @@ msgstr ""
 msgid "Group not found, members not checked: %s"
 msgstr ""
 
-#: lib/Service/MemberService.php:143
+#: lib/Service/MemberService.php:156
 msgid "Group not found."
 msgstr ""
 
-#: lib/Service/MemberService.php:140
+#: lib/Service/MemberService.php:153
 msgid "Groups managed by the CDE app cannot be added as members."
 msgstr ""
 
@@ -878,6 +882,7 @@ msgstr ""
 msgid "Imports issues from a .bcfzip file (BCF 2.0, 2.1 or 3.0)."
 msgstr ""
 
+#: lib/Notification/Notifier.php:202
 #: src/services/issueLabels.ts:20
 msgid "In progress"
 msgstr ""
@@ -886,8 +891,8 @@ msgstr ""
 msgid "Inform the reason with --reason."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:442
-#: lib/Service/Bcf/TopicService.php:453
+#: lib/Service/Bcf/TopicService.php:475
+#: lib/Service/Bcf/TopicService.php:486
 msgid "Invalid %s for this project."
 msgstr ""
 
@@ -895,13 +900,13 @@ msgstr ""
 msgid "Invalid --map entry \"%s\". Use FOLDER=TEAM."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:498
+#: lib/Service/Bcf/TopicService.php:531
 msgid "Invalid due date."
 msgstr ""
 
-#: lib/Service/Bcf/CommentService.php:78
-#: lib/Service/Bcf/CommentService.php:175
-#: lib/Service/Bcf/TopicService.php:143
+#: lib/Service/Bcf/CommentService.php:83
+#: lib/Service/Bcf/CommentService.php:202
+#: lib/Service/Bcf/TopicService.php:148
 #: lib/Service/Bcf/ViewpointService.php:84
 msgid "Invalid GUID."
 msgstr ""
@@ -910,12 +915,12 @@ msgstr ""
 msgid "Invalid import policy."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:505
+#: lib/Service/Bcf/TopicService.php:538
 msgid "Invalid index."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:470
-#: lib/Service/Bcf/TopicService.php:475
+#: lib/Service/Bcf/TopicService.php:503
+#: lib/Service/Bcf/TopicService.php:508
 msgid "Invalid labels."
 msgstr ""
 
@@ -923,22 +928,22 @@ msgstr ""
 msgid "Invalid list \"%s\"."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:566
-#: lib/Service/Bcf/TopicService.php:571
+#: lib/Service/Bcf/TopicService.php:599
+#: lib/Service/Bcf/TopicService.php:604
 msgid "Invalid list of document references."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:537
-#: lib/Service/Bcf/TopicService.php:542
+#: lib/Service/Bcf/TopicService.php:570
+#: lib/Service/Bcf/TopicService.php:575
 msgid "Invalid list of files."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:323
-#: lib/Service/Bcf/TopicService.php:329
+#: lib/Service/Bcf/TopicService.php:338
+#: lib/Service/Bcf/TopicService.php:344
 msgid "Invalid list of related issues."
 msgstr ""
 
-#: lib/Service/MemberService.php:147
+#: lib/Service/MemberService.php:160
 msgid "Invalid member type."
 msgstr ""
 
@@ -968,7 +973,7 @@ msgstr ""
 msgid "Invalid project code."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:83
+#: lib/Service/Bcf/TopicService.php:88
 msgid "Invalid query: %s"
 msgstr ""
 
@@ -991,7 +996,7 @@ msgstr ""
 msgid "Invalid team code \"%s\". Use up to 16 capital letters, digits, hyphens or underscores."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:582
+#: lib/Service/Bcf/TopicService.php:615
 msgid "Invalid URL."
 msgstr ""
 
@@ -1031,9 +1036,9 @@ msgstr ""
 msgid "Issue \"%s\" has more viewpoints than the limit; the rest was ignored."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:369
-#: lib/Service/Bcf/TopicService.php:374
-#: lib/Service/Bcf/TopicService.php:377
+#: lib/Service/Bcf/TopicService.php:402
+#: lib/Service/Bcf/TopicService.php:407
+#: lib/Service/Bcf/TopicService.php:410
 msgid "Issue not found."
 msgstr ""
 
@@ -1082,6 +1087,7 @@ msgstr ""
 msgid "Layer 2 (fine rules): %1$s%2$s – inactive until step 1.6"
 msgstr ""
 
+#: lib/Notification/Notifier.php:213
 #: src/services/labels.ts:23
 msgid "Lead appointed party"
 msgstr ""
@@ -1433,6 +1439,7 @@ msgstr ""
 msgid "Opacity of the second revision"
 msgstr ""
 
+#: lib/Notification/Notifier.php:201
 #: src/services/issueLabels.ts:19
 msgid "Open"
 msgstr ""
@@ -1523,7 +1530,7 @@ msgstr ""
 #: lib/Command/MemberRemove.php:71
 #: lib/Controller/ProjectApiController.php:276
 #: lib/Controller/ProjectApiController.php:279
-#: lib/Service/MemberService.php:109
+#: lib/Service/MemberService.php:116
 msgid "Participation not found."
 msgstr ""
 
@@ -1613,7 +1620,7 @@ msgid "Priority"
 msgstr ""
 
 #: lib/Service/Bcf/BcfImportService.php:340
-#: lib/Service/Bcf/TopicService.php:453
+#: lib/Service/Bcf/TopicService.php:486
 msgid "priority"
 msgstr ""
 
@@ -1738,6 +1745,7 @@ msgstr ""
 msgid "read"
 msgstr ""
 
+#: lib/Notification/Notifier.php:216
 #: src/services/labels.ts:26
 msgid "Reader"
 msgstr ""
@@ -1748,6 +1756,12 @@ msgstr ""
 
 #: src/views/MembersTab.vue:70
 msgid "Reason (required)"
+msgstr ""
+
+#: lib/Notification/Notifier.php:128
+#: lib/Notification/Notifier.php:139
+#: lib/Notification/Notifier.php:154
+msgid "Reason: %s"
 msgstr ""
 
 #: lib/Command/BackupMarkVerified.php:38
@@ -1814,6 +1828,7 @@ msgstr ""
 msgid "Request for information"
 msgstr ""
 
+#: lib/Notification/Notifier.php:203
 #: src/services/issueLabels.ts:21
 msgid "Resolved"
 msgstr ""
@@ -2028,7 +2043,7 @@ msgid "Snapshot of the viewpoint by {user}"
 msgstr ""
 
 #: lib/Service/Bcf/BcfImportService.php:340
-#: lib/Service/Bcf/TopicService.php:453
+#: lib/Service/Bcf/TopicService.php:486
 msgid "stage"
 msgstr ""
 
@@ -2044,7 +2059,7 @@ msgid "Status"
 msgstr ""
 
 #: lib/Service/Bcf/BcfImportService.php:336
-#: lib/Service/Bcf/TopicService.php:436
+#: lib/Service/Bcf/TopicService.php:469
 msgid "status"
 msgstr ""
 
@@ -2106,10 +2121,12 @@ msgstr ""
 msgid "Summary: %s"
 msgstr ""
 
+#: lib/Notification/Notifier.php:214
 #: src/services/labels.ts:24
 msgid "Task team leader"
 msgstr ""
 
+#: lib/Notification/Notifier.php:215
 #: src/services/labels.ts:25
 msgid "Task team member"
 msgstr ""
@@ -2163,8 +2180,8 @@ msgstr ""
 
 #: lib/Command/MemberAdd.php:55
 #: lib/Command/MemberRemove.php:61
-#: lib/Service/MemberService.php:65
-#: lib/Service/MemberService.php:68
+#: lib/Service/MemberService.php:71
+#: lib/Service/MemberService.php:74
 msgid "Team not found."
 msgstr ""
 
@@ -2233,15 +2250,15 @@ msgstr ""
 msgid "The assignee \"%s\" is not a participant of this project and was left empty."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:485
+#: lib/Service/Bcf/TopicService.php:518
 msgid "The assignee must be a participant of this project."
 msgstr ""
 
-#: lib/Service/Bcf/CommentService.php:164
+#: lib/Service/Bcf/CommentService.php:191
 msgid "The comment is required and has at most %d characters."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:462
+#: lib/Service/Bcf/TopicService.php:495
 msgid "The description is too long."
 msgstr ""
 
@@ -2335,7 +2352,7 @@ msgstr ""
 msgid "The item is no longer in the trash."
 msgstr ""
 
-#: lib/Notification/Notifier.php:55
+#: lib/Notification/Notifier.php:66
 msgid "The item may have expired from the trash or the destination is unavailable. See the project audit."
 msgstr ""
 
@@ -2484,7 +2501,7 @@ msgstr ""
 msgid "The service account \"%s\" that stores the project files does not exist. Create it before creating projects."
 msgstr ""
 
-#: lib/Service/MemberService.php:134
+#: lib/Service/MemberService.php:147
 msgid "The service account cannot be a project member."
 msgstr ""
 
@@ -2532,7 +2549,7 @@ msgstr ""
 msgid "The teams of a legacy project come from the folder map of the import."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:432
+#: lib/Service/Bcf/TopicService.php:465
 msgid "The title is required and has at most %d characters."
 msgstr ""
 
@@ -2618,7 +2635,7 @@ msgstr ""
 msgid "This is not a valid .bcfzip file."
 msgstr ""
 
-#: lib/Service/Bcf/CommentService.php:73
+#: lib/Service/Bcf/CommentService.php:78
 msgid "This issue already has the maximum number of comments."
 msgstr ""
 
@@ -2650,11 +2667,11 @@ msgstr ""
 msgid "This markup belongs to another file."
 msgstr ""
 
-#: lib/Service/MemberService.php:74
+#: lib/Service/MemberService.php:80
 msgid "This participation already exists."
 msgstr ""
 
-#: lib/Service/MemberService.php:112
+#: lib/Service/MemberService.php:119
 msgid "This participation has already ended."
 msgstr ""
 
@@ -2671,11 +2688,11 @@ msgstr ""
 msgid "This project is marked as sensitive: public links, e-mail and federated shares are not allowed."
 msgstr ""
 
-#: lib/Service/MemberService.php:59
+#: lib/Service/MemberService.php:65
 msgid "This role cannot be linked to a team."
 msgstr ""
 
-#: lib/Service/MemberService.php:56
+#: lib/Service/MemberService.php:62
 msgid "This role requires a team."
 msgstr ""
 
@@ -2702,7 +2719,7 @@ msgstr ""
 msgid "Too many hidden elements: the visibility was not saved in this viewpoint."
 msgstr ""
 
-#: lib/Service/Bcf/TopicService.php:93
+#: lib/Service/Bcf/TopicService.php:98
 msgid "Too many issues match; narrow the filter before filtering by label."
 msgstr ""
 
@@ -2729,7 +2746,7 @@ msgid "Type"
 msgstr ""
 
 #: lib/Service/Bcf/BcfImportService.php:332
-#: lib/Service/Bcf/TopicService.php:436
+#: lib/Service/Bcf/TopicService.php:469
 msgid "type"
 msgstr ""
 
@@ -2791,7 +2808,7 @@ msgstr ""
 
 #: lib/Service/AccessCheckService.php:73
 #: lib/Service/LegacyService.php:76
-#: lib/Service/MemberService.php:131
+#: lib/Service/MemberService.php:144
 msgid "User not found."
 msgstr ""
 
@@ -2840,7 +2857,7 @@ msgstr ""
 msgid "Viewpoint added to {id}."
 msgstr ""
 
-#: lib/Service/Bcf/CommentService.php:183
+#: lib/Service/Bcf/CommentService.php:210
 #: lib/Service/Bcf/ViewpointService.php:230
 msgid "Viewpoint not found."
 msgstr ""
@@ -2967,6 +2984,58 @@ msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:331
 msgid "Zoom out"
+msgstr ""
+
+#: lib/Notification/Notifier.php:94
+msgid "{actor} accepted the package {package} in {project}"
+msgstr ""
+
+#: lib/Notification/Notifier.php:82
+msgid "{actor} added you to the project {project} as {role}"
+msgstr ""
+
+#: lib/Notification/Notifier.php:88
+msgid "{actor} approved {container} for sharing in {project}"
+msgstr ""
+
+#: lib/Notification/Notifier.php:69
+msgid "{actor} assigned the issue {issue} to you"
+msgstr ""
+
+#: lib/Notification/Notifier.php:92
+msgid "{actor} authorized the package {package} in {project}; it awaits your acceptance"
+msgstr ""
+
+#: lib/Notification/Notifier.php:74
+msgid "{actor} changed the status of {issue} to {status}"
+msgstr ""
+
+#: lib/Notification/Notifier.php:78
+msgid "{actor} commented on {issue}"
+msgstr ""
+
+#: lib/Notification/Notifier.php:71
+msgid "{actor} created the issue {issue}"
+msgstr ""
+
+#: lib/Notification/Notifier.php:84
+msgid "{actor} ended your participation in the project {project}"
+msgstr ""
+
+#: lib/Notification/Notifier.php:80
+msgid "{actor} mentioned you in {issue}"
+msgstr ""
+
+#: lib/Notification/Notifier.php:96
+msgid "{actor} rejected the package {package} in {project}"
+msgstr ""
+
+#: lib/Notification/Notifier.php:90
+msgid "{actor} rejected {container} in {project}"
+msgstr ""
+
+#: lib/Notification/Notifier.php:86
+msgid "{actor} submitted {container} for review in {project}"
 msgstr ""
 
 #: src/viewer/ui/PropertiesPanel.ts:35

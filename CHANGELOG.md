@@ -6,6 +6,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 ## [Unreleased]
 
 ### Added
+- Notificações do sino (etapa 4.2): apontamento atribuído, situação alterada, comentário, menção, apontamento novo (para a coordenação), participação adicionada ou encerrada; textos no idioma do destinatário, com link para o apontamento; menção substitui o aviso de comentário; leitores e quem saiu da obra não recebem títulos. Textos e destinatários dos eventos de contêiner e pacote já prontos para a fase 5. Matriz em `docs/notifications.md`.
 - Barramento de eventos do app (etapa 4.1): eventos tipados e neutros de idioma em `lib/Event/` (apontamento criado, atribuído, situação alterada, comentário, menção, prazo, participação adicionada/encerrada e, para a fase 5, contêiner e pacote), disparados pelos serviços depois de gravar; `EventBus` isola falhas dos ouvintes; menções `@uid` lidas no servidor (só quem participa e vê apontamentos). Catálogo em `docs/notifications.md`.
 
 ## [0.3.0] - 2026-12-06

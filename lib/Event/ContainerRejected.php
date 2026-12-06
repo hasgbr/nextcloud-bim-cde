@@ -19,9 +19,10 @@ class ContainerRejected extends ContainerEvent {
 		string $containerCode,
 		?int $teamId,
 		?int $revision,
+		?string $author,
 		private readonly string $reason,
 	) {
-		parent::__construct($projectId, $projectCode, $actor, $containerId, $containerCode, $teamId, $revision);
+		parent::__construct($projectId, $projectCode, $actor, $containerId, $containerCode, $teamId, $revision, $author);
 	}
 
 	public function getReason(): string {

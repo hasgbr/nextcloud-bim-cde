@@ -22,6 +22,7 @@ abstract class ContainerEvent extends BimCdeEvent {
 		private readonly string $containerCode,
 		private readonly ?int $teamId,
 		private readonly ?int $revision,
+		private readonly ?string $author = null,
 	) {
 		parent::__construct($projectId, $projectCode, $actor);
 	}
@@ -43,5 +44,10 @@ abstract class ContainerEvent extends BimCdeEvent {
 	/** número da revisão em jogo (sem letra); nulo se ainda não há */
 	public function getRevision(): ?int {
 		return $this->revision;
+	}
+
+	/** uid de quem enviou o contêiner para revisão (recebe o resultado da decisão A) */
+	public function getAuthor(): ?string {
+		return $this->author;
 	}
 }
