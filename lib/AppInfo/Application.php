@@ -9,10 +9,24 @@ declare(strict_types=1);
 
 namespace OCA\BimCde\AppInfo;
 
+use OCA\BimCde\Event\CommentAdded;
+use OCA\BimCde\Event\ContainerApproved;
+use OCA\BimCde\Event\ContainerRejected;
+use OCA\BimCde\Event\ContainerSubmitted;
+use OCA\BimCde\Event\MemberAdded;
+use OCA\BimCde\Event\MemberEnded;
+use OCA\BimCde\Event\PackageAccepted;
+use OCA\BimCde\Event\PackageAuthorized;
+use OCA\BimCde\Event\PackageRejected;
+use OCA\BimCde\Event\TopicAssigned;
+use OCA\BimCde\Event\TopicCreated;
+use OCA\BimCde\Event\TopicStatusChanged;
+use OCA\BimCde\Event\UserMentioned;
 use OCA\BimCde\Listener\FileSystemSetupListener;
 use OCA\BimCde\Listener\GroupMembershipListener;
 use OCA\BimCde\Listener\LoadSidebarListener;
 use OCA\BimCde\Listener\MountPointListener;
+use OCA\BimCde\Listener\NotificationListener;
 use OCA\BimCde\Listener\ProjectLifecycleListener;
 use OCA\BimCde\Listener\ProtectedAccountDeletionListener;
 use OCA\BimCde\Listener\ProtectedAccountLoginListener;
@@ -83,6 +97,20 @@ class Application extends App implements IBootstrap {
 		// trava da conta dona: prioridade máxima, antes da lixeira e da limpeza da home do core
 		$context->registerEventListener(BeforeUserDeletedEvent::class, ProtectedAccountDeletionListener::class, 1000);
 		$context->registerNotifierService(Notifier::class);
+		// notificações do sino a partir dos eventos de domínio (4.2)
+		$context->registerEventListener(TopicCreated::class, NotificationListener::class);
+		$context->registerEventListener(TopicAssigned::class, NotificationListener::class);
+		$context->registerEventListener(TopicStatusChanged::class, NotificationListener::class);
+		$context->registerEventListener(CommentAdded::class, NotificationListener::class);
+		$context->registerEventListener(UserMentioned::class, NotificationListener::class);
+		$context->registerEventListener(MemberAdded::class, NotificationListener::class);
+		$context->registerEventListener(MemberEnded::class, NotificationListener::class);
+		$context->registerEventListener(ContainerSubmitted::class, NotificationListener::class);
+		$context->registerEventListener(ContainerApproved::class, NotificationListener::class);
+		$context->registerEventListener(ContainerRejected::class, NotificationListener::class);
+		$context->registerEventListener(PackageAuthorized::class, NotificationListener::class);
+		$context->registerEventListener(PackageAccepted::class, NotificationListener::class);
+		$context->registerEventListener(PackageRejected::class, NotificationListener::class);
 
 		$context->registerSetupCheck(ServiceAccountCheck::class);
 		$context->registerSetupCheck(BackupCheck::class);

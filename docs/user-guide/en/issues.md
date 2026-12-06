@@ -97,3 +97,11 @@ Things to know:
 - Values that are not in the project's lists (type, status, priority, labels) are adjusted to the closest code or the default, and the report says so. The project's lists are never changed by an import.
 - Models and documents are **not** inside a BCF file: linked files appear by name only. A PDF markup written by this app is restored only if you can see that PDF.
 - Files that are not safe (zip tricks, XML entities, absurd sizes) are refused with a clear message before anything is saved.
+
+## Notifications
+
+The Nextcloud bell tells you when: an issue is **assigned to you**; the **status** of an issue you created (or that is
+assigned to you) changes; someone **comments** on it or **mentions** you (`@your.username`); you are **added** to a
+project or your participation is **ended**. The lead appointed party is also told about new issues. You are never
+notified of what you did yourself, and readers do not receive issue notifications. The text follows the language of
+your profile.

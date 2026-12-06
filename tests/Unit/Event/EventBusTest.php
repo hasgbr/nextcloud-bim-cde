@@ -84,11 +84,12 @@ class EventBusTest extends TestCase {
 	}
 
 	public function testContainerAndPackageEventsForPhase5(): void {
-		$submitted = new ContainerSubmitted(7, 'OBR1', 'ele1', 9, 'OBR1-ELE-001', 3, 1);
+		$submitted = new ContainerSubmitted(7, 'OBR1', 'ele1', 9, 'OBR1-ELE-001', 3, 1, 'ele1');
 		$this->assertSame([9, 'OBR1-ELE-001', 3, 1], [$submitted->getContainerId(), $submitted->getContainerCode(), $submitted->getTeamId(), $submitted->getRevision()]);
-		$approved = new ContainerApproved(7, 'OBR1', 'ele_lider', 9, 'OBR1-ELE-001', 3, 1);
+		$approved = new ContainerApproved(7, 'OBR1', 'ele_lider', 9, 'OBR1-ELE-001', 3, 1, 'ele1');
+		$this->assertSame('ele1', $approved->getAuthor());
 		$this->assertSame('ele_lider', $approved->getActor());
-		$rejected = new ContainerRejected(7, 'OBR1', 'ele_lider', 9, 'OBR1-ELE-001', 3, null, 'faltou a legenda');
+		$rejected = new ContainerRejected(7, 'OBR1', 'ele_lider', 9, 'OBR1-ELE-001', 3, null, 'ele1', 'faltou a legenda');
 		$this->assertNull($rejected->getRevision());
 		$this->assertSame('faltou a legenda', $rejected->getReason());
 

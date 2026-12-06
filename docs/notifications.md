@@ -1,7 +1,7 @@
 # Eventos, notificações e avisos
 
-Documento vivo da fase 4. A **seção 1** (eventos de domínio) vale desde a etapa 4.1; as seções de
-destinatários, Activity e e-mail são completadas nas etapas 4.2 a 4.4.
+Documento vivo da fase 4. A **seção 1** (eventos de domínio) vale desde a etapa 4.1; a **seção 2** (sino) desde a 4.2;
+Activity e e-mail são completados nas etapas 4.3 e 4.4.
 
 ## 1. Eventos de domínio (4.1)
 
@@ -42,3 +42,34 @@ fase 5 usem o mesmo contrato; só passam a ser disparados quando essas etapas ch
 `UserMentioned` para quem: existe, participa da obra com papel que vê apontamentos (leitor não conta) e não é o
 próprio autor. Até 20 pessoas por comentário. Ao **editar** um comentário, só quem passou a ser mencionado é
 avisado, e não há `CommentAdded`.
+
+## 2. Notificações do sino (4.2)
+
+`NotificationListener` ouve os eventos e cria a notificação com `NotificationSender`; `Notifier::prepare` monta o texto
+**no idioma de quem recebe**, a cada leitura (o banco guarda só assunto e parâmetros neutros: uids, GUIDs, códigos).
+Rótulos de situação e de papel e o nome da pessoa também são resolvidos ali.
+
+Regras comuns: nunca se notifica o próprio ator; eventos de apontamento só chegam a quem ainda **participa da obra com
+papel que vê apontamentos** (leitor e quem saiu não recebem títulos); contas desabilitadas são ignoradas; cada pessoa
+recebe no máximo uma notificação por evento.
+
+| Evento | Destinatários | Assunto (`subject`) |
+|---|---|---|
+| `TopicCreated` | membros `lead` da obra, menos o responsável (que recebe a atribuição) | `topic_created` |
+| `TopicAssigned` | o novo responsável | `topic_assigned` |
+| `TopicStatusChanged` | autor e responsável | `topic_status_changed` |
+| `CommentAdded` | autor e responsável do apontamento | `comment_added` |
+| `UserMentioned` | a pessoa mencionada; **substitui** o aviso de comentário que ela receberia | `user_mentioned` |
+| `MemberAdded` | a própria pessoa (só participação de usuário; grupo não gera aviso) | `member_added` |
+| `MemberEnded` | a própria pessoa, com o motivo na mensagem | `member_ended` |
+| `ContainerSubmitted` (5.3) | líderes da equipe dona do contêiner | `container_submitted` |
+| `ContainerApproved` / `ContainerRejected` (5.3) | quem enviou o contêiner (rejeição leva o motivo) | `container_approved` / `container_rejected` |
+| `PackageAuthorized` (5.5) | membros `appointing` (a aceitação é deles) | `package_authorized` |
+| `PackageAccepted` / `PackageRejected` (5.5) | membros `lead` (rejeição leva o motivo) | `package_accepted` / `package_rejected` |
+| `DueDateApproaching` (4.4) | responsável | (4.4) |
+
+Cada notificação tem link para o apontamento (`/apps/bimcde/#/projects/<id>/issues/<guid>`) ou para a obra. Os
+eventos da fase 5 já têm texto e regra de destinatário; só passam a aparecer quando 5.3 e 5.5 os dispararem.
+
+Testes: `NotificationListenerTest` (matriz, sem Nextcloud) e `BcfNotificationsTest` (sino real, lido pela API do app
+Notifications como cada destinatário, em pt_BR e en).
