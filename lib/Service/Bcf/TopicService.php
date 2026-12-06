@@ -432,7 +432,7 @@ class TopicService {
 			}
 			$out['title'] = trim($title);
 		}
-		foreach (['topic_type' => 'type', 'topic_status' => 'status'] as $key => $label) {
+		foreach (['topic_type' => $this->l->t('type'), 'topic_status' => $this->l->t('status')] as $key => $label) {
 			if ($creating || array_key_exists($key, $in)) {
 				$v = $in[$key] ?? ($creating ? ($key === 'topic_type' ? ($ext['topic_type'][0] ?? null) : ($ext['topic_status'][0] ?? null)) : null);
 				// valor que já é o do apontamento não é revalidado (o administrador pode ter tirado da lista depois)
