@@ -42,6 +42,9 @@ class MessageBuilder {
 			'topic_status_changed' => $this->issue($p, $l, $l->t('{actor} changed the status of {issue} to {status}'), [
 				'status' => $this->highlight((string)($p['to'] ?? ''), $this->statusLabel($l, (string)($p['to'] ?? ''))),
 			]),
+			'topic_due_soon' => $this->issue($p, $l, $l->n('{issue} is due in %n day', '{issue} is due in %n days', max(1, (int)($p['days'] ?? 1)))),
+			'topic_due_today' => $this->issue($p, $l, $l->t('{issue} is due today')),
+			'topic_overdue' => $this->issue($p, $l, $l->t('{issue} was due on %s', [$this->date($l, (string)($p['due'] ?? ''))])),
 			'comment_added' => $this->issue($p, $l, $l->t('{actor} commented on {issue}')),
 			'user_mentioned' => $this->issue($p, $l, $l->t('{actor} mentioned you in {issue}')),
 			'member_added' => $this->member($p, $l, $l->t('{actor} added you to the project {project} as {role}'), true),
@@ -113,6 +116,12 @@ class MessageBuilder {
 		], $link, $withReason ? $this->reason($p, $l) : null);
 	}
 
+	/** Data `AAAA-MM-DD` no formato do idioma de quem lê. */
+	private function date(IL10N $l, string $day): string {
+		$ts = strtotime($day . ' 12:00:00 UTC');
+		return $ts === false ? $day : (string)$l->l('date', $ts, ['width' => 'long']);
+	}
+
 	/** @param array<string, mixed> $p */
 	private function reason(array $p, IL10N $l): ?string {
 		return is_string($p['reason'] ?? null) && $p['reason'] !== '' ? $l->t('Reason: %s', [$p['reason']]) : null;
@@ -148,11 +157,16 @@ class MessageBuilder {
 		return $o;
 	}
 
+	/** Link da interface para um apontamento (usado também pelo widget do painel). */
+	public function topicLink(int $projectId, string $guid): string {
+		return $this->projectLink($projectId) . '/issues/' . rawurlencode($guid);
+	}
+
 	private function projectLink(int $projectId): string {
 		return $this->urls->linkToRouteAbsolute('bimcde.page.index') . '#/projects/' . $projectId;
 	}
 
-	private function statusLabel(IL10N $l, string $code): string {
+	public function statusLabel(IL10N $l, string $code): string {
 		return match ($code) {
 			'open' => $l->t('Open'),
 			'in_progress' => $l->t('In progress'),

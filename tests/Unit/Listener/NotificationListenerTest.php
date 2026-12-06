@@ -13,6 +13,7 @@ use OCA\BimCde\Event\CommentAdded;
 use OCA\BimCde\Event\ContainerApproved;
 use OCA\BimCde\Event\ContainerRejected;
 use OCA\BimCde\Event\ContainerSubmitted;
+use OCA\BimCde\Event\DueDateApproaching;
 use OCA\BimCde\Event\MemberAdded;
 use OCA\BimCde\Event\MemberEnded;
 use OCA\BimCde\Event\PackageAccepted;
@@ -65,6 +66,22 @@ class NotificationListenerTest extends TestCase {
 		$this->assertSame(['ele1'], $this->to());
 		$this->assertSame('topic_assigned', $this->sent[0][1]);
 		$this->assertSame(['project' => 'OBR1', 'project_id' => 7, 'guid' => '11111111-1111-4111-8111-111111111111', 'ref' => 'OBR1-0001', 'title' => 'Colisão', 'actor' => 'arq1'], $this->sent[0][2]);
+	}
+
+	public function testDueDateGoesToTheAssigneeWithoutActor(): void {
+		foreach ([[3, 'topic_due_soon'], [1, 'topic_due_soon'], [0, 'topic_due_today'], [-2, 'topic_overdue']] as [$days, $subject]) {
+			$this->sent = [];
+			$this->listener->handle(new DueDateApproaching(...$this->topic(null, 'ele1'), dueDate: '2026-12-09', daysLeft: $days));
+			$this->assertSame(['ele1'], $this->to(), "dias $days");
+			$this->assertSame($subject, $this->sent[0][1]);
+			$this->assertSame(['due' => '2026-12-09', 'days' => $days], array_intersect_key($this->sent[0][2], ['due' => 1, 'days' => 1]));
+			$this->assertNull($this->sent[0][2]['actor']);
+		}
+		// sem responsável, ou responsável que já não vê apontamentos: ninguém
+		$this->sent = [];
+		$this->listener->handle(new DueDateApproaching(...$this->topic(null, null), dueDate: '2026-12-09', daysLeft: 0));
+		$this->listener->handle(new DueDateApproaching(...$this->topic(null, 'leitor1'), dueDate: '2026-12-09', daysLeft: 0));
+		$this->assertSame([], $this->sent);
 	}
 
 	public function testNeverNotifiesTheActor(): void {

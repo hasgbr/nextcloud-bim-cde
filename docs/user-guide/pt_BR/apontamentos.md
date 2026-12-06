@@ -108,6 +108,13 @@ do que você mesmo fez, e leitores não recebem avisos de apontamentos. O texto 
 
 Os mesmos eventos aparecem também no fluxo de **Atividades** (filtro *CDE BIM*) e, se você quiser, por **e-mail**.
 Escolha em *Configurações pessoais › Notificações*: atribuições e menções vão por e-mail por padrão; os outros tipos
-(mudança de situação, comentários, apontamentos novos, participação) só se você ligar. Os e-mails seguem o resumo
+(mudança de situação, comentários, apontamentos novos, participação) só se você ligar; o lembrete de prazo vai por e-mail por padrão. Os e-mails seguem o resumo
 habitual do Activity, no idioma do seu perfil.
+
+### Prazos e o painel
+
+Se um apontamento atribuído a você tem prazo, você é avisado uma vez quando faltam de 1 a 3 dias, uma vez no dia e uma vez
+quando o prazo passa (mudar o prazo rearma os avisos; apontamentos fechados ou resolvidos não geram aviso). O widget
+**Meus apontamentos e pendências** do painel do Nextcloud lista os apontamentos abertos atribuídos a você, os atrasados
+primeiro, cada um com obra, situação e prazo; clique para abrir.
 

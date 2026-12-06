@@ -43,6 +43,7 @@
 	<background-jobs>
 		<job>OCA\BimCde\BackgroundJob\RevokeProtectedTokensJob</job>
 		<job>OCA\BimCde\BackgroundJob\FragmentsCleanupJob</job>
+		<job>OCA\BimCde\BackgroundJob\DueDatesJob</job>
 	</background-jobs>
 	<commands>
 		<command>OCA\BimCde\Command\ProjectCreate</command>
@@ -71,6 +72,7 @@
 			<setting>OCA\BimCde\Activity\StatusSetting</setting>
 			<setting>OCA\BimCde\Activity\CommentSetting</setting>
 			<setting>OCA\BimCde\Activity\CreatedSetting</setting>
+			<setting>OCA\BimCde\Activity\DueSetting</setting>
 			<setting>OCA\BimCde\Activity\MemberSetting</setting>
 		</settings>
 		<filters>

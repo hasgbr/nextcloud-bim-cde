@@ -56,6 +56,41 @@ class TopicMapper extends QBMapper {
 		return $this->findEntities($qb);
 	}
 
+	/**
+	 * Apontamentos abertos, com responsável e prazo antes de `$horizon`, em ordem de id (páginas por `$afterId`):
+	 * o que o job diário de prazos precisa olhar (etapa 4.4).
+	 *
+	 * @return list<Topic>
+	 */
+	public function findDueBefore(int $horizon, int $afterId, int $limit): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from($this->getTableName())
+			->where($qb->expr()->isNotNull('due_date'))
+			->andWhere($qb->expr()->lt('due_date', $qb->createNamedParameter($horizon, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->isNotNull('assigned_to'))
+			->andWhere($qb->expr()->notIn('topic_status', $qb->createNamedParameter(['resolved', 'closed'], IQueryBuilder::PARAM_STR_ARRAY)))
+			->andWhere($qb->expr()->gt('id', $qb->createNamedParameter($afterId, IQueryBuilder::PARAM_INT)))
+			->orderBy('id', 'ASC')
+			->setMaxResults($limit);
+		return $this->findEntities($qb);
+	}
+
+	/**
+	 * Apontamentos abertos atribuídos a uma pessoa, os mais recentes primeiro (limite alto; o chamador filtra
+	 * por acesso e ordena por urgência).
+	 *
+	 * @return list<Topic>
+	 */
+	public function findOpenAssignedTo(string $uid, int $limit): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from($this->getTableName())
+			->where($qb->expr()->eq('assigned_to', $qb->createNamedParameter($uid)))
+			->andWhere($qb->expr()->notIn('topic_status', $qb->createNamedParameter(['resolved', 'closed'], IQueryBuilder::PARAM_STR_ARRAY)))
+			->orderBy('id', 'DESC')
+			->setMaxResults($limit);
+		return $this->findEntities($qb);
+	}
+
 	/** Maior número sequencial já usado na obra (0 se não há apontamentos). */
 	public function maxSeq(int $projectId): int {
 		$qb = $this->db->getQueryBuilder();

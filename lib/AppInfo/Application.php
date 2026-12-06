@@ -9,10 +9,12 @@ declare(strict_types=1);
 
 namespace OCA\BimCde\AppInfo;
 
+use OCA\BimCde\Dashboard\IssuesWidget;
 use OCA\BimCde\Event\CommentAdded;
 use OCA\BimCde\Event\ContainerApproved;
 use OCA\BimCde\Event\ContainerRejected;
 use OCA\BimCde\Event\ContainerSubmitted;
+use OCA\BimCde\Event\DueDateApproaching;
 use OCA\BimCde\Event\MemberAdded;
 use OCA\BimCde\Event\MemberEnded;
 use OCA\BimCde\Event\PackageAccepted;
@@ -106,6 +108,7 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(UserMentioned::class, NotificationListener::class);
 		$context->registerEventListener(MemberAdded::class, NotificationListener::class);
 		$context->registerEventListener(MemberEnded::class, NotificationListener::class);
+		$context->registerEventListener(DueDateApproaching::class, NotificationListener::class);
 		$context->registerEventListener(ContainerSubmitted::class, NotificationListener::class);
 		$context->registerEventListener(ContainerApproved::class, NotificationListener::class);
 		$context->registerEventListener(ContainerRejected::class, NotificationListener::class);
@@ -113,9 +116,11 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(PackageAccepted::class, NotificationListener::class);
 		$context->registerEventListener(PackageRejected::class, NotificationListener::class);
 		// fluxo de atividades e e-mail do app Activity (4.3); contêiner e pacote entram na fase 5
-		foreach ([TopicCreated::class, TopicAssigned::class, TopicStatusChanged::class, CommentAdded::class, UserMentioned::class, MemberAdded::class, MemberEnded::class] as $event) {
+		foreach ([TopicCreated::class, TopicAssigned::class, TopicStatusChanged::class, CommentAdded::class, UserMentioned::class, MemberAdded::class, MemberEnded::class, DueDateApproaching::class] as $event) {
 			$context->registerEventListener($event, ActivityListener::class);
 		}
+
+		$context->registerDashboardWidget(IssuesWidget::class);
 
 		$context->registerSetupCheck(ServiceAccountCheck::class);
 		$context->registerSetupCheck(BackupCheck::class);
