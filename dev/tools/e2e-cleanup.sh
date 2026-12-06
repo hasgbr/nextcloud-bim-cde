@@ -30,6 +30,19 @@ $rows = $qb->select('nc_share_id')->from('bimcde_shares')->where($qb->expr()->eq
 foreach ($rows as $r) { try { $shares->deleteShare($shares->getShareById('ocinternal:' . $r['nc_share_id'])); } catch (\Throwable) {} }
 $home = Server::get(ServiceAccount::class)->folder();
 if ($home->nodeExists('CDE/' . $code)) { $home->get('CDE/' . $code)->delete(); }
+// apontamentos: filhos pelo GUID, depois os da própria obra
+$gq = $db->getQueryBuilder();
+$guids = $gq->select('guid')->from('bimcde_topics')->where($gq->expr()->eq('project_id', $gq->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeQuery()->fetchFirstColumn();
+foreach (array_chunk($guids, 500) as $chunk) {
+	foreach (['bimcde_topic_files', 'bimcde_comments', 'bimcde_viewpoints', 'bimcde_doc_refs', 'bimcde_related_topics'] as $t) {
+		$q = $db->getQueryBuilder();
+		$q->delete($t)->where($q->expr()->in('topic_guid', $q->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))->executeStatement();
+	}
+}
+foreach (['bimcde_topics', 'bimcde_proj_extensions', 'bimcde_topic_events'] as $t) {
+	$q = $db->getQueryBuilder();
+	$q->delete($t)->where($q->expr()->eq('project_id', $q->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
+}
 foreach (['bimcde_shares', 'bimcde_members', 'bimcde_teams', 'bimcde_acl_rules', 'bimcde_audit'] as $t) {
 	$q = $db->getQueryBuilder();
 	$q->delete($t)->where($q->expr()->eq('project_id', $q->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();

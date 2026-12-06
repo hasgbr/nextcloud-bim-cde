@@ -1,0 +1,300 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\BimCde\Controller;
+
+use OCA\BimCde\AppInfo\Application;
+use OCA\BimCde\Db\Project;
+use OCA\BimCde\Db\ProjectMapper;
+use OCA\BimCde\Exception\AccessDeniedException;
+use OCA\BimCde\Exception\ProjectException;
+use OCA\BimCde\Service\Bcf\BcfAccess;
+use OCA\BimCde\Service\Bcf\CommentService;
+use OCA\BimCde\Service\Bcf\TopicService;
+use OCA\BimCde\Service\Bcf\ViewpointService;
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\FrontpageRoute;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\OpenAPI;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
+use OCP\AppFramework\Http\DataDisplayResponse;
+use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\Response;
+use OCP\IL10N;
+use OCP\IRequest;
+use OCP\IUserSession;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Apontamentos no formato da BCF-API 3.0 (etapa 3.2). **Não é API pública** (D5): serve só à
+ * interface do app, com a sessão do Nextcloud e o token CSRF; não há `NoCSRFRequired`, `PublicPage`
+ * nem CORS. O prefixo `/bcf/3.0/projects/{projectCode}` imita o da BCF-API só para que as respostas
+ * tenham o mesmo formato (e possam ser validadas contra os JSON Schemas oficiais).
+ *
+ * Obra inexistente, obra sem participação do usuário e leitor dão a mesma resposta (403). Um GUID de
+ * outra obra dá 404. Os dados vão sempre para os serviços, que decidem o que cada papel pode.
+ */
+#[OpenAPI(scope: OpenAPI::SCOPE_IGNORE)]
+class BcfController extends Controller {
+	private const MAX_BODY = 6_000_000;
+
+	public function __construct(
+		IRequest $request,
+		private readonly IUserSession $userSession,
+		private readonly ProjectMapper $projects,
+		private readonly TopicService $topics,
+		private readonly CommentService $comments,
+		private readonly ViewpointService $viewpoints,
+		private readonly BcfAccess $access,
+		private readonly IL10N $l,
+		private readonly LoggerInterface $logger,
+	) {
+		parent::__construct(Application::APP_ID, $request);
+	}
+
+	/** Listas permitidas da obra (tipos, status, prioridades, rótulos, etapas). */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/bcf/3.0/projects/{projectCode}/extensions')]
+	public function extensions(string $projectCode): Response {
+		return $this->run($projectCode, function (Project $p, string $uid): array {
+			$this->access->policy($p, $uid);
+			return $this->access->extensions($p);
+		});
+	}
+
+	/** Troca as listas da obra (só o administrador da obra). */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
+	#[FrontpageRoute(verb: 'PUT', url: '/bcf/3.0/projects/{projectCode}/extensions')]
+	public function saveExtensions(string $projectCode): Response {
+		return $this->run($projectCode, function (Project $p, string $uid): array {
+			$this->access->policy($p, $uid);
+			if (!in_array(\OCA\BimCde\Model\Role::Admin, $this->access->roles($p, $uid), true)) {
+				throw new AccessDeniedException('Only the project admin can change the lists');
+			}
+			return $this->access->saveExtensions($p, $this->body());
+		});
+	}
+
+	/** Lista de apontamentos, com `$filter`, `$orderby`, `$top` e `$skip` (subconjunto OData). */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 120, period: 60)]
+	#[FrontpageRoute(verb: 'GET', url: '/bcf/3.0/projects/{projectCode}/topics')]
+	public function listTopics(string $projectCode): Response {
+		return $this->run($projectCode, fn (Project $p, string $uid): array => $this->topics->list($p, $uid, [
+			'filter' => $this->param('$filter'),
+			'orderby' => $this->param('$orderby'),
+			'top' => $this->param('$top'),
+			'skip' => $this->param('$skip'),
+		], $this->flag('includeAuthorization')));
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 60, period: 60)]
+	#[FrontpageRoute(verb: 'POST', url: '/bcf/3.0/projects/{projectCode}/topics')]
+	public function createTopic(string $projectCode): Response {
+		return $this->run($projectCode, fn (Project $p, string $uid): array => $this->topics->create($p, $uid, $this->body()), Http::STATUS_CREATED);
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 240, period: 60)]
+	#[FrontpageRoute(verb: 'GET', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}')]
+	public function getTopic(string $projectCode, string $topicGuid): Response {
+		return $this->run($projectCode, fn (Project $p, string $uid): array => $this->topics->get($p, $uid, $topicGuid, $this->flag('includeAuthorization')));
+	}
+
+	/** Altera os campos enviados; quem só é responsável pode mudar apenas o status. */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 120, period: 60)]
+	#[FrontpageRoute(verb: 'PUT', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}')]
+	public function updateTopic(string $projectCode, string $topicGuid): Response {
+		return $this->run($projectCode, fn (Project $p, string $uid): array => $this->topics->update($p, $uid, $topicGuid, $this->body()));
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
+	#[FrontpageRoute(verb: 'DELETE', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}')]
+	public function deleteTopic(string $projectCode, string $topicGuid): Response {
+		return $this->run($projectCode, function (Project $p, string $uid) use ($topicGuid): array {
+			$this->topics->delete($p, $uid, $topicGuid);
+			return [];
+		}, Http::STATUS_NO_CONTENT);
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 120, period: 60)]
+	#[FrontpageRoute(verb: 'GET', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}/events')]
+	public function events(string $projectCode, string $topicGuid): Response {
+		return $this->run($projectCode, fn (Project $p, string $uid): array => $this->topics->events($p, $uid, $topicGuid));
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 60, period: 60)]
+	#[FrontpageRoute(verb: 'PUT', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}/files')]
+	public function setFiles(string $projectCode, string $topicGuid): Response {
+		return $this->run($projectCode, fn (Project $p, string $uid): array => $this->topics->setFiles($p, $uid, $topicGuid, $this->body()['files'] ?? $this->body()));
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 60, period: 60)]
+	#[FrontpageRoute(verb: 'PUT', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}/document_references')]
+	public function setDocumentReferences(string $projectCode, string $topicGuid): Response {
+		return $this->run($projectCode, fn (Project $p, string $uid): array => $this->topics->setDocumentReferences($p, $uid, $topicGuid, $this->body()['document_references'] ?? $this->body()));
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 60, period: 60)]
+	#[FrontpageRoute(verb: 'PUT', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}/related_topics')]
+	public function setRelatedTopics(string $projectCode, string $topicGuid): Response {
+		return $this->run($projectCode, fn (Project $p, string $uid): array => $this->topics->setRelated($p, $uid, $topicGuid, $this->body()['related_topics'] ?? $this->body()));
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 240, period: 60)]
+	#[FrontpageRoute(verb: 'GET', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}/comments')]
+	public function listComments(string $projectCode, string $topicGuid): Response {
+		return $this->run($projectCode, fn (Project $p, string $uid): array => $this->comments->list($p, $uid, $topicGuid, $this->flag('includeAuthorization')));
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 120, period: 60)]
+	#[FrontpageRoute(verb: 'POST', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}/comments')]
+	public function createComment(string $projectCode, string $topicGuid): Response {
+		return $this->run($projectCode, fn (Project $p, string $uid): array => $this->comments->create($p, $uid, $topicGuid, $this->body()), Http::STATUS_CREATED);
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 120, period: 60)]
+	#[FrontpageRoute(verb: 'PUT', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}/comments/{commentGuid}')]
+	public function updateComment(string $projectCode, string $topicGuid, string $commentGuid): Response {
+		return $this->run($projectCode, fn (Project $p, string $uid): array => $this->comments->update($p, $uid, $topicGuid, $commentGuid, $this->body()));
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 60, period: 60)]
+	#[FrontpageRoute(verb: 'DELETE', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}/comments/{commentGuid}')]
+	public function deleteComment(string $projectCode, string $topicGuid, string $commentGuid): Response {
+		return $this->run($projectCode, function (Project $p, string $uid) use ($topicGuid, $commentGuid): array {
+			$this->comments->delete($p, $uid, $topicGuid, $commentGuid);
+			return [];
+		}, Http::STATUS_NO_CONTENT);
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 240, period: 60)]
+	#[FrontpageRoute(verb: 'GET', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}/viewpoints')]
+	public function listViewpoints(string $projectCode, string $topicGuid): Response {
+		return $this->run($projectCode, fn (Project $p, string $uid): array => $this->viewpoints->list($p, $uid, $topicGuid));
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 60, period: 60)]
+	#[FrontpageRoute(verb: 'POST', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}/viewpoints')]
+	public function createViewpoint(string $projectCode, string $topicGuid): Response {
+		return $this->run($projectCode, fn (Project $p, string $uid): array => $this->viewpoints->create($p, $uid, $topicGuid, $this->body()), Http::STATUS_CREATED);
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 240, period: 60)]
+	#[FrontpageRoute(verb: 'GET', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}/viewpoints/{viewpointGuid}')]
+	public function getViewpoint(string $projectCode, string $topicGuid, string $viewpointGuid): Response {
+		return $this->run($projectCode, fn (Project $p, string $uid): array => $this->viewpoints->get($p, $uid, $topicGuid, $viewpointGuid));
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 60, period: 60)]
+	#[FrontpageRoute(verb: 'DELETE', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}/viewpoints/{viewpointGuid}')]
+	public function deleteViewpoint(string $projectCode, string $topicGuid, string $viewpointGuid): Response {
+		return $this->run($projectCode, function (Project $p, string $uid) use ($topicGuid, $viewpointGuid): array {
+			$this->viewpoints->delete($p, $uid, $topicGuid, $viewpointGuid);
+			return [];
+		}, Http::STATUS_NO_CONTENT);
+	}
+
+	/** A imagem do ponto de vista (PNG ou JPEG). */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 240, period: 60)]
+	#[FrontpageRoute(verb: 'GET', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}/viewpoints/{viewpointGuid}/snapshot')]
+	public function snapshot(string $projectCode, string $topicGuid, string $viewpointGuid): Response {
+		$result = $this->run($projectCode, fn (Project $p, string $uid): array => $this->viewpoints->snapshot($p, $uid, $topicGuid, $viewpointGuid));
+		if (!$result instanceof DataResponse || $result->getStatus() !== Http::STATUS_OK) {
+			return $result;
+		}
+		[$bytes, $mime] = $result->getData();
+		$response = new DataDisplayResponse($bytes, Http::STATUS_OK, ['Content-Type' => $mime]);
+		$response->addHeader('X-Content-Type-Options', 'nosniff');
+		$response->addHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+		$response->addHeader('Cache-Control', 'private, max-age=3600');
+		return $response;
+	}
+
+	/**
+	 * Resolve a obra, roda a ação e traduz as exceções para HTTP. A ação recebe a obra e o uid.
+	 *
+	 * @param callable(Project, string): array<mixed> $action
+	 */
+	private function run(string $projectCode, callable $action, int $success = Http::STATUS_OK): Response {
+		try {
+			$uid = $this->userSession->getUser()?->getUID();
+			$project = null;
+			if (preg_match('/^[A-Za-z0-9-]{1,32}$/', $projectCode) === 1) {
+				try {
+					$project = $this->projects->findByCode(strtoupper($projectCode));
+				} catch (DoesNotExistException) {
+				}
+			}
+			if ($uid === null || $project === null) {
+				return $this->error(Http::STATUS_FORBIDDEN, $this->l->t('You do not have access to this project or action.'));
+			}
+			$data = $action($project, $uid);
+			return new DataResponse($success === Http::STATUS_NO_CONTENT ? null : $data, $success);
+		} catch (AccessDeniedException) {
+			return $this->error(Http::STATUS_FORBIDDEN, $this->l->t('You do not have access to this project or action.'));
+		} catch (ProjectException $e) {
+			return $this->error(match ($e->getKind()) {
+				ProjectException::INVALID => Http::STATUS_BAD_REQUEST,
+				ProjectException::NOT_FOUND => Http::STATUS_NOT_FOUND,
+				ProjectException::CONFLICT => Http::STATUS_CONFLICT,
+				ProjectException::TOO_LARGE => Http::STATUS_REQUEST_ENTITY_TOO_LARGE,
+				default => Http::STATUS_INTERNAL_SERVER_ERROR,
+			}, $e->getMessage());
+		} catch (Throwable $e) {
+			$this->logger->error('bimcde: erro na API de apontamentos', ['app' => Application::APP_ID, 'exception' => $e]);
+			return $this->error(Http::STATUS_INTERNAL_SERVER_ERROR, $this->l->t('Unexpected error. See the server log.'));
+		}
+	}
+
+	/** Corpo JSON como lista associativa (as chaves da rota ficam de fora). @return array<mixed> */
+	private function body(): array {
+		if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > self::MAX_BODY) {
+			throw new ProjectException($this->l->t('The request is too large.'), ProjectException::TOO_LARGE);
+		}
+		$params = $this->request->getParams();
+		foreach (['projectCode', 'topicGuid', 'commentGuid', 'viewpointGuid', '_route', 'requesttoken'] as $reserved) {
+			unset($params[$reserved]);
+		}
+		return $params;
+	}
+
+	private function param(string $name): ?string {
+		$v = $this->request->getParam($name);
+		return is_string($v) ? $v : null;
+	}
+
+	private function flag(string $name): bool {
+		return filter_var($this->request->getParam($name, 'false'), FILTER_VALIDATE_BOOLEAN);
+	}
+
+	private function error(int $status, string $message): DataResponse {
+		return new DataResponse(['message' => $message], $status);
+	}
+}

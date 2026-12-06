@@ -142,3 +142,7 @@ Regras:
 - Ele usa o PHP do sistema, não o `setup-php`, porque o `mod_php` do Apache e o CLI precisam ser a mesma versão.
 - **Quando cada um roda:** `privacy`, `lint` e `unit` em todo PR (~3 min). O `integration` (~17 min: instalação limpa, suíte server, e2e e o teste destrutivo da conta dona) **não roda em PRs**: roda depois do merge na `main`, em toda tag `v*` e sob demanda (aba Actions → Integration → *Run workflow*). Antes do merge, a suíte server (`dev/tools/test-server.sh`, a mesma do CI), o e2e e o que a etapa tocar são rodados no ambiente de desenvolvimento e registrados em `docs/test-reports/`.
 - **Teste destrutivo local (opcional):** `dev/tools/test-cde-deletion.sh` recusa rodar sem `CI=1` ou `BIMCDE_DISPOSABLE=1`. Para rodar aqui, use uma instância recém-criada (`dev/reset.sh --yes` e `dev/seed.sh`), exporte `BIMCDE_DISPOSABLE=1`, `NC_URL`, `ADMIN_PASS` e `DEV_USER_PASS` (de `~/.nc-dev-credentials`) e rode como root. O teste exclui a conta `cde` de verdade; recrie a instância depois (`dev/reset.sh --yes`, `dev/seed.sh`).
+
+## Schemas oficiais da BCF-API (teste de contrato)
+
+`dev/tools/fetch-bcf-schemas.sh` baixa os JSON Schemas da BCF-API 3.0 (buildingSMART, CC BY-ND 4.0) para `tests/contract/schemas/` (ignorado pelo git) e confere o sha256 contra `tests/contract/schemas.sha256`. Sem eles, `BcfContractTest` é pulado localmente; no CI o passo de download roda antes da suíte do servidor. Para atualizar o commit fixado: edite `COMMIT` no script e rode com `--update-manifest`.

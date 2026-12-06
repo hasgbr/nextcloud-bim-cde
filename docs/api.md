@@ -281,3 +281,66 @@ Gera a auditoria `trash.restore_requested`. Quando o job termina, grava `trash.r
 | 404 | item não encontrado na lixeira da obra, ou fora do escopo de `$U` |
 | 409 | obra encerrada |
 | 500 | erro inesperado |
+
+---
+
+# API interna de apontamentos (formato BCF-API 3.0)
+
+> **Também não é pública.** Rotas só para a interface do app, com **sessão do Nextcloud + token CSRF**
+> (cabeçalho `requesttoken`); sem OAuth, sem CORS, sem `PublicPage`. O JSON imita a
+> [BCF-API 3.0](https://github.com/buildingSMART/BCF-API) (nomes de campos, viewpoints, `authorization`)
+> para facilitar o import/export `.bcfzip` (3.6/3.7) e deixar a porta aberta a uma futura API; o contrato
+> é verificado contra os JSON Schemas oficiais (`BcfContractTest`). Não são rotas OCS: o envelope é
+> o JSON puro, como no BCF, e os erros são `{"message": "…"}` (traduzido).
+
+- **Prefixo:** `/index.php/apps/bimcde/bcf/3.0/projects/{projectCode}/` (`projectCode` = código da obra).
+- **Datas:** RFC 3339 em UTC (`2026-12-31T00:00:00Z`); no corpo aceita-se também só a data.
+- **Resposta de erro:** 400 (dado inválido, `$filter` malformado), 403 (sem sessão de obra, sem o papel; a mesma
+  resposta para obra inexistente), 404 (apontamento, comentário ou ponto de vista inexistente **nesta obra**),
+  409 (GUID repetido), 412 (CSRF ausente), 413 (corpo grande), 429 (limite de requisições).
+- **Quem usa:** só papéis diferentes de `reader` leem e criam apontamentos; leitores e não participantes recebem 403 em tudo.
+
+| Rota | Verbo | O que faz | Quem |
+|---|---|---|---|
+| `extensions` | GET / PUT | listas da obra (tipos, status, rótulos, prioridades, etapas); PUT substitui só as chaves enviadas | qualquer papel que vê apontamentos / só `admin` |
+| `topics` | GET | lista; `$filter`, `$orderby`, `$top` (1–500), `$skip`, `includeAuthorization=true` | idem |
+| `topics` | POST | cria; `server_assigned_id` sequencial (`OBR1-0042`); aceita `guid`, `files`, `document_references` | todos menos `reader` |
+| `topics/{guid}` | GET / PUT / DELETE | PUT altera só os campos enviados; DELETE apaga o apontamento e tudo que depende dele | PUT: autor, `lead`, `admin`; o **responsável** só muda o status; DELETE: `admin` |
+| `topics/{guid}/events` | GET | histórico (criado, status, responsável, comentário…) | qualquer papel que vê |
+| `topics/{guid}/files` | PUT | substitui a lista de arquivos (por `file_id`) | quem pode editar |
+| `topics/{guid}/document_references` | PUT | substitui as referências (`url` **ou** `file_id`) | quem pode editar |
+| `topics/{guid}/related_topics` | PUT | substitui as ligações (`[{"related_topic_guid": …}]`) | quem pode editar |
+| `topics/{guid}/comments` | GET / POST | lista / cria (até 10 000 caracteres, texto puro) | todos menos `reader` |
+| `…/comments/{guid}` | PUT / DELETE | PUT: só o autor; DELETE: autor, `lead` ou `admin` | — |
+| `topics/{guid}/viewpoints` | GET / POST | lista / cria (até 50 por apontamento) | POST: todos menos `reader` |
+| `…/viewpoints/{guid}` | GET / DELETE | DELETE: autor, `lead` ou `admin` | — |
+| `…/viewpoints/{guid}/snapshot` | GET | a imagem (`image/png` ou `image/jpeg`, `nosniff`) | qualquer papel que vê |
+
+## Pontos de vista
+
+`POST …/viewpoints` aceita `perspective_camera` **ou** `orthogonal_camera`, `lines`, `clipping_planes`,
+`components` (`selection`, `visibility`, `coloring`), `snapshot` (`snapshot_type` `png`/`jpg`, `snapshot_data` em base64, máx. 5 MB)
+e, para PDF, `kind: "pdf"` + `pdf_markup` (`file_id`, `page`, `rect` normalizado 0–1, `shapes`). O `file_id` precisa
+ser de um arquivo que **quem cria** enxerga. Campos desconhecidos são descartados. Os `ifc_guid` são validados (22 caracteres base64 do IFC).
+
+## Filtros OData (subconjunto)
+
+`$filter` aceita comparações `eq`, `ne`, `gt`, `ge`, `lt`, `le` entre um campo e um literal (`'texto'`, `null`, data), ligadas por `and`, e
+`labels/any(l:l eq 'x')`. Campos: `topic_status`, `topic_type`, `priority`, `assigned_to`, `creation_author`, `modified_author`, `stage`,
+`server_assigned_id`, `title`, `creation_date`, `modified_date`, `due_date`. `$orderby` aceita os mesmos campos (`asc`/`desc`).
+Qualquer outra coisa (`or`, `;`, campo fora da lista, texto sem fechar aspas) → **400** sem tocar no banco; os valores sempre vão
+como parâmetros da consulta.
+
+## Exemplo
+
+```json
+POST /index.php/apps/bimcde/bcf/3.0/projects/OBR1/topics
+{"title": "Colisão no eixo B", "topic_type": "clash", "priority": "high", "assigned_to": "usuario2", "labels": ["estrutura"]}
+
+201
+{"guid": "…", "server_assigned_id": "OBR1-0001", "topic_status": "open", "creation_author": "usuario1",
+ "files": [], "document_references": [], "related_topics": [],
+ "authorization": {"topic_actions": ["update", "updateRelatedTopics", "createComment", "createViewpoint"]}}
+```
+
+Arquivos que o usuário não enxerga aparecem sem nome (`{"file_id": 905, "visible": false}`), para o apontamento não vazar nomes do WIP de outras equipes.
