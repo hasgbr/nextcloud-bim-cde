@@ -12,12 +12,15 @@ namespace OCA\BimCde\Tests\Unit\Db;
 use OCA\BimCde\Db\AclRule;
 use OCA\BimCde\Db\AuditEntry;
 use OCA\BimCde\Db\Comment;
+use OCA\BimCde\Db\Container;
+use OCA\BimCde\Db\ContainerRevision;
 use OCA\BimCde\Db\DocRef;
 use OCA\BimCde\Db\Member;
 use OCA\BimCde\Db\Project;
 use OCA\BimCde\Db\ProjectExtension;
 use OCA\BimCde\Db\ProjectShare;
 use OCA\BimCde\Db\RelatedTopic;
+use OCA\BimCde\Db\SuitabilityCode;
 use OCA\BimCde\Db\Team;
 use OCA\BimCde\Db\Topic;
 use OCA\BimCde\Db\TopicEvent;
@@ -49,6 +52,9 @@ class EntityDefaultsTest extends TestCase {
 			'RelatedTopic' => [RelatedTopic::class, ['topicGuid', 'relatedGuid']],
 			'ProjectExtension' => [ProjectExtension::class, ['projectId', 'data']],
 			'TopicEvent' => [TopicEvent::class, ['projectId', 'topicGuid', 'date', 'author', 'type']],
+			'Container' => [Container::class, ['projectId', 'teamId', 'containerId', 'state', 'sharedRev', 'publishedRev', 'wipVersion', 'archivedRev', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy']],
+			'ContainerRevision' => [ContainerRevision::class, ['containerId', 'state', 'revNumber', 'versionNumber', 'actorUid', 'decidedAt', 'decision']],
+			'SuitabilityCode' => [SuitabilityCode::class, ['projectId', 'code', 'state']],
 		];
 	}
 
