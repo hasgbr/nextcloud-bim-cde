@@ -48,6 +48,11 @@ occ config:app:set bimcde fragments_max_mb --type=integer --value=1024
 
 O espaço que cada usuário pode ocupar com o próprio cache (os que não alimentam o compartilhado) tem
 cota própria, em MB (padrão 2048): `occ config:app:set bimcde fragments_user_max_mb --type=integer --value=1024`.
+O cache compartilhado tem um teto global próprio, em MB (padrão 4096):
+`occ config:app:set bimcde fragments_shared_max_mb --type=integer --value=8192`. Acima dele, novas
+gravações no cache compartilhado são recusadas (413) até o trabalho semanal liberar espaço. Só
+arquivos dentro de uma obra alimentam o cache compartilhado; um arquivo da pasta pessoal de alguém
+fica sempre no cache só dessa pessoa.
 Cada gravação no cache compartilhado aparece na auditoria da obra como `fragments.shared_stored`. O
 espaço do cache não conta na cota de ninguém; limite o corpo das requisições no servidor web
 (`LimitRequestBody` no Apache, `client_max_body_size` no nginx) em torno de `fragments_max_mb`.

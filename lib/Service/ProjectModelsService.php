@@ -28,6 +28,8 @@ use OCP\Files\Node;
 class ProjectModelsService {
 	/** Limite de resultados: um seletor com mais de 500 modelos não é utilizável de qualquer forma. */
 	public const MAX_RESULTS = 500;
+	/** Nós `.ifc` examinados por consulta (cada um custa uma busca na home do usuário). */
+	public const MAX_EXAMINED = 5000;
 
 	/** Ordem de exibição das áreas (as demais vêm depois, por nome). */
 	private const AREA_ORDER = ['published' => 0, 'shared' => 1, 'wip' => 2, 'legacy' => 3];
@@ -55,10 +57,15 @@ class ProjectModelsService {
 		$root = $this->builder->projectRoot($project);
 		$userHome = $this->rootFolder->getUserFolder($uid);
 		$found = [];
+		$examined = 0;
 		// `search()` (API pública) não aceita limite; o custo por arquivo é o que se controla abaixo
 		foreach ($root->search('.ifc') as $node) {
 			if (!$node instanceof File || !str_ends_with(strtolower($node->getName()), '.ifc')) {
 				continue;
+			}
+			// limite de nós examinados: cada um custa uma busca na home (obras enormes, DoS)
+			if (++$examined > self::MAX_EXAMINED) {
+				break;
 			}
 			$rel = trim($root->getRelativePath($node->getPath()) ?? '', '/');
 			// lixeira e versões do dono moram em outra árvore, mas a checagem é barata e explícita
@@ -78,7 +85,7 @@ class ProjectModelsService {
 			[$area, $teamCode] = $this->context->classify($project, $rel);
 			$found[] = [
 				'fileId' => $node->getId(),
-				'name' => $node->getName(),
+				'name' => $visible->getName(),
 				'path' => $seen,
 				'area' => $area,
 				'team' => $teamCode === null ? null : $this->context->team($project, $teamCode),

@@ -5,6 +5,19 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
+Fase 2 completa: visualizadores. Tag `v0.2`. Pacote instalável anexado à release (`bimcde-0.2.0.tar.gz` + `.sha256`); instalação em `docs/admin-guide/*/installation.md`.
+
+### Security
+- Compartilhamentos "somente visualização" (download desligado) agora também bloqueiam `GET …/files/{id}/content` e as rotas `…/fragments`: a checagem antiga nunca valia porque o storage do arquivo vem embrulhado (lixeira) e `instanceof` falhava; agora desembrulha com `getInstanceOfStorage` e, na dúvida, nega. Achado da revisão N3 da fase 2 (`docs/research/review-fase-2.md`).
+- Cache de fragments compartilhado: só arquivos dentro de uma obra o alimentam (arquivos da pasta pessoal ficam no cache do próprio usuário) e há um teto global `fragments_shared_max_mb` (4096 MB), além da cota por usuário.
+
+### Fixed
+- Listagem de modelos devolve o nome do arquivo como o usuário o vê e examina no máximo 5000 nós por consulta.
+- `make appstore` apaga `js/` e `css/` antes do build, para nunca empacotar artefatos velhos.
+- Teste `CommandsTest::testAccessCheckMatchesNextcloud` falhava na suíte completa por estado de montagem deixado por teste anterior no mesmo processo (diagnóstico anterior de "interferência" estava errado).
+
 ### Added
 - Pontos de entrada do visualizador (etapa 2.5): ação "Abrir no visualizador BIM" no menu do app Arquivos para IFC, PDF, PNG e JPG dentro de uma obra (nova aba) e botão "Abrir modelo federado" na página da obra, que abre o visualizador com a lista de modelos para federar.
 - Visualizador de PDF e imagens (etapa 2.4): a página do visualizador escolhe o modo pelo tipo do arquivo e carrega só o necessário (pdf.js ~140 KB gz para documentos; o 3D só para IFC). PDF com páginas desenhadas sob demanda, miniaturas, zoom (25–500%), ajuste à largura, rotação, busca de texto sem diferenciar caixa e acentos (com destaque e navegação entre ocorrências), camada de texto selecionável e uma camada SVG por página (coordenadas 0..1, para as marcações da fase 3); JPG/PNG com zoom e rotação; comparação de duas revisões (diferença ou sobreposição com opacidade). Fontes padrão, CMaps e WASM do pdf.js servidos pelo próprio app. Fixtures novas: 2ª revisão do PDF e um PNG.

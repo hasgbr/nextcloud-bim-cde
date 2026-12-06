@@ -146,6 +146,10 @@ class CommandsTest extends IntegrationTestCase {
 		$p = $this->createProject();
 		$code = $p->getCode();
 		self::assertSame(0, self::exec(MemberAdd::class, ['project' => $code, 'principal' => 'ele1', 'role' => 'team_member', '--team' => 'ELE'])->getStatusCode());
+		// Testes anteriores no mesmo processo (ex.: `purgeStale`, que resolve arquivos por todas as
+		// montagens) deixam o sistema de arquivos de ele1 montado sem os shares desta obra nova. Em
+		// produção cada requisição ou comando monta tudo do zero.
+		\OC_Util::tearDownFS();
 		$check = static function (string $user, string $path) use ($code): array {
 			$t = self::exec(AccessCheck::class, ['user' => $user, 'project' => $code, 'path' => $path, '--json' => true]);
 			self::assertSame(Command::SUCCESS, $t->getStatusCode(), $t->getDisplay());

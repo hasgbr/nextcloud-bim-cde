@@ -23,10 +23,14 @@ use OCA\BimCde\Service\MemberService;
 use OCA\BimCde\Service\ServiceAccount;
 use OCA\BimCde\Tests\Integration\IntegrationTestCase;
 use OCA\BimCde\Tests\Server\CreatesProjects;
+use OCP\Constants;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use OCP\Server;
+use OCP\Share\IManager as IShareManager;
+use OCP\Share\IShare;
 
 /**
  * Etapa 2.2: conteúdo dos arquivos e cache de fragments do visualizador (risco R-12).
@@ -39,11 +43,16 @@ class FragmentApiTest extends IntegrationTestCase {
 	private array $clients = [];
 	private ?string $maxBefore = null;
 	private ?string $userMaxBefore = null;
+	private ?string $sharedMaxBefore = null;
 
 	protected function tearDown(): void {
 		if ($this->userMaxBefore !== null) {
 			Server::get(IAppConfig::class)->setValueInt(Application::APP_ID, 'fragments_user_max_mb', (int)$this->userMaxBefore);
 			$this->userMaxBefore = null;
+		}
+		if ($this->sharedMaxBefore !== null) {
+			Server::get(IAppConfig::class)->setValueInt(Application::APP_ID, 'fragments_shared_max_mb', (int)$this->sharedMaxBefore);
+			$this->sharedMaxBefore = null;
 		}
 		if ($this->maxBefore !== null) {
 			Server::get(IAppConfig::class)->setValueInt(Application::APP_ID, 'fragments_max_mb', (int)$this->maxBefore);
@@ -175,6 +184,65 @@ class FragmentApiTest extends IntegrationTestCase {
 		self::assertContains('fragments.shared_stored', $actions);
 	}
 
+	public function testPersonalFileNeverFeedsTheSharedCache(): void {
+		// um IFC na home de externo1 (onde ele tem UPDATE) não é de nenhuma obra: o cache é só dele
+		$home = Server::get(IRootFolder::class)->getUserFolder('externo1');
+		$file = $home->newFile('pessoal-' . bin2hex(random_bytes(3)) . '.ifc', "ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n");
+		try {
+			$id = $file->getId();
+			$etag = $this->call('externo1', 'GET', "/files/$id/content")->getHeaderLine('X-Bimcde-Etag');
+			$put = $this->call('externo1', 'PUT', "/files/$id/fragments?etag=$etag", self::frag());
+			self::assertSame(201, $put->getStatusCode(), (string)$put->getBody());
+			self::assertSame('user', json_decode((string)$put->getBody(), true)['source']);
+		} finally {
+			$file->delete();
+		}
+	}
+
+	public function testSharedCacheHasAGlobalCeiling(): void {
+		[, $sharedIfc] = $this->setupProject();
+		$config = Server::get(IAppConfig::class);
+		$this->sharedMaxBefore = (string)$config->getValueInt(Application::APP_ID, 'fragments_shared_max_mb', FragmentCacheService::DEFAULT_SHARED_MAX_MB);
+		$config->setValueInt(Application::APP_ID, 'fragments_shared_max_mb', 1);
+		$big = 'FRAG' . random_bytes(700 * 1024);
+		// gestor1 (admin) enxerga o Compartilhado, não o WIP das equipes: os dois arquivos ficam lá
+		$other = $sharedIfc->getParent()->newFile('outro.ifc', "ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n");
+		$a = $sharedIfc->getId();
+		$b = $other->getId();
+		$etagA = $this->call('gestor1', 'GET', "/files/$a/content")->getHeaderLine('X-Bimcde-Etag');
+		$etagB = $this->call('gestor1', 'GET', "/files/$b/content")->getHeaderLine('X-Bimcde-Etag');
+		self::assertSame(201, $this->call('gestor1', 'PUT', "/files/$a/fragments?etag=$etagA", $big)->getStatusCode());
+		// o segundo estouraria o teto de 1 MB do cache compartilhado
+		self::assertSame(413, $this->call('gestor1', 'PUT', "/files/$b/fragments?etag=$etagB", $big)->getStatusCode());
+		// regravar o mesmo arquivo continua permitido (a entrada antiga não conta duas vezes)
+		self::assertSame(201, $this->call('gestor1', 'PUT', "/files/$a/fragments?etag=$etagA", $big)->getStatusCode());
+	}
+
+	public function testViewOnlyShareCannotUseTheFragmentRoutes(): void {
+		// externo1 compartilha um IFC dele com arq1 sem permitir download: o conteúdo é 403 e os fragments também
+		$home = Server::get(IRootFolder::class)->getUserFolder('externo1');
+		$file = $home->newFile('somente-leitura-' . bin2hex(random_bytes(3)) . '.ifc', "ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n");
+		$manager = Server::get(IShareManager::class);
+		$share = $manager->newShare();
+		$share->setNode($file)->setShareType(IShare::TYPE_USER)->setSharedWith('arq1')->setSharedBy('externo1')->setPermissions(Constants::PERMISSION_READ);
+		$attributes = $share->newAttributes();
+		$attributes->setAttribute('permissions', 'download', false);
+		$share->setAttributes($attributes);
+		$share = $manager->createShare($share);
+		try {
+			$id = $file->getId();
+			// o dono grava no próprio cache; o destinatário não recebe nada, nem grava
+			$etag = $this->call('externo1', 'GET', "/files/$id/content")->getHeaderLine('X-Bimcde-Etag');
+			self::assertSame(201, $this->call('externo1', 'PUT', "/files/$id/fragments?etag=$etag", self::frag())->getStatusCode());
+			self::assertSame(403, $this->call('arq1', 'GET', "/files/$id/content")->getStatusCode());
+			self::assertSame(403, $this->call('arq1', 'GET', "/files/$id/fragments")->getStatusCode());
+			self::assertSame(403, $this->call('arq1', 'PUT', "/files/$id/fragments?etag=$etag", self::frag())->getStatusCode());
+		} finally {
+			$manager->deleteShare($share);
+			$file->delete();
+		}
+	}
+
 	public function testStaleEtagAndBadRequests(): void {
 		[$wipIfc] = $this->setupProject();
 		$id = $wipIfc->getId();
@@ -207,13 +275,14 @@ class FragmentApiTest extends IntegrationTestCase {
 	}
 
 	public function testSizeLimitAndCleanup(): void {
-		[$wipIfc] = $this->setupProject();
+		[, $sharedIfc] = $this->setupProject();
 		$svc = Server::get(FragmentCacheService::class);
 		$config = Server::get(IAppConfig::class);
 		$this->maxBefore = (string)$config->getValueInt(Application::APP_ID, 'fragments_max_mb', FragmentCacheService::DEFAULT_MAX_MB);
 		$config->setValueInt(Application::APP_ID, 'fragments_max_mb', 1);
 
-		$file = Server::get(ServiceAccount::class)->folder()->getFirstNodeById($wipIfc->getId());
+		// quem grava no cache compartilhado é um membro da obra com escrita (gestor1, admin)
+		$file = Server::get(IRootFolder::class)->getUserFolder('gestor1')->getFirstNodeById($sharedIfc->getId());
 		self::assertInstanceOf(File::class, $file);
 		$etag = $file->getEtag();
 
@@ -221,26 +290,26 @@ class FragmentApiTest extends IntegrationTestCase {
 		fwrite($big, str_repeat('A', 1024 * 1024 + 10));
 		rewind($big);
 		try {
-			$svc->store('cde', $file, $etag, $big);
+			$svc->store('gestor1', $file, $etag, $big);
 			self::fail('o limite deveria recusar');
 		} catch (ProjectException $e) {
 			self::assertSame(ProjectException::TOO_LARGE, $e->getKind());
 		} finally {
 			fclose($big);
 		}
-		self::assertNull($svc->find('cde', $file), 'nada fica pela metade');
+		self::assertNull($svc->find('gestor1', $file), 'nada fica pela metade');
 
 		$ok = fopen('php://temp', 'r+b');
 		fwrite($ok, str_repeat('B', 1000));
 		rewind($ok);
-		self::assertSame('shared', $svc->store('cde', $file, $etag, $ok));
+		self::assertSame('shared', $svc->store('gestor1', $file, $etag, $ok));
 		fclose($ok);
-		self::assertNotNull($svc->find('cde', $file));
+		self::assertNotNull($svc->find('gestor1', $file));
 
 		// o arquivo muda → a entrada vira lixo e o job semanal a remove
-		$file->putContent('ISO-10303-21; novo conteudo;');
+		$sharedIfc->putContent('ISO-10303-21; novo conteudo;');
 		self::assertGreaterThanOrEqual(2, $svc->purgeStale(), 'o .frag e o .json');
-		self::assertNull($svc->find('cde', $file));
+		self::assertNull($svc->find('gestor1', $file));
 	}
 
 	public function testPerUserQuotaOnlyAppliesToTheUserScope(): void {

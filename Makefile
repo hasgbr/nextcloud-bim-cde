@@ -36,7 +36,10 @@ test:
 VERSION := $(shell sed -n 's:.*<version>\(.*\)</version>.*:\1:p' appinfo/info.xml | head -1)
 BUILD_DIR := build/appstore
 PACKAGE := $(BUILD_DIR)/$(APP_ID)-$(VERSION).tar.gz
-appstore: build
+# `js/` e `css/` são limpos antes: o build do Vite não esvazia a pasta e acumularia chunks antigos no pacote
+appstore:
+	rm -rf js css
+	$(MAKE) build
 	rm -rf $(BUILD_DIR) && mkdir -p $(BUILD_DIR)/$(APP_ID)
 	cp -r appinfo img js css l10n lib templates LICENSE CHANGELOG.md README.md openapi.json $(BUILD_DIR)/$(APP_ID)/
 	find $(BUILD_DIR) \( -name '.git*' -o -name '*.map' \) -prune -exec rm -rf {} +
