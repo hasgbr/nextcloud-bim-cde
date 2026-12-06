@@ -11,7 +11,11 @@ namespace OCA\BimCde\Service;
 
 use OCA\BimCde\Db\Member;
 use OCA\BimCde\Db\MemberMapper;
+use OCA\BimCde\Db\ProjectMapper;
 use OCA\BimCde\Db\TeamMapper;
+use OCA\BimCde\Event\EventBus;
+use OCA\BimCde\Event\MemberAdded;
+use OCA\BimCde\Event\MemberEnded;
 use OCA\BimCde\Exception\ProjectException;
 use OCA\BimCde\Model\Role;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -35,6 +39,8 @@ class MemberService {
 		private readonly ProjectAccessService $access,
 		private readonly ServiceAccount $serviceAccount,
 		private readonly AuditService $audit,
+		private readonly EventBus $bus,
+		private readonly ProjectMapper $projectRows,
 		private readonly IUserManager $users,
 		private readonly IGroupManager $groups,
 		private readonly ITimeFactory $time,
@@ -94,6 +100,7 @@ class MemberService {
 			'team_id' => $teamId,
 			'groups' => $changes,
 		]);
+		$this->bus->publish(new MemberAdded($projectId, $project->getCode(), $actor, $m->getId(), $principalType, $principalId, $role->value, $teamId));
 		return $m;
 	}
 
@@ -122,6 +129,12 @@ class MemberService {
 			'reason' => $m->getEndReason(),
 			'groups' => $changes,
 		]);
+		try {
+			$code = $this->projectRows->find($m->getProjectId())->getCode();
+		} catch (DoesNotExistException) {
+			$code = '';
+		}
+		$this->bus->publish(new MemberEnded($m->getProjectId(), $code, $actor, $m->getId(), $m->getPrincipalType(), $m->getPrincipalId(), $m->getRole(), $m->getTeamId(), $m->getEndReason()));
 		return $m;
 	}
 

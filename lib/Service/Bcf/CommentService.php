@@ -12,7 +12,11 @@ namespace OCA\BimCde\Service\Bcf;
 use OCA\BimCde\Db\Comment;
 use OCA\BimCde\Db\CommentMapper;
 use OCA\BimCde\Db\Project;
+use OCA\BimCde\Db\Topic;
 use OCA\BimCde\Db\ViewpointMapper;
+use OCA\BimCde\Event\CommentAdded;
+use OCA\BimCde\Event\EventBus;
+use OCA\BimCde\Event\UserMentioned;
 use OCA\BimCde\Exception\AccessDeniedException;
 use OCA\BimCde\Exception\ProjectException;
 use OCA\BimCde\Model\BcfDefaults;
@@ -34,6 +38,7 @@ class CommentService {
 		private readonly TopicService $topics,
 		private readonly BcfAccess $access,
 		private readonly AuditService $audit,
+		private readonly EventBus $bus,
 		private readonly IL10N $l,
 	) {
 	}
@@ -65,7 +70,7 @@ class CommentService {
 	 */
 	public function create(Project $project, string $uid, string $topicGuid, array $in): array {
 		$policy = $this->access->policy($project, $uid);
-		$this->topics->find($project, $topicGuid);
+		$topic = $this->topics->find($project, $topicGuid);
 		if (!$policy->canCreate()) {
 			throw new AccessDeniedException('Cannot comment');
 		}
@@ -92,6 +97,7 @@ class CommentService {
 			throw new ProjectException($this->l->t('A comment with this GUID already exists.'), ProjectException::CONFLICT, $e);
 		}
 		$this->topics->event($project, $topicGuid, $uid, BcfDefaults::EVENT_COMMENT, $guid, null);
+		$this->publish($project, $uid, $topic, $guid, $c->getComment(), '');
 		return BcfSerializer::comment($c) + ['authorization' => ['comment_actions' => $policy->commentActions($uid)]];
 	}
 
@@ -106,6 +112,7 @@ class CommentService {
 	public function update(Project $project, string $uid, string $topicGuid, string $commentGuid, array $in): array {
 		$policy = $this->access->policy($project, $uid);
 		$c = $this->find($project, $topicGuid, $commentGuid);
+		$topic = $this->topics->find($project, $topicGuid);
 		if (!$policy->canEditComment($c->getAuthor())) {
 			throw new AccessDeniedException('Cannot edit this comment');
 		}
@@ -118,6 +125,8 @@ class CommentService {
 		$c->setModifiedAuthor($uid);
 		$c = $this->comments->update($c);
 		$this->topics->event($project, $topicGuid, $uid, BcfDefaults::EVENT_COMMENT_EDITED, $commentGuid, ['previous' => mb_substr($previous, 0, 2000)]);
+		// só quem é mencionado agora e não estava no texto anterior é avisado; editar não gera "comentário novo"
+		$this->publish($project, $uid, $topic, $commentGuid, $c->getComment(), $previous, false);
 		return BcfSerializer::comment($c) + ['authorization' => ['comment_actions' => $policy->commentActions($uid)]];
 	}
 
@@ -136,6 +145,24 @@ class CommentService {
 		$this->topics->event($project, $topicGuid, $uid, BcfDefaults::EVENT_COMMENT_DELETED, $commentGuid, ['author' => $c->getAuthor(), 'text' => mb_substr($c->getComment(), 0, 2000)]);
 		if ($c->getAuthor() !== $uid) {
 			$this->audit->log($project->getId(), $uid, 'bcf.comment_deleted', 'comment', $commentGuid, ['topic' => $topicGuid, 'author' => $c->getAuthor()]);
+		}
+	}
+
+	/**
+	 * Avisa que há comentário novo (`$announce`) e quem foi mencionado: só contas que existem,
+	 * participam da obra com papel que vê apontamentos e não são o próprio autor do comentário.
+	 */
+	private function publish(Project $project, string $uid, Topic $topic, string $commentGuid, string $text, string $previousText, bool $announce = true): void {
+		$args = $this->topics->eventArgs($project, $uid, $topic);
+		if ($announce) {
+			$this->bus->publish(new CommentAdded(...$args, commentGuid: $commentGuid));
+		}
+		$already = MentionParser::uids($previousText);
+		foreach (MentionParser::uids($text) as $mentioned) {
+			if ($mentioned === $uid || in_array($mentioned, $already, true) || !$this->access->isAssignable($project, $mentioned)) {
+				continue;
+			}
+			$this->bus->publish(new UserMentioned(...$args, commentGuid: $commentGuid, mentioned: $mentioned));
 		}
 	}
 
