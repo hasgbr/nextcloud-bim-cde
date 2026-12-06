@@ -51,4 +51,24 @@ with date and time. It cannot be edited.
 
 Viewpoint snapshots appear in the issue. Click a 3D snapshot to open the viewer on that view (it needs an IFC model
 linked to the issue that you are allowed to see). Create 3D viewpoints in the viewer, in the **Issues** tab of its side
-panel (see the viewer guide). Markups on PDF pages come with the next releases.
+panel (see the viewer guide). Markups on PDF pages are made in the PDF viewer; click their thumbnail to open the
+PDF on the marked page.
+
+## Exporting to BCF
+
+**Export BCF 3.0** and **Export BCF 2.1** (above the list) download the project's issues as a `.bcfzip` file that
+other BIM tools can open. The export respects the filters of the list (status, assignee) and only carries what you
+are allowed to see. It includes titles, descriptions, status, priority, labels, due dates, comments, linked files,
+and the 3D viewpoints (camera, selected elements, visibility, colours, sections) with their pictures.
+
+![Export buttons](../../test-reports/img/3.6-exportar.png)
+
+Things to know:
+
+- People appear in the file by **e-mail address** (or by user name, if the account has no e-mail), as BCF expects.
+- Status, type and priority travel as the project's codes (`open`, `in_progress`, `clash`...); the file lists them
+  so the receiving tool shows them as options.
+- BCF has no 2D viewpoint. A **PDF markup** goes as its picture, a reference to the PDF (by name) and an extra file,
+  `bimcde-pdf-markup.json`, that other tools ignore and this app reads back on import.
+- BCF 2.1 limits the camera's field of view to 45–60°; wider views are clamped to that range. Use 3.0 when possible.
+- The file does not carry the models or documents themselves, only references to their names.

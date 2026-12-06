@@ -70,6 +70,9 @@ jobs:
       - name: Schemas oficiais da BCF-API 3.0 (teste de contrato; não ficam no repositório)
         run: dev/tools/fetch-bcf-schemas.sh
 
+      - name: XSD oficiais do BCF-XML (validação do .bcfzip exportado; não ficam no repositório)
+        run: dev/tools/fetch-bcf-xsd.sh
+
       - name: PHPUnit server (Nextcloud carregado, banco real; como www-data)
         run: sudo --preserve-env=CI,CRED_FILE dev/tools/test-server.sh
 

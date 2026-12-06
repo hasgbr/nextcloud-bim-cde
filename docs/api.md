@@ -316,6 +316,14 @@ Gera a auditoria `trash.restore_requested`. Quando o job termina, grava `trash.r
 | `…/viewpoints/{guid}` | GET / DELETE | DELETE: autor, `lead` ou `admin` | — |
 | `…/viewpoints/{guid}/snapshot` | GET | a imagem (`image/png` ou `image/jpeg`, `nosniff`) | qualquer papel que vê; **sem exigir o token CSRF** (o `<img>` do navegador não o envia), só a sessão |
 
+### Exportação `.bcfzip` (3.6)
+
+`GET /index.php/apps/bimcde/bcf/export/{código}?version=3.0|2.1&$filter=…` devolve um `application/zip`
+(`<código>-issues-<versão>.bcfzip`). Mesma sessão + CSRF das demais rotas (o app baixa pelo cliente HTTP, não por link);
+mesma regra de acesso (qualquer papel que vê apontamentos; 403 para leitor e não participante); limite de 10 exportações por minuto por
+usuário; até 5000 apontamentos (acima, 400 pedindo para filtrar). `version` omitida = `3.0`, outra → 400. O `$filter` é o da lista. Os autores saem pelo
+e-mail da conta (ou o uid). A exportação é registrada na auditoria (`bcf.exported`).
+
 ## Pontos de vista
 
 `POST …/viewpoints` aceita `perspective_camera` **ou** `orthogonal_camera`, `lines`, `clipping_planes`,

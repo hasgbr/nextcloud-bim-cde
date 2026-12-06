@@ -202,18 +202,18 @@ msgstr ""
 msgid "Area"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:368
+#: src/viewer/pdf/PdfViewer.ts:374
 msgid "Arrow"
 msgstr ""
 
-#: src/views/IssuesTab.vue:49
+#: src/views/IssuesTab.vue:67
 msgid "Assigned to me"
 msgstr ""
 
 #: src/components/IssueDetail.vue:48
-#: src/views/IssuesTab.vue:46
-#: src/views/IssuesTab.vue:68
-#: src/views/IssuesTab.vue:167
+#: src/views/IssuesTab.vue:64
+#: src/views/IssuesTab.vue:86
+#: src/views/IssuesTab.vue:185
 msgid "Assignee"
 msgstr ""
 
@@ -337,7 +337,7 @@ msgstr ""
 msgid "Clash"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:395
+#: src/viewer/pdf/PdfViewer.ts:401
 msgid "Clear markup"
 msgstr ""
 
@@ -367,7 +367,7 @@ msgstr ""
 msgid "Closed"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:367
+#: src/viewer/pdf/PdfViewer.ts:373
 msgid "Cloud"
 msgstr ""
 
@@ -410,7 +410,7 @@ msgstr ""
 msgid "Common Data Environment"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:412
+#: src/viewer/pdf/PdfViewer.ts:418
 msgid "Compare revisions"
 msgstr ""
 
@@ -430,12 +430,20 @@ msgstr ""
 msgid "Copy the files of a legacy project into the Shared area of an ISO project (the source is never changed)"
 msgstr ""
 
+#: lib/Service/Bcf/BcfExportService.php:124
+msgid "Could not create the export file."
+msgstr ""
+
 #: lib/Command/ProjectMigrateLegacy.php:53
 msgid "Could not create the report file \"%s\" (it must not exist yet)."
 msgstr ""
 
 #: src/files/SidebarTab.vue:10
 msgid "Could not load the CDE information."
+msgstr ""
+
+#: lib/Service/Bcf/BcfExportService.php:114
+msgid "Could not prepare the export file."
 msgstr ""
 
 #: src/services/labels.ts:81
@@ -447,7 +455,7 @@ msgstr ""
 msgid "Create a project with the ISO 19650 folder structure, groups and shares"
 msgstr ""
 
-#: src/views/IssuesTab.vue:174
+#: src/views/IssuesTab.vue:192
 msgid "Create issue"
 msgstr ""
 
@@ -515,7 +523,7 @@ msgid "Deletion of the protected account \"%s\" was blocked"
 msgstr ""
 
 #: src/components/IssueDetail.vue:57
-#: src/views/IssuesTab.vue:151
+#: src/views/IssuesTab.vue:169
 msgid "Description"
 msgstr ""
 
@@ -559,8 +567,8 @@ msgid "Dry run: nothing was changed."
 msgstr ""
 
 #: src/components/IssueDetail.vue:51
-#: src/views/IssuesTab.vue:69
-#: src/views/IssuesTab.vue:169
+#: src/views/IssuesTab.vue:87
+#: src/views/IssuesTab.vue:187
 msgid "Due date"
 msgstr ""
 
@@ -634,8 +642,25 @@ msgstr ""
 msgid "Explain the permissions of a user on a path of a project"
 msgstr ""
 
+#: src/views/IssuesTab.vue:25
+msgid "Export"
+msgstr ""
+
+#: src/views/IssuesTab.vue:40
+msgid "Export BCF 2.1"
+msgstr ""
+
+#: src/views/IssuesTab.vue:32
+msgid "Export BCF 3.0"
+msgstr ""
+
 #: src/views/AuditTab.vue:15
 msgid "Export CSV"
+msgstr ""
+
+#: src/views/IssuesTab.vue:30
+#: src/views/IssuesTab.vue:38
+msgid "Exports the issues in the filter (all, if none) as a .bcfzip file."
 msgstr ""
 
 #: lib/Controller/FileApiController.php:63
@@ -904,7 +929,7 @@ msgstr ""
 msgid "Isometric"
 msgstr ""
 
-#: src/views/IssuesTab.vue:127
+#: src/views/IssuesTab.vue:145
 msgid "Issue"
 msgstr ""
 
@@ -935,7 +960,7 @@ msgstr ""
 msgid "Issues are available for files that belong to a project."
 msgstr ""
 
-#: src/views/IssuesTab.vue:58
+#: src/views/IssuesTab.vue:76
 msgid "Issues created in this project appear here."
 msgstr ""
 
@@ -1013,7 +1038,7 @@ msgstr ""
 msgid "Loading issue"
 msgstr ""
 
-#: src/views/IssuesTab.vue:54
+#: src/views/IssuesTab.vue:72
 msgid "Loading issues"
 msgstr ""
 
@@ -1061,11 +1086,11 @@ msgstr ""
 msgid "Mark something on the page first."
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:371
+#: src/viewer/pdf/PdfViewer.ts:377
 msgid "Markup"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:386
+#: src/viewer/pdf/PdfViewer.ts:392
 msgid "Markup colour"
 msgstr ""
 
@@ -1077,7 +1102,7 @@ msgstr ""
 msgid "mask enabled"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:719
+#: src/viewer/pdf/PdfViewer.ts:744
 msgid "Matches: {count} · Pages: {pages}"
 msgstr ""
 
@@ -1133,7 +1158,7 @@ msgstr ""
 msgid "Mount outside the standard place: %s"
 msgstr ""
 
-#: src/views/IssuesTab.vue:113
+#: src/views/IssuesTab.vue:131
 msgid "Move {title} to"
 msgstr ""
 
@@ -1150,8 +1175,8 @@ msgstr ""
 msgid "Never delete or transfer this account: it owns the files of every project."
 msgstr ""
 
-#: src/views/IssuesTab.vue:30
-#: src/views/IssuesTab.vue:141
+#: src/views/IssuesTab.vue:48
+#: src/views/IssuesTab.vue:159
 msgid "New issue"
 msgstr ""
 
@@ -1212,15 +1237,15 @@ msgstr ""
 msgid "No cached fragments for this version of the file."
 msgstr ""
 
-#: src/views/IssuesTab.vue:58
+#: src/views/IssuesTab.vue:76
 msgid "No issue matches the filters."
 msgstr ""
 
-#: src/views/IssuesTab.vue:57
+#: src/views/IssuesTab.vue:75
 msgid "No issues"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:718
+#: src/viewer/pdf/PdfViewer.ts:743
 msgid "No matches"
 msgstr ""
 
@@ -1261,7 +1286,7 @@ msgstr ""
 msgid "Normal"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:369
+#: src/viewer/pdf/PdfViewer.ts:375
 msgid "Note"
 msgstr ""
 
@@ -1269,7 +1294,7 @@ msgstr ""
 msgid "Nothing was recreated: restore the folder from the trash bin or from a backup."
 msgstr ""
 
-#: src/views/IssuesTab.vue:63
+#: src/views/IssuesTab.vue:81
 msgid "Number"
 msgstr ""
 
@@ -1359,7 +1384,7 @@ msgstr ""
 msgid "Page"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:646
+#: src/viewer/pdf/PdfViewer.ts:671
 msgid "Page {page}"
 msgstr ""
 
@@ -1447,7 +1472,7 @@ msgstr ""
 msgid "Pick a measuring tool in the toolbar."
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:365
+#: src/viewer/pdf/PdfViewer.ts:371
 msgid "Pin"
 msgstr ""
 
@@ -1476,8 +1501,8 @@ msgid "Print JSON instead of text"
 msgstr ""
 
 #: src/components/IssueDetail.vue:42
-#: src/views/IssuesTab.vue:67
-#: src/views/IssuesTab.vue:162
+#: src/views/IssuesTab.vue:85
+#: src/views/IssuesTab.vue:180
 msgid "Priority"
 msgstr ""
 
@@ -1622,7 +1647,7 @@ msgstr ""
 msgid "Record that a restoration of the backup was tested today"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:366
+#: src/viewer/pdf/PdfViewer.ts:372
 msgid "Rectangle"
 msgstr ""
 
@@ -1782,7 +1807,7 @@ msgstr ""
 msgid "Search accounts or groups"
 msgstr ""
 
-#: src/views/IssuesTab.vue:35
+#: src/views/IssuesTab.vue:53
 msgid "Search by title or number"
 msgstr ""
 
@@ -1791,7 +1816,7 @@ msgstr ""
 msgid "Search in the document"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:709
+#: src/viewer/pdf/PdfViewer.ts:734
 msgid "Searching…"
 msgstr ""
 
@@ -1897,8 +1922,8 @@ msgstr ""
 
 #: lib/Command/ProjectList.php:60
 #: src/components/IssueDetail.vue:28
-#: src/views/IssuesTab.vue:40
-#: src/views/IssuesTab.vue:65
+#: src/views/IssuesTab.vue:58
+#: src/views/IssuesTab.vue:83
 msgid "Status"
 msgstr ""
 
@@ -2042,8 +2067,8 @@ msgstr ""
 msgid "Teams"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:380
-#: src/viewer/pdf/PdfViewer.ts:380
+#: src/viewer/pdf/PdfViewer.ts:386
+#: src/viewer/pdf/PdfViewer.ts:386
 msgid "Text of the note"
 msgstr ""
 
@@ -2245,7 +2270,7 @@ msgstr ""
 msgid "The project was created, but not everything was set up: {error}"
 msgstr ""
 
-#: lib/Controller/BcfController.php:292
+#: lib/Controller/BcfController.php:316
 msgid "The request is too large."
 msgstr ""
 
@@ -2260,6 +2285,7 @@ msgstr ""
 
 #: src/services/api.ts:53
 #: src/services/bcf.ts:167
+#: src/services/bcf.ts:186
 msgid "The server could not be reached. Try again."
 msgstr ""
 
@@ -2488,8 +2514,8 @@ msgid "Thumbnails"
 msgstr ""
 
 #: src/components/IssueDetail.vue:22
-#: src/views/IssuesTab.vue:64
-#: src/views/IssuesTab.vue:148
+#: src/views/IssuesTab.vue:82
+#: src/views/IssuesTab.vue:166
 msgid "Title"
 msgstr ""
 
@@ -2505,6 +2531,10 @@ msgstr ""
 msgid "Too many issues match; narrow the filter before filtering by label."
 msgstr ""
 
+#: lib/Service/Bcf/BcfExportService.php:67
+msgid "Too many issues to export at once (limit %d). Narrow the filter."
+msgstr ""
+
 #: src/viewer/viewpoints/ViewpointService.ts:158
 msgid "Too many selected elements: the selection was not saved in this viewpoint."
 msgstr ""
@@ -2518,8 +2548,8 @@ msgid "Tree"
 msgstr ""
 
 #: src/components/IssueDetail.vue:35
-#: src/views/IssuesTab.vue:66
-#: src/views/IssuesTab.vue:156
+#: src/views/IssuesTab.vue:84
+#: src/views/IssuesTab.vue:174
 msgid "Type"
 msgstr ""
 
@@ -2531,11 +2561,11 @@ msgstr ""
 msgid "Under review (staging)"
 msgstr ""
 
-#: src/viewer/pdf/PdfViewer.ts:394
+#: src/viewer/pdf/PdfViewer.ts:400
 msgid "Undo"
 msgstr ""
 
-#: lib/Controller/BcfController.php:277
+#: lib/Controller/BcfController.php:301
 #: lib/Controller/FileApiController.php:68
 #: lib/Controller/FragmentController.php:80
 #: lib/Controller/FragmentController.php:169
@@ -2551,6 +2581,10 @@ msgstr ""
 
 #: lib/Service/TemplateService.php:39
 msgid "Unknown project template \"%s\"."
+msgstr ""
+
+#: lib/Service/Bcf/BcfExportService.php:56
+msgid "Unsupported BCF version. Use 3.0 or 2.1."
 msgstr ""
 
 #: lib/Command/ProjectMask.php:51
@@ -2703,8 +2737,8 @@ msgstr ""
 msgid "You are not allowed to create projects."
 msgstr ""
 
-#: lib/Controller/BcfController.php:261
-#: lib/Controller/BcfController.php:266
+#: lib/Controller/BcfController.php:285
+#: lib/Controller/BcfController.php:290
 #: lib/Controller/ModelApiController.php:80
 #: lib/Controller/ProjectApiController.php:540
 #: lib/Controller/TrashApiController.php:129

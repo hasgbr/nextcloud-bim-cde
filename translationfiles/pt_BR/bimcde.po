@@ -312,11 +312,17 @@ msgstr "Copia os arquivos (sem esta opção, só mostra o que seria copiado)"
 msgid "Copy the files of a legacy project into the Shared area of an ISO project (the source is never changed)"
 msgstr "Copia os arquivos de uma obra legada para a área Compartilhado de uma obra ISO (a origem nunca é alterada)"
 
+msgid "Could not create the export file."
+msgstr "Não foi possível criar o arquivo de exportação."
+
 msgid "Could not create the report file \"%s\" (it must not exist yet)."
 msgstr "Não foi possível criar o arquivo de relatório \"%s\" (ele não pode existir ainda)."
 
 msgid "Could not load the CDE information."
 msgstr "Não foi possível carregar as informações do CDE."
+
+msgid "Could not prepare the export file."
+msgstr "Não foi possível preparar o arquivo de exportação."
 
 msgid "create"
 msgstr "criar"
@@ -456,8 +462,20 @@ msgstr "Expandir ou recolher"
 msgid "Explain the permissions of a user on a path of a project"
 msgstr "Explica as permissões de um usuário num caminho de uma obra"
 
+msgid "Export"
+msgstr "Exportar"
+
+msgid "Export BCF 2.1"
+msgstr "Exportar BCF 2.1"
+
+msgid "Export BCF 3.0"
+msgstr "Exportar BCF 3.0"
+
 msgid "Export CSV"
 msgstr "Exportar CSV"
+
+msgid "Exports the issues in the filter (all, if none) as a .bcfzip file."
+msgstr "Exporta os apontamentos do filtro (todos, se não houver filtro) como arquivo .bcfzip."
 
 msgid "File not found."
 msgstr "Arquivo não encontrado."
@@ -1773,6 +1791,9 @@ msgstr "Há elementos ocultos demais: a visibilidade não foi gravada neste pont
 msgid "Too many issues match; narrow the filter before filtering by label."
 msgstr "Apontamentos demais atendem ao filtro; restrinja-o antes de filtrar por rótulo."
 
+msgid "Too many issues to export at once (limit %d). Narrow the filter."
+msgstr "Apontamentos demais para exportar de uma vez (limite de %d). Restrinja o filtro."
+
 msgid "Too many selected elements: the selection was not saved in this viewpoint."
 msgstr "Há elementos selecionados demais: a seleção não foi gravada neste ponto de vista."
 
@@ -1802,6 +1823,9 @@ msgstr "Erro inesperado: %s"
 
 msgid "Unknown project template \"%s\"."
 msgstr "Template de obra desconhecido: \"%s\"."
+
+msgid "Unsupported BCF version. Use 3.0 or 2.1."
+msgstr "Versão do BCF não aceita. Use 3.0 ou 2.1."
 
 msgid "Use either --enable or --disable."
 msgstr "Use --enable ou --disable, não os dois."

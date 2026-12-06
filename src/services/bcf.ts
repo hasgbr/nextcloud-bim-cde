@@ -168,7 +168,42 @@ async function call<T>(method: Method, code: string, path: string, body?: unknow
 	}
 }
 
+/**
+ * Baixa os apontamentos (os do filtro) como `.bcfzip` pela rota de exportação: o navegador recebe o
+ * arquivo pelo cliente do app (com o token CSRF), não por um link.
+ *
+ * @param code código da obra
+ * @param version versão do BCF-XML (`3.0` ou `2.1`)
+ * @param filters mesmos filtros da lista
+ */
+async function exportZip(code: string, version: '3.0' | '2.1', filters: TopicFilters = {}): Promise<void> {
+	const url = generateUrl(`/apps/bimcde/bcf/export/${encodeURIComponent(code)}`)
+	let res
+	try {
+		res = await axios.get(url, { params: { version, $filter: buildFilter(filters) }, responseType: 'blob' })
+	} catch (e: unknown) {
+		const err = e as { response?: { status?: number, data?: Blob } }
+		let message = t('bimcde', 'The server could not be reached. Try again.')
+		try {
+			message = (JSON.parse(await (err.response?.data?.text() ?? Promise.resolve('{}'))) as { message?: string }).message ?? message
+		} catch {
+			// corpo que não é JSON: fica a mensagem genérica
+		}
+		throw new ApiError(message, err.response?.status ?? 0)
+	}
+	const name = /filename="([^"]+)"/.exec(String(res.headers['content-disposition'] ?? ''))?.[1] ?? `${code}-issues-${version}.bcfzip`
+	const href = URL.createObjectURL(res.data as Blob)
+	const link = document.createElement('a')
+	link.href = href
+	link.download = name
+	document.body.append(link)
+	link.click()
+	link.remove()
+	setTimeout(() => URL.revokeObjectURL(href), 10_000)
+}
+
 export const bcf = {
+	exportZip,
 	extensions: (code: string) => call<Extensions>('GET', code, '/extensions'),
 	topics: (code: string, filters: TopicFilters = {}) => call<Topic[]>('GET', code, '/topics', undefined, {
 		$filter: buildFilter(filters),
