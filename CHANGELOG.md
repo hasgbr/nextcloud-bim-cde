@@ -7,7 +7,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 ## [0.2.0] - 2026-12-06
 
-Fase 2 completa: visualizadores. Tag `v0.2`. Pacote instalável anexado à release (`bimcde-0.2.0.tar.gz` + `.sha256`); instalação em `docs/admin-guide/*/installation.md`.
+Fase 2 completa: visualizadores. Tag `v0.2` (a criar). O pacote instalável (`bimcde-0.2.0.tar.gz` + `.sha256`) é anexado pelo workflow `Release package` ao publicar a release; instalação em `docs/admin-guide/*/installation.md`.
 
 ### Security
 - Compartilhamentos "somente visualização" (download desligado) agora também bloqueiam `GET …/files/{id}/content` e as rotas `…/fragments`: a checagem antiga nunca valia porque o storage do arquivo vem embrulhado (lixeira) e `instanceof` falhava; agora desembrulha com `getInstanceOfStorage` e, na dúvida, nega. Achado da revisão N3 da fase 2 (`docs/research/review-fase-2.md`).
