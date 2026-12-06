@@ -38,3 +38,4 @@ docs/normas/
 # Snapshot do Redis de dev (caso o servidor seja iniciado com cwd no repo)
 dump.rdb
 .phpunit.cache/
+tests/contract/schemas/

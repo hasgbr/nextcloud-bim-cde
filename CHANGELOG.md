@@ -6,6 +6,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 ## [Unreleased]
 
 ### Added
+- API interna de apontamentos (etapa 3.2): 20 rotas no formato da BCF-API 3.0 (`/apps/bimcde/bcf/3.0/projects/{código}/…`) só com sessão + CSRF: apontamentos, comentários, pontos de vista 3D e PDF com imagem, arquivos, referências, ligações, histórico e extensões por obra; filtros OData (`$filter`, `$orderby`, `$top`, `$skip`); bloco `authorization`; respostas validadas contra os JSON Schemas oficiais. Ver `docs/api.md`.
 - Modelo de dados dos apontamentos (etapa 3.1): tabelas `bimcde_topics`, `topic_files`, `comments`, `viewpoints`, `doc_refs`, `related_topics`, `proj_extensions` e `topic_events` (histórico somente inserção), com entidades e mappers; listas padrão em códigos neutros (`BcfDefaults`); `docs/bcf-model.md` com o mapeamento para a BCF 3.0. App 0.2.1.
 
 ## [0.2.0] - 2026-12-06

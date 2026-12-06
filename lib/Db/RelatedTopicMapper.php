@@ -39,6 +39,17 @@ class RelatedTopicMapper extends QBMapper {
 		return $qb->executeStatement();
 	}
 
+	/** Remove todas as ligações do apontamento, em qualquer sentido (inclusive as criadas a partir de outro). */
+	public function deleteAnyDirection(string $topicGuid): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete($this->getTableName())
+			->where($qb->expr()->orX(
+				$qb->expr()->eq('topic_guid', $qb->createNamedParameter($topicGuid)),
+				$qb->expr()->eq('related_guid', $qb->createNamedParameter($topicGuid)),
+			));
+		return $qb->executeStatement();
+	}
+
 	/** @return list<RelatedTopic> ligações nos dois sentidos que envolvem o apontamento */
 	public function findAnyDirection(string $topicGuid): array {
 		$qb = $this->db->getQueryBuilder();

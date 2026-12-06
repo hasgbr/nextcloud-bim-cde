@@ -51,11 +51,20 @@ msgstr "(o usuário não está no grupo)"
 msgid "2 to 16 capital letters, digits or hyphens. It names the folders and cannot be changed later."
 msgstr "2 a 16 letras maiúsculas, dígitos ou hífens. Dá nome às pastas e não pode ser mudado depois."
 
+msgid "A comment with this GUID already exists."
+msgstr "Já existe um comentário com este GUID."
+
+msgid "A document reference needs either a file or a URL."
+msgstr "Uma referência a documento precisa de um arquivo ou de uma URL."
+
 msgid "A project with the code \"%s\" already exists."
 msgstr "Já existe uma obra com o código \"%s\"."
 
 msgid "A section hides everything on one side of a plane. Add as many as you need."
 msgstr "Um corte oculta tudo de um lado de um plano. Adicione quantos precisar."
+
+msgid "A viewpoint with this GUID already exists."
+msgstr "Já existe um ponto de vista com este GUID."
 
 msgid "Access simulator"
 msgstr "Simulador de acesso"
@@ -107,6 +116,9 @@ msgstr "Também devolve ao lugar padrão as montagens que os membros moveram ou 
 
 msgid "Also show ended participations"
 msgstr "Mostra também as participações encerradas"
+
+msgid "An issue with this GUID already exists."
+msgstr "Já existe um apontamento com este GUID."
 
 msgid "Appointing party"
 msgstr "Parte requerente"
@@ -218,6 +230,9 @@ msgstr "Código mostrado por bimcde:protection:unlock"
 
 msgid "Code: %s"
 msgstr "Código: %s"
+
+msgid "Comment not found."
+msgstr "Comentário não encontrado."
 
 msgid "Common Data Environment"
 msgstr "Ambiente Comum de Dados"
@@ -435,8 +450,35 @@ msgstr "Pasta ignorada (somente leitura para todos): %s"
 msgid "Inform the reason with --reason."
 msgstr "Informe o motivo com --reason."
 
+msgid "Invalid %s for this project."
+msgstr "%s inválido(a) para esta obra."
+
 msgid "Invalid --map entry \"%s\". Use FOLDER=TEAM."
 msgstr "Item de --map inválido \"%s\". Use PASTA=EQUIPE."
+
+msgid "Invalid due date."
+msgstr "Prazo inválido."
+
+msgid "Invalid GUID."
+msgstr "GUID inválido."
+
+msgid "Invalid index."
+msgstr "Índice inválido."
+
+msgid "Invalid labels."
+msgstr "Rótulos inválidos."
+
+msgid "Invalid list \"%s\"."
+msgstr "Lista \"%s\" inválida."
+
+msgid "Invalid list of document references."
+msgstr "Lista de referências a documentos inválida."
+
+msgid "Invalid list of files."
+msgstr "Lista de arquivos inválida."
+
+msgid "Invalid list of related issues."
+msgstr "Lista de apontamentos relacionados inválida."
 
 msgid "Invalid member type."
 msgstr "Tipo de membro inválido."
@@ -456,6 +498,9 @@ msgstr "Código de obra inválido: \"%s\". Use de 2 a 16 letras maiúsculas, dí
 msgid "Invalid project code."
 msgstr "Código de obra inválido."
 
+msgid "Invalid query: %s"
+msgstr "Consulta inválida: %s"
+
 msgid "Invalid request body."
 msgstr "Corpo da requisição inválido."
 
@@ -468,6 +513,15 @@ msgstr "Sujeito inválido \"%s\". Use team:<EQUIPE>, role:<papel> ou role:<papel
 msgid "Invalid team code \"%s\". Use up to 16 capital letters, digits, hyphens or underscores."
 msgstr "Código de equipe inválido: \"%s\". Use até 16 letras maiúsculas, dígitos, hifens ou sublinhados."
 
+msgid "Invalid URL."
+msgstr "URL inválida."
+
+msgid "Invalid value in list \"%s\"."
+msgstr "Valor inválido na lista \"%s\"."
+
+msgid "Invalid viewpoint: %s"
+msgstr "Ponto de vista inválido: %s"
+
 msgid "ISO 19650 – folder names in English"
 msgstr "ISO 19650 – nomes de pasta em inglês"
 
@@ -479,6 +533,9 @@ msgstr "Isolar"
 
 msgid "Isometric"
 msgstr "Isométrica"
+
+msgid "Issue not found."
+msgstr "Apontamento não encontrado."
 
 msgid "Keep clicking corners, or finish the area."
 msgstr "Continue clicando nos cantos ou conclua a área."
@@ -789,6 +846,9 @@ msgstr "Imprime JSON em vez de tabela"
 msgid "Print JSON instead of text"
 msgstr "Imprime JSON em vez de texto"
 
+msgid "priority"
+msgstr "prioridade"
+
 msgid "Project"
 msgstr "Obra"
 
@@ -1044,11 +1104,20 @@ msgstr "Simular"
 msgid "Since"
 msgstr "Desde"
 
+msgid "Snapshot not found."
+msgstr "Imagem não encontrada."
+
+msgid "stage"
+msgstr "etapa"
+
 msgid "Standard views"
 msgstr "Vistas padrão"
 
 msgid "Status"
 msgstr "Situação"
+
+msgid "status"
+msgstr "status"
 
 msgid "Step 1 of 2 to allow deleting a protected account: prints a one-time code"
 msgstr "Etapa 1 de 2 para permitir excluir uma conta protegida: mostra um código de uso único"
@@ -1164,6 +1233,15 @@ msgstr "O app \"User retention\" está ativo: ele exclui contas inativas, e a co
 msgid "The app record of share \"%s\" is out of date."
 msgstr "O registro do app para o compartilhamento \"%s\" está desatualizado."
 
+msgid "The assignee must be a participant of this project."
+msgstr "O responsável precisa participar desta obra."
+
+msgid "The comment is required and has at most %d characters."
+msgstr "O comentário é obrigatório e tem no máximo %d caracteres."
+
+msgid "The description is too long."
+msgstr "A descrição é longa demais."
+
 msgid "The description must have at most %d characters."
 msgstr "A descrição deve ter no máximo %d caracteres."
 
@@ -1221,6 +1299,9 @@ msgstr "O último teste de restauração do backup foi há %d dias (%s). Teste d
 msgid "The legacy folder cannot be the root of the user's files."
 msgstr "A pasta legada não pode ser a raiz dos arquivos do usuário."
 
+msgid "The list \"%s\" cannot be empty."
+msgstr "A lista \"%s\" não pode ficar vazia."
+
 msgid "The login of the service account \"%s\" is not blocked. Run: occ bimcde:service-account:harden"
 msgstr "O login da conta de serviço \"%s\" não está bloqueado. Execute: occ bimcde:service-account:harden"
 
@@ -1271,6 +1352,9 @@ msgstr "A lixeira da obra só existe em obras com a estrutura ISO."
 
 msgid "The project was created, but not everything was set up: {error}"
 msgstr "A obra foi criada, mas nem tudo foi configurado: {error}"
+
+msgid "The request is too large."
+msgstr "A requisição é grande demais."
 
 msgid "The restored item was not found."
 msgstr "O item restaurado não foi encontrado."
@@ -1344,6 +1428,9 @@ msgstr "As equipes de uma obra legada vêm do mapa de pastas e não podem ser ad
 msgid "The teams of a legacy project come from the folder map of the import."
 msgstr "As equipes de uma obra legada vêm do mapa de pastas da importação."
 
+msgid "The title is required and has at most %d characters."
+msgstr "O título é obrigatório e tem no máximo %d caracteres."
+
 msgid "The trash bin app is disabled for the service account."
 msgstr "O app da lixeira está desativado para a conta de serviço."
 
@@ -1395,6 +1482,12 @@ msgstr "Esta conta guarda os arquivos das obras do CDE e está protegida contra 
 msgid "This element has no property sets."
 msgstr "Este elemento não tem conjuntos de propriedades."
 
+msgid "This issue already has the maximum number of comments."
+msgstr "Este apontamento já tem o número máximo de comentários."
+
+msgid "This issue already has the maximum number of viewpoints."
+msgstr "Este apontamento já tem o número máximo de pontos de vista."
+
 msgid "This item is not part of a CDE project."
 msgstr "Este item não faz parte de uma obra do CDE."
 
@@ -1422,11 +1515,17 @@ msgstr "Este papel exige uma equipe."
 msgid "Thumbnails"
 msgstr "Miniaturas"
 
+msgid "Too many issues match; narrow the filter before filtering by label."
+msgstr "Apontamentos demais atendem ao filtro; restrinja-o antes de filtrar por rótulo."
+
 msgid "Top"
 msgstr "Superior"
 
 msgid "Tree"
 msgstr "Árvore"
+
+msgid "type"
+msgstr "tipo"
 
 msgid "Under review (staging)"
 msgstr "Em revisão (preparação)"
@@ -1475,6 +1574,9 @@ msgstr "Painéis do visualizador"
 
 msgid "Viewer tools"
 msgstr "Ferramentas do visualizador"
+
+msgid "Viewpoint not found."
+msgstr "Ponto de vista não encontrado."
 
 msgid "Views"
 msgstr "Vistas"

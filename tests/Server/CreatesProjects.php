@@ -61,6 +61,22 @@ trait CreatesProjects {
 			if ($home->nodeExists('CDE/' . $code)) {
 				$home->get('CDE/' . $code)->delete();
 			}
+			// apontamentos (sem chaves estrangeiras): filhos pelo GUID, depois os da própria obra
+			$guids = $db->getQueryBuilder();
+			$guids->select('guid')->from('bimcde_topics')->where($guids->expr()->eq('project_id', $guids->createNamedParameter($pid, IQueryBuilder::PARAM_INT)));
+			$res = $guids->executeQuery();
+			$topicGuids = $res->fetchFirstColumn();
+			$res->closeCursor();
+			foreach (array_chunk($topicGuids, 500) as $chunk) {
+				foreach (['bimcde_topic_files', 'bimcde_comments', 'bimcde_viewpoints', 'bimcde_doc_refs', 'bimcde_related_topics'] as $t) {
+					$qb = $db->getQueryBuilder();
+					$qb->delete($t)->where($qb->expr()->in('topic_guid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))->executeStatement();
+				}
+			}
+			foreach (['bimcde_topics', 'bimcde_proj_extensions', 'bimcde_topic_events'] as $t) {
+				$qb = $db->getQueryBuilder();
+				$qb->delete($t)->where($qb->expr()->eq('project_id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
+			}
 			foreach (['bimcde_shares', 'bimcde_members', 'bimcde_teams', 'bimcde_acl_rules', 'bimcde_audit'] as $t) {
 				$qb = $db->getQueryBuilder();
 				$qb->delete($t)->where($qb->expr()->eq('project_id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();

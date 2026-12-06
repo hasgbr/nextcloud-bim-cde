@@ -58,6 +58,14 @@ msgstr ""
 msgid "2 to 16 capital letters, digits or hyphens. It names the folders and cannot be changed later."
 msgstr ""
 
+#: lib/Service/Bcf/CommentService.php:90
+msgid "A comment with this GUID already exists."
+msgstr ""
+
+#: lib/Service/Bcf/TopicService.php:573
+msgid "A document reference needs either a file or a URL."
+msgstr ""
+
 #: lib/Service/LegacyService.php:93
 #: lib/Service/ProjectService.php:105
 #: lib/Service/ProjectService.php:365
@@ -66,6 +74,11 @@ msgstr ""
 
 #: src/viewer/ui/ToolsPanels.ts:58
 msgid "A section hides everything on one side of a plane. Add as many as you need."
+msgstr ""
+
+#: lib/Service/Bcf/ViewpointService.php:135
+#: lib/Service/Bcf/ViewpointService.php:146
+msgid "A viewpoint with this GUID already exists."
 msgstr ""
 
 #: src/components/AccessSimulator.vue:7
@@ -138,6 +151,11 @@ msgstr ""
 
 #: lib/Command/MemberList.php:38
 msgid "Also show ended participations"
+msgstr ""
+
+#: lib/Service/Bcf/TopicService.php:162
+#: lib/Service/Bcf/TopicService.php:179
+msgid "An issue with this GUID already exists."
 msgstr ""
 
 #: src/services/labels.ts:22
@@ -297,6 +315,10 @@ msgstr ""
 
 #: lib/Command/ProtectionUnlock.php:43
 msgid "Code: %s"
+msgstr ""
+
+#: lib/Service/Bcf/CommentService.php:143
+msgid "Comment not found."
 msgstr ""
 
 #: src/views/ProjectList.vue:7
@@ -481,7 +503,10 @@ msgstr ""
 #: lib/Controller/FileApiController.php:63
 #: lib/Controller/FragmentController.php:69
 #: lib/Controller/FragmentController.php:104
-#: lib/Controller/FragmentController.php:138
+#: lib/Controller/FragmentController.php:141
+#: lib/Service/Bcf/TopicService.php:546
+#: lib/Service/Bcf/TopicService.php:576
+#: lib/Service/Bcf/ViewpointService.php:101
 msgid "File not found."
 msgstr ""
 
@@ -600,8 +625,52 @@ msgstr ""
 msgid "Inform the reason with --reason."
 msgstr ""
 
+#: lib/Service/Bcf/TopicService.php:441
+#: lib/Service/Bcf/TopicService.php:452
+msgid "Invalid %s for this project."
+msgstr ""
+
 #: lib/Command/ProjectImportLegacy.php:88
 msgid "Invalid --map entry \"%s\". Use FOLDER=TEAM."
+msgstr ""
+
+#: lib/Service/Bcf/TopicService.php:495
+msgid "Invalid due date."
+msgstr ""
+
+#: lib/Service/Bcf/CommentService.php:76
+#: lib/Service/Bcf/CommentService.php:166
+#: lib/Service/Bcf/TopicService.php:143
+#: lib/Service/Bcf/ViewpointService.php:82
+msgid "Invalid GUID."
+msgstr ""
+
+#: lib/Service/Bcf/TopicService.php:502
+msgid "Invalid index."
+msgstr ""
+
+#: lib/Service/Bcf/TopicService.php:468
+#: lib/Service/Bcf/TopicService.php:472
+msgid "Invalid labels."
+msgstr ""
+
+#: lib/Service/Bcf/BcfAccess.php:96
+msgid "Invalid list \"%s\"."
+msgstr ""
+
+#: lib/Service/Bcf/TopicService.php:563
+#: lib/Service/Bcf/TopicService.php:568
+msgid "Invalid list of document references."
+msgstr ""
+
+#: lib/Service/Bcf/TopicService.php:534
+#: lib/Service/Bcf/TopicService.php:539
+msgid "Invalid list of files."
+msgstr ""
+
+#: lib/Service/Bcf/TopicService.php:323
+#: lib/Service/Bcf/TopicService.php:329
+msgid "Invalid list of related issues."
 msgstr ""
 
 #: lib/Service/MemberService.php:147
@@ -634,8 +703,12 @@ msgstr ""
 msgid "Invalid project code."
 msgstr ""
 
-#: lib/Controller/FragmentController.php:142
-#: lib/Controller/FragmentController.php:151
+#: lib/Service/Bcf/TopicService.php:83
+msgid "Invalid query: %s"
+msgstr ""
+
+#: lib/Controller/FragmentController.php:148
+#: lib/Controller/FragmentController.php:157
 msgid "Invalid request body."
 msgstr ""
 
@@ -653,6 +726,18 @@ msgstr ""
 msgid "Invalid team code \"%s\". Use up to 16 capital letters, digits, hyphens or underscores."
 msgstr ""
 
+#: lib/Service/Bcf/TopicService.php:579
+msgid "Invalid URL."
+msgstr ""
+
+#: lib/Service/Bcf/BcfAccess.php:101
+msgid "Invalid value in list \"%s\"."
+msgstr ""
+
+#: lib/Service/Bcf/ViewpointService.php:130
+msgid "Invalid viewpoint: %s"
+msgstr ""
+
 #: src/views/ProjectWizard.vue:212
 msgid "ISO 19650 – folder names in English"
 msgstr ""
@@ -667,6 +752,12 @@ msgstr ""
 
 #: src/viewer/ui/ViewerUi.ts:46
 msgid "Isometric"
+msgstr ""
+
+#: lib/Service/Bcf/TopicService.php:369
+#: lib/Service/Bcf/TopicService.php:374
+#: lib/Service/Bcf/TopicService.php:377
+msgid "Issue not found."
 msgstr ""
 
 #: src/viewer/ui/ToolsPanels.ts:123
@@ -889,7 +980,7 @@ msgstr ""
 msgid "no access"
 msgstr ""
 
-#: lib/Controller/FragmentController.php:108
+#: lib/Controller/FragmentController.php:111
 msgid "No cached fragments for this version of the file."
 msgstr ""
 
@@ -1106,6 +1197,10 @@ msgstr ""
 
 #: lib/Command/AccessCheck.php:41
 msgid "Print JSON instead of text"
+msgstr ""
+
+#: lib/Service/Bcf/TopicService.php:452
+msgid "priority"
 msgstr ""
 
 #: src/files/SidebarTab.vue:17
@@ -1470,12 +1565,24 @@ msgstr ""
 msgid "Since"
 msgstr ""
 
+#: lib/Service/Bcf/ViewpointService.php:164
+msgid "Snapshot not found."
+msgstr ""
+
+#: lib/Service/Bcf/TopicService.php:452
+msgid "stage"
+msgstr ""
+
 #: src/viewer/ui/ViewerUi.ts:128
 msgid "Standard views"
 msgstr ""
 
 #: lib/Command/ProjectList.php:60
 msgid "Status"
+msgstr ""
+
+#: lib/Service/Bcf/TopicService.php:435
+msgid "status"
 msgstr ""
 
 #: lib/Command/ProtectionUnlock.php:34
@@ -1642,11 +1749,23 @@ msgstr ""
 msgid "The app record of share \"%s\" is out of date."
 msgstr ""
 
+#: lib/Service/Bcf/TopicService.php:482
+msgid "The assignee must be a participant of this project."
+msgstr ""
+
+#: lib/Service/Bcf/CommentService.php:155
+msgid "The comment is required and has at most %d characters."
+msgstr ""
+
+#: lib/Service/Bcf/TopicService.php:461
+msgid "The description is too long."
+msgstr ""
+
 #: lib/Service/ProjectService.php:255
 msgid "The description must have at most %d characters."
 msgstr ""
 
-#: lib/Controller/FragmentController.php:149
+#: lib/Controller/FragmentController.php:155
 msgid "The file changed since it was read. Reload it."
 msgstr ""
 
@@ -1679,7 +1798,7 @@ msgstr ""
 msgid "The folder structure of project \"%s\" is incomplete. Run the repair command."
 msgstr ""
 
-#: lib/Controller/FragmentController.php:150
+#: lib/Controller/FragmentController.php:156
 msgid "The fragments are larger than the configured limit."
 msgstr ""
 
@@ -1719,6 +1838,10 @@ msgstr ""
 msgid "The legacy folder cannot be the root of the user's files."
 msgstr ""
 
+#: lib/Service/Bcf/BcfAccess.php:107
+msgid "The list \"%s\" cannot be empty."
+msgstr ""
+
 #: lib/SetupCheck/ServiceAccountCheck.php:80
 msgid "The login of the service account \"%s\" is not blocked. Run: occ bimcde:service-account:harden"
 msgstr ""
@@ -1740,6 +1863,8 @@ msgid "The operation failed and some changes could not be undone. Run the repair
 msgstr ""
 
 #: lib/Controller/FragmentController.php:72
+#: lib/Controller/FragmentController.php:107
+#: lib/Controller/FragmentController.php:144
 msgid "The owner of this share does not allow downloading the file."
 msgstr ""
 
@@ -1788,6 +1913,10 @@ msgstr ""
 
 #: src/views/ProjectWizard.vue:260
 msgid "The project was created, but not everything was set up: {error}"
+msgstr ""
+
+#: lib/Controller/BcfController.php:287
+msgid "The request is too large."
 msgstr ""
 
 #: lib/Service/ProjectTrashService.php:207
@@ -1887,6 +2016,10 @@ msgstr ""
 msgid "The teams of a legacy project come from the folder map of the import."
 msgstr ""
 
+#: lib/Service/Bcf/TopicService.php:431
+msgid "The title is required and has at most %d characters."
+msgstr ""
+
 #: lib/Service/TrashGateway.php:159
 #: lib/Service/TrashGateway.php:165
 msgid "The trash bin app is disabled for the service account."
@@ -1957,6 +2090,14 @@ msgstr ""
 msgid "This element has no property sets."
 msgstr ""
 
+#: lib/Service/Bcf/CommentService.php:71
+msgid "This issue already has the maximum number of comments."
+msgstr ""
+
+#: lib/Service/Bcf/ViewpointService.php:77
+msgid "This issue already has the maximum number of viewpoints."
+msgstr ""
+
 #: src/files/SidebarTab.vue:15
 msgid "This item is not part of a CDE project."
 msgstr ""
@@ -1995,6 +2136,10 @@ msgstr ""
 msgid "Thumbnails"
 msgstr ""
 
+#: lib/Service/Bcf/TopicService.php:93
+msgid "Too many issues match; narrow the filter before filtering by label."
+msgstr ""
+
 #: src/viewer/ui/ViewerUi.ts:40
 msgid "Top"
 msgstr ""
@@ -2003,13 +2148,18 @@ msgstr ""
 msgid "Tree"
 msgstr ""
 
+#: lib/Service/Bcf/TopicService.php:435
+msgid "type"
+msgstr ""
+
 #: src/services/labels.ts:58
 msgid "Under review (staging)"
 msgstr ""
 
+#: lib/Controller/BcfController.php:272
 #: lib/Controller/FileApiController.php:68
 #: lib/Controller/FragmentController.php:80
-#: lib/Controller/FragmentController.php:163
+#: lib/Controller/FragmentController.php:169
 #: lib/Controller/ModelApiController.php:85
 #: lib/Controller/ProjectApiController.php:550
 #: lib/Controller/TrashApiController.php:139
@@ -2075,6 +2225,11 @@ msgstr ""
 #: src/viewer/pdf/PdfViewer.ts:209
 #: src/viewer/ui/ViewerUi.ts:158
 msgid "Viewer tools"
+msgstr ""
+
+#: lib/Service/Bcf/CommentService.php:174
+#: lib/Service/Bcf/ViewpointService.php:217
+msgid "Viewpoint not found."
 msgstr ""
 
 #: src/viewer/ui/ViewerUi.ts:136
@@ -2149,6 +2304,8 @@ msgstr ""
 msgid "You are not allowed to create projects."
 msgstr ""
 
+#: lib/Controller/BcfController.php:256
+#: lib/Controller/BcfController.php:261
 #: lib/Controller/ModelApiController.php:80
 #: lib/Controller/ProjectApiController.php:540
 #: lib/Controller/TrashApiController.php:129
