@@ -68,6 +68,9 @@ class FragmentController extends Controller {
 		if ($node === null) {
 			return $this->error(Http::STATUS_NOT_FOUND, $this->l->t('File not found.'));
 		}
+		if (!$this->cache->canDownload($node)) {
+			return $this->error(Http::STATUS_FORBIDDEN, $this->l->t('The owner of this share does not allow downloading the file.'));
+		}
 		$type = self::CONTENT_TYPES[strtolower(pathinfo($node->getName(), PATHINFO_EXTENSION))] ?? null;
 		if ($type === null) {
 			return $this->error(Http::STATUS_UNSUPPORTED_MEDIA_TYPE, $this->l->t('The viewer cannot open this type of file.'));
@@ -121,12 +124,12 @@ class FragmentController extends Controller {
 	 * da obra alimenta o cache compartilhado; os demais, só o próprio cache.
 	 *
 	 * 201: guardado (`source`: `shared` ou `user`); 400: etag ou corpo inválido; 404: arquivo
-	 * inexistente ou invisível; 409: o etag não é mais o do arquivo; 413: corpo acima do limite
+	 * inexistente ou invisível; 409: o etag não é mais o do arquivo; 413: corpo acima do limite (por entrada ou o total do usuário)
 	 *
 	 * @param string $etag etag do arquivo de origem, como veio no cabeçalho `X-Bimcde-Etag`
 	 */
 	#[NoAdminRequired]
-	#[UserRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 10, period: 60)]
 	#[FrontpageRoute(verb: 'PUT', url: '/api/v1/files/{fileId}/fragments')]
 	public function store(int $fileId, string $etag = ''): DataResponse {
 		$uid = $this->userSession->getUser()?->getUID();

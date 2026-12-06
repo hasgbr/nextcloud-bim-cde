@@ -57,9 +57,9 @@ Rotas internas do visualizador, **fora do OCS** (as respostas são binárias): `
 
 | Rota | Resposta |
 |---|---|
-| `GET …/content` | O arquivo (`.ifc`, `.pdf`, `.png`, `.jpg`, `.jpeg`; outros tipos: 415), com `ETag` e `X-Bimcde-Etag` (etag da versão lida). |
+| `GET …/content` | O arquivo (`.ifc`, `.pdf`, `.png`, `.jpg`, `.jpeg`; outros tipos: 415), com `ETag` e `X-Bimcde-Etag` (etag da versão lida). 403 se o arquivo chegou por um compartilhamento com download desligado. |
 | `GET …/fragments` | O `.frag` em cache para a versão atual do `.ifc`, com `X-Bimcde-Fragments-Source: shared` ou `user`. 404 se não há cache. |
-| `PUT …/fragments?etag=<etag>` | Corpo = o `.frag` (binário). 201 `{"source": "shared"|"user"}`; 400 etag ou corpo inválidos; 404 arquivo invisível; 409 o etag não é mais o do arquivo; 413 acima de `fragments_max_mb`; 429 limite de 30 gravações por minuto. |
+| `PUT …/fragments?etag=<etag>` | Corpo = o `.frag` (binário). 201 `{"source": "shared"|"user"}`; 400 etag ou corpo inválidos; 404 arquivo invisível; 409 o etag não é mais o do arquivo; 413 acima de `fragments_max_mb` ou da cota do usuário (`fragments_user_max_mb`); 429 limite de 10 gravações por minuto. |
 
 ## Rotas
 

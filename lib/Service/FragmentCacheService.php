@@ -18,6 +18,7 @@ use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
+use OCP\Files\Storage\ISharedStorage;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -43,6 +44,8 @@ class FragmentCacheService {
 	public const SOURCE_SHARED = 'shared';
 	public const SOURCE_USER = 'user';
 	public const DEFAULT_MAX_MB = 512;
+	/** Total que um usuário pode ter no próprio escopo (MB). */
+	public const DEFAULT_USER_MAX_MB = 2048;
 	private const ROOT = 'fragments';
 	private const SCOPE_SHARED = 's';
 
@@ -51,6 +54,7 @@ class FragmentCacheService {
 		private readonly IRootFolder $rootFolder,
 		private readonly FileContextService $context,
 		private readonly IAppConfig $config,
+		private readonly AuditService $audit,
 		private readonly LoggerInterface $logger,
 	) {
 	}
@@ -77,6 +81,18 @@ class FragmentCacheService {
 	}
 
 	/**
+	 * Falso quando o arquivo chegou por um compartilhamento com download desligado ("somente
+	 * visualização"): o WebDAV já recusa o download nesse caso, e esta rota não pode contorná-lo.
+	 */
+	public function canDownload(File $node): bool {
+		$storage = $node->getStorage();
+		if (!$storage->instanceOfStorage(ISharedStorage::class) || !$storage instanceof ISharedStorage) {
+			return true;
+		}
+		return $storage->getShare()->getAttributes()?->getAttribute('permissions', 'download') !== false;
+	}
+
+	/**
 	 * O fragment em cache para o estado atual do arquivo: o do próprio usuário, se houver, senão o
 	 * compartilhado.
 	 *
@@ -90,8 +106,12 @@ class FragmentCacheService {
 		foreach ([self::SOURCE_USER => $this->userScope($uid), self::SOURCE_SHARED => self::SCOPE_SHARED] as $source => $scope) {
 			$base = $this->entryName($scope, $node);
 			// o `.json` é gravado por último: sem ele o `.frag` ainda pode estar sendo escrito
-			if ($folder->fileExists($base . '.json') && $folder->fileExists($base . '.frag')) {
-				return ['file' => $folder->getFile($base . '.frag'), 'source' => $source];
+			try {
+				if ($folder->fileExists($base . '.json') && $folder->fileExists($base . '.frag')) {
+					return ['file' => $folder->getFile($base . '.frag'), 'source' => $source];
+				}
+			} catch (NotFoundException) {
+				// apagado entre a checagem e a leitura (outra gravação ou a limpeza): sem cache
 			}
 		}
 		return null;
@@ -123,6 +143,8 @@ class FragmentCacheService {
 		// 2 MB): o limite é conferido antes de qualquer escrita no cache e o arquivo final só
 		// aparece completo, então quem lê nunca vê um `.frag` pela metade.
 		$max = $this->maxBytes();
+		$used = $shared ? 0 : $this->scopeBytes($folder, $scope, $node->getId());
+		$userMax = $this->userMaxBytes();
 		$buffer = fopen('php://temp', 'w+b');
 		if ($buffer === false) {
 			throw new ProjectException('no buffer', ProjectException::FAILED);
@@ -135,7 +157,7 @@ class FragmentCacheService {
 					break;
 				}
 				$size += strlen($chunk);
-				if ($size > $max) {
+				if ($size > $max || (!$shared && $used + $size > $userMax)) {
 					throw new ProjectException('too large', ProjectException::TOO_LARGE);
 				}
 				fwrite($buffer, $chunk);
@@ -144,6 +166,10 @@ class FragmentCacheService {
 				throw new ProjectException('empty body', ProjectException::INVALID);
 			}
 			rewind($buffer);
+			// sem o `.json` a entrada some para os leitores enquanto o `.frag` é regravado
+			if ($folder->fileExists($base . '.json')) {
+				$folder->getFile($base . '.json')->delete();
+			}
 			$this->replace($folder, $base . '.frag', $buffer);
 		} finally {
 			// o Nextcloud fecha o fluxo depois de gravá-lo; se não chegou a gravar, fecha-se aqui
@@ -153,6 +179,11 @@ class FragmentCacheService {
 			}
 		}
 		$this->replace($folder, $base . '.json', json_encode(['uid' => $uid, 'at' => time(), 'size' => $size], JSON_THROW_ON_ERROR));
+		if ($shared) {
+			// o cache compartilhado é visto por outros: quem o alimentou fica na trilha da obra
+			$ctx = $this->context->resolve($uid, $node->getId());
+			$this->audit->log($ctx['project']['id'] ?? null, $uid, 'fragments.shared_stored', 'file', (string)$node->getId(), ['etag' => $etag, 'size' => $size]);
+		}
 		return $shared ? self::SOURCE_SHARED : self::SOURCE_USER;
 	}
 
@@ -185,9 +216,9 @@ class FragmentCacheService {
 				$stale = str_ends_with($file->getName(), '.part');
 			} else {
 				$current = $this->rootFolder->getById((int)$m[1])[0] ?? null;
-				// arquivo na lixeira (`/uid/files_trashbin/...`) ou outra versão: o cache não vale mais
+				// arquivo na lixeira ou nas versões (`/uid/files_trashbin/...`) ou outra versão: o cache não vale mais
 				$stale = !$current instanceof File
-					|| (explode('/', $current->getPath())[2] ?? '') !== 'files'
+					|| in_array(explode('/', $current->getPath())[2] ?? '', ['files_trashbin', 'files_versions'], true)
 					|| self::versionToken($current) !== $m[2];
 			}
 			if ($stale) {
@@ -211,13 +242,30 @@ class FragmentCacheService {
 		return $node->getEtag() . '-' . $node->getSize() . '-' . $node->getMTime();
 	}
 
+	private function userMaxBytes(): int {
+		$mb = $this->config->getValueInt(Application::APP_ID, 'fragments_user_max_mb', self::DEFAULT_USER_MAX_MB);
+		return max(1, $mb) * 1024 * 1024;
+	}
+
+	/** Bytes que o escopo já guarda, sem contar as entradas do arquivo que está sendo regravado. */
+	private function scopeBytes(ISimpleFolder $folder, string $scope, int $fileId): int {
+		$total = 0;
+		foreach ($folder->getDirectoryListing() as $file) {
+			$name = $file->getName();
+			if (str_starts_with($name, $scope . '-') && !str_starts_with($name, $scope . '-' . $fileId . '-') && str_ends_with($name, '.frag')) {
+				$total += (int)$file->getSize();
+			}
+		}
+		return $total;
+	}
+
 	private function entryName(string $scope, File $node): string {
 		return $scope . '-' . $node->getId() . '-' . self::versionToken($node);
 	}
 
 	/** O uid não entra no nome: o hash evita caracteres especiais e nomes enormes. */
 	private function userScope(string $uid): string {
-		return 'u' . substr(hash('sha256', strtolower($uid)), 0, 32);
+		return 'u' . substr(hash('sha256', $uid), 0, 32);
 	}
 
 	private function maxBytes(): int {

@@ -13,6 +13,7 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Cookie\CookieJar;
 use GuzzleHttp\Psr7\Response;
 use OCA\BimCde\AppInfo\Application;
+use OCA\BimCde\Db\AuditEntryMapper;
 use OCA\BimCde\Db\Member;
 use OCA\BimCde\Db\TeamMapper;
 use OCA\BimCde\Exception\ProjectException;
@@ -37,8 +38,13 @@ class FragmentApiTest extends IntegrationTestCase {
 	/** @var array<string, array{0: Client, 1: string}> cliente e token CSRF por usuário */
 	private array $clients = [];
 	private ?string $maxBefore = null;
+	private ?string $userMaxBefore = null;
 
 	protected function tearDown(): void {
+		if ($this->userMaxBefore !== null) {
+			Server::get(IAppConfig::class)->setValueInt(Application::APP_ID, 'fragments_user_max_mb', (int)$this->userMaxBefore);
+			$this->userMaxBefore = null;
+		}
 		if ($this->maxBefore !== null) {
 			Server::get(IAppConfig::class)->setValueInt(Application::APP_ID, 'fragments_max_mb', (int)$this->maxBefore);
 			$this->maxBefore = null;
@@ -156,7 +162,7 @@ class FragmentApiTest extends IntegrationTestCase {
 		self::assertSame($mine, (string)$own->getBody());
 		self::assertSame(404, $this->call('arq1', 'GET', "/files/$id/fragments")->getStatusCode(), 'o cache de ele1 não vaza');
 
-		// o admin da obra alimenta o cache compartilhado; depois disso arq1 o recebe e ele1 mantém o próprio
+		// o admin da obra alimenta o cache compartilhado (e isso fica na trilha da obra); depois disso arq1 o recebe e ele1 mantém o próprio
 		$official = self::frag();
 		$adminPut = $this->call('gestor1', 'PUT', "/files/$id/fragments?etag=$etag", $official);
 		self::assertSame(201, $adminPut->getStatusCode(), (string)$adminPut->getBody());
@@ -165,6 +171,8 @@ class FragmentApiTest extends IntegrationTestCase {
 		self::assertSame('shared', $arq->getHeaderLine('X-Bimcde-Fragments-Source'));
 		self::assertSame($official, (string)$arq->getBody());
 		self::assertSame($mine, (string)$this->call('ele1', 'GET', "/files/$id/fragments")->getBody());
+		$actions = array_map(static fn ($e) => $e->getAction(), Server::get(AuditEntryMapper::class)->findByProject((int)array_key_first($this->created), 100, 0));
+		self::assertContains('fragments.shared_stored', $actions);
 	}
 
 	public function testStaleEtagAndBadRequests(): void {
@@ -233,5 +241,38 @@ class FragmentApiTest extends IntegrationTestCase {
 		$file->putContent('ISO-10303-21; novo conteudo;');
 		self::assertGreaterThanOrEqual(2, $svc->purgeStale(), 'o .frag e o .json');
 		self::assertNull($svc->find('cde', $file));
+	}
+
+	public function testPerUserQuotaOnlyAppliesToTheUserScope(): void {
+		[, $sharedIfc, ] = $this->setupProject();
+		$svc = Server::get(FragmentCacheService::class);
+		$config = Server::get(IAppConfig::class);
+		$this->userMaxBefore = (string)$config->getValueInt(Application::APP_ID, 'fragments_user_max_mb', FragmentCacheService::DEFAULT_USER_MAX_MB);
+		$config->setValueInt(Application::APP_ID, 'fragments_user_max_mb', 1);
+
+		// ele1 só lê o Compartilhado: o cache dele é o por usuário, com cota
+		$node = Server::get(\OCP\Files\IRootFolder::class)->getUserFolder('ele1')->getFirstNodeById($sharedIfc->getId());
+		self::assertInstanceOf(File::class, $node);
+		$stream = static function (int $bytes) {
+			$s = fopen('php://temp', 'r+b');
+			fwrite($s, str_repeat('D', $bytes));
+			rewind($s);
+			return $s;
+		};
+		self::assertSame('user', $svc->store('ele1', $node, $node->getEtag(), $stream(600 * 1024)));
+		// outro arquivo do mesmo usuário passaria de 1 MB no total
+		$other = Server::get(ServiceAccount::class)->folder()->get('CDE/' . array_values($this->created)[0] . '/Obra/01_COMPARTILHADO/ELE');
+		self::assertInstanceOf(Folder::class, $other);
+		$second = $other->newFile('segundo.ifc', 'ISO-10303-21; segundo');
+		$node2 = Server::get(\OCP\Files\IRootFolder::class)->getUserFolder('ele1')->getFirstNodeById($second->getId());
+		self::assertInstanceOf(File::class, $node2);
+		try {
+			$svc->store('ele1', $node2, $node2->getEtag(), $stream(600 * 1024));
+			self::fail('a cota por usuário deveria recusar');
+		} catch (ProjectException $e) {
+			self::assertSame(ProjectException::TOO_LARGE, $e->getKind());
+		}
+		// regravar o mesmo arquivo não conta duas vezes
+		self::assertSame('user', $svc->store('ele1', $node, $node->getEtag(), $stream(900 * 1024)));
 	}
 }

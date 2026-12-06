@@ -46,5 +46,11 @@ O tamanho máximo de cada entrada (em MB, padrão 512) é configurável:
 occ config:app:set bimcde fragments_max_mb --type=integer --value=1024
 ```
 
+O espaço que cada usuário pode ocupar com o próprio cache (os que não alimentam o compartilhado) tem
+cota própria, em MB (padrão 2048): `occ config:app:set bimcde fragments_user_max_mb --type=integer --value=1024`.
+Cada gravação no cache compartilhado aparece na auditoria da obra como `fragments.shared_stored`. O
+espaço do cache não conta na cota de ninguém; limite o corpo das requisições no servidor web
+(`LimitRequestBody` no Apache, `client_max_body_size` no nginx) em torno de `fragments_max_mb`.
+
 Um fragment costuma ocupar entre 15% e 40% do tamanho do IFC. Para esvaziar o cache de uma vez, apague a pasta `fragments` dentro de `appdata_*/bimcde` (na pasta
 de dados) e rode `occ files:scan-app-data bimcde`; o visualizador volta a converter e a guardar.
