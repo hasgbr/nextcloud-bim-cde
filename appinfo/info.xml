@@ -28,7 +28,7 @@
 - notificações, atividades e trilha de auditoria.
 
 **Situação:** em desenvolvimento inicial. Não use em produção.]]></description>
-	<version>0.1.1</version>
+	<version>0.1.2</version>
 	<licence>AGPL-3.0-or-later</licence>
 	<author>nextcloud-bim-cde contributors</author>
 	<namespace>BimCde</namespace>
@@ -42,6 +42,7 @@
 	</dependencies>
 	<background-jobs>
 		<job>OCA\BimCde\BackgroundJob\RevokeProtectedTokensJob</job>
+		<job>OCA\BimCde\BackgroundJob\FragmentsCleanupJob</job>
 	</background-jobs>
 	<commands>
 		<command>OCA\BimCde\Command\ProjectCreate</command>

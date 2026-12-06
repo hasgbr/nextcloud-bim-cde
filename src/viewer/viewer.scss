@@ -19,3 +19,46 @@
 	padding: 2em;
 	color: var(--color-error-text);
 }
+
+// Barra de estado da carga (etapa 2.2): flutua no canto inferior esquerdo, sobre o canvas.
+.bimcde-viewer__status {
+	position: absolute;
+	inset-block-end: 12px;
+	inset-inline-start: 12px;
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	max-width: calc(100% - 24px);
+	padding: 8px 14px;
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	box-shadow: 0 1px 6px var(--color-box-shadow);
+
+	&[hidden] {
+		display: none;
+	}
+
+	&--error {
+		color: var(--color-error-text);
+	}
+}
+
+.bimcde-viewer__status-bar {
+	inline-size: 160px;
+	accent-color: var(--color-primary-element);
+}
+
+.bimcde-viewer__status-reload {
+	padding: 4px 12px;
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	cursor: pointer;
+
+	&:hover {
+		background: var(--color-background-hover);
+	}
+}

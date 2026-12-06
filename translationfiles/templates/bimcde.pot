@@ -268,6 +268,10 @@ msgstr ""
 msgid "Confirm within 10 minutes with: occ bimcde:protection:confirm <code>. Then one deletion of this account is allowed for 10 minutes."
 msgstr ""
 
+#: src/viewer/ui/StatusBar.ts:111
+msgid "Converting the model…"
+msgstr ""
+
 #: lib/Command/ProjectMigrateLegacy.php:38
 msgid "Copy the files (without it, only show what would be copied)"
 msgstr ""
@@ -354,6 +358,10 @@ msgstr ""
 msgid "does not exist"
 msgstr ""
 
+#: src/viewer/ui/StatusBar.ts:109
+msgid "Downloading the model…"
+msgstr ""
+
 #: lib/Command/ProjectImportLegacy.php:67
 #: lib/Command/ProjectMigrateLegacy.php:76
 #: lib/Command/Repair.php:88
@@ -415,6 +423,9 @@ msgid "Export CSV"
 msgstr ""
 
 #: lib/Controller/FileApiController.php:63
+#: lib/Controller/FragmentController.php:69
+#: lib/Controller/FragmentController.php:104
+#: lib/Controller/FragmentController.php:138
 msgid "File not found."
 msgstr ""
 
@@ -525,6 +536,11 @@ msgstr ""
 #: lib/Service/LegacyService.php:73
 #: lib/Service/ProjectService.php:96
 msgid "Invalid project code \"%s\". Use 2 to 16 capital letters, digits or hyphens, starting and ending with a letter or digit."
+msgstr ""
+
+#: lib/Controller/FragmentController.php:142
+#: lib/Controller/FragmentController.php:151
+msgid "Invalid request body."
 msgstr ""
 
 #: lib/Command/Base.php:61
@@ -675,6 +691,14 @@ msgstr ""
 msgid "Mode"
 msgstr ""
 
+#: src/viewer/ui/StatusBar.ts:76
+msgid "Model ready (converted from the original IFC)."
+msgstr ""
+
+#: src/viewer/ui/StatusBar.ts:75
+msgid "Model ready (opened from the optimized cache)."
+msgstr ""
+
 #: lib/Service/RepairService.php:188
 msgid "Mount outside the standard place: %s"
 msgstr ""
@@ -719,6 +743,10 @@ msgstr ""
 
 #: src/services/labels.ts:74
 msgid "no access"
+msgstr ""
+
+#: lib/Controller/FragmentController.php:108
+msgid "No cached fragments for this version of the file."
 msgstr ""
 
 #: lib/Command/MemberList.php:66
@@ -872,6 +900,10 @@ msgstr ""
 msgid "Person"
 msgstr ""
 
+#: src/viewer/ui/StatusBar.ts:113
+msgid "Preparing the model…"
+msgstr ""
+
 #: lib/Command/ProjectList.php:35
 msgid "Print JSON instead of a table"
 msgstr ""
@@ -1017,6 +1049,10 @@ msgstr ""
 msgid "Register an existing folder as a legacy project, without moving or sharing anything"
 msgstr ""
 
+#: src/viewer/ui/StatusBar.ts:41
+msgid "Reload from the original IFC"
+msgstr ""
+
 #: src/views/PermissionsTab.vue:75
 #: src/views/ProjectWizard.vue:71
 #: src/views/ProjectWizard.vue:108
@@ -1117,6 +1153,10 @@ msgstr ""
 
 #: src/views/PermissionsTab.vue:108
 msgid "Save rule"
+msgstr ""
+
+#: src/viewer/ui/StatusBar.ts:115
+msgid "Saving the optimized model for the next time…"
 msgstr ""
 
 #: src/components/PrincipalSelect.vue:11
@@ -1363,6 +1403,10 @@ msgstr ""
 msgid "The description must have at most %d characters."
 msgstr ""
 
+#: lib/Controller/FragmentController.php:149
+msgid "The file changed since it was read. Reload it."
+msgstr ""
+
 #: lib/Service/ProjectService.php:108
 msgid "The folder \"%s\" already exists in the service account. Choose another code or move the folder away."
 msgstr ""
@@ -1386,6 +1430,10 @@ msgstr ""
 #: lib/Service/LegacyService.php:251
 #: lib/Service/ProjectService.php:187
 msgid "The folder structure of project \"%s\" is incomplete. Run the repair command."
+msgstr ""
+
+#: lib/Controller/FragmentController.php:150
+msgid "The fragments are larger than the configured limit."
 msgstr ""
 
 #: lib/Service/StructureBuilder.php:74
@@ -1432,12 +1480,20 @@ msgstr ""
 msgid "The mapped folders \"%1$s\" and \"%2$s\" overlap."
 msgstr ""
 
+#: src/viewer/ui/StatusBar.ts:89
+msgid "The model could not be loaded. You may not have access to it, or the file is not a valid IFC."
+msgstr ""
+
 #: lib/Service/ProjectService.php:402
 msgid "The operation failed and all changes were undone. See the server log for details."
 msgstr ""
 
 #: lib/Service/ProjectService.php:403
 msgid "The operation failed and some changes could not be undone. Run the repair command and see the server log."
+msgstr ""
+
+#: lib/Controller/FragmentController.php:72
+msgid "The owner of this share does not allow downloading the file."
 msgstr ""
 
 #: lib/Service/ServiceAccountHardening.php:83
@@ -1490,6 +1546,10 @@ msgstr ""
 #: lib/Service/ProjectTrashService.php:207
 #: lib/Service/ProjectTrashService.php:211
 msgid "The restored item was not found."
+msgstr ""
+
+#: src/viewer/ui/StatusBar.ts:78
+msgid "The saved cache could not be used, so the model was converted again."
 msgstr ""
 
 #: src/services/api.ts:53
@@ -1613,7 +1673,11 @@ msgstr ""
 msgid "The versions retention (%s) removes old versions in less than %d days."
 msgstr ""
 
-#: src/viewer.ts:33
+#: lib/Controller/FragmentController.php:76
+msgid "The viewer cannot open this type of file."
+msgstr ""
+
+#: src/viewer.ts:67
 msgid "The viewer could not be started. Reload the page or contact the administrator."
 msgstr ""
 
@@ -1675,6 +1739,8 @@ msgid "Under review (staging)"
 msgstr ""
 
 #: lib/Controller/FileApiController.php:68
+#: lib/Controller/FragmentController.php:80
+#: lib/Controller/FragmentController.php:163
 #: lib/Controller/ProjectApiController.php:550
 #: lib/Controller/TrashApiController.php:139
 msgid "Unexpected error. See the server log."

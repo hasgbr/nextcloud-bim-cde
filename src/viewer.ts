@@ -10,6 +10,7 @@
 import { loadState } from '@nextcloud/initial-state'
 import { t } from '@nextcloud/l10n'
 import { IfcEngine } from './viewer/engine/IfcEngine.ts'
+import { StatusBar } from './viewer/ui/StatusBar.ts'
 
 import './viewer/viewer.scss'
 
@@ -24,8 +25,41 @@ if (root) {
 	const state = loadState<ViewerState>('bimcde', 'viewer')
 	const engine = new IfcEngine({ assetBase: state.assetBase })
 	root.dataset.state = 'loading'
-	engine.init(root).then(() => {
+	engine.init(root).then(async () => {
 		root.dataset.state = 'ready'
+		// `reload` é atribuído logo abaixo; o botão só é clicável depois da primeira carga
+		let reload: () => void = () => {}
+		const status = new StatusBar(root, { onReloadOriginal: () => reload() })
+
+		/**
+		 * Abre um arquivo e deixa o resultado em atributos `data-*` (usados pelos testes e2e).
+		 *
+		 * @param fileId id do arquivo (nada acontece se vier vazio)
+		 * @param fromOriginal ignora o cache e converte o IFC de novo
+		 */
+		const open = async (fileId: number | undefined, fromOriginal = false): Promise<void> => {
+			if (fileId === undefined) {
+				return
+			}
+			const started = performance.now()
+			try {
+				const result = await engine.loadFile(fileId, { fromOriginal, onProgress: (p) => status.progress(p) })
+				root.dataset.loadMs = String(Math.round(performance.now() - started))
+				root.dataset.loadSource = result.source
+				root.dataset.models = String(engine.loadedIds.length)
+				status.done(result)
+				void result.saving.then((saved) => {
+					root.dataset.cacheSaved = String(saved)
+				})
+			} catch (error) {
+				root.dataset.modelError = error instanceof Error ? error.message : String(error)
+				status.failed()
+			}
+		}
+		reload = () => void open(state.files[0], true)
+		for (const fileId of state.files) {
+			await open(fileId)
+		}
 	}).catch((error: unknown) => {
 		root.dataset.state = 'error'
 		// o detalhe técnico fica no atributo (para suporte); a mensagem é a que o usuário lê

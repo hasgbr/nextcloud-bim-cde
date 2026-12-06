@@ -31,3 +31,26 @@ with access to `occ` already administers the server.
 
 > The change may take a few seconds to apply to every web server process (local cache of the
 > configuration).
+
+## Viewer fragment cache
+
+The viewer converts each IFC in the browser the first time it is opened and stores the result (the
+"fragments") on the server, in the app's data folder, so later openings skip the conversion. People
+who can modify the file (the owning team) or are the project's CDE Administrator or Lead appointed
+party feed the shared cache; every other user stores only their own. An entry is invalidated by
+itself when the file changes, and a weekly job deletes whatever is left without a source file.
+
+The maximum size of each entry (in MB, default 512) is configurable:
+
+```bash
+occ config:app:set bimcde fragments_max_mb --type=integer --value=1024
+```
+
+The space each user may use for their own cache (users who do not feed the shared one) has its own
+quota, in MB (default 2048): `occ config:app:set bimcde fragments_user_max_mb --type=integer --value=1024`.
+Every write to the shared cache appears in the project audit as `fragments.shared_stored`. Cache
+space does not count against anyone's quota; limit the request body size in the web server
+(`LimitRequestBody` on Apache, `client_max_body_size` on nginx) to about `fragments_max_mb`.
+
+A fragment file is usually 15% to 40% of the IFC size. To empty the cache at once, delete the `fragments` folder inside `appdata_*/bimcde` (in the data
+folder) and run `occ files:scan-app-data bimcde`; the viewer converts and stores them again.
