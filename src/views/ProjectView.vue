@@ -72,7 +72,11 @@ const viewerHref = computed(() => generateUrl(viewerPath([], project.value?.code
 const isAdmin = computed(() => project.value?.roles.includes('admin') ?? false)
 const canRestore = computed(() => isAdmin.value || (project.value?.roles.includes('team_lead') ?? false))
 
+/** Leitores não veem apontamentos (o servidor também recusa). */
+const canSeeIssues = computed(() => project.value?.roles.some((r) => r !== 'reader') ?? false)
+
 const tabs = computed(() => [
+	...(canSeeIssues.value ? [{ name: 'issues', label: t('bimcde', 'Issues') }] : []),
 	{ name: 'members', label: t('bimcde', 'Members') },
 	{ name: 'teams', label: t('bimcde', 'Teams') },
 	{ name: 'permissions', label: t('bimcde', 'Permissions') },

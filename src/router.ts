@@ -20,6 +20,7 @@ export const router = createRouter({
 			props: (route) => ({ id: Number(route.params.id) }),
 			children: [
 				{ path: '', redirect: (to) => ({ name: 'members', params: to.params }) },
+				{ path: 'issues/:guid?', name: 'issues', component: () => import('./views/IssuesTab.vue') },
 				{ path: 'teams', name: 'teams', component: () => import('./views/TeamsTab.vue') },
 				{ path: 'members', name: 'members', component: () => import('./views/MembersTab.vue') },
 				{ path: 'permissions', name: 'permissions', component: () => import('./views/PermissionsTab.vue') },

@@ -18,6 +18,12 @@ msgstr "\"%s\" existe, mas não é uma pasta."
 msgid "\"%s\" exists in the service account and is not a folder."
 msgstr "\"%s\" existe na conta de serviço e não é uma pasta."
 
+msgid "%n comment"
+msgid_plural "%n comments"
+msgstr[0] "%n comentário"
+msgstr[1] "%n comentários"
+msgstr[2] "%n comentários"
+
 msgid "%n entry"
 msgid_plural "%n entries"
 msgstr[0] "%n registro"
@@ -50,6 +56,9 @@ msgstr "(o usuário não está no grupo)"
 
 msgid "2 to 16 capital letters, digits or hyphens. It names the folders and cannot be changed later."
 msgstr "2 a 16 letras maiúsculas, dígitos ou hífens. Dá nome às pastas e não pode ser mudado depois."
+
+msgid "3D viewpoint"
+msgstr "Ponto de vista 3D"
 
 msgid "A comment with this GUID already exists."
 msgstr "Já existe um comentário com este GUID."
@@ -87,6 +96,9 @@ msgstr "Participações ativas"
 msgid "Active participations: %d. Whoever receives the shares of this folder without a participation can only read."
 msgstr "Participações ativas: %d. Quem recebe os compartilhamentos desta pasta sem participação só pode ler."
 
+msgid "Add a comment (use @ to mention someone)"
+msgstr "Adicionar um comentário (use @ para mencionar alguém)"
+
 msgid "Add a task team to a project"
 msgstr "Adiciona uma equipe de tarefa a uma obra"
 
@@ -107,6 +119,12 @@ msgstr "Incluir na lista"
 
 msgid "Added"
 msgstr "Adicionado em"
+
+msgid "added a comment"
+msgstr "adicionou um comentário"
+
+msgid "added a viewpoint"
+msgstr "adicionou um ponto de vista"
 
 msgid "All projects"
 msgstr "Todas as obras"
@@ -129,6 +147,12 @@ msgstr "Arquivado"
 msgid "Area"
 msgstr "Área"
 
+msgid "Assigned to me"
+msgstr "Atribuídos a mim"
+
+msgid "Assignee"
+msgstr "Responsável"
+
 msgid "Attempt by \"%s\". The account holds the files of the CDE projects and must never be deleted or transferred."
 msgstr "Tentativa de \"%s\". A conta guarda os arquivos das obras do CDE e nunca deve ser excluída nem transferida."
 
@@ -149,6 +173,9 @@ msgstr "Além de ler"
 
 msgid "BIM CDE"
 msgstr "CDE BIM"
+
+msgid "Board"
+msgstr "Quadro"
 
 msgid "Bottom"
 msgstr "Inferior"
@@ -192,8 +219,23 @@ msgstr "CDE BIM: conta de serviço e retenção de dados"
 msgid "change"
 msgstr "alterar"
 
+msgid "changed the assignee"
+msgstr "alterou o responsável"
+
+msgid "changed the linked files"
+msgstr "alterou os arquivos vinculados"
+
+msgid "changed the related issues"
+msgstr "alterou os apontamentos relacionados"
+
+msgid "changed the status"
+msgstr "alterou o status"
+
 msgid "Check and repair folders, groups, shares and group members of the projects"
 msgstr "Verifica e repara pastas, grupos, compartilhamentos e membros dos grupos das obras"
+
+msgid "Clash"
+msgstr "Interferência"
 
 msgid "Clear measurements"
 msgstr "Limpar medições"
@@ -231,6 +273,9 @@ msgstr "Código mostrado por bimcde:protection:unlock"
 msgid "Code: %s"
 msgstr "Código: %s"
 
+msgid "Comment"
+msgstr "Comentário"
+
 msgid "Comment not found."
 msgstr "Comentário não encontrado."
 
@@ -264,6 +309,9 @@ msgstr "criar"
 msgid "Create a project with the ISO 19650 folder structure, groups and shares"
 msgstr "Cria uma obra com a estrutura de pastas ISO 19650, os grupos e os compartilhamentos"
 
+msgid "Create issue"
+msgstr "Criar apontamento"
+
 msgid "Create project"
 msgstr "Criar obra"
 
@@ -273,14 +321,29 @@ msgstr "Criar equipe"
 msgid "Create the first project with the button on the left."
 msgstr "Crie a primeira obra com o botão à esquerda."
 
+msgid "Created by {user} on {date}"
+msgstr "Criado por {user} em {date}"
+
+msgid "created the issue"
+msgstr "criou o apontamento"
+
 msgid "Creating a team creates its work in progress folder, its group and its share."
 msgstr "Criar uma equipe cria a pasta Em andamento dela, o grupo e o compartilhamento."
+
+msgid "Critical"
+msgstr "Crítica"
 
 msgid "Data"
 msgstr "Dados"
 
+msgid "Delete"
+msgstr "Excluir"
+
 msgid "delete"
 msgstr "excluir"
+
+msgid "Delete issue"
+msgstr "Excluir apontamento"
 
 msgid "Deleted"
 msgstr "Excluído em"
@@ -293,6 +356,9 @@ msgstr "Excluir esta conta apaga os arquivos de todas as obras. Confirme que há
 
 msgid "Deletion of the protected account \"%s\" was blocked"
 msgstr "A exclusão da conta protegida \"%s\" foi bloqueada"
+
+msgid "Description"
+msgstr "Descrição"
 
 msgid "Description (optional)"
 msgstr "Descrição (opcional)"
@@ -320,6 +386,21 @@ msgstr "Baixando o modelo…"
 
 msgid "Dry run: nothing was changed."
 msgstr "Simulação: nada foi alterado."
+
+msgid "Due date"
+msgstr "Prazo"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "edited"
+msgstr "editado"
+
+msgid "edited a comment"
+msgstr "editou um comentário"
+
+msgid "edited the issue"
+msgstr "editou o apontamento"
 
 msgid "Effective permission"
 msgstr "Permissão efetiva"
@@ -435,6 +516,12 @@ msgstr "Grupos gerenciados pelo app CDE não podem ser adicionados como membros.
 msgid "Hide"
 msgstr "Ocultar"
 
+msgid "High"
+msgstr "Alta"
+
+msgid "History"
+msgstr "Histórico"
+
 msgid "Horizontal (plan view)"
 msgstr "Horizontal (planta)"
 
@@ -446,6 +533,9 @@ msgstr "Identificação"
 
 msgid "Ignored folder (read only for everyone): %s"
 msgstr "Pasta ignorada (somente leitura para todos): %s"
+
+msgid "In progress"
+msgstr "Em andamento"
 
 msgid "Inform the reason with --reason."
 msgstr "Informe o motivo com --reason."
@@ -534,8 +624,17 @@ msgstr "Isolar"
 msgid "Isometric"
 msgstr "Isométrica"
 
+msgid "Issue"
+msgstr "Apontamento"
+
 msgid "Issue not found."
 msgstr "Apontamento não encontrado."
+
+msgid "Issues"
+msgstr "Apontamentos"
+
+msgid "Issues created in this project appear here."
+msgstr "Os apontamentos criados nesta obra aparecem aqui."
 
 msgid "Keep clicking corners, or finish the area."
 msgstr "Continue clicando nos cantos ou conclua a área."
@@ -573,6 +672,9 @@ msgstr "Estrutura legada"
 msgid "Letters r (read), w (change), c (create), d (delete), or the words read and work"
 msgstr "Letras r (ler), w (alterar), c (criar), d (excluir), ou as palavras read e work"
 
+msgid "List"
+msgstr "Lista"
+
 msgid "List the participations of a project"
 msgstr "Lista as participações de uma obra"
 
@@ -584,6 +686,12 @@ msgstr "Lista as regras da máscara de storage de uma obra"
 
 msgid "Loading CDE information"
 msgstr "Carregando as informações do CDE"
+
+msgid "Loading issue"
+msgstr "Carregando o apontamento"
+
+msgid "Loading issues"
+msgstr "Carregando os apontamentos"
 
 msgid "Loading members"
 msgstr "Carregando membros"
@@ -602,6 +710,9 @@ msgstr "Carregando a lixeira"
 
 msgid "Loading…"
 msgstr "Carregando…"
+
+msgid "Low"
+msgstr "Baixa"
 
 msgid "Managed group changed outside the app"
 msgstr "Grupo gerenciado alterado fora do app"
@@ -657,11 +768,17 @@ msgstr "Modelos"
 msgid "Mount outside the standard place: %s"
 msgstr "Montagem fora do lugar padrão: %s"
 
+msgid "Move {title} to"
+msgstr "Mover {title} para"
+
 msgid "Name"
 msgstr "Nome"
 
 msgid "Never delete or transfer this account: it owns the files of every project."
 msgstr "Nunca exclua nem transfira esta conta: ela é dona dos arquivos de todas as obras."
+
+msgid "New issue"
+msgstr "Novo apontamento"
 
 msgid "New project"
 msgstr "Nova obra"
@@ -693,6 +810,12 @@ msgstr "sem acesso"
 msgid "No cached fragments for this version of the file."
 msgstr "Não há fragments em cache para esta versão do arquivo."
 
+msgid "No issue matches the filters."
+msgstr "Nenhum apontamento atende aos filtros."
+
+msgid "No issues"
+msgstr "Nenhum apontamento"
+
 msgid "No matches"
 msgstr "Nenhuma ocorrência"
 
@@ -717,8 +840,14 @@ msgstr "Nenhuma pasta de equipe encontrada. Indique-as com --map PASTA=EQUIPE."
 msgid "none"
 msgstr "nenhuma"
 
+msgid "Normal"
+msgstr "Normal"
+
 msgid "Nothing was recreated: restore the folder from the trash bin or from a backup."
 msgstr "Nada foi recriado: restaure a pasta da lixeira ou de um backup."
+
+msgid "Number"
+msgstr "Número"
 
 msgid "Older"
 msgstr "Mais antigos"
@@ -740,6 +869,9 @@ msgstr "Só a participação com este papel"
 
 msgid "Opacity of the second revision"
 msgstr "Opacidade da segunda revisão"
+
+msgid "Open"
+msgstr "Aberto"
 
 msgid "Open federated model"
 msgstr "Abrir modelo federado"
@@ -816,6 +948,9 @@ msgstr "Caminho dentro da pasta da obra (ex.: Obra/01_COMPARTILHADO/ELE)"
 msgid "Path: %s"
 msgstr "Caminho: %s"
 
+msgid "PDF markup"
+msgstr "Marcação em PDF"
+
 msgid "Permissions"
 msgstr "Permissões"
 
@@ -831,6 +966,9 @@ msgstr "Perspectiva"
 msgid "Pick a measuring tool in the toolbar."
 msgstr "Escolha uma ferramenta de medição na barra."
 
+msgid "Post comment"
+msgstr "Publicar comentário"
+
 msgid "Preparing the model…"
 msgstr "Preparando o modelo…"
 
@@ -845,6 +983,9 @@ msgstr "Imprime JSON em vez de tabela"
 
 msgid "Print JSON instead of text"
 msgstr "Imprime JSON em vez de texto"
+
+msgid "Priority"
+msgstr "Prioridade"
 
 msgid "priority"
 msgstr "prioridade"
@@ -924,6 +1065,9 @@ msgstr "Pastas protegidas (não podem ser renomeadas nem excluídas): {list}"
 msgid "Published"
 msgstr "Publicado"
 
+msgid "Question"
+msgstr "Dúvida"
+
 msgid "read"
 msgstr "ler"
 
@@ -971,6 +1115,15 @@ msgstr "Remover a regra de {who} em {path}"
 
 msgid "Remove {name}"
 msgstr "Remover {name}"
+
+msgid "Request"
+msgstr "Solicitação"
+
+msgid "Request for information"
+msgstr "Solicitação de informação"
+
+msgid "Resolved"
+msgstr "Resolvido"
 
 msgid "Restore"
 msgstr "Restaurar"
@@ -1026,6 +1179,12 @@ msgstr "Regra salva."
 msgid "Rule saved: %1$s on \"%2$s\" = %3$s."
 msgstr "Regra salva: %1$s em \"%2$s\" = %3$s."
 
+msgid "Save"
+msgstr "Salvar"
+
+msgid "Save changes"
+msgstr "Salvar alterações"
+
 msgid "Save rule"
 msgstr "Salvar regra"
 
@@ -1034,6 +1193,9 @@ msgstr "Guardando o modelo otimizado para a próxima vez…"
 
 msgid "Search accounts or groups"
 msgstr "Buscar contas ou grupos"
+
+msgid "Search by title or number"
+msgstr "Buscar por título ou número"
 
 msgid "Search in the document"
 msgstr "Buscar no documento"
@@ -1106,6 +1268,9 @@ msgstr "Desde"
 
 msgid "Snapshot not found."
 msgstr "Imagem não encontrada."
+
+msgid "Snapshot of the viewpoint by {user}"
+msgstr "Imagem do ponto de vista de {user}"
 
 msgid "stage"
 msgstr "etapa"
@@ -1280,6 +1445,9 @@ msgstr "O grupo da equipe \"%s\" já existe. Execute o comando de reparo."
 
 msgid "The import failed and nothing was recorded: %s"
 msgstr "A importação falhou e nada foi registrado: %s"
+
+msgid "The issue, its comments and its viewpoints will be deleted. This cannot be undone."
+msgstr "O apontamento, seus comentários e seus pontos de vista serão excluídos. Isso não pode ser desfeito."
 
 msgid "The item is no longer in the project trash."
 msgstr "O item não está mais na lixeira da obra."
@@ -1515,6 +1683,9 @@ msgstr "Este papel exige uma equipe."
 msgid "Thumbnails"
 msgstr "Miniaturas"
 
+msgid "Title"
+msgstr "Título"
+
 msgid "Too many issues match; narrow the filter before filtering by label."
 msgstr "Apontamentos demais atendem ao filtro; restrinja-o antes de filtrar por rótulo."
 
@@ -1523,6 +1694,9 @@ msgstr "Superior"
 
 msgid "Tree"
 msgstr "Árvore"
+
+msgid "Type"
+msgstr "Tipo"
 
 msgid "type"
 msgstr "tipo"
@@ -1569,6 +1743,9 @@ msgstr "Vertical, eixo Z"
 msgid "via group %s"
 msgstr "pelo grupo %s"
 
+msgid "View"
+msgstr "Exibição"
+
 msgid "Viewer panels"
 msgstr "Painéis do visualizador"
 
@@ -1577,6 +1754,9 @@ msgstr "Ferramentas do visualizador"
 
 msgid "Viewpoint not found."
 msgstr "Ponto de vista não encontrado."
+
+msgid "Viewpoints"
+msgstr "Pontos de vista"
 
 msgid "Views"
 msgstr "Vistas"
@@ -1619,6 +1799,9 @@ msgstr "Em andamento (própria equipe)"
 
 msgid "would fix"
 msgstr "corrigiria"
+
+msgid "Write a comment"
+msgstr "Escreva um comentário"
 
 msgid "Write a CSV report to this file on the server"
 msgstr "Grava um relatório CSV neste arquivo do servidor"
