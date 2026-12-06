@@ -9,8 +9,10 @@
  */
 import { loadState } from '@nextcloud/initial-state'
 import { t } from '@nextcloud/l10n'
+import { api } from './services/api.ts'
 import { IfcEngine } from './viewer/engine/IfcEngine.ts'
 import { StatusBar } from './viewer/ui/StatusBar.ts'
+import { ViewerUi } from './viewer/ui/ViewerUi.ts'
 
 import './viewer/viewer.scss'
 
@@ -18,6 +20,23 @@ interface ViewerState {
 	project: string
 	files: number[]
 	assetBase: string
+}
+
+/**
+ * Código da obra: o da URL ou, na falta dele, o da obra do primeiro arquivo aberto.
+ *
+ * @param state estado inicial da página
+ * @return código, ou '' se o arquivo não pertence a nenhuma obra
+ */
+async function projectOf(state: ViewerState): Promise<string> {
+	if (state.project !== '' || state.files.length === 0) {
+		return state.project
+	}
+	try {
+		return (await api.fileContext(state.files[0])).project?.code ?? ''
+	} catch {
+		return ''
+	}
 }
 
 const root = document.getElementById('bimcde-viewer')
@@ -57,6 +76,16 @@ if (root) {
 			}
 		}
 		reload = () => void open(state.files[0], true)
+
+		const ui = new ViewerUi(root, engine, {
+			onLoad: (fileId) => open(fileId),
+			onUnload: async (fileId) => {
+				await engine.unload(fileId)
+				root.dataset.models = String(engine.loadedIds.length)
+			},
+		})
+		// a lista de modelos da obra não bloqueia a abertura dos arquivos pedidos
+		void projectOf(state).then((code) => ui.models.load(code))
 		for (const fileId of state.files) {
 			await open(fileId)
 		}

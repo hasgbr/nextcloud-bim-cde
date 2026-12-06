@@ -62,3 +62,274 @@
 		background: var(--color-background-hover);
 	}
 }
+
+// ---- Ferramentas do visualizador (etapa 2.3) --------------------------------------------------
+
+// Barra de ferramentas sobre o canvas, no canto superior esquerdo.
+.bimcde-toolbar {
+	position: absolute;
+	inset-block-start: 12px;
+	inset-inline-start: 12px;
+	z-index: 10;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	max-width: calc(100% - 24px - 420px);
+	padding: 6px;
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background);
+	box-shadow: 0 1px 6px var(--color-box-shadow);
+}
+
+.bimcde-toolbar__sep {
+	inline-size: 1px;
+	align-self: stretch;
+	background: var(--color-border);
+}
+
+.bimcde-toolbar .bimcde-btn,
+.bimcde-toolbar .bimcde-select,
+.bimcde-panel .bimcde-btn {
+	min-block-size: var(--default-clickable-area, 34px);
+	padding: 0 12px;
+	border: 1px solid var(--color-border-maxcontrast);
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	cursor: pointer;
+
+	&:hover {
+		background: var(--color-background-hover);
+	}
+
+	&[aria-pressed='true'] {
+		border-color: var(--color-primary-element);
+		background: var(--color-primary-element-light);
+	}
+}
+
+// Painel lateral à direita, com abas.
+.bimcde-panel {
+	position: absolute;
+	inset-block: 12px;
+	inset-inline-end: 12px;
+	z-index: 10;
+	display: flex;
+	flex-direction: column;
+	inline-size: 400px;
+	overflow: hidden;
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	box-shadow: 0 1px 6px var(--color-box-shadow);
+}
+
+.bimcde-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	border-block-end: 1px solid var(--color-border);
+}
+
+.bimcde-panel .bimcde-tab {
+	flex: 1 1 auto;
+	min-block-size: 0;
+	padding: 8px 4px;
+	font-size: 0.92em;
+	border: 0;
+	border-radius: 0;
+	border-block-end: 2px solid transparent;
+	background: transparent;
+	color: var(--color-main-text);
+	cursor: pointer;
+
+	&.is-active {
+		border-block-end-color: var(--color-primary-element);
+		background: var(--color-primary-element-light);
+		font-weight: bold;
+	}
+
+	&:hover {
+		background: var(--color-background-hover);
+	}
+}
+
+.bimcde-panel__body {
+	flex: 1 1 auto;
+	padding: 10px;
+	overflow: auto;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.bimcde-panel__title {
+	margin: 0 0 8px;
+	font-size: 1.1em;
+	overflow-wrap: anywhere;
+}
+
+.bimcde-hint {
+	margin: 4px 0 8px;
+	color: var(--color-text-maxcontrast);
+
+	&--error {
+		color: var(--color-error-text);
+	}
+}
+
+.bimcde-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-block-end: 8px;
+}
+
+// Propriedades
+.bimcde-pset {
+	margin-block-end: 8px;
+
+	summary {
+		cursor: pointer;
+		font-weight: bold;
+	}
+}
+
+.bimcde-props {
+	inline-size: 100%;
+	border-collapse: collapse;
+
+	th,
+	td {
+		padding: 3px 4px;
+		border-block-end: 1px solid var(--color-border);
+		text-align: start;
+		vertical-align: top;
+		overflow-wrap: anywhere;
+	}
+
+	th {
+		inline-size: 40%;
+		font-weight: normal;
+		color: var(--color-text-maxcontrast);
+	}
+}
+
+// Árvore
+.bimcde-tree,
+.bimcde-tree ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.bimcde-tree ul {
+	padding-inline-start: 14px;
+}
+
+.bimcde-tree__row {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.bimcde-tree__toggle,
+.bimcde-tree__eye {
+	flex: 0 0 auto;
+	inline-size: 24px;
+	block-size: 24px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--color-main-text);
+	cursor: pointer;
+}
+
+.bimcde-tree__eye {
+	&.is-hidden {
+		opacity: 0.3;
+	}
+
+	&.is-mixed {
+		opacity: 0.6;
+	}
+}
+
+.bimcde-tree__label {
+	flex: 1 1 auto;
+	padding: 2px 4px;
+	border: 0;
+	background: transparent;
+	color: var(--color-main-text);
+	text-align: start;
+	cursor: pointer;
+	overflow-wrap: anywhere;
+
+	&:hover {
+		background: var(--color-background-hover);
+	}
+}
+
+// Modelos, cortes e medições
+.bimcde-models,
+.bimcde-sections,
+.bimcde-measures {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	li {
+		padding: 6px 0;
+		border-block-end: 1px solid var(--color-border);
+	}
+
+	label {
+		display: flex;
+		align-items: flex-start;
+		gap: 8px;
+	}
+}
+
+.bimcde-models__name {
+	flex: 1 1 auto;
+	overflow-wrap: anywhere;
+}
+
+.bimcde-models__detail {
+	color: var(--color-text-maxcontrast);
+	font-size: 0.9em;
+}
+
+.bimcde-sections__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.bimcde-sections input[type='range'] {
+	inline-size: 100%;
+	accent-color: var(--color-primary-element);
+}
+
+.bimcde-measures li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+// Telas estreitas: o painel passa para baixo, e a barra ocupa a largura toda.
+@media (max-width: 800px) {
+	.bimcde-toolbar {
+		max-width: calc(100% - 24px);
+	}
+
+	.bimcde-panel {
+		inset-block: auto 12px;
+		inset-inline: 12px;
+		inline-size: auto;
+		max-block-size: 45%;
+	}
+}

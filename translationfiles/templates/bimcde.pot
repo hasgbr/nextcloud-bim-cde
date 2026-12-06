@@ -64,6 +64,10 @@ msgstr ""
 msgid "A project with the code \"%s\" already exists."
 msgstr ""
 
+#: src/viewer/ui/ToolsPanels.ts:58
+msgid "A section hides everything on one side of a plane. Add as many as you need."
+msgstr ""
+
 #: src/components/AccessSimulator.vue:7
 msgid "Access simulator"
 msgstr ""
@@ -145,6 +149,8 @@ msgid "Archived"
 msgstr ""
 
 #: src/files/SidebarTab.vue:21
+#: src/viewer/ui/ToolsPanels.ts:151
+#: src/viewer/ui/ViewerUi.ts:168
 msgid "Area"
 msgstr ""
 
@@ -152,11 +158,16 @@ msgstr ""
 msgid "Attempt by \"%s\". The account holds the files of the CDE projects and must never be deleted or transferred."
 msgstr ""
 
+#: src/viewer/ui/PropertiesPanel.ts:42
+msgid "Attributes"
+msgstr ""
+
 #: src/views/AuditTab.vue:7
 #: src/views/ProjectView.vue:65
 msgid "Audit trail"
 msgstr ""
 
+#: src/viewer/ui/ViewerUi.ts:43
 #: src/views/ProjectWizard.vue:52
 #: src/views/ProjectWizard.vue:92
 #: src/views/ProjectWizard.vue:115
@@ -174,6 +185,10 @@ msgstr ""
 
 #: appinfo/info.xml
 msgid "BIM CDE"
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:41
+msgid "Bottom"
 msgstr ""
 
 #: src/views/PermissionsTab.vue:12
@@ -198,6 +213,10 @@ msgstr ""
 
 #: src/views/TeamsTab.vue:38
 msgid "Capital letters, digits, - or _, up to 16 characters."
+msgstr ""
+
+#: src/viewer/ui/PropertiesPanel.ts:38
+msgid "Category"
 msgstr ""
 
 #: src/files.ts:18
@@ -227,6 +246,26 @@ msgstr ""
 
 #: lib/Command/Repair.php:39
 msgid "Check and repair folders, groups, shares and group members of the projects"
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:146
+msgid "Clear measurements"
+msgstr ""
+
+#: src/viewer/ui/PropertiesPanel.ts:30
+msgid "Click an element in the model to see its properties."
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:122
+msgid "Click the corners of the area ({count} of at least 3)."
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:118
+msgid "Click the first point of the distance."
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:118
+msgid "Click the second point."
 msgstr ""
 
 #: src/views/ProjectList.vue:29
@@ -354,6 +393,11 @@ msgstr ""
 msgid "Disable the sensitive mode"
 msgstr ""
 
+#: src/viewer/ui/ToolsPanels.ts:151
+#: src/viewer/ui/ViewerUi.ts:167
+msgid "Distance"
+msgstr ""
+
 #: lib/Command/AccessCheck.php:57
 msgid "does not exist"
 msgstr ""
@@ -414,6 +458,10 @@ msgstr ""
 msgid "error"
 msgstr ""
 
+#: src/viewer/ui/TreePanel.ts:87
+msgid "Expand or collapse"
+msgstr ""
+
 #: lib/Command/AccessCheck.php:37
 msgid "Explain the permissions of a user on a path of a project"
 msgstr ""
@@ -429,8 +477,20 @@ msgstr ""
 msgid "File not found."
 msgstr ""
 
+#: src/viewer/ui/ModelsPanel.ts:79
+msgid "File {id}"
+msgstr ""
+
 #: src/views/TrashTab.vue:9
 msgid "Files and folders that members deleted from the work-in-progress folders. Restoring runs in the background and can take a few minutes; the notification bell tells you when it is done."
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:133
+msgid "Finish area"
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:159
+msgid "Fit to view"
 msgstr ""
 
 #: lib/Command/Repair.php:76
@@ -475,12 +535,16 @@ msgstr ""
 msgid "from the template"
 msgstr ""
 
+#: src/viewer/ui/ViewerUi.ts:42
+msgid "Front"
+msgstr ""
+
 #: lib/Command/AclSet.php:54
 msgid "Give the permissions or use --remove."
 msgstr ""
 
 #: src/components/PrincipalSelect.vue:58
-#: src/services/api.ts:101
+#: src/services/api.ts:102
 msgid "Group"
 msgstr ""
 
@@ -498,6 +562,22 @@ msgstr ""
 
 #: lib/Service/MemberService.php:140
 msgid "Groups managed by the CDE app cannot be added as members."
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:163
+msgid "Hide"
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:32
+msgid "Horizontal (plan view)"
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:62
+msgid "Horizontal cut"
+msgstr ""
+
+#: src/viewer/ui/PropertiesPanel.ts:37
+msgid "Identification"
 msgstr ""
 
 #: lib/Command/ProjectImportLegacy.php:63
@@ -538,6 +618,10 @@ msgstr ""
 msgid "Invalid project code \"%s\". Use 2 to 16 capital letters, digits or hyphens, starting and ending with a letter or digit."
 msgstr ""
 
+#: lib/Controller/ModelApiController.php:67
+msgid "Invalid project code."
+msgstr ""
+
 #: lib/Controller/FragmentController.php:142
 #: lib/Controller/FragmentController.php:151
 msgid "Invalid request body."
@@ -565,6 +649,22 @@ msgstr ""
 msgid "ISO 19650 – folder names in Portuguese"
 msgstr ""
 
+#: src/viewer/ui/ViewerUi.ts:164
+msgid "Isolate"
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:46
+msgid "Isometric"
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:123
+msgid "Keep clicking corners, or finish the area."
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:101
+msgid "Keep the other side"
+msgstr ""
+
 #: lib/SetupCheck/BackupCheck.php:52
 msgid "Last restoration test of the backup: %s."
 msgstr ""
@@ -579,6 +679,10 @@ msgstr ""
 
 #: src/services/labels.ts:23
 msgid "Lead appointed party"
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:44
+msgid "Left"
 msgstr ""
 
 #: lib/Command/ProjectImportLegacy.php:69
@@ -663,6 +767,10 @@ msgstr ""
 msgid "Me ({name})"
 msgstr ""
 
+#: src/viewer/ui/ViewerUi.ts:77
+msgid "Measurements"
+msgstr ""
+
 #: lib/Command/MemberList.php:70
 msgid "Member"
 msgstr ""
@@ -697,6 +805,10 @@ msgstr ""
 
 #: src/viewer/ui/StatusBar.ts:75
 msgid "Model ready (opened from the optimized cache)."
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:75
+msgid "Models"
 msgstr ""
 
 #: lib/Service/RepairService.php:188
@@ -741,12 +853,20 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
+#: src/viewer/engine/IfcEngine.ts:273
+msgid "No"
+msgstr ""
+
 #: src/services/labels.ts:74
 msgid "no access"
 msgstr ""
 
 #: lib/Controller/FragmentController.php:108
 msgid "No cached fragments for this version of the file."
+msgstr ""
+
+#: src/viewer/ui/TreePanel.ts:68
+msgid "No model loaded."
 msgstr ""
 
 #: lib/Command/MemberList.php:66
@@ -814,6 +934,10 @@ msgstr ""
 #: src/views/ProjectWizard.vue:83
 #: src/views/TeamsTab.vue:41
 msgid "Organization (optional)"
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:177
+msgid "Orthographic"
 msgstr ""
 
 #: src/services/labels.ts:60
@@ -898,6 +1022,14 @@ msgstr ""
 
 #: src/components/AccessSimulator.vue:19
 msgid "Person"
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:177
+msgid "Perspective"
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:125
+msgid "Pick a measuring tool in the toolbar."
 msgstr ""
 
 #: src/viewer/ui/StatusBar.ts:113
@@ -1005,6 +1137,10 @@ msgstr ""
 msgid "Projects"
 msgstr ""
 
+#: src/viewer/ui/ViewerUi.ts:73
+msgid "Properties"
+msgstr ""
+
 #: lib/Command/ProtectionUnlock.php:35
 msgid "Protected account (user ID)"
 msgstr ""
@@ -1053,10 +1189,16 @@ msgstr ""
 msgid "Reload from the original IFC"
 msgstr ""
 
+#: src/viewer/ui/ToolsPanels.ts:98
+#: src/viewer/ui/ToolsPanels.ts:141
 #: src/views/PermissionsTab.vue:75
 #: src/views/ProjectWizard.vue:71
 #: src/views/ProjectWizard.vue:108
 msgid "Remove"
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:73
+msgid "Remove all sections"
 msgstr ""
 
 #: lib/Command/ServiceAccountHarden.php:34
@@ -1115,6 +1257,10 @@ msgstr ""
 msgid "Review"
 msgstr ""
 
+#: src/viewer/ui/ViewerUi.ts:45
+msgid "Right"
+msgstr ""
+
 #: lib/Command/MemberList.php:70
 #: src/components/MemberForm.vue:12
 #: src/views/MembersTab.vue:21
@@ -1161,6 +1307,14 @@ msgstr ""
 
 #: src/components/PrincipalSelect.vue:11
 msgid "Search accounts or groups"
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:83
+msgid "Section position"
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:76
+msgid "Sections"
 msgstr ""
 
 #: src/components/AccessSimulator.vue:10
@@ -1211,8 +1365,16 @@ msgstr ""
 msgid "Shares the mask does not reach (public links, e-mail, federated and re-shares keep the permissions they had when created). Review them:"
 msgstr ""
 
+#: src/viewer/ui/ViewerUi.ts:165
+msgid "Show all"
+msgstr ""
+
 #: src/views/MembersTab.vue:13
 msgid "Show ended participations"
+msgstr ""
+
+#: src/viewer/ui/TreePanel.ts:91
+msgid "Show or hide"
 msgstr ""
 
 #: lib/Command/ProjectSensitive.php:40
@@ -1229,6 +1391,10 @@ msgstr ""
 
 #: src/views/MembersTab.vue:23
 msgid "Since"
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:128
+msgid "Standard views"
 msgstr ""
 
 #: lib/Command/ProjectList.php:60
@@ -1677,8 +1843,12 @@ msgstr ""
 msgid "The viewer cannot open this type of file."
 msgstr ""
 
-#: src/viewer.ts:67
+#: src/viewer.ts:96
 msgid "The viewer could not be started. Reload the page or contact the administrator."
+msgstr ""
+
+#: src/viewer/ui/ModelsPanel.ts:71
+msgid "There are no IFC models you can open in this project."
 msgstr ""
 
 #: lib/Command/MemberRemove.php:74
@@ -1699,6 +1869,10 @@ msgstr ""
 
 #: lib/Listener/ProtectedAccountDeletionListener.php:72
 msgid "This account holds the files of the CDE projects and is protected against deletion."
+msgstr ""
+
+#: src/viewer/ui/PropertiesPanel.ts:45
+msgid "This element has no property sets."
 msgstr ""
 
 #: src/files/SidebarTab.vue:15
@@ -1734,6 +1908,14 @@ msgstr ""
 msgid "This role requires a team."
 msgstr ""
 
+#: src/viewer/ui/ViewerUi.ts:40
+msgid "Top"
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:74
+msgid "Tree"
+msgstr ""
+
 #: src/services/labels.ts:58
 msgid "Under review (staging)"
 msgstr ""
@@ -1741,6 +1923,7 @@ msgstr ""
 #: lib/Controller/FileApiController.php:68
 #: lib/Controller/FragmentController.php:80
 #: lib/Controller/FragmentController.php:163
+#: lib/Controller/ModelApiController.php:82
 #: lib/Controller/ProjectApiController.php:550
 #: lib/Controller/TrashApiController.php:139
 msgid "Unexpected error. See the server log."
@@ -1778,8 +1961,41 @@ msgstr ""
 msgid "User that owns the folder"
 msgstr ""
 
+#: src/viewer/ui/ToolsPanels.ts:63
+msgid "Vertical cut (X)"
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:64
+msgid "Vertical cut (Z)"
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:33
+msgid "Vertical, X axis"
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:34
+msgid "Vertical, Z axis"
+msgstr ""
+
 #: lib/Service/AccessCheckService.php:91
 msgid "via group %s"
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:70
+msgid "Viewer panels"
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:158
+msgid "Viewer tools"
+msgstr ""
+
+#: src/viewer/ui/ViewerUi.ts:136
+msgid "Views"
+msgstr ""
+
+#: src/viewer/ui/ToolsPanels.ts:151
+#: src/viewer/ui/ViewerUi.ts:169
+msgid "Volume"
 msgstr ""
 
 #: lib/Command/Repair.php:78
@@ -1836,11 +2052,16 @@ msgstr ""
 msgid "Write a CSV report to this file on the server"
 msgstr ""
 
+#: src/viewer/engine/IfcEngine.ts:273
+msgid "Yes"
+msgstr ""
+
 #: lib/Controller/ProjectApiController.php:138
 #: src/views/ProjectWizard.vue:8
 msgid "You are not allowed to create projects."
 msgstr ""
 
+#: lib/Controller/ModelApiController.php:77
 #: lib/Controller/ProjectApiController.php:540
 #: lib/Controller/TrashApiController.php:129
 msgid "You do not have access to this project or action."
@@ -1864,6 +2085,10 @@ msgstr ""
 
 #: src/views/ProjectView.vue:16
 msgid "Your role: {roles}"
+msgstr ""
+
+#: src/viewer/ui/PropertiesPanel.ts:35
+msgid "{count} elements selected. Showing the last one."
 msgstr ""
 
 #: src/views/MembersTab.vue:147

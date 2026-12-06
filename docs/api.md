@@ -204,6 +204,33 @@ Item fora de obra (por exemplo, numa pasta pessoal): `inProject` é `false` e `p
 | 404 | item inexistente ou que `$U` não enxerga |
 | 500 | erro inesperado (detalhes só no log do servidor) |
 
+### `GET /models?project=<código>`
+Lista os modelos IFC de uma obra que o usuário pode abrir no visualizador (federação, etapa 2.3;
+classe `lib/Controller/ModelApiController.php`, serviço `lib/Service/ProjectModelsService.php`). Só
+a interface do viewer a usa; não é contrato.
+
+- `project` é o código da obra (`[A-Za-z0-9-]{1,32}`, sem diferenciar maiúsculas); fora do padrão, 400.
+- Obra inexistente e obra de que `$U` não participa dão a mesma resposta (403).
+- A busca percorre a pasta da obra como a conta dona, mas **cada arquivo só entra na resposta se
+  `$U` o enxerga com leitura** (resolvido na home de `$U`, como nas rotas de conteúdo). O WIP de
+  outras equipes, `_STAGING`, a lixeira e o que a máscara esconde nunca aparecem.
+- Só arquivos `.ifc` (extensão sem diferenciar maiúsculas), no máximo 500, ordenados por área
+  (Publicado, Compartilhado, Em andamento, legado) e caminho. `path` é o caminho **na home de `$U`**
+  (nunca o da conta dona, que revelaria pastas que `$U` não vê). Limite de 30 chamadas por minuto.
+
+```json
+[{"fileId": 23469, "name": "arquitetura.ifc", "path": "CDE/OBR1 – Em andamento – ARQ/arquitetura.ifc",
+  "area": "wip", "team": {"code": "ARQ", "name": "Arquitetura"}, "size": 12288, "mtime": 1796429000}]
+```
+
+| Status | Quando |
+|---|---|
+| 200 | lista (pode ser vazia) |
+| 400 | código de obra fora do padrão |
+| 401 | sem sessão |
+| 403 | obra inexistente ou sem participação |
+| 500 | erro inesperado (detalhes só no log do servidor) |
+
 ### `GET /projects/{id}/trash`
 Itens excluídos do WIP que `$U` pode ver e restaurar (etapa 1.10; classe `lib/Controller/TrashApiController.php`, serviço `lib/Service/ProjectTrashService.php`). Usada pela aba "Lixeira da obra". Não é contrato.
 
