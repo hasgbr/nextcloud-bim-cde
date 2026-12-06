@@ -64,7 +64,12 @@ class BcfActivityTest extends BcfApiTestCase {
 
 	/** @return list<array<string, mixed>> atividades do app, como $uid as vê */
 	private function stream(string $uid): array {
-		$r = $this->ocs($uid, 'GET', 'apps/activity/api/v2/activity/all', ['limit' => 50]);
+		// pelo filtro do app: no fluxo "all" as dezenas de atividades de arquivos de uma instância nova
+		// (modelos, montagens, compartilhamentos) empurram as do app para além do limite
+		$r = $this->ocs($uid, 'GET', 'apps/activity/api/v2/activity/bimcde', ['limit' => 50]);
+		if ($r->getStatusCode() === 304) { // o Activity responde "não modificado" quando não há nada a listar
+			return [];
+		}
 		self::assertSame(200, $r->getStatusCode(), (string)$r->getBody());
 		$data = json_decode((string)$r->getBody(), true)['ocs']['data'] ?? [];
 		return array_values(array_filter($data, static fn (array $a) => ($a['app'] ?? '') === 'bimcde'));
