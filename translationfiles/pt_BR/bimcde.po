@@ -1056,6 +1056,9 @@ msgstr "A operação falhou e todas as alterações foram desfeitas. Veja o log 
 msgid "The operation failed and some changes could not be undone. Run the repair command and see the server log."
 msgstr "A operação falhou e algumas alterações não puderam ser desfeitas. Execute o comando de reparo e veja o log do servidor."
 
+msgid "The owner of this share does not allow downloading the file."
+msgstr "Quem compartilhou este item não permite baixar o arquivo."
+
 msgid "The password of \"%s\" could not be replaced."
 msgstr "Não foi possível trocar a senha de \"%s\"."
 

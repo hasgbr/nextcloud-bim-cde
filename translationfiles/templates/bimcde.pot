@@ -424,8 +424,8 @@ msgstr ""
 
 #: lib/Controller/FileApiController.php:63
 #: lib/Controller/FragmentController.php:69
-#: lib/Controller/FragmentController.php:101
-#: lib/Controller/FragmentController.php:135
+#: lib/Controller/FragmentController.php:104
+#: lib/Controller/FragmentController.php:138
 msgid "File not found."
 msgstr ""
 
@@ -538,8 +538,8 @@ msgstr ""
 msgid "Invalid project code \"%s\". Use 2 to 16 capital letters, digits or hyphens, starting and ending with a letter or digit."
 msgstr ""
 
-#: lib/Controller/FragmentController.php:139
-#: lib/Controller/FragmentController.php:148
+#: lib/Controller/FragmentController.php:142
+#: lib/Controller/FragmentController.php:151
 msgid "Invalid request body."
 msgstr ""
 
@@ -745,7 +745,7 @@ msgstr ""
 msgid "no access"
 msgstr ""
 
-#: lib/Controller/FragmentController.php:105
+#: lib/Controller/FragmentController.php:108
 msgid "No cached fragments for this version of the file."
 msgstr ""
 
@@ -1403,7 +1403,7 @@ msgstr ""
 msgid "The description must have at most %d characters."
 msgstr ""
 
-#: lib/Controller/FragmentController.php:146
+#: lib/Controller/FragmentController.php:149
 msgid "The file changed since it was read. Reload it."
 msgstr ""
 
@@ -1432,7 +1432,7 @@ msgstr ""
 msgid "The folder structure of project \"%s\" is incomplete. Run the repair command."
 msgstr ""
 
-#: lib/Controller/FragmentController.php:147
+#: lib/Controller/FragmentController.php:150
 msgid "The fragments are larger than the configured limit."
 msgstr ""
 
@@ -1490,6 +1490,10 @@ msgstr ""
 
 #: lib/Service/ProjectService.php:403
 msgid "The operation failed and some changes could not be undone. Run the repair command and see the server log."
+msgstr ""
+
+#: lib/Controller/FragmentController.php:72
+msgid "The owner of this share does not allow downloading the file."
 msgstr ""
 
 #: lib/Service/ServiceAccountHardening.php:83
@@ -1669,7 +1673,7 @@ msgstr ""
 msgid "The versions retention (%s) removes old versions in less than %d days."
 msgstr ""
 
-#: lib/Controller/FragmentController.php:73
+#: lib/Controller/FragmentController.php:76
 msgid "The viewer cannot open this type of file."
 msgstr ""
 
@@ -1735,8 +1739,8 @@ msgid "Under review (staging)"
 msgstr ""
 
 #: lib/Controller/FileApiController.php:68
-#: lib/Controller/FragmentController.php:77
-#: lib/Controller/FragmentController.php:160
+#: lib/Controller/FragmentController.php:80
+#: lib/Controller/FragmentController.php:163
 #: lib/Controller/ProjectApiController.php:550
 #: lib/Controller/TrashApiController.php:139
 msgid "Unexpected error. See the server log."
