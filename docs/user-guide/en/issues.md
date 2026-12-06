@@ -105,3 +105,9 @@ assigned to you) changes; someone **comments** on it or **mentions** you (`@your
 project or your participation is **ended**. The lead appointed party is also told about new issues. You are never
 notified of what you did yourself, and readers do not receive issue notifications. The text follows the language of
 your profile.
+
+The same events also appear in the **Activity** stream (filter *CDE BIM*) and, if you wish, by **e-mail**. Choose what
+you want in *Personal settings › Notifications*: assignments and mentions are e-mailed by default, the other types
+(status changes, comments, new issues, participation) only if you turn them on. E-mails are sent as the usual Activity
+digest, in the language of your profile.
+

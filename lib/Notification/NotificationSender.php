@@ -37,11 +37,4 @@ class NotificationSender {
 			->setSubject($subject, $params);
 		$this->manager->notify($n);
 	}
-
-	/** Retira a notificação de um assunto sobre um objeto (ex.: o aviso de comentário que virou menção). */
-	public function retract(string $uid, string $subject, string $objectType, string $objectId): void {
-		$n = $this->manager->createNotification();
-		$n->setApp(Application::APP_ID)->setUser($uid)->setObject($objectType, $objectId)->setSubject($subject);
-		$this->manager->markProcessed($n);
-	}
 }

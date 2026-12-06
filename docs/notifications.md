@@ -45,7 +45,9 @@ avisado, e não há `CommentAdded`.
 
 ## 2. Notificações do sino (4.2)
 
-`NotificationListener` ouve os eventos e cria a notificação com `NotificationSender`; `Notifier::prepare` monta o texto
+`DeliveryPlanner` decide **quem** recebe o quê (lista de `Delivery`: uid, assunto, parâmetros, objeto); o
+`NotificationListener` entrega essa lista ao sino com `NotificationSender` e o `ActivityListener` (§3) ao Activity,
+de modo que as duas vias nunca discordam. `Notifier::prepare` monta o texto
 **no idioma de quem recebe**, a cada leitura (o banco guarda só assunto e parâmetros neutros: uids, GUIDs, códigos).
 Rótulos de situação e de papel e o nome da pessoa também são resolvidos ali.
 
@@ -73,3 +75,30 @@ eventos da fase 5 já têm texto e regra de destinatário; só passam a aparecer
 
 Testes: `NotificationListenerTest` (matriz, sem Nextcloud) e `BcfNotificationsTest` (sino real, lido pela API do app
 Notifications como cada destinatário, em pt_BR e en).
+
+## 3. Activity e e-mail (4.3)
+
+Os mesmos eventos e destinatários da §2 (um `Delivery` por pessoa e evento) também entram no **fluxo de atividades**
+do app Activity, que serve de base ao e-mail. O texto é montado por `MessageBuilder`, o mesmo do sino, no idioma de
+quem lê (`Activity\Provider::parse`).
+
+| Tipo (identificador do Activity) | Eventos | Aparece em "Configurações pessoais › Notificações" como | E-mail por padrão |
+|---|---|---|---|
+| `bimcde_assigned` | `TopicAssigned` | "An issue is **assigned** to me" | **sim** |
+| `bimcde_mention` | `UserMentioned` | "I am **mentioned** in a comment" | **sim** |
+| `bimcde_status` | `TopicStatusChanged` | "The **status** of one of my issues changes" | não |
+| `bimcde_comment` | `CommentAdded` | "Someone **comments** on one of my issues" | não |
+| `bimcde_created` | `TopicCreated` | "A new issue is created (lead appointed party)" | não |
+| `bimcde_member` | `MemberAdded`, `MemberEnded` | "My **participation** in a project changes" | não |
+
+- O fluxo (`Filter` "CDE BIM") lista só os tipos do app; o objeto da atividade é a **obra** (`bimcde_project` + id,
+  porque `object_id` do Activity é inteiro) e o link leva ao apontamento.
+- E-mail: cada pessoa escolhe por tipo (guardado em `activity` / `notify_email_<tipo>`) e o Activity junta os itens num
+  digest enviado pelo job do próprio Activity (`occ activity:send-mails` força o envio). O digest sai no idioma do
+  destinatário. A opção "notificação" do Activity fica desligada: o sino já cobre.
+- O app Activity do Nextcloud 35 grava o evento sempre; a escolha "fluxo" do usuário não filtra a lista (só e-mail
+  e notificação dependem dela).
+- Os eventos de contêiner e pacote (fase 5) entram no Activity quando 5.3 e 5.5 existirem.
+
+Testes: `BcfActivityTest` (fluxo lido pela API do Activity em pt_BR e en, fila de e-mail conforme a escolha do usuário
+e digest enviado a um receptor SMTP de teste e lido de verdade).

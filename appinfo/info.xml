@@ -64,6 +64,22 @@
 		<command>OCA\BimCde\Command\AccessCheck</command>
 		<command>OCA\BimCde\Command\Repair</command>
 	</commands>
+	<activity>
+		<settings>
+			<setting>OCA\BimCde\Activity\AssignedSetting</setting>
+			<setting>OCA\BimCde\Activity\MentionSetting</setting>
+			<setting>OCA\BimCde\Activity\StatusSetting</setting>
+			<setting>OCA\BimCde\Activity\CommentSetting</setting>
+			<setting>OCA\BimCde\Activity\CreatedSetting</setting>
+			<setting>OCA\BimCde\Activity\MemberSetting</setting>
+		</settings>
+		<filters>
+			<filter>OCA\BimCde\Activity\Filter</filter>
+		</filters>
+		<providers>
+			<provider>OCA\BimCde\Activity\Provider</provider>
+		</providers>
+	</activity>
 	<navigations>
 		<navigation>
 			<name>BIM CDE</name>
