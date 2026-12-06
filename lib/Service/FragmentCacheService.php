@@ -46,6 +46,8 @@ class FragmentCacheService {
 	public const DEFAULT_MAX_MB = 512;
 	/** Total que um usuário pode ter no próprio escopo (MB). */
 	public const DEFAULT_USER_MAX_MB = 2048;
+	/** Teto do cache compartilhado inteiro (todas as obras): impede encher o disco de dados. */
+	public const DEFAULT_SHARED_MAX_MB = 4096;
 	private const ROOT = 'fragments';
 	private const SCOPE_SHARED = 's';
 
@@ -86,10 +88,19 @@ class FragmentCacheService {
 	 */
 	public function canDownload(File $node): bool {
 		$storage = $node->getStorage();
-		if (!$storage->instanceOfStorage(ISharedStorage::class) || !$storage instanceof ISharedStorage) {
+		if (!$storage->instanceOfStorage(ISharedStorage::class)) {
 			return true;
 		}
-		return $storage->getShare()->getAttributes()?->getAttribute('permissions', 'download') !== false;
+		// o storage do arquivo costuma vir embrulhado (lixeira, versões…): `instanceof` falharia
+		// e o bloqueio nunca valeria, então se desembrulha até o storage do compartilhamento
+		$shared = $storage instanceof ISharedStorage
+			? $storage
+			: (method_exists($storage, 'getInstanceOfStorage') ? $storage->getInstanceOfStorage(ISharedStorage::class) : null);
+		if (!$shared instanceof ISharedStorage) {
+			// não deveria acontecer; na dúvida, nega (é uma trava de segurança)
+			return false;
+		}
+		return $shared->getShare()->getAttributes()?->getAttribute('permissions', 'download') !== false;
 	}
 
 	/**
@@ -143,8 +154,9 @@ class FragmentCacheService {
 		// 2 MB): o limite é conferido antes de qualquer escrita no cache e o arquivo final só
 		// aparece completo, então quem lê nunca vê um `.frag` pela metade.
 		$max = $this->maxBytes();
-		$used = $shared ? 0 : $this->scopeBytes($folder, $scope, $node->getId());
-		$userMax = $this->userMaxBytes();
+		// o compartilhado tem um teto global; o de cada usuário, a cota por usuário
+		$used = $this->scopeBytes($folder, $scope, $node->getId());
+		$scopeMax = $shared ? $this->sharedMaxBytes() : $this->userMaxBytes();
 		$buffer = fopen('php://temp', 'w+b');
 		if ($buffer === false) {
 			throw new ProjectException('no buffer', ProjectException::FAILED);
@@ -157,7 +169,7 @@ class FragmentCacheService {
 					break;
 				}
 				$size += strlen($chunk);
-				if ($size > $max || (!$shared && $used + $size > $userMax)) {
+				if ($size > $max || $used + $size > $scopeMax) {
 					throw new ProjectException('too large', ProjectException::TOO_LARGE);
 				}
 				fwrite($buffer, $chunk);
@@ -188,15 +200,17 @@ class FragmentCacheService {
 	}
 
 	/**
-	 * Quem pode alimentar o cache compartilhado: UPDATE no arquivo de origem, ou papel `admin` ou
-	 * `lead` na obra a que o arquivo pertence.
+	 * Quem pode alimentar o cache compartilhado: só arquivos **dentro de uma obra** (um IFC pessoal
+	 * não tem leitores além do dono, e deixar qualquer um gravar no cache de todos seria um canal
+	 * para encher o disco), e nelas quem tem UPDATE no arquivo de origem ou papel `admin` ou `lead`.
 	 */
 	public function canWriteShared(string $uid, File $node): bool {
-		if (($node->getPermissions() & Constants::PERMISSION_UPDATE) !== 0) {
-			return true;
-		}
 		$ctx = $this->context->resolve($uid, $node->getId());
-		return $ctx !== null && array_intersect(['admin', 'lead'], $ctx['roles']) !== [];
+		if ($ctx === null || !$ctx['inProject']) {
+			return false;
+		}
+		return ($node->getPermissions() & Constants::PERMISSION_UPDATE) !== 0
+			|| array_intersect(['admin', 'lead'], $ctx['roles']) !== [];
 	}
 
 	/**
@@ -240,6 +254,11 @@ class FragmentCacheService {
 	 */
 	private static function versionToken(File $node): string {
 		return $node->getEtag() . '-' . $node->getSize() . '-' . $node->getMTime();
+	}
+
+	private function sharedMaxBytes(): int {
+		$mb = $this->config->getValueInt(Application::APP_ID, 'fragments_shared_max_mb', self::DEFAULT_SHARED_MAX_MB);
+		return max(1, $mb) * 1024 * 1024;
 	}
 
 	private function userMaxBytes(): int {

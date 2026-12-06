@@ -48,6 +48,10 @@ occ config:app:set bimcde fragments_max_mb --type=integer --value=1024
 
 The space each user may use for their own cache (users who do not feed the shared one) has its own
 quota, in MB (default 2048): `occ config:app:set bimcde fragments_user_max_mb --type=integer --value=1024`.
+The shared cache has its own global ceiling, in MB (default 4096):
+`occ config:app:set bimcde fragments_shared_max_mb --type=integer --value=8192`. Beyond it, writes to
+the shared cache are refused (413) until the weekly job frees space. Only files inside a project
+feed the shared cache; a file in someone's personal folder is always cached for that user alone.
 Every write to the shared cache appears in the project audit as `fragments.shared_stored`. Cache
 space does not count against anyone's quota; limit the request body size in the web server
 (`LimitRequestBody` on Apache, `client_max_body_size` on nginx) to about `fragments_max_mb`.

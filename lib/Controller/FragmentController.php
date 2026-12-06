@@ -103,6 +103,9 @@ class FragmentController extends Controller {
 		if ($uid === null || $node === null || !FragmentCacheService::supports($node->getName())) {
 			return $this->error(Http::STATUS_NOT_FOUND, $this->l->t('File not found.'));
 		}
+		if (!$this->cache->canDownload($node)) {
+			return $this->error(Http::STATUS_FORBIDDEN, $this->l->t('The owner of this share does not allow downloading the file.'));
+		}
 		$hit = $this->cache->find($uid, $node);
 		if ($hit === null) {
 			return $this->error(Http::STATUS_NOT_FOUND, $this->l->t('No cached fragments for this version of the file.'));
@@ -136,6 +139,9 @@ class FragmentController extends Controller {
 		$node = $uid === null ? null : $this->cache->visibleFile($uid, $fileId);
 		if ($uid === null || $node === null || !FragmentCacheService::supports($node->getName())) {
 			return $this->error(Http::STATUS_NOT_FOUND, $this->l->t('File not found.'));
+		}
+		if (!$this->cache->canDownload($node)) {
+			return $this->error(Http::STATUS_FORBIDDEN, $this->l->t('The owner of this share does not allow downloading the file.'));
 		}
 		$body = fopen('php://input', 'rb');
 		if ($body === false) {
