@@ -23,11 +23,23 @@ class CommentAdded extends TopicEvent {
 		string $creationAuthor,
 		?string $assignedTo,
 		private readonly string $commentGuid,
+		/** @var list<string> */
+		private readonly array $mentioned = [],
 	) {
 		parent::__construct($projectId, $projectCode, $actor, $topicGuid, $serverAssignedId, $title, $creationAuthor, $assignedTo);
 	}
 
 	public function getCommentGuid(): string {
 		return $this->commentGuid;
+	}
+
+	/**
+	 * uids mencionados neste comentário que recebem o aviso de menção (um `UserMentioned` cada); quem
+	 * consome o comentário não os avisa de novo.
+	 *
+	 * @return list<string>
+	 */
+	public function getMentioned(): array {
+		return $this->mentioned;
 	}
 }

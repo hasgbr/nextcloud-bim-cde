@@ -4,11 +4,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: lib/Notification/Notifier.php:65
+#: lib/Notification/Notifier.php:58
 msgid "\"%1$s\" could not be restored in project %2$s"
 msgstr ""
 
-#: lib/Notification/Notifier.php:61
+#: lib/Notification/Notifier.php:54
 msgid "\"%1$s\" was restored in project %2$s"
 msgstr ""
 
@@ -72,6 +72,10 @@ msgstr ""
 
 #: src/components/IssueDetail.vue:91
 msgid "3D viewpoint"
+msgstr ""
+
+#: lib/Activity/CreatedSetting.php:19
+msgid "A <strong>new issue</strong> is created in a project I coordinate"
 msgstr ""
 
 #: lib/Service/Bcf/CommentService.php:97
@@ -197,12 +201,20 @@ msgstr ""
 msgid "Also show ended participations"
 msgstr ""
 
+#: lib/Activity/CommentSetting.php:19
+msgid "An issue I created or follow receives a <strong>comment</strong>"
+msgstr ""
+
+#: lib/Activity/AssignedSetting.php:19
+msgid "An issue is <strong>assigned</strong> to me"
+msgstr ""
+
 #: lib/Service/Bcf/TopicService.php:167
 #: lib/Service/Bcf/TopicService.php:184
 msgid "An issue with this GUID already exists."
 msgstr ""
 
-#: lib/Notification/Notifier.php:212
+#: lib/Notification/MessageBuilder.php:168
 #: src/services/labels.ts:22
 msgid "Appointing party"
 msgstr ""
@@ -232,7 +244,7 @@ msgstr ""
 msgid "Assignee"
 msgstr ""
 
-#: lib/Notification/Notifier.php:57
+#: lib/Notification/Notifier.php:50
 msgid "Attempt by \"%s\". The account holds the files of the CDE projects and must never be deleted or transferred."
 msgstr ""
 
@@ -319,13 +331,15 @@ msgstr ""
 msgid "CDE"
 msgstr ""
 
-#: lib/Notification/Notifier.php:211
+#: lib/Notification/MessageBuilder.php:167
 #: src/services/labels.ts:21
 msgid "CDE administrator"
 msgstr ""
 
-#: lib/Notification/Notifier.php:44
-#: lib/Notification/Notifier.php:181
+#: lib/Activity/Filter.php:30
+#: lib/Activity/Setting.php:31
+#: lib/Notification/MessageBuilder.php:137
+#: lib/Notification/Notifier.php:37
 msgid "CDE BIM"
 msgstr ""
 
@@ -398,7 +412,7 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: lib/Notification/Notifier.php:204
+#: lib/Notification/MessageBuilder.php:160
 #: src/services/issueLabels.ts:22
 #: src/views/ProjectList.vue:29
 #: src/views/ProjectView.vue:30
@@ -440,7 +454,7 @@ msgstr ""
 msgid "Comment"
 msgstr ""
 
-#: lib/Service/Bcf/CommentService.php:178
+#: lib/Service/Bcf/CommentService.php:183
 msgid "Comment not found."
 msgstr ""
 
@@ -568,7 +582,7 @@ msgstr ""
 msgid "Deleting this account removes the files of every project. Make sure there is a verified backup."
 msgstr ""
 
-#: lib/Notification/Notifier.php:56
+#: lib/Notification/Notifier.php:49
 msgid "Deletion of the protected account \"%s\" was blocked"
 msgstr ""
 
@@ -838,6 +852,10 @@ msgstr ""
 msgid "Horizontal cut"
 msgstr ""
 
+#: lib/Activity/MentionSetting.php:19
+msgid "I am <strong>mentioned</strong> in a comment"
+msgstr ""
+
 #: src/viewer/ui/PropertiesPanel.ts:37
 msgid "Identification"
 msgstr ""
@@ -882,7 +900,7 @@ msgstr ""
 msgid "Imports issues from a .bcfzip file (BCF 2.0, 2.1 or 3.0)."
 msgstr ""
 
-#: lib/Notification/Notifier.php:202
+#: lib/Notification/MessageBuilder.php:158
 #: src/services/issueLabels.ts:20
 msgid "In progress"
 msgstr ""
@@ -905,7 +923,7 @@ msgid "Invalid due date."
 msgstr ""
 
 #: lib/Service/Bcf/CommentService.php:83
-#: lib/Service/Bcf/CommentService.php:202
+#: lib/Service/Bcf/CommentService.php:207
 #: lib/Service/Bcf/TopicService.php:148
 #: lib/Service/Bcf/ViewpointService.php:84
 msgid "Invalid GUID."
@@ -1087,7 +1105,7 @@ msgstr ""
 msgid "Layer 2 (fine rules): %1$s%2$s – inactive until step 1.6"
 msgstr ""
 
-#: lib/Notification/Notifier.php:213
+#: lib/Notification/MessageBuilder.php:169
 #: src/services/labels.ts:23
 msgid "Lead appointed party"
 msgstr ""
@@ -1266,6 +1284,10 @@ msgstr ""
 msgid "Move {title} to"
 msgstr ""
 
+#: lib/Activity/MemberSetting.php:19
+msgid "My <strong>participation</strong> in a project changes"
+msgstr ""
+
 #: lib/Command/ProjectList.php:60
 #: src/views/ProjectWizard.vue:28
 #: src/views/ProjectWizard.vue:82
@@ -1439,7 +1461,7 @@ msgstr ""
 msgid "Opacity of the second revision"
 msgstr ""
 
-#: lib/Notification/Notifier.php:201
+#: lib/Notification/MessageBuilder.php:157
 #: src/services/issueLabels.ts:19
 msgid "Open"
 msgstr ""
@@ -1745,7 +1767,7 @@ msgstr ""
 msgid "read"
 msgstr ""
 
-#: lib/Notification/Notifier.php:216
+#: lib/Notification/MessageBuilder.php:172
 #: src/services/labels.ts:26
 msgid "Reader"
 msgstr ""
@@ -1758,9 +1780,7 @@ msgstr ""
 msgid "Reason (required)"
 msgstr ""
 
-#: lib/Notification/Notifier.php:128
-#: lib/Notification/Notifier.php:139
-#: lib/Notification/Notifier.php:154
+#: lib/Notification/MessageBuilder.php:118
 msgid "Reason: %s"
 msgstr ""
 
@@ -1828,7 +1848,7 @@ msgstr ""
 msgid "Request for information"
 msgstr ""
 
-#: lib/Notification/Notifier.php:203
+#: lib/Notification/MessageBuilder.php:159
 #: src/services/issueLabels.ts:21
 msgid "Resolved"
 msgstr ""
@@ -2121,12 +2141,12 @@ msgstr ""
 msgid "Summary: %s"
 msgstr ""
 
-#: lib/Notification/Notifier.php:214
+#: lib/Notification/MessageBuilder.php:170
 #: src/services/labels.ts:24
 msgid "Task team leader"
 msgstr ""
 
-#: lib/Notification/Notifier.php:215
+#: lib/Notification/MessageBuilder.php:171
 #: src/services/labels.ts:25
 msgid "Task team member"
 msgstr ""
@@ -2218,6 +2238,10 @@ msgstr ""
 msgid "The %1$s \"%2$s\" is not in the project list; the current value was kept."
 msgstr ""
 
+#: lib/Activity/StatusSetting.php:19
+msgid "The <strong>status</strong> of an issue I created or follow changes"
+msgstr ""
+
 #: lib/Service/ServiceAccountHardening.php:64
 msgid "The account \"%s\" does not exist."
 msgstr ""
@@ -2254,7 +2278,7 @@ msgstr ""
 msgid "The assignee must be a participant of this project."
 msgstr ""
 
-#: lib/Service/Bcf/CommentService.php:191
+#: lib/Service/Bcf/CommentService.php:196
 msgid "The comment is required and has at most %d characters."
 msgstr ""
 
@@ -2352,7 +2376,7 @@ msgstr ""
 msgid "The item is no longer in the trash."
 msgstr ""
 
-#: lib/Notification/Notifier.php:66
+#: lib/Notification/Notifier.php:59
 msgid "The item may have expired from the trash or the destination is unavailable. See the project audit."
 msgstr ""
 
@@ -2857,7 +2881,7 @@ msgstr ""
 msgid "Viewpoint added to {id}."
 msgstr ""
 
-#: lib/Service/Bcf/CommentService.php:210
+#: lib/Service/Bcf/CommentService.php:215
 #: lib/Service/Bcf/ViewpointService.php:230
 msgid "Viewpoint not found."
 msgstr ""
@@ -2986,55 +3010,55 @@ msgstr ""
 msgid "Zoom out"
 msgstr ""
 
-#: lib/Notification/Notifier.php:94
+#: lib/Notification/MessageBuilder.php:53
 msgid "{actor} accepted the package {package} in {project}"
 msgstr ""
 
-#: lib/Notification/Notifier.php:82
+#: lib/Notification/MessageBuilder.php:47
 msgid "{actor} added you to the project {project} as {role}"
 msgstr ""
 
-#: lib/Notification/Notifier.php:88
+#: lib/Notification/MessageBuilder.php:50
 msgid "{actor} approved {container} for sharing in {project}"
 msgstr ""
 
-#: lib/Notification/Notifier.php:69
+#: lib/Notification/MessageBuilder.php:40
 msgid "{actor} assigned the issue {issue} to you"
 msgstr ""
 
-#: lib/Notification/Notifier.php:92
+#: lib/Notification/MessageBuilder.php:52
 msgid "{actor} authorized the package {package} in {project}; it awaits your acceptance"
 msgstr ""
 
-#: lib/Notification/Notifier.php:74
+#: lib/Notification/MessageBuilder.php:42
 msgid "{actor} changed the status of {issue} to {status}"
 msgstr ""
 
-#: lib/Notification/Notifier.php:78
+#: lib/Notification/MessageBuilder.php:45
 msgid "{actor} commented on {issue}"
 msgstr ""
 
-#: lib/Notification/Notifier.php:71
+#: lib/Notification/MessageBuilder.php:41
 msgid "{actor} created the issue {issue}"
 msgstr ""
 
-#: lib/Notification/Notifier.php:84
+#: lib/Notification/MessageBuilder.php:48
 msgid "{actor} ended your participation in the project {project}"
 msgstr ""
 
-#: lib/Notification/Notifier.php:80
+#: lib/Notification/MessageBuilder.php:46
 msgid "{actor} mentioned you in {issue}"
 msgstr ""
 
-#: lib/Notification/Notifier.php:96
+#: lib/Notification/MessageBuilder.php:54
 msgid "{actor} rejected the package {package} in {project}"
 msgstr ""
 
-#: lib/Notification/Notifier.php:90
+#: lib/Notification/MessageBuilder.php:51
 msgid "{actor} rejected {container} in {project}"
 msgstr ""
 
-#: lib/Notification/Notifier.php:86
+#: lib/Notification/MessageBuilder.php:49
 msgid "{actor} submitted {container} for review in {project}"
 msgstr ""
 

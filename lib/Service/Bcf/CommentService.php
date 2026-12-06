@@ -151,18 +151,23 @@ class CommentService {
 	/**
 	 * Avisa que há comentário novo (`$announce`) e quem foi mencionado: só contas que existem,
 	 * participam da obra com papel que vê apontamentos e não são o próprio autor do comentário.
+	 * O `CommentAdded` leva a lista de mencionados para que quem o consome não avise a mesma
+	 * pessoa duas vezes (comentário e menção).
 	 */
 	private function publish(Project $project, string $uid, Topic $topic, string $commentGuid, string $text, string $previousText, bool $announce = true): void {
 		$args = $this->topics->eventArgs($project, $uid, $topic);
-		if ($announce) {
-			$this->bus->publish(new CommentAdded(...$args, commentGuid: $commentGuid));
-		}
 		$already = MentionParser::uids($previousText);
-		foreach (MentionParser::uids($text) as $mentioned) {
-			if ($mentioned === $uid || in_array($mentioned, $already, true) || !$this->access->isAssignable($project, $mentioned)) {
-				continue;
+		$mentioned = [];
+		foreach (MentionParser::uids($text) as $candidate) {
+			if ($candidate !== $uid && !in_array($candidate, $already, true) && $this->access->isAssignable($project, $candidate)) {
+				$mentioned[] = $candidate;
 			}
-			$this->bus->publish(new UserMentioned(...$args, commentGuid: $commentGuid, mentioned: $mentioned));
+		}
+		if ($announce) {
+			$this->bus->publish(new CommentAdded(...$args, commentGuid: $commentGuid, mentioned: $mentioned));
+		}
+		foreach ($mentioned as $candidate) {
+			$this->bus->publish(new UserMentioned(...$args, commentGuid: $commentGuid, mentioned: $candidate));
 		}
 	}
 

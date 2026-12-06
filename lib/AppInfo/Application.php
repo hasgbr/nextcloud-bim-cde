@@ -22,6 +22,7 @@ use OCA\BimCde\Event\TopicAssigned;
 use OCA\BimCde\Event\TopicCreated;
 use OCA\BimCde\Event\TopicStatusChanged;
 use OCA\BimCde\Event\UserMentioned;
+use OCA\BimCde\Listener\ActivityListener;
 use OCA\BimCde\Listener\FileSystemSetupListener;
 use OCA\BimCde\Listener\GroupMembershipListener;
 use OCA\BimCde\Listener\LoadSidebarListener;
@@ -111,6 +112,10 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(PackageAuthorized::class, NotificationListener::class);
 		$context->registerEventListener(PackageAccepted::class, NotificationListener::class);
 		$context->registerEventListener(PackageRejected::class, NotificationListener::class);
+		// fluxo de atividades e e-mail do app Activity (4.3); contêiner e pacote entram na fase 5
+		foreach ([TopicCreated::class, TopicAssigned::class, TopicStatusChanged::class, CommentAdded::class, UserMentioned::class, MemberAdded::class, MemberEnded::class] as $event) {
+			$context->registerEventListener($event, ActivityListener::class);
+		}
 
 		$context->registerSetupCheck(ServiceAccountCheck::class);
 		$context->registerSetupCheck(BackupCheck::class);

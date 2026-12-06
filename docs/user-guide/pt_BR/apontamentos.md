@@ -105,3 +105,9 @@ O sino do Nextcloud avisa quando: um apontamento é **atribuído a você**; a **
 está com você) muda; alguém **comenta** nele ou **menciona** você (`@seu.usuario`); você é **adicionado** a uma obra ou
 tem a participação **encerrada**. A parte fornecedora líder também é avisada de apontamentos novos. Você nunca é avisado
 do que você mesmo fez, e leitores não recebem avisos de apontamentos. O texto sai no idioma do seu perfil.
+
+Os mesmos eventos aparecem também no fluxo de **Atividades** (filtro *CDE BIM*) e, se você quiser, por **e-mail**.
+Escolha em *Configurações pessoais › Notificações*: atribuições e menções vão por e-mail por padrão; os outros tipos
+(mudança de situação, comentários, apontamentos novos, participação) só se você ligar. Os e-mails seguem o resumo
+habitual do Activity, no idioma do seu perfil.
+

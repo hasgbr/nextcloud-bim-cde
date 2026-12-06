@@ -24,6 +24,7 @@ use OCA\BimCde\Event\TopicStatusChanged;
 use OCA\BimCde\Event\UserMentioned;
 use OCA\BimCde\Listener\NotificationListener;
 use OCA\BimCde\Model\Role;
+use OCA\BimCde\Notification\DeliveryPlanner;
 use OCA\BimCde\Notification\NotificationSender;
 use OCA\BimCde\Notification\Recipients;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -36,23 +37,17 @@ class NotificationListenerTest extends TestCase {
 	private NotificationListener $listener;
 	/** @var list<array{0: string, 1: string, 2: array<string, mixed>, 3: string, 4: string}> */
 	private array $sent = [];
-	/** @var list<array{0: string, 1: string, 2: string, 3: string}> */
-	private array $retracted = [];
 
 	protected function setUp(): void {
 		$this->sent = [];
-		$this->retracted = [];
 		$this->sender = $this->createMock(NotificationSender::class);
 		$this->sender->method('send')->willReturnCallback(function (string $uid, string $subject, array $params, string $type, string $id): void {
 			$this->sent[] = [$uid, $subject, $params, $type, $id];
 		});
-		$this->sender->method('retract')->willReturnCallback(function (string $uid, string $subject, string $type, string $id): void {
-			$this->retracted[] = [$uid, $subject, $type, $id];
-		});
 		$this->recipients = $this->createMock(Recipients::class);
 		$this->recipients->method('enabled')->willReturn(true);
 		$this->recipients->method('canSeeIssues')->willReturnCallback(static fn (string $uid) => $uid !== 'leitor1' && $uid !== 'saiu');
-		$this->listener = new NotificationListener($this->sender, $this->recipients);
+		$this->listener = new NotificationListener($this->sender, new DeliveryPlanner($this->recipients));
 	}
 
 	/** @return list<string> */
@@ -102,16 +97,17 @@ class NotificationListenerTest extends TestCase {
 	}
 
 	public function testMentionReplacesTheCommentNotice(): void {
-		$this->listener->handle(new UserMentioned(...$this->topic('arq1', 'ele1'), commentGuid: 'c-1', mentioned: 'ele1'));
+		// o comentário traz a lista de mencionados: quem está nela recebe só a menção
+		$this->listener->handle(new CommentAdded(...$this->topic('coord1', 'ele1', 'arq1'), commentGuid: 'c-1', mentioned: ['ele1']));
+		$this->assertSame(['arq1'], $this->to('comment_added'));
+		$this->listener->handle(new UserMentioned(...$this->topic('coord1', 'ele1', 'arq1'), commentGuid: 'c-1', mentioned: 'ele1'));
 		$this->assertSame(['ele1'], $this->to('user_mentioned'));
-		$this->assertSame([['ele1', 'comment_added', 'comment', 'c-1']], $this->retracted);
 	}
 
 	public function testMentionNeverReachesTheAuthorOrSomeoneWhoCannotSeeIssues(): void {
 		$this->listener->handle(new UserMentioned(...$this->topic('arq1', null), commentGuid: 'c-1', mentioned: 'arq1'));
 		$this->listener->handle(new UserMentioned(...$this->topic('arq1', null), commentGuid: 'c-1', mentioned: 'leitor1'));
 		$this->assertSame([], $this->sent);
-		$this->assertSame([], $this->retracted);
 	}
 
 	public function testNewIssueAlertsTheLeadsExceptTheAssigneeAndTheActor(): void {
@@ -166,7 +162,7 @@ class NotificationListenerTest extends TestCase {
 		$recipients = $this->createMock(Recipients::class);
 		$recipients->method('enabled')->willReturn(false);
 		$recipients->method('canSeeIssues')->willReturn(true);
-		(new NotificationListener($this->sender, $recipients))->handle(new TopicAssigned(...$this->topic('arq1', 'ele1'), previous: null));
+		(new NotificationListener($this->sender, new DeliveryPlanner($recipients)))->handle(new TopicAssigned(...$this->topic('arq1', 'ele1'), previous: null));
 		$this->assertSame([], $this->sent);
 	}
 }
