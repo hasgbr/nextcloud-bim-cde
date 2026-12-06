@@ -30,7 +30,7 @@
 | PHPUnit unit | 163 testes, 330 asserções, OK |
 | Vitest | 66 testes em 16 arquivos, OK |
 | PHPUnit server (Nextcloud carregado, suíte completa, 7 min 32 s) | 95 testes, 1146 asserções, OK, 2 pulados (cliente de sync e desempenho opcionais, como antes) |
-| e2e Playwright (suíte completa) | @@E2E@@ |
+| e2e Playwright (suíte completa) | 32 testes: 31 OK, 1 pulado (IFC grande, só com `BIMCDE_LARGE_IFC`). Última medição do 2.2 neste ambiente: 1ª abertura 603 ms, 2ª (cache) 164 ms (27%) |
 | Lint (PHP cs, ESLint), Psalm, l10n, `check-private-api`, `forbidden-strings` | OK |
 
 Tamanho dos pacotes (gzip): `ifcPage` ≈ 842 KB (three.js e That Open, só na página de IFC), `pdfPage` ≈ 140 KB (pdf.js, só na de PDF), `bimcde-main` 86 KB (limite do plano: 300 KB).

@@ -39,6 +39,9 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 2.4 — Visualizador PDF e imagens
 - [x] 2.5 — Pontos de entrada
 
+- [x] **Revisão N3 e relatório da fase 2** (`docs/test-reports/fase-2.md`, `docs/research/review-fase-2.md`)
+- [x] **Release v0.2** (versão do app 0.2.0), 2026-12-06
+
 ## FASE 3 — Apontamentos (BCF)
 
 - [ ] 3.1 — Modelo de dados BCF 3.0
