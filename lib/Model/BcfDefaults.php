@@ -42,6 +42,7 @@ final class BcfDefaults {
 	public const EVENT_VIEWPOINT = 'viewpoint_added';
 	public const EVENT_FILE = 'file_updated';
 	public const EVENT_RELATED = 'related_updated';
+	public const EVENT_IMPORTED = 'imported';
 
 	/** @return array{topic_type: list<string>, topic_status: list<string>, priority: list<string>, topic_label: list<string>, stage: list<string>} */
 	public static function extensions(): array {
