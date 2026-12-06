@@ -60,7 +60,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 4.1 — Barramento de eventos do app
 - [x] 4.2 — Notificações (sino)
 - [x] 4.3 — Activity + e-mail
-- [ ] 4.4 — Dashboard e prazos
+- [x] 4.4 — Dashboard e prazos
 
 ## FASE 5 — Fluxo ISO 19650 / ABNT PR 1015
 

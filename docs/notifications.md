@@ -68,7 +68,7 @@ recebe no máximo uma notificação por evento.
 | `ContainerApproved` / `ContainerRejected` (5.3) | quem enviou o contêiner (rejeição leva o motivo) | `container_approved` / `container_rejected` |
 | `PackageAuthorized` (5.5) | membros `appointing` (a aceitação é deles) | `package_authorized` |
 | `PackageAccepted` / `PackageRejected` (5.5) | membros `lead` (rejeição leva o motivo) | `package_accepted` / `package_rejected` |
-| `DueDateApproaching` (4.4) | responsável | (4.4) |
+| `DueDateApproaching` (4.4) | o responsável (sem ator: é o job diário) | `topic_due_soon` (1 a 3 dias), `topic_due_today`, `topic_overdue` |
 
 Cada notificação tem link para o apontamento (`/apps/bimcde/#/projects/<id>/issues/<guid>`) ou para a obra. Os
 eventos da fase 5 já têm texto e regra de destinatário; só passam a aparecer quando 5.3 e 5.5 os dispararem.
@@ -89,6 +89,7 @@ quem lê (`Activity\Provider::parse`).
 | `bimcde_status` | `TopicStatusChanged` | "The **status** of one of my issues changes" | não |
 | `bimcde_comment` | `CommentAdded` | "Someone **comments** on one of my issues" | não |
 | `bimcde_created` | `TopicCreated` | "A new issue is created (lead appointed party)" | não |
+| `bimcde_due` | `DueDateApproaching` | "The **due date** of one of my issues is near or has passed" | **sim** |
 | `bimcde_member` | `MemberAdded`, `MemberEnded` | "My **participation** in a project changes" | não |
 
 - O fluxo (`Filter` "CDE BIM") lista só os tipos do app; o objeto da atividade é a **obra** (`bimcde_project` + id,
@@ -102,3 +103,32 @@ quem lê (`Activity\Provider::parse`).
 
 Testes: `BcfActivityTest` (fluxo lido pela API do Activity em pt_BR e en, fila de e-mail conforme a escolha do usuário
 e digest enviado a um receptor SMTP de teste e lido de verdade).
+
+## 4. Prazos e painel (4.4)
+
+**Job diário** `DueDatesJob` → `DueDateService::run()`: para cada apontamento **aberto** (situação diferente de
+`resolved` e `closed`) com responsável e prazo, em obra ativa, dispara `DueDateApproaching` com os dias que faltam,
+contados por **dia no UTC** (o mesmo em que `due_date` é gravado):
+
+| Faltam | Aviso (`DueDatePolicy`) | Assunto | Texto (pt_BR) |
+|---|---|---|---|
+| 1 a 3 dias | `soon` (D-3) | `topic_due_soon` | "… vence em N dias" |
+| 0 | `today` (D-0) | `topic_due_today` | "… vence hoje" |
+| negativo | `late` | `topic_overdue` | "… venceu em <data>" |
+
+- **Idempotência:** cada aviso é gravado em `bimcde_due_notices` com a chave única (apontamento, tipo, prazo) **antes**
+  de ser disparado; rodar o job duas vezes no mesmo dia, ou duas execuções em paralelo, avisa uma vez só. O tipo
+  `soon` vale para qualquer dia de 1 a 3 (não se perde se o cron atrasar), mas só é enviado uma vez por prazo; o
+  vencido avisa uma vez, no primeiro dia depois do prazo. **Mudar o prazo rearma** os avisos.
+- Destinatário: só o responsável, e só se ainda participa da obra com papel que vê apontamentos. Sem responsável não
+  há aviso. Entra no sino, no Activity (tipo `bimcde_due`, e-mail ligado por padrão) como os demais.
+- Os registros com mais de 180 dias são apagados pelo próprio job.
+
+**Widget do painel** `bimcde_issues` ("Meus apontamentos e pendências", `IAPIWidgetV2`): os apontamentos abertos
+atribuídos a quem abre o painel, em obras ativas em que ainda tem papel que vê apontamentos, **os mais atrasados
+primeiro**, depois por prazo e por fim os sem prazo; subtítulo "OBRA · Situação · Vence em N dias". As **revisões
+aguardando minha decisão** entram na fase 5 (decisão A) com o mesmo widget.
+
+Testes: `DueDatePolicyTest` (regra de dias), `NotificationListenerTest` (destinatário e assuntos) e `BcfDueDatesTest`
+(job real, bell/Activity em pt_BR e en, idempotência, rearme, `occ background-job:execute` duas vezes, widget pela API
+do painel).

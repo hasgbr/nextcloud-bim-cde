@@ -20,6 +20,7 @@ final class ActivityTypes {
 	public const MENTION = 'bimcde_mention';
 	public const CREATED = 'bimcde_created';
 	public const MEMBER = 'bimcde_member';
+	public const DUE = 'bimcde_due';
 
 	/** @var array<string, string> assunto → tipo; assuntos sem tipo (contêiner, pacote: fase 5) não vão ao Activity ainda */
 	private const BY_SUBJECT = [
@@ -28,6 +29,9 @@ final class ActivityTypes {
 		'comment_added' => self::COMMENT,
 		'user_mentioned' => self::MENTION,
 		'topic_created' => self::CREATED,
+		'topic_due_soon' => self::DUE,
+		'topic_due_today' => self::DUE,
+		'topic_overdue' => self::DUE,
 		'member_added' => self::MEMBER,
 		'member_ended' => self::MEMBER,
 	];

@@ -18,6 +18,12 @@ msgstr "\"%s\" existe, mas não é uma pasta."
 msgid "\"%s\" exists in the service account and is not a folder."
 msgstr "\"%s\" existe na conta de serviço e não é uma pasta."
 
+msgid "%1$s · %2$s"
+msgstr "%1$s · %2$s"
+
+msgid "%1$s · %2$s · %3$s"
+msgstr "%1$s · %2$s · %3$s"
+
 msgid "%n comment"
 msgid_plural "%n comments"
 msgstr[0] "%n comentário"
@@ -455,6 +461,15 @@ msgstr "Simulação: nada foi alterado."
 
 msgid "Due date"
 msgstr "Prazo"
+
+msgid "Due in %n day"
+msgid_plural "Due in %n days"
+msgstr[0] "Vence em %n dia"
+msgstr[1] "Vence em %n dias"
+msgstr[2] "Vence em %n dias"
+
+msgid "Due today"
+msgstr "Vence hoje"
 
 msgid "Edit"
 msgstr "Editar"
@@ -912,6 +927,9 @@ msgstr "Mover {title} para"
 msgid "My <strong>participation</strong> in a project changes"
 msgstr "A minha <strong>participação</strong> em uma obra muda"
 
+msgid "My issues and tasks"
+msgstr "Meus apontamentos e pendências"
+
 msgid "Name"
 msgstr "Nome"
 
@@ -965,6 +983,9 @@ msgstr "Nenhum apontamento atende aos filtros."
 
 msgid "No issues"
 msgstr "Nenhum apontamento"
+
+msgid "No issues assigned to you"
+msgstr "Nenhum apontamento atribuído a você"
 
 msgid "No matches"
 msgstr "Nenhuma ocorrência"
@@ -1035,6 +1056,9 @@ msgstr "Opacidade da segunda revisão"
 msgid "Open"
 msgstr "Aberto"
 
+msgid "Open CDE BIM"
+msgstr "Abrir o CDE BIM"
+
 msgid "Open federated model"
 msgstr "Abrir modelo federado"
 
@@ -1067,6 +1091,12 @@ msgstr "Saída em JSON"
 
 msgid "Outside a CDE project"
 msgstr "Fora de obra CDE"
+
+msgid "Overdue by %n day"
+msgid_plural "Overdue by %n days"
+msgstr[0] "Vencido há %n dia"
+msgstr[1] "Vencido há %n dias"
+msgstr[2] "Vencido há %n dias"
 
 msgid "Overlay"
 msgstr "Sobreposição"
@@ -1571,6 +1601,9 @@ msgstr "O valor de %1$s \"%2$s\" não está na lista da obra; foi usado \"%3$s\"
 
 msgid "The %1$s \"%2$s\" is not in the project list; the current value was kept."
 msgstr "O campo %1$s \"%2$s\" não está na lista da obra; o valor atual foi mantido."
+
+msgid "The <strong>due date</strong> of one of my issues is near or has passed"
+msgstr "O <strong>prazo</strong> de um dos meus apontamentos está próximo ou venceu"
 
 msgid "The <strong>status</strong> of an issue I created or follow changes"
 msgstr "A <strong>situação</strong> de um apontamento que criei ou acompanho muda"
@@ -2162,6 +2195,18 @@ msgstr "{actor} enviou {container} para revisão em {project}"
 
 msgid "{count} elements selected. Showing the last one."
 msgstr "{count} elementos selecionados. Mostrando o último."
+
+msgid "{issue} is due in %n day"
+msgid_plural "{issue} is due in %n days"
+msgstr[0] "{issue} vence em %n dia"
+msgstr[1] "{issue} vence em %n dias"
+msgstr[2] "{issue} vence em %n dias"
+
+msgid "{issue} is due today"
+msgstr "{issue} vence hoje"
+
+msgid "{issue} was due on %s"
+msgstr "{issue} venceu em %s"
 
 msgid "{name} added."
 msgstr "{name} adicionado(a)."

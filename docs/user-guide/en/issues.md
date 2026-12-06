@@ -108,6 +108,13 @@ your profile.
 
 The same events also appear in the **Activity** stream (filter *CDE BIM*) and, if you wish, by **e-mail**. Choose what
 you want in *Personal settings › Notifications*: assignments and mentions are e-mailed by default, the other types
-(status changes, comments, new issues, participation) only if you turn them on. E-mails are sent as the usual Activity
+(status changes, comments, new issues, participation) only if you turn them on; due-date reminders are e-mailed by default. E-mails are sent as the usual Activity
 digest, in the language of your profile.
+
+### Due dates and the dashboard
+
+If an issue assigned to you has a due date, you are warned once when it is 1 to 3 days away, once on the day, and once
+when it has passed (changing the due date re-arms the warnings; closed or resolved issues are not warned). The
+**My issues and tasks** widget on the Nextcloud dashboard lists the open issues assigned to you, overdue ones first,
+each with its project, status and due date; click one to open it.
 

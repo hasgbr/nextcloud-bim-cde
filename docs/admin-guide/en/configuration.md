@@ -58,3 +58,12 @@ space does not count against anyone's quota; limit the request body size in the 
 
 A fragment file is usually 15% to 40% of the IFC size. To empty the cache at once, delete the `fragments` folder inside `appdata_*/bimcde` (in the data
 folder) and run `occ files:scan-app-data bimcde`; the viewer converts and stores them again.
+
+## Due-date reminders
+
+A daily background job (`DueDatesJob`) warns the person an issue is assigned to when its due date is 1 to 3 days away,
+is today, or has passed (one warning of each kind per due date; changing the due date re-arms it). Closed and resolved
+issues, issues without an assignee and closed projects are skipped. It needs the system cron (see *Installation*). To
+run it by hand: `occ background-job:list | grep DueDatesJob`, then `occ background-job:execute <id> --force-execute`;
+running it again the same day sends nothing new. The warnings reach the Nextcloud bell and the Activity stream, and
+the e-mail digest unless the user turned it off in *Personal settings › Notifications*.

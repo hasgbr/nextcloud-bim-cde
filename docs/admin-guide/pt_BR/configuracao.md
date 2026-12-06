@@ -59,3 +59,12 @@ espaço do cache não conta na cota de ninguém; limite o corpo das requisiçõe
 
 Um fragment costuma ocupar entre 15% e 40% do tamanho do IFC. Para esvaziar o cache de uma vez, apague a pasta `fragments` dentro de `appdata_*/bimcde` (na pasta
 de dados) e rode `occ files:scan-app-data bimcde`; o visualizador volta a converter e a guardar.
+
+## Lembretes de prazo
+
+Um job diário (`DueDatesJob`) avisa o responsável de um apontamento quando o prazo está entre 1 e 3 dias, é hoje ou já
+passou (um aviso de cada tipo por prazo; mudar o prazo rearma o aviso). Apontamentos fechados ou resolvidos, sem
+responsável, e obras encerradas ficam de fora. Precisa do cron do sistema (veja *Instalação*). Para rodar à mão:
+`occ background-job:list | grep DueDatesJob` e `occ background-job:execute <id> --force-execute`; rodar de novo no mesmo
+dia não envia nada novo. Os avisos chegam ao sino, ao fluxo de Atividades e ao resumo por e-mail, a menos que o usuário
+o tenha desligado em *Configurações pessoais › Notificações*.

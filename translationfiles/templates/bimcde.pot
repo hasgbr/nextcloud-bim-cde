@@ -20,6 +20,14 @@ msgstr ""
 msgid "\"%s\" exists in the service account and is not a folder."
 msgstr ""
 
+#: lib/Dashboard/IssuesWidget.php:132
+msgid "%1$s · %2$s"
+msgstr ""
+
+#: lib/Dashboard/IssuesWidget.php:140
+msgid "%1$s · %2$s · %3$s"
+msgstr ""
+
 #: src/components/IssueDetail.vue:98
 msgid "%n comment"
 msgid_plural "%n comments"
@@ -214,7 +222,7 @@ msgstr ""
 msgid "An issue with this GUID already exists."
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:168
+#: lib/Notification/MessageBuilder.php:182
 #: src/services/labels.ts:22
 msgid "Appointing party"
 msgstr ""
@@ -331,14 +339,14 @@ msgstr ""
 msgid "CDE"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:167
+#: lib/Notification/MessageBuilder.php:181
 #: src/services/labels.ts:21
 msgid "CDE administrator"
 msgstr ""
 
 #: lib/Activity/Filter.php:30
 #: lib/Activity/Setting.php:31
-#: lib/Notification/MessageBuilder.php:137
+#: lib/Notification/MessageBuilder.php:146
 #: lib/Notification/Notifier.php:37
 msgid "CDE BIM"
 msgstr ""
@@ -412,7 +420,7 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:160
+#: lib/Notification/MessageBuilder.php:174
 #: src/services/issueLabels.ts:22
 #: src/views/ProjectList.vue:29
 #: src/views/ProjectView.vue:30
@@ -634,6 +642,16 @@ msgstr ""
 #: src/views/IssuesTab.vue:95
 #: src/views/IssuesTab.vue:291
 msgid "Due date"
+msgstr ""
+
+#: lib/Dashboard/IssuesWidget.php:138
+msgid "Due in %n day"
+msgid_plural "Due in %n days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/Dashboard/IssuesWidget.php:137
+msgid "Due today"
 msgstr ""
 
 #: src/components/IssueDetail.vue:121
@@ -900,7 +918,7 @@ msgstr ""
 msgid "Imports issues from a .bcfzip file (BCF 2.0, 2.1 or 3.0)."
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:158
+#: lib/Notification/MessageBuilder.php:172
 #: src/services/issueLabels.ts:20
 msgid "In progress"
 msgstr ""
@@ -1105,7 +1123,7 @@ msgstr ""
 msgid "Layer 2 (fine rules): %1$s%2$s – inactive until step 1.6"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:169
+#: lib/Notification/MessageBuilder.php:183
 #: src/services/labels.ts:23
 msgid "Lead appointed party"
 msgstr ""
@@ -1288,6 +1306,10 @@ msgstr ""
 msgid "My <strong>participation</strong> in a project changes"
 msgstr ""
 
+#: lib/Dashboard/IssuesWidget.php:56
+msgid "My issues and tasks"
+msgstr ""
+
 #: lib/Command/ProjectList.php:60
 #: src/views/ProjectWizard.vue:28
 #: src/views/ProjectWizard.vue:82
@@ -1369,6 +1391,10 @@ msgstr ""
 
 #: src/views/IssuesTab.vue:83
 msgid "No issues"
+msgstr ""
+
+#: lib/Dashboard/IssuesWidget.php:111
+msgid "No issues assigned to you"
 msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:743
@@ -1461,9 +1487,13 @@ msgstr ""
 msgid "Opacity of the second revision"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:157
+#: lib/Notification/MessageBuilder.php:171
 #: src/services/issueLabels.ts:19
 msgid "Open"
+msgstr ""
+
+#: lib/Dashboard/IssuesWidget.php:80
+msgid "Open CDE BIM"
 msgstr ""
 
 #: src/views/ProjectView.vue:21
@@ -1510,6 +1540,12 @@ msgstr ""
 #: src/files/SidebarTab.vue:14
 msgid "Outside a CDE project"
 msgstr ""
+
+#: lib/Dashboard/IssuesWidget.php:136
+msgid "Overdue by %n day"
+msgid_plural "Overdue by %n days"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/viewer/pdf/PdfViewer.ts:317
 msgid "Overlay"
@@ -1767,7 +1803,7 @@ msgstr ""
 msgid "read"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:172
+#: lib/Notification/MessageBuilder.php:186
 #: src/services/labels.ts:26
 msgid "Reader"
 msgstr ""
@@ -1780,7 +1816,7 @@ msgstr ""
 msgid "Reason (required)"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:118
+#: lib/Notification/MessageBuilder.php:127
 msgid "Reason: %s"
 msgstr ""
 
@@ -1848,7 +1884,7 @@ msgstr ""
 msgid "Request for information"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:159
+#: lib/Notification/MessageBuilder.php:173
 #: src/services/issueLabels.ts:21
 msgid "Resolved"
 msgstr ""
@@ -2141,12 +2177,12 @@ msgstr ""
 msgid "Summary: %s"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:170
+#: lib/Notification/MessageBuilder.php:184
 #: src/services/labels.ts:24
 msgid "Task team leader"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:171
+#: lib/Notification/MessageBuilder.php:185
 #: src/services/labels.ts:25
 msgid "Task team member"
 msgstr ""
@@ -2236,6 +2272,10 @@ msgstr ""
 
 #: lib/Service/Bcf/BcfImportService.php:435
 msgid "The %1$s \"%2$s\" is not in the project list; the current value was kept."
+msgstr ""
+
+#: lib/Activity/DueSetting.php:19
+msgid "The <strong>due date</strong> of one of my issues is near or has passed"
 msgstr ""
 
 #: lib/Activity/StatusSetting.php:19
@@ -3010,15 +3050,15 @@ msgstr ""
 msgid "Zoom out"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:53
+#: lib/Notification/MessageBuilder.php:56
 msgid "{actor} accepted the package {package} in {project}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:47
+#: lib/Notification/MessageBuilder.php:50
 msgid "{actor} added you to the project {project} as {role}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:50
+#: lib/Notification/MessageBuilder.php:53
 msgid "{actor} approved {container} for sharing in {project}"
 msgstr ""
 
@@ -3026,7 +3066,7 @@ msgstr ""
 msgid "{actor} assigned the issue {issue} to you"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:52
+#: lib/Notification/MessageBuilder.php:55
 msgid "{actor} authorized the package {package} in {project}; it awaits your acceptance"
 msgstr ""
 
@@ -3034,7 +3074,7 @@ msgstr ""
 msgid "{actor} changed the status of {issue} to {status}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:45
+#: lib/Notification/MessageBuilder.php:48
 msgid "{actor} commented on {issue}"
 msgstr ""
 
@@ -3042,28 +3082,42 @@ msgstr ""
 msgid "{actor} created the issue {issue}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:48
+#: lib/Notification/MessageBuilder.php:51
 msgid "{actor} ended your participation in the project {project}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:46
+#: lib/Notification/MessageBuilder.php:49
 msgid "{actor} mentioned you in {issue}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:54
+#: lib/Notification/MessageBuilder.php:57
 msgid "{actor} rejected the package {package} in {project}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:51
+#: lib/Notification/MessageBuilder.php:54
 msgid "{actor} rejected {container} in {project}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:49
+#: lib/Notification/MessageBuilder.php:52
 msgid "{actor} submitted {container} for review in {project}"
 msgstr ""
 
 #: src/viewer/ui/PropertiesPanel.ts:35
 msgid "{count} elements selected. Showing the last one."
+msgstr ""
+
+#: lib/Notification/MessageBuilder.php:45
+msgid "{issue} is due in %n day"
+msgid_plural "{issue} is due in %n days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/Notification/MessageBuilder.php:46
+msgid "{issue} is due today"
+msgstr ""
+
+#: lib/Notification/MessageBuilder.php:47
+msgid "{issue} was due on %s"
 msgstr ""
 
 #: src/views/MembersTab.vue:147

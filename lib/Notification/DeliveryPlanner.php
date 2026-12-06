@@ -15,6 +15,7 @@ use OCA\BimCde\Event\CommentAdded;
 use OCA\BimCde\Event\ContainerApproved;
 use OCA\BimCde\Event\ContainerRejected;
 use OCA\BimCde\Event\ContainerSubmitted;
+use OCA\BimCde\Event\DueDateApproaching;
 use OCA\BimCde\Event\MemberAdded;
 use OCA\BimCde\Event\MemberEnded;
 use OCA\BimCde\Event\PackageAccepted;
@@ -50,6 +51,7 @@ class DeliveryPlanner {
 			$event instanceof TopicStatusChanged => $this->topic($event, 'topic_status_changed', [$event->getCreationAuthor(), $event->getAssignedTo()], ['from' => $event->getFrom(), 'to' => $event->getTo()]),
 			$event instanceof CommentAdded => $this->topic($event, 'comment_added', array_diff([$event->getCreationAuthor(), $event->getAssignedTo()], $event->getMentioned()), [], 'comment', $event->getCommentGuid()),
 			$event instanceof UserMentioned => $this->mention($event),
+			$event instanceof DueDateApproaching => $this->due($event),
 			$event instanceof MemberAdded => $this->member($event, 'member_added'),
 			$event instanceof MemberEnded => $this->member($event, 'member_ended'),
 			$event instanceof ContainerSubmitted => $this->container($event, 'container_submitted', $this->recipients->withRoles($event->getProjectId(), [Role::TeamLead], $event->getTeamId())),
@@ -89,6 +91,18 @@ class DeliveryPlanner {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * Prazo (job diário): avisa só o responsável, sem ator (é o sistema). O assunto distingue "faltam N dias",
+	 * "vence hoje" e "venceu".
+	 *
+	 * @return list<Delivery>
+	 */
+	private function due(DueDateApproaching $e): array {
+		$days = $e->getDaysLeft();
+		$subject = $days < 0 ? 'topic_overdue' : ($days === 0 ? 'topic_due_today' : 'topic_due_soon');
+		return $this->topic($e, $subject, [$e->getAssignedTo()], ['due' => $e->getDueDate(), 'days' => $days]);
 	}
 
 	/** @return list<Delivery> */
