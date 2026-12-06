@@ -40,7 +40,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 2.5 — Pontos de entrada
 
 - [x] **Revisão N3 e relatório da fase 2** (`docs/test-reports/fase-2.md`, `docs/research/review-fase-2.md`)
-- [x] **Release v0.2** (versão do app 0.2.0), 2026-12-06
+- [ ] **Release v0.2** (versão do app 0.2.0): código, relatório e pacote prontos na `main` (58f2962, CI verde). Falta criar a tag `v0.2` e publicar a release (pré-lançamento) para o workflow `Release package` anexar `bimcde-0.2.0.tar.gz`; a criação de tags e releases foi recusada (403) na sessão do agente.
 
 ## FASE 3 — Apontamentos (BCF)
 
