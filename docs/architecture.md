@@ -308,3 +308,22 @@ A trava protege a conta de serviço (R-01) contra exclusão por qualquer caminho
 - **Gravação:** o `PUT` valida o etag (400 se não é `[A-Za-z0-9]{8,64}`, 409 se não é o atual), lê o corpo em fluxo para um `php://temp` conferindo o limite `fragments_max_mb` (padrão 512; 413 acima) e só então grava; corpo com menos de 16 bytes é 400. Limite de 10 gravações por minuto por usuário (`#[UserRateLimit]`) e cota total do cache **por usuário** (`fragments_user_max_mb`, padrão 2048 MB; o cache compartilhado não conta). Cada gravação no cache compartilhado vai para a trilha de auditoria da obra (`fragments.shared_stored`, com uid, etag e tamanho). `GET …/content` respeita o compartilhamento "somente visualização" (403 se o download está desligado) e só serve `.ifc`, `.pdf`, `.png` e `.jpg`.
 - **Limpeza:** `FragmentsCleanupJob` (semanal) chama `purgeStale()`: remove entradas cujo arquivo foi excluído (inclusive na lixeira), mudou de versão ou sobrou de uma gravação interrompida.
 - A página do viewer informa o resultado em atributos `data-*` de `#bimcde-viewer` (`data-load-source` = `cache`|`ifc`, `data-load-ms`, `data-models`, `data-cache-saved`, `data-model-error`), usados pelos testes e2e.
+
+## Ferramentas do visualizador 3D (2.3)
+
+O visualizador continua sem Vue: a interface é DOM puro (`src/viewer/ui/`, helper `h()` que só usa `textContent`, então nomes e propriedades vindos do IFC nunca são interpretados como HTML) e a lógica fica em módulos de `src/viewer/engine/tools/`, que recebem um `EngineContext` (modelos, câmera, canvas, cena, renderizador) em vez do `IfcEngine` inteiro. A parte sem three/DOM é pura e testada com vitest.
+
+| Módulo | Função |
+|---|---|
+| `viewPresets.ts` | Posição da câmera nas vistas padrão (mundo Y-up: o IFC Z vira Y e o IFC Y vira -Z). |
+| `Selection.ts` | Seleção por raio (`model.raycast`), destaque, ocultar/isolar/mostrar tudo. Guarda os itens ocultos (`hidden`) porque o fragments não informa isso de forma confiável (`getItemsByVisibility` mistura itens fora do enquadramento). |
+| `properties.ts` | Converte `getItemsData` (atributos `{value,type}` e relação `IsDefinedBy` → `HasProperties`/`Quantities`) em linhas de painel. |
+| `tree.ts` | Funde os nós de categoria e de item de `getSpatialStructure()` em Projeto › Terreno › Edifício › Pavimento › grupos por tipo › elementos, com os ids que têm geometria de cada ramo. |
+| `Sections.ts` | Planos de corte alinhados aos eixos. O array de planos é entregue por referência ao renderizador (`clippingPlanes`) e a cada modelo (`useClippingPlanes`) e só é alterado no lugar. |
+| `Measure.ts` + `measureMath.ts` | Distância, área (método de Newell, vale em qualquer plano) e volume (`getItemsVolume`); marcadores e linhas por cima da cena. |
+
+- **Pronto vs. na lista.** `onItemSet` dispara quando o modelo entra na lista, antes de o worker responder consultas (`getSpatialStructure` dá "Model not found"). Por isso `IfcEngine.onReady` (depois do `loadModel`) é o gatilho da árvore.
+- **Federação.** `GET /api/v1/models?project=` (`ProjectModelsService`): varre a pasta da obra como a conta dona, mas só devolve o que `getUserFolder($uid)->getFirstNodeById()` mostra com leitura; áreas e equipes vêm do `FileContextService::classify`. O carregamento de cada modelo segue o fluxo da 2.2 (cache de fragments, mesmas verificações). O primeiro modelo abre em isométrica; os seguintes enquadram o conjunto.
+- **Ganchos de teste** (`data-*` em `#bimcde-viewer`): `data-selected`, `data-selected-guid`, `data-clip-planes`, `data-measurements`, `data-measure-mode`, `data-measure-pending`, `data-projection`, `data-models`; os botões usam `data-tool` e as abas `data-tab`/`data-panel`. Nada sensível; não há API de teste no `window`.
+- **Unidades.** O web-ifc converte para metros; as medições saem em m, m² e m³.
+

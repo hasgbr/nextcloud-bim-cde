@@ -100,6 +100,7 @@ class FileContextApiTest extends IntegrationTestCase {
 		self::assertSame(['team_member'], $c['roles']);
 		self::assertTrue($c['canWrite']);
 		self::assertFalse($c['isDir']);
+		self::assertSame('a.txt', $c['name']);
 
 		// área Compartilhado: lê, não escreve
 		[, $c] = $this->context('ele1', $shared);

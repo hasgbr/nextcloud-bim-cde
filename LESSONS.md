@@ -200,3 +200,16 @@ Contexto: gravar o `.frag` em partes no `IAppData`. | Problema: `NewSimpleFile` 
 
 ## [2.2] 404 esperado de `/fragments` aparece como erro no console — 2026-12-06
 Contexto: o cliente tenta o cache antes de baixar o IFC. | Problema: o navegador registra "Failed to load resource: 404" na primeira abertura, e o teste de console falhava. | Causa raiz: o 404 de "sem cache" é o contrato (igual ao de "sem acesso"). | Solução: o e2e ignora só esse erro (`msg.location().url` com `/fragments` e status 404). | Como evitar: filtros de console em testes devem ser específicos (URL + mensagem), nunca genéricos. | Arquivos: `tests/e2e/viewer-ifc.spec.ts`.
+
+## [2.3] `onItemSet` do fragments dispara antes de o modelo responder consultas — 2026-12-06
+Contexto: montar a árvore espacial quando o modelo entra na lista. | Problema: `getSpatialStructure()` falhava com "Fragments: Model not found: <id>" e a árvore ficava vazia sem erro visível. | Causa raiz: o modelo entra na `list` antes de o worker terminar de carregá-lo. | Solução: emitir `IfcEngine.onReady` depois do `loadModel` e consultar só ali; a consulta antecipada é capturada e refeita. | Como evitar: nunca consultar propriedades/estrutura em `onItemSet`; esperar o fim do `core.load`. | Arquivos: `src/viewer/engine/IfcEngine.ts`, `src/viewer/ui/TreePanel.ts`.
+
+## [2.3] `getItemsByVisibility(false)` não serve para desenhar o estado de ocultação — 2026-12-06
+Contexto: olhos da árvore (visível, oculto, misto). | Problema: depois de "Mostrar tudo" a árvore ainda aparecia como "mista". | Causa raiz: o método devolve também itens sem geometria e fora do que está carregado, não só o que foi ocultado com `setVisible`. | Solução: `Selection.hidden` guarda os ids ocultos por modelo (e `forget` ao descarregar). | Como evitar: guardar do lado da aplicação o estado que o app muda; não reconstruí-lo da biblioteca. | Arquivos: `src/viewer/engine/tools/Selection.ts`, `src/viewer/ui/TreePanel.ts`.
+
+## [2.3] Selecionar pela árvore não pode trocar de aba — 2026-12-06
+Contexto: o painel de propriedades abria sozinho ao mudar a seleção. | Problema: clicar num pavimento na árvore levava para "Propriedades" e escondia a árvore (o e2e não achava mais os olhos). | Causa raiz: a troca de aba estava no ouvinte da seleção, que vale para qualquer origem. | Solução: só o clique no modelo abre as propriedades. | Como evitar: efeitos de navegação ficam no gesto do usuário, não no estado compartilhado. | Arquivos: `src/viewer/ui/ViewerUi.ts`.
+
+## [2.3] Guzzle `query` substitui a query string da URL — 2026-12-06
+Contexto: teste do endpoint `GET /models?project=`. | Problema: `ocs($user,'GET','…/models?project=X')` virava `?format=…` (a opção `query` substitui a da URL) e o código chegava vazio (400). | Causa raiz: comportamento do Guzzle com `query` como array. | Solução: passar os parâmetros pelo argumento `$params` do helper. | Como evitar: em `IntegrationTestCase::ocs`, GET sempre com `$params`. | Arquivos: `tests/Server/Api/ModelApiTest.php`.
+

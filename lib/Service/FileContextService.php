@@ -32,6 +32,11 @@ use OCP\Files\Node;
  * A permissão devolvida é a que o Nextcloud calcula para o usuário (inclui a máscara da camada 2).
  */
 class FileContextService {
+	/** @var array<int, list<\OCA\BimCde\Db\AclRule>> regras por obra, lidas uma vez por requisição */
+	private array $rulesCache = [];
+	/** @var array<string, array{code: string, name: string}> */
+	private array $teamCache = [];
+
 	public function __construct(
 		private readonly IRootFolder $rootFolder,
 		private readonly ProjectAccessService $access,
@@ -53,6 +58,7 @@ class FileContextService {
 	 *     permissions: int,
 	 *     canWrite: bool,
 	 *     isDir: bool,
+	 *     name: string,
 	 * } null se o usuário não enxerga o item
 	 */
 	public function resolve(string $uid, int $fileId): ?array {
@@ -71,6 +77,7 @@ class FileContextService {
 			'permissions' => $permissions,
 			'canWrite' => ($permissions & ($isDir ? Constants::PERMISSION_CREATE : Constants::PERMISSION_UPDATE)) !== 0,
 			'isDir' => $isDir,
+			'name' => $node->getName(),
 		];
 
 		foreach ($this->access->projectIdsOf($uid) as $pid) {
@@ -83,9 +90,7 @@ class FileContextService {
 			if ($rel === null) {
 				continue;
 			}
-			[$area, $teamCode] = $project->getMode() === Project::MODE_LEGACY
-				? $this->classifyLegacy($project, $rel)
-				: $this->classifyIso($this->projectService->templateOf($project), $rel);
+			[$area, $teamCode] = $this->classify($project, $rel);
 			return [
 				'inProject' => true,
 				'project' => ['id' => $project->getId(), 'code' => $project->getCode(), 'name' => $project->getName(), 'mode' => $project->getMode()],
@@ -95,6 +100,18 @@ class FileContextService {
 			] + $base;
 		}
 		return $base;
+	}
+
+	/**
+	 * Área e equipe de um caminho dentro da obra (usado também pela lista de modelos do visualizador).
+	 *
+	 * @param string $rel caminho relativo à pasta da obra, sem barras nas pontas
+	 * @return array{0: ?string, 1: ?string} área e código da equipe
+	 */
+	public function classify(Project $project, string $rel): array {
+		return $project->getMode() === Project::MODE_LEGACY
+			? $this->classifyLegacy($project, $rel)
+			: $this->classifyIso($this->projectService->templateOf($project), $rel);
 	}
 
 	/**
@@ -145,7 +162,7 @@ class FileContextService {
 	private function classifyLegacy(Project $project, string $rel): array {
 		$best = null;
 		$bestLen = -1;
-		foreach ($this->aclRules->findByProject($project->getId()) as $rule) {
+		foreach ($this->rulesCache[$project->getId()] ??= $this->aclRules->findByProject($project->getId()) as $rule) {
 			$path = $rule->getPath() ?? '';
 			$covers = $path !== '' && ($rel === $path || str_starts_with($rel, $path . '/'));
 			if ($rule->getRole() === null && $rule->getTeamId() !== null && $covers && strlen($path) > $bestLen) {
@@ -164,12 +181,16 @@ class FileContextService {
 	}
 
 	/** @return array{code: string, name: string} */
-	private function team(Project $project, string $code): array {
+	public function team(Project $project, string $code): array {
+		$key = $project->getId() . ':' . $code;
+		if (isset($this->teamCache[$key])) {
+			return $this->teamCache[$key];
+		}
 		try {
 			$team = $this->teams->findByProjectAndCode($project->getId(), $code);
-			return ['code' => $team->getCode(), 'name' => $team->getName()];
+			return $this->teamCache[$key] = ['code' => $team->getCode(), 'name' => $team->getName()];
 		} catch (DoesNotExistException) {
-			return ['code' => $code, 'name' => $code];
+			return $this->teamCache[$key] = ['code' => $code, 'name' => $code];
 		}
 	}
 }

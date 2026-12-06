@@ -160,4 +160,18 @@ export interface FileContext {
 	permissions: number
 	canWrite: boolean
 	isDir: boolean
+	/** Nome do arquivo ou pasta (o viewer escolhe o leitor pela extensão). */
+	name: string
+}
+
+/** Modelo IFC de uma obra que o usuário pode abrir no visualizador (GET /models?project=). */
+export interface ModelFile {
+	fileId: number
+	name: string
+	/** Caminho relativo à pasta da obra. */
+	path: string
+	area: string | null
+	team: { code: string, name: string } | null
+	size: number
+	mtime: number
 }

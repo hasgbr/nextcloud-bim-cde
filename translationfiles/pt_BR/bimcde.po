@@ -54,6 +54,9 @@ msgstr "2 a 16 letras maiúsculas, dígitos ou hífens. Dá nome às pastas e n�
 msgid "A project with the code \"%s\" already exists."
 msgstr "Já existe uma obra com o código \"%s\"."
 
+msgid "A section hides everything on one side of a plane. Add as many as you need."
+msgstr "Um corte oculta tudo de um lado de um plano. Adicione quantos precisar."
+
 msgid "Access simulator"
 msgstr "Simulador de acesso"
 
@@ -117,6 +120,9 @@ msgstr "Área"
 msgid "Attempt by \"%s\". The account holds the files of the CDE projects and must never be deleted or transferred."
 msgstr "Tentativa de \"%s\". A conta guarda os arquivos das obras do CDE e nunca deve ser excluída nem transferida."
 
+msgid "Attributes"
+msgstr "Atributos"
+
 msgid "Audit trail"
 msgstr "Auditoria"
 
@@ -131,6 +137,9 @@ msgstr "Além de ler"
 
 msgid "BIM CDE"
 msgstr "CDE BIM"
+
+msgid "Bottom"
+msgstr "Inferior"
 
 msgid "Calculated from the shares of the project. Only the app changes them."
 msgstr "Calculada a partir dos compartilhamentos da obra. Só o app os altera."
@@ -149,6 +158,9 @@ msgstr "Letras maiúsculas, dígitos, - ou _, até 16 caracteres, sem repetir."
 
 msgid "Capital letters, digits, - or _, up to 16 characters."
 msgstr "Letras maiúsculas, dígitos, - ou _, até 16 caracteres."
+
+msgid "Category"
+msgstr "Categoria"
 
 msgid "CDE"
 msgstr "CDE"
@@ -170,6 +182,21 @@ msgstr "alterar"
 
 msgid "Check and repair folders, groups, shares and group members of the projects"
 msgstr "Verifica e repara pastas, grupos, compartilhamentos e membros dos grupos das obras"
+
+msgid "Clear measurements"
+msgstr "Limpar medições"
+
+msgid "Click an element in the model to see its properties."
+msgstr "Clique em um elemento do modelo para ver as propriedades dele."
+
+msgid "Click the corners of the area ({count} of at least 3)."
+msgstr "Clique nos cantos da área ({count} de pelo menos 3)."
+
+msgid "Click the first point of the distance."
+msgstr "Clique no primeiro ponto da distância."
+
+msgid "Click the second point."
+msgstr "Clique no segundo ponto."
 
 msgid "Closed"
 msgstr "Encerrada"
@@ -261,6 +288,9 @@ msgstr "Desliga a máscara: as permissões dos compartilhamentos existentes volt
 msgid "Disable the sensitive mode"
 msgstr "Desliga o modo de obra sensível"
 
+msgid "Distance"
+msgstr "Distância"
+
 msgid "does not exist"
 msgstr "não existe"
 
@@ -303,6 +333,9 @@ msgstr "Encerrada em {date}: {reason}"
 msgid "error"
 msgstr "erro"
 
+msgid "Expand or collapse"
+msgstr "Expandir ou recolher"
+
 msgid "Explain the permissions of a user on a path of a project"
 msgstr "Explica as permissões de um usuário num caminho de uma obra"
 
@@ -312,8 +345,17 @@ msgstr "Exportar CSV"
 msgid "File not found."
 msgstr "Arquivo não encontrado."
 
+msgid "File {id}"
+msgstr "Arquivo {id}"
+
 msgid "Files and folders that members deleted from the work-in-progress folders. Restoring runs in the background and can take a few minutes; the notification bell tells you when it is done."
 msgstr "Arquivos e pastas que membros excluíram das pastas de trabalho em andamento. A restauração roda em segundo plano e pode levar alguns minutos; o sino de notificações avisa quando terminar."
+
+msgid "Finish area"
+msgstr "Concluir área"
+
+msgid "Fit to view"
+msgstr "Enquadrar tudo"
 
 msgid "fixed"
 msgstr "corrigido"
@@ -345,6 +387,9 @@ msgstr "Estrutura de pastas"
 msgid "from the template"
 msgstr "do template"
 
+msgid "Front"
+msgstr "Frontal"
+
 msgid "Give the permissions or use --remove."
 msgstr "Informe as permissões ou use --remove."
 
@@ -362,6 +407,18 @@ msgstr "Grupo não encontrado."
 
 msgid "Groups managed by the CDE app cannot be added as members."
 msgstr "Grupos gerenciados pelo app CDE não podem ser adicionados como membros."
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "Horizontal (plan view)"
+msgstr "Horizontal (planta)"
+
+msgid "Horizontal cut"
+msgstr "Corte horizontal"
+
+msgid "Identification"
+msgstr "Identificação"
 
 msgid "Ignored folder (read only for everyone): %s"
 msgstr "Pasta ignorada (somente leitura para todos): %s"
@@ -387,6 +444,9 @@ msgstr "Permissões inválidas \"%s\". Use as letras r, w, c, d ou as palavras r
 msgid "Invalid project code \"%s\". Use 2 to 16 capital letters, digits or hyphens, starting and ending with a letter or digit."
 msgstr "Código de obra inválido: \"%s\". Use de 2 a 16 letras maiúsculas, dígitos ou hifens, começando e terminando com letra ou dígito."
 
+msgid "Invalid project code."
+msgstr "Código de obra inválido."
+
 msgid "Invalid request body."
 msgstr "Corpo da requisição inválido."
 
@@ -405,6 +465,18 @@ msgstr "ISO 19650 – nomes de pasta em inglês"
 msgid "ISO 19650 – folder names in Portuguese"
 msgstr "ISO 19650 – nomes de pasta em português"
 
+msgid "Isolate"
+msgstr "Isolar"
+
+msgid "Isometric"
+msgstr "Isométrica"
+
+msgid "Keep clicking corners, or finish the area."
+msgstr "Continue clicando nos cantos ou conclua a área."
+
+msgid "Keep the other side"
+msgstr "Manter o outro lado"
+
 msgid "Last restoration test of the backup: %s."
 msgstr "Último teste de restauração do backup: %s."
 
@@ -416,6 +488,9 @@ msgstr "Camada 2 (regras finas): %1$s%2$s – inativa até a etapa 1.6"
 
 msgid "Lead appointed party"
 msgstr "Parte fornecedora líder"
+
+msgid "Left"
+msgstr "Esquerda"
 
 msgid "Legacy project %1$s registered (id %2$d). The existing shares were not changed. The storage mask is disabled: add the participations, check them with bimcde:access:check and then run bimcde:project:mask %1$s --enable."
 msgstr "Obra legada %1$s registrada (id %2$d). Os compartilhamentos existentes não foram alterados. A máscara de storage está desligada: adicione as participações, confira com bimcde:access:check e depois rode bimcde:project:mask %1$s --enable."
@@ -477,6 +552,9 @@ msgstr "máscara ligada"
 msgid "Me ({name})"
 msgstr "Eu ({name})"
 
+msgid "Measurements"
+msgstr "Medições"
+
 msgid "Member"
 msgstr "Membro"
 
@@ -500,6 +578,9 @@ msgstr "Modelo pronto (convertido a partir do IFC original)."
 
 msgid "Model ready (opened from the optimized cache)."
 msgstr "Modelo pronto (aberto a partir do cache otimizado)."
+
+msgid "Models"
+msgstr "Modelos"
 
 msgid "Mount outside the standard place: %s"
 msgstr "Montagem fora do lugar padrão: %s"
@@ -525,11 +606,17 @@ msgstr "Mais recentes"
 msgid "Next"
 msgstr "Avançar"
 
+msgid "No"
+msgstr "Não"
+
 msgid "no access"
 msgstr "sem acesso"
 
 msgid "No cached fragments for this version of the file."
 msgstr "Não há fragments em cache para esta versão do arquivo."
+
+msgid "No model loaded."
+msgstr "Nenhum modelo carregado."
 
 msgid "No participations."
 msgstr "Nenhuma participação."
@@ -578,6 +665,9 @@ msgstr "Organização (empresa) da equipe"
 
 msgid "Organization (optional)"
 msgstr "Organização (opcional)"
+
+msgid "Orthographic"
+msgstr "Ortográfica"
 
 msgid "Other folder of the project"
 msgstr "Outra pasta da obra"
@@ -635,6 +725,12 @@ msgstr "Permissões por papel e área"
 
 msgid "Person"
 msgstr "Pessoa"
+
+msgid "Perspective"
+msgstr "Perspectiva"
+
+msgid "Pick a measuring tool in the toolbar."
+msgstr "Escolha uma ferramenta de medição na barra."
 
 msgid "Preparing the model…"
 msgstr "Preparando o modelo…"
@@ -705,6 +801,9 @@ msgstr "Obra {code} criada."
 msgid "Projects"
 msgstr "Obras"
 
+msgid "Properties"
+msgstr "Propriedades"
+
 msgid "Protected account (user ID)"
 msgstr "Conta protegida (ID do usuário)"
 
@@ -743,6 +842,9 @@ msgstr "Recarregar do IFC original"
 
 msgid "Remove"
 msgstr "Remover"
+
+msgid "Remove all sections"
+msgstr "Remover todos os cortes"
 
 msgid "Remove every usable credential of the service account and block its login (the account stays enabled)"
 msgstr "Remove toda credencial utilizável da conta de serviço e bloqueia o login dela (a conta continua ativa)"
@@ -786,6 +888,9 @@ msgstr "A restauração da lixeira da obra só roda na tarefa em segundo plano (
 msgid "Review"
 msgstr "Revisão"
 
+msgid "Right"
+msgstr "Direita"
+
 msgid "Role"
 msgstr "Papel"
 
@@ -818,6 +923,12 @@ msgstr "Guardando o modelo otimizado para a próxima vez…"
 
 msgid "Search accounts or groups"
 msgstr "Buscar contas ou grupos"
+
+msgid "Section position"
+msgstr "Posição do corte"
+
+msgid "Sections"
+msgstr "Cortes"
 
 msgid "See what a person can do on a path of the project, and why."
 msgstr "Veja o que uma pessoa pode fazer num caminho da obra, e por quê."
@@ -855,8 +966,14 @@ msgstr "Compartilhamentos que cobrem o caminho"
 msgid "Shares the mask does not reach (public links, e-mail, federated and re-shares keep the permissions they had when created). Review them:"
 msgstr "Compartilhamentos que a máscara não alcança (links públicos, e-mail, federados e recompartilhamentos mantêm as permissões que tinham ao serem criados). Revise-os:"
 
+msgid "Show all"
+msgstr "Mostrar tudo"
+
 msgid "Show ended participations"
 msgstr "Mostrar participações encerradas"
+
+msgid "Show or hide"
+msgstr "Mostrar ou ocultar"
 
 msgid "Show, enable or disable the sensitive mode of a project (no public, e-mail or federated shares)"
 msgstr "Mostra, liga ou desliga o modo de obra sensível (sem links públicos, e-mail nem compartilhamento federado)"
@@ -869,6 +986,9 @@ msgstr "Simular"
 
 msgid "Since"
 msgstr "Desde"
+
+msgid "Standard views"
+msgstr "Vistas padrão"
 
 msgid "Status"
 msgstr "Situação"
@@ -1194,6 +1314,9 @@ msgstr "O visualizador não abre este tipo de arquivo."
 msgid "The viewer could not be started. Reload the page or contact the administrator."
 msgstr "Não foi possível iniciar o visualizador. Recarregue a página ou fale com o administrador."
 
+msgid "There are no IFC models you can open in this project."
+msgstr "Não há modelos IFC que você possa abrir nesta obra."
+
 msgid "There is more than one participation. Choose one with --role and --team: %s"
 msgstr "Há mais de uma participação. Escolha uma com --role e --team: %s"
 
@@ -1208,6 +1331,9 @@ msgstr "Esta conta não pode ser usada para entrar."
 
 msgid "This account holds the files of the CDE projects and is protected against deletion."
 msgstr "Esta conta guarda os arquivos das obras do CDE e está protegida contra exclusão."
+
+msgid "This element has no property sets."
+msgstr "Este elemento não tem conjuntos de propriedades."
 
 msgid "This item is not part of a CDE project."
 msgstr "Este item não faz parte de uma obra do CDE."
@@ -1232,6 +1358,12 @@ msgstr "Este papel não pode ser vinculado a uma equipe."
 
 msgid "This role requires a team."
 msgstr "Este papel exige uma equipe."
+
+msgid "Top"
+msgstr "Superior"
+
+msgid "Tree"
+msgstr "Árvore"
 
 msgid "Under review (staging)"
 msgstr "Em revisão (preparação)"
@@ -1260,8 +1392,32 @@ msgstr "Usuário não encontrado."
 msgid "User that owns the folder"
 msgstr "Usuário dono da pasta"
 
+msgid "Vertical cut (X)"
+msgstr "Corte vertical (X)"
+
+msgid "Vertical cut (Z)"
+msgstr "Corte vertical (Z)"
+
+msgid "Vertical, X axis"
+msgstr "Vertical, eixo X"
+
+msgid "Vertical, Z axis"
+msgstr "Vertical, eixo Z"
+
 msgid "via group %s"
 msgstr "pelo grupo %s"
+
+msgid "Viewer panels"
+msgstr "Painéis do visualizador"
+
+msgid "Viewer tools"
+msgstr "Ferramentas do visualizador"
+
+msgid "Views"
+msgstr "Vistas"
+
+msgid "Volume"
+msgstr "Volume"
 
 msgid "warning"
 msgstr "aviso"
@@ -1302,6 +1458,9 @@ msgstr "corrigiria"
 msgid "Write a CSV report to this file on the server"
 msgstr "Grava um relatório CSV neste arquivo do servidor"
 
+msgid "Yes"
+msgstr "Sim"
+
 msgid "You are not allowed to create projects."
 msgstr "Você não tem permissão para criar obras."
 
@@ -1322,6 +1481,9 @@ msgstr "Seu papel"
 
 msgid "Your role: {roles}"
 msgstr "Seu papel: {roles}"
+
+msgid "{count} elements selected. Showing the last one."
+msgstr "{count} elementos selecionados. Mostrando o último."
 
 msgid "{name} added."
 msgstr "{name} adicionado(a)."
