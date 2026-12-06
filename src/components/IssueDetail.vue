@@ -185,8 +185,8 @@ import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import CommentText from './CommentText.vue'
 import { bcf, dateFromApi, dateToApi } from '../services/bcf.ts'
-import { decodeEditorText } from '../services/mentions.ts'
 import { eventLabel, priorityLabel, statusLabel, typeLabel } from '../services/issueLabels.ts'
+import { decodeEditorText } from '../services/mentions.ts'
 
 const props = defineProps<{
 	project: Project
