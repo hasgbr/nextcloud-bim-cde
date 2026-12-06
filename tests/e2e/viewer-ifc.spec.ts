@@ -127,7 +127,7 @@ test('quem não enxerga o arquivo recebe 404 no conteúdo e nos fragments e vê 
 
 		const root = await openViewer(page, fileId)
 		await expect(root).toHaveAttribute('data-model-error', /.+/, { timeout: 30_000 })
-		await expect(root.locator('.bimcde-viewer__status')).toContainText(/could not be loaded|não pôde ser carregado/)
+		await expect(root.locator('.bimcde-viewer__status')).toContainText(/could not be loaded|Não foi possível carregar/)
 		await page.context().clearCookies()
 	}
 })
