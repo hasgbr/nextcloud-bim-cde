@@ -204,8 +204,11 @@ class BcfImportApiTest extends BcfApiTestCase {
 		$comments = $this->json($this->call('arq1', 'GET', "{$b->getCode()}/topics/{$topic['guid']}/comments"));
 		self::assertSame('bcf:ele1@example.test', $comments[0]['author'], 'ninguém passa por outra pessoa');
 
-		// o responsável é só atribuição: mapeado por e-mail para um participante
-		self::assertSame('ele1', $topic['assigned_to']);
+		// o responsável também só é mapeado por e-mail quando quem importa gerencia a obra
+		self::assertNull($topic['assigned_to']);
+		$c = $this->setupProject();
+		$this->ok($this->import('gestor1', $c->getCode(), $file));
+		self::assertSame('ele1', $this->topics('gestor1', $c->getCode())[0]['assigned_to']);
 	}
 
 	public function testUnknownValuesAreAdjustedAndReported(): void {
@@ -269,6 +272,7 @@ class BcfImportApiTest extends BcfApiTestCase {
 			'versão' => $this->zip(['bcf.version' => '<Version VersionId="9.0"/>', "$guid/markup.bcf" => $ok]),
 			'sem markup' => $this->zip(['bcf.version' => '<Version VersionId="3.0"/>', 'leiame.txt' => 'oi']),
 			'texto' => $this->save('não é zip'),
+			'xxe em utf-16' => $this->zip(['bcf.version' => '<Version VersionId="3.0"/>', "$guid/markup.bcf" => mb_convert_encoding('<?xml version="1.0"?><!DOCTYPE r [<!ENTITY x "aaaa">]><Markup><Topic Guid="' . $guid . '"><Title>&x;</Title></Topic></Markup>', 'UTF-16LE', 'UTF-8')]),
 		];
 		foreach ($cases as $name => $file) {
 			$r = $this->import('arq1', $code, $file);
@@ -307,5 +311,127 @@ class BcfImportApiTest extends BcfApiTestCase {
 			$expected += $report['counts']['created'] + $report['counts']['duplicated'];
 		}
 		self::assertSame($expected, count($this->json($this->call('coord1', 'GET', "$code/topics?\$top=500"))));
+	}
+
+	private const CAMERA = '<PerspectiveCamera><CameraViewPoint><X>1</X><Y>2</Y><Z>3</Z></CameraViewPoint><CameraDirection><X>0</X><Y>1</Y><Z>0</Z></CameraDirection><CameraUpVector><X>0</X><Y>0</Y><Z>1</Z></CameraUpVector><FieldOfView>60</FieldOfView></PerspectiveCamera>';
+
+	public function testOverwriteWithoutStatusTypeOrTitleKeepsTheCurrentValues(): void {
+		$p = $this->setupProject();
+		$code = $p->getCode();
+		$t = $this->newTopic('arq1', $p, ['title' => 'Título original', 'topic_type' => 'clash']);
+		self::assertSame(200, $this->call('gestor1', 'PUT', "$code/topics/{$t['guid']}", ['topic_status' => 'closed'])->getStatusCode());
+		// 2.1 permite omitir tipo e situação; sem `Title` o leitor usa "(untitled)" só para criar
+		$file = $this->zip(['bcf.version' => '<Version VersionId="2.1"/>', "{$t['guid']}/markup.bcf" => '<Markup><Topic Guid="' . $t['guid'] . '"><Description>Nova descrição</Description></Topic></Markup>']);
+		$report = $this->ok($this->import('arq1', $code, $file, 'overwrite'));
+		self::assertSame(1, $report['counts']['updated']);
+		$after = $this->json($this->call('arq1', 'GET', "$code/topics/{$t['guid']}"));
+		self::assertSame('closed', $after['topic_status'], 'não reabre');
+		self::assertSame('clash', $after['topic_type']);
+		self::assertSame('Título original', $after['title']);
+		self::assertSame('Nova descrição', $after['description']);
+		// um valor fora da lista também deixa o campo como está
+		$file = $this->zip(['bcf.version' => '<Version VersionId="2.1"/>', "{$t['guid']}/markup.bcf" => '<Markup><Topic Guid="' . $t['guid'] . '" TopicStatus="Inventado"><Title>Outro</Title></Topic></Markup>']);
+		$this->ok($this->import('arq1', $code, $file, 'overwrite'));
+		$after = $this->json($this->call('arq1', 'GET', "$code/topics/{$t['guid']}"));
+		self::assertSame('closed', $after['topic_status']);
+		self::assertSame('Outro', $after['title']);
+	}
+
+	public function testDeniedAndSkippedTopicsNeverGainLinks(): void {
+		$p = $this->setupProject();
+		$code = $p->getCode();
+		$mine = $this->newTopic('ele1', $p, ['title' => 'Do eletricista']);
+		$lead = $this->newTopic('coord1', $p, ['title' => 'Da coordenação']);
+		$m = fn (string $guid, string $related): string => '<Markup><Topic Guid="' . $guid . '"><Title>x</Title><RelatedTopics><RelatedTopic Guid="' . $related . '"/></RelatedTopics></Topic></Markup>';
+		$file = $this->zip(['bcf.version' => '<Version VersionId="3.0"/>', "{$lead['guid']}/markup.bcf" => $m($lead['guid'], $mine['guid'])]);
+		// ele1 não pode alterar o apontamento da coordenação: `denied` não liga nada
+		$denied = $this->ok($this->import('ele1', $code, $file, 'overwrite'));
+		self::assertSame(1, $denied['counts']['denied']);
+		self::assertSame([], $this->json($this->call('coord1', 'GET', "$code/topics/{$lead['guid']}"))['related_topics'] ?? []);
+		// `skip` também não
+		$skipped = $this->ok($this->import('ele1', $code, $file, 'skip'));
+		self::assertSame(1, $skipped['counts']['skipped']);
+		self::assertSame([], $this->json($this->call('ele1', 'GET', "$code/topics/{$mine['guid']}"))['related_topics'] ?? []);
+		// quem pode alterar (a coordenação) liga normalmente
+		$ok = $this->ok($this->import('coord1', $code, $file, 'overwrite'));
+		self::assertSame(1, $ok['counts']['updated']);
+		self::assertCount(1, $this->json($this->call('coord1', 'GET', "$code/topics/{$lead['guid']}"))['related_topics']);
+	}
+
+	public function testDuplicateGuidsInsideATopicAndGuidlessCommentsOnOverwrite(): void {
+		$p = $this->setupProject();
+		$code = $p->getCode();
+		$g = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+		$c = '55555555-5555-4555-8555-555555555555';
+		$v = '66666666-6666-4666-8666-666666666666';
+		$comment = fn (string $guid, string $text): string => '<Comment' . ($guid === '' ? '' : ' Guid="' . $guid . '"') . '><Date>2026-03-02T09:00:00Z</Date><Author>x@fora.example</Author><Comment>' . $text . '</Comment></Comment>';
+		$markup = '<Markup><Topic Guid="' . $g . '"><Title>Repetidos</Title></Topic>'
+			. $comment($c, 'um') . $comment($c, 'dois') . $comment('', 'sem guid')
+			. '<Viewpoints Guid="' . $v . '"><Viewpoint>a.bcfv</Viewpoint></Viewpoints><Viewpoints Guid="' . $v . '"><Viewpoint>a.bcfv</Viewpoint></Viewpoints></Markup>';
+		$bcfv = '<VisualizationInfo>' . self::CAMERA . '</VisualizationInfo>';
+		$file = $this->zip(['bcf.version' => '<Version VersionId="2.1"/>', "$g/markup.bcf" => $markup, "$g/a.bcfv" => $bcfv]);
+		$report = $this->ok($this->import('coord1', $code, $file));
+		self::assertSame(1, $report['counts']['created'], json_encode($report));
+		self::assertSame(3, $report['counts']['comments']);
+		self::assertSame(1, $report['counts']['viewpoints']);
+		// de novo com `overwrite`: nada se duplica, nem o comentário sem GUID
+		$again = $this->ok($this->import('coord1', $code, $file, 'overwrite'));
+		self::assertSame(1, $again['counts']['updated']);
+		self::assertSame(0, $again['counts']['comments']);
+		self::assertCount(3, $this->json($this->call('coord1', 'GET', "$code/topics/$g/comments")));
+	}
+
+	public function testHugeComponentListKeepsTheCameraOfTheViewpoint(): void {
+		$p = $this->setupProject();
+		$code = $p->getCode();
+		$g = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+		$v = '77777777-7777-4777-8777-777777777777';
+		$comp = '<Component IfcGuid="' . self::IFC_GUID . '"/>';
+		$bcfv = '<VisualizationInfo><Components><Visibility DefaultVisibility="true"><Exceptions>' . str_repeat($comp, 25000) . '</Exceptions></Visibility></Components>' . self::CAMERA . '</VisualizationInfo>';
+		$markup = '<Markup><Topic Guid="' . $g . '"><Title>Muitos</Title></Topic><Viewpoints Guid="' . $v . '"><Viewpoint>a.bcfv</Viewpoint></Viewpoints></Markup>';
+		$file = $this->zip(['bcf.version' => '<Version VersionId="2.1"/>', "$g/markup.bcf" => $markup, "$g/a.bcfv" => $bcfv]);
+		$report = $this->ok($this->import('coord1', $code, $file));
+		self::assertSame(1, $report['counts']['viewpoints'], json_encode($report));
+		$vp = $this->json($this->call('coord1', 'GET', "$code/topics/$g/viewpoints"))[0];
+		self::assertArrayHasKey('perspective_camera', $vp, 'a câmera fica');
+		self::assertArrayNotHasKey('components', $vp);
+		self::assertNotEmpty($report['warnings']);
+	}
+
+	public function testPdfMarkupWithoutTheDocumentNameIsNotLinked(): void {
+		$p = $this->setupProject();
+		$code = $p->getCode();
+		$root = Server::get(ServiceAccount::class)->folder()->get('CDE/' . $code);
+		self::assertInstanceOf(Folder::class, $root);
+		$pdf = $root->get('WIP/ARQ')->newFile('outra.pdf', "%PDF-1.4\n%%EOF\n")->getId();
+		$g = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+		$v = '88888888-8888-4888-8888-888888888888';
+		$markup = '<Markup><Topic Guid="' . $g . '"><Title>PDF</Title></Topic><Viewpoints Guid="' . $v . '"><Snapshot>s.png</Snapshot></Viewpoints></Markup>';
+		$extra = json_encode(['format' => 'bimcde-pdf-markup', 'markups' => [['viewpoint_guid' => $v, 'pdf_markup' => ['file_id' => $pdf, 'page' => 1, 'rect' => ['x' => 0.1, 'y' => 0.1, 'w' => 0.5, 'h' => 0.5], 'shapes' => [['type' => 'pin', 'points' => [['x' => 0.2, 'y' => 0.2]]]]]]]]);
+		$file = $this->zip(['bcf.version' => '<Version VersionId="3.0"/>', "$g/markup.bcf" => $markup, "$g/s.png" => (string)base64_decode(self::PNG), "$g/bimcde-pdf-markup.json" => (string)$extra]);
+		$report = $this->ok($this->import('arq1', $code, $file));
+		self::assertSame(1, $report['counts']['viewpoints'], json_encode($report));
+		$vp = $this->json($this->call('arq1', 'GET', "$code/topics/$g/viewpoints"))[0];
+		self::assertSame('3d', $vp['kind'], 'sem o nome do documento o file_id não vale');
+		self::assertNotEmpty($report['warnings']);
+	}
+
+	public function testAZipWhoseHeaderLiesAboutSizesIsRefused(): void {
+		$p = $this->setupProject();
+		$g = '99999999-9999-4999-8999-999999999999';
+		$path = $this->zip(['bcf.version' => '<Version VersionId="3.0"/>', "$g/markup.bcf" => '<Markup><Topic Guid="' . $g . '"><Title>' . str_repeat('A', 50000) . '</Title></Topic></Markup>']);
+		$d = (string)file_get_contents($path);
+		foreach (["PK\x01\x02" => [46, 28, 24], "PK\x03\x04" => [30, 26, 22]] as $sig => [$nameAt, $lenAt, $sizeAt]) {
+			for ($pos = 0; ($pos = strpos($d, $sig, $pos)) !== false; $pos += 4) {
+				$len = unpack('v', substr($d, $pos + $lenAt, 2))[1];
+				if (str_ends_with(substr($d, $pos + $nameAt, $len), 'markup.bcf')) {
+					$d = substr_replace($d, pack('V', 100), $pos + $sizeAt, 4);
+				}
+			}
+		}
+		file_put_contents($path, $d);
+		$r = $this->import('arq1', $p->getCode(), $path);
+		self::assertSame(400, $r->getStatusCode(), (string)$r->getBody());
+		self::assertSame([], $this->topics('arq1', $p->getCode()));
 	}
 }

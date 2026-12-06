@@ -349,6 +349,13 @@ Resposta `200`:
 Cada apontamento é gravado numa transação; um que falha vira `failed` e não impede os demais. A importação é registrada na auditoria (`bcf.imported`) e cada
 apontamento recebe o evento `imported` no histórico (quem importou, versão do arquivo, GUID e autor originais).
 
+Defesas do pacote (`BcfPackage`): nada é extraído para o disco; limites de 256 MB de zip, 30 000 entradas, 1 GB declarado, 20 MB por XML, 4 MB por imagem e
+**512 MB realmente descomprimidos por importação** (reler a mesma entrada gasta orçamento; uma entrada que rende mais do que o cabeçalho declara é recusada); XML só
+em UTF-8/ASCII/Latin-1 e sem `DOCTYPE` (conferido também depois de interpretar); até 5000 elementos filhos por apontamento e 30 000 componentes por ponto de vista.
+Tetos por importação: 5000 apontamentos, 50 000 comentários, 10 000 pontos de vista e 10 minutos; o que passar disso não é processado e o relatório diz como continuar
+(importar de novo com `skip`). Na política `overwrite` só entram os campos que o arquivo traz: sem situação, tipo ou título o valor atual é mantido, e o mesmo vale para
+um valor fora das listas da obra.
+
 ## Pontos de vista
 
 `POST …/viewpoints` aceita `perspective_camera` **ou** `orthogonal_camera`, `lines`, `clipping_planes`,

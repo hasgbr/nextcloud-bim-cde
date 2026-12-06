@@ -81,8 +81,8 @@ msgstr "Já existe uma obra com o código \"%s\"."
 msgid "A section hides everything on one side of a plane. Add as many as you need."
 msgstr "Um corte oculta tudo de um lado de um plano. Adicione quantos precisar."
 
-msgid "A viewpoint was imported without its 3D data (%s)."
-msgstr "Um ponto de vista foi importado sem os dados 3D (%s)."
+msgid "A viewpoint was imported without part of its 3D data (%s)."
+msgstr "Um ponto de vista foi importado sem parte dos seus dados 3D (%s)."
 
 msgid "A viewpoint with this GUID already exists."
 msgstr "Já existe um ponto de vista com este GUID."
@@ -978,6 +978,9 @@ msgstr "Normal"
 msgid "not allowed"
 msgstr "não permitido"
 
+msgid "Not processed: the time limit of the import was reached. Import the file again with the policy \"skip\" to continue."
+msgstr "Não processado: o tempo limite da importação foi atingido. Importe o arquivo de novo com a política \"ignorar\" para continuar."
+
 msgid "Note"
 msgstr "Nota"
 
@@ -1542,6 +1545,9 @@ msgstr "O valor de %1$s \"%2$s\" não está na lista da obra e ficou em branco."
 msgid "The %1$s \"%2$s\" is not in the project list; \"%3$s\" was used."
 msgstr "O valor de %1$s \"%2$s\" não está na lista da obra; foi usado \"%3$s\"."
 
+msgid "The %1$s \"%2$s\" is not in the project list; the current value was kept."
+msgstr "O campo %1$s \"%2$s\" não está na lista da obra; o valor atual foi mantido."
+
 msgid "The account \"%s\" does not exist."
 msgstr "A conta \"%s\" não existe."
 
@@ -1622,6 +1628,12 @@ msgstr "A imagem de um ponto de vista não é um PNG ou JPEG válido e foi ignor
 
 msgid "The import failed and nothing was recorded: %s"
 msgstr "A importação falhou e nada foi registrado: %s"
+
+msgid "The import limit of comments was reached; the rest was ignored."
+msgstr "O limite de comentários da importação foi atingido; o resto foi ignorado."
+
+msgid "The import limit of viewpoints was reached; the rest was ignored."
+msgstr "O limite de pontos de vista da importação foi atingido; o resto foi ignorado."
 
 msgid "The issue, its comments and its viewpoints will be deleted. This cannot be undone."
 msgstr "O apontamento, seus comentários e seus pontos de vista serão excluídos. Isso não pode ser desfeito."

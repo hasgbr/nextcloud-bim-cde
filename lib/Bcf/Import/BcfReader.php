@@ -33,12 +33,21 @@ final class BcfReader {
 	public const MAX_TOPICS = 5000;
 	public const MAX_COMMENTS = 500;
 	public const MAX_VIEWPOINTS = 30;
+	/** Filhos diretos máximos de `Topic`/`Markup`: acima disso o tópico é recusado (custo do XPath por campo). */
+	private const MAX_CHILDREN = 5000;
+	/** Nós `Component` olhados por ponto de vista (o validador aceita 20 000; um pouco mais para os descartados). */
+	private const MAX_COMPONENT_NODES = 30000;
 	private const GUID = '/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/';
 
 	/** @var list<string> */
 	private array $warnings = [];
 	/** Componentes descartados (sem IFC GUID válido) no ponto de vista em leitura. */
 	private int $dropped = 0;
+	/** Nós `Component` já olhados no ponto de vista em leitura. */
+	private int $componentNodes = 0;
+	private bool $componentsCut = false;
+	/** @var array<string, array<string, mixed>> pontos de vista já lidos, por entrada (várias referências ao mesmo `.bcfv` não repetem o trabalho) */
+	private array $visualizations = [];
 
 	private function __construct(
 		private readonly BcfPackage $pkg,
@@ -129,12 +138,17 @@ final class BcfReader {
 			$this->warn("$markupName has no Topic; ignored.");
 			return null;
 		}
+		if ($t->childNodes->length > self::MAX_CHILDREN || $doc->documentElement === null || $doc->documentElement->childNodes->length > self::MAX_CHILDREN) {
+			$this->warn("$markupName has too many elements; ignored.");
+			return null;
+		}
 		$guid = strtolower(trim($t->getAttribute('Guid')));
 		if (preg_match(self::GUID, $guid) !== 1) {
 			$this->warn("$markupName has an invalid Topic Guid; ignored.");
 			return null;
 		}
 		$title = $this->text($xp, $t, 'Title');
+		$titleMissing = $title === null;
 		if ($title === null) {
 			$this->warn("Topic $guid has no title; \"(untitled)\" was used.");
 			$title = '(untitled)';
@@ -151,17 +165,18 @@ final class BcfReader {
 			'topic_type' => $this->nullIfEmpty($t->getAttribute('TopicType')),
 			'topic_status' => $this->nullIfEmpty($t->getAttribute('TopicStatus')),
 			'title' => mb_substr($title, 0, 255),
-			'priority' => $this->text($xp, $t, 'Priority'),
+			'title_missing' => $titleMissing,
+			'priority' => $this->short($this->text($xp, $t, 'Priority'), 255),
 			'index' => $this->int($this->text($xp, $t, 'Index')),
 			'labels' => $this->labels($xp, $t),
 			'creation_date' => $created ?? $now,
-			'creation_author' => $this->text($xp, $t, 'CreationAuthor'),
+			'creation_author' => $this->short($this->text($xp, $t, 'CreationAuthor'), 255),
 			'modified_date' => $this->date($this->text($xp, $t, 'ModifiedDate')),
-			'modified_author' => $this->text($xp, $t, 'ModifiedAuthor'),
+			'modified_author' => $this->short($this->text($xp, $t, 'ModifiedAuthor'), 255),
 			'due_date' => $this->date($this->text($xp, $t, 'DueDate')),
-			'assigned_to' => $this->text($xp, $t, 'AssignedTo'),
-			'stage' => $this->text($xp, $t, 'Stage'),
-			'description' => $this->text($xp, $t, 'Description'),
+			'assigned_to' => $this->short($this->text($xp, $t, 'AssignedTo'), 255),
+			'stage' => $this->short($this->text($xp, $t, 'Stage'), 255),
+			'description' => $this->short($this->text($xp, $t, 'Description'), 20000),
 			'files' => $this->files($xp, $doc),
 			'document_references' => $this->documentReferences($xp, $t, $v30),
 			'related' => $this->related($xp, $t),
@@ -251,6 +266,7 @@ final class BcfReader {
 	/** @return list<array<string, mixed>> */
 	private function comments(DOMXPath $xp, DOMDocument $doc, string $topicGuid): array {
 		$out = [];
+		$seenGuids = [];
 		$nodes = $xp->query('/*[local-name()="Markup"]/*[local-name()="Comment"] | /*[local-name()="Markup"]/*[local-name()="Topic"]/*[local-name()="Comments"]/*[local-name()="Comment"]');
 		foreach ($nodes ?: [] as $c) {
 			if (!$c instanceof DOMElement) {
@@ -261,17 +277,25 @@ final class BcfReader {
 				break;
 			}
 			$guid = strtolower(trim($c->getAttribute('Guid')));
+			if ($guid !== '') {
+				if (isset($seenGuids[$guid])) {
+					$this->warn("Topic $topicGuid has two comments with the same Guid; the second one got a new identity.");
+					$guid = '';
+				} else {
+					$seenGuids[$guid] = true;
+				}
+			}
 			$vp = $this->first($xp, './*[local-name()="Viewpoint"]', $c);
 			$vpGuid = $vp === null ? '' : strtolower(trim($vp->getAttribute('Guid')));
 			$date = $this->date($this->text($xp, $c, 'Date'));
 			$out[] = [
 				'guid' => preg_match(self::GUID, $guid) === 1 ? $guid : null,
 				'date' => $date ?? time(),
-				'author' => $this->text($xp, $c, 'Author'),
+				'author' => $this->short($this->text($xp, $c, 'Author'), 255),
 				'comment' => mb_substr((string)$this->text($xp, $c, 'Comment'), 0, 10000),
 				'viewpoint_guid' => preg_match(self::GUID, $vpGuid) === 1 ? $vpGuid : null,
 				'modified_date' => $this->date($this->text($xp, $c, 'ModifiedDate')),
-				'modified_author' => $this->text($xp, $c, 'ModifiedAuthor'),
+				'modified_author' => $this->short($this->text($xp, $c, 'ModifiedAuthor'), 255),
 			];
 		}
 		return $out;
@@ -285,6 +309,7 @@ final class BcfReader {
 	 */
 	private function viewpoints(DOMXPath $xp, DOMDocument $doc, string $dir, string $topicGuid): array {
 		$out = [];
+		$seenGuids = [];
 		$nodes = $xp->query('/*[local-name()="Markup"]/*[local-name()="Viewpoints"] | /*[local-name()="Markup"]/*[local-name()="Topic"]/*[local-name()="Viewpoints"]/*[local-name()="ViewPoint"]');
 		foreach ($nodes ?: [] as $n) {
 			if (!$n instanceof DOMElement) {
@@ -299,22 +324,27 @@ final class BcfReader {
 				$this->warn("A viewpoint of topic $topicGuid has an invalid Guid; ignored.");
 				continue;
 			}
+			if (isset($seenGuids[$guid])) {
+				$this->warn("Topic $topicGuid has two viewpoints with the same Guid $guid; the second one was ignored.");
+				continue;
+			}
+			$seenGuids[$guid] = true;
 			$file = $this->text($xp, $n, 'Viewpoint');
 			$snapshot = $this->text($xp, $n, 'Snapshot');
 			$vp = null;
 			if ($file !== null) {
-				$entry = $this->pkg->find($dir . ltrim(str_replace('\\', '/', $file), '/'));
-				$xml = $entry === null ? null : $this->pkg->readXml($entry);
-				$vp = $xml === null ? null : $this->visualization($xml, $entry ?? $file, $guid);
+				$entry = $this->pkg->find($this->entryPath($dir, $file));
 				if ($entry === null) {
-					$this->warn("Viewpoint $guid refers to $file, which is not in the file.");
+					$this->warn("Viewpoint $guid refers to " . mb_substr($file, 0, 80) . ', which is not in the file.');
+				} else {
+					$vp = $this->visualizations[$entry] ??= $this->readVisualization($entry, $guid);
 				}
 			}
 			$snapshotEntry = null;
 			if ($snapshot !== null) {
-				$snapshotEntry = $this->pkg->find($dir . ltrim(str_replace('\\', '/', $snapshot), '/'));
+				$snapshotEntry = $this->pkg->find($this->entryPath($dir, $snapshot));
 				if ($snapshotEntry === null) {
-					$this->warn("Viewpoint $guid refers to the image $snapshot, which is not in the file.");
+					$this->warn("Viewpoint $guid refers to the image " . mb_substr($snapshot, 0, 80) . ', which is not in the file.');
 				}
 			}
 			$out[] = [
@@ -325,6 +355,21 @@ final class BcfReader {
 			];
 		}
 		return $out;
+	}
+
+	/** Caminho de uma entrada referida no `markup.bcf` (relativo à pasta do tópico; aceita `./` e `\`). */
+	private function entryPath(string $dir, string $ref): string {
+		$ref = ltrim(str_replace('\\', '/', $ref), '/');
+		while (str_starts_with($ref, './')) {
+			$ref = substr($ref, 2);
+		}
+		return $dir . $ref;
+	}
+
+	/** @return array<string, mixed> */
+	private function readVisualization(string $entry, string $guid): array {
+		$xml = $this->pkg->readXml($entry);
+		return $xml === null ? [] : $this->visualization($xml, $entry, $guid);
 	}
 
 	/**
@@ -368,6 +413,8 @@ final class BcfReader {
 			return [];
 		}
 		$out = [];
+		$this->componentNodes = 0;
+		$this->componentsCut = false;
 		$camera = $this->camera($xp, $root, $name);
 		try {
 			$out += ViewpointValidator::camera($camera);
@@ -513,11 +560,18 @@ final class BcfReader {
 		if ($this->dropped > $before) {
 			$this->warn("Viewpoint $guid: " . ($this->dropped - $before) . ' component(s) without a valid IFC GUID were ignored.');
 		}
+		if ($this->componentsCut) {
+			$this->warn("Viewpoint $guid has too many components; the rest was ignored.");
+		}
 		return $out;
 	}
 
 	/** @return ?array<string, string> componente no formato interno, ou null se o IFC GUID é inválido (contado em `$dropped`) */
 	private function componentItem(DOMXPath $xp, DOMElement $comp): ?array {
+		if (++$this->componentNodes > self::MAX_COMPONENT_NODES) {
+			$this->componentsCut = true;
+			return null;
+		}
 		$ifc = trim($comp->getAttribute('IfcGuid'));
 		if (preg_match('/^[0-9A-Za-z_$]{22}$/', $ifc) !== 1) {
 			$this->dropped++;
@@ -567,6 +621,10 @@ final class BcfReader {
 			$this->warn("$name is not well-formed XML; ignored.");
 			return null;
 		}
+		// vale para qualquer codificação, ao contrário da busca de bytes feita em `BcfPackage::readXml`
+		if ($doc->doctype !== null) {
+			throw new BcfImportException(BcfImportException::UNSAFE, 'XML with DOCTYPE or entities is not accepted: ' . $name);
+		}
 		return $doc;
 	}
 
@@ -583,6 +641,10 @@ final class BcfReader {
 		}
 		$v = trim($n->textContent);
 		return $v === '' ? null : $v;
+	}
+
+	private function short(?string $v, int $max): ?string {
+		return $v === null ? null : mb_substr($v, 0, $max);
 	}
 
 	private function nullIfEmpty(string $v): ?string {
@@ -605,6 +667,10 @@ final class BcfReader {
 	/** `xs:dateTime` (com ou sem fuso; sem fuso vale UTC) → timestamp. */
 	private function date(?string $v): ?int {
 		if ($v === null) {
+			return null;
+		}
+		// só ISO 8601 (a `new DateTimeImmutable` também aceitaria "now" ou "next monday")
+		if (preg_match('/^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?)?\s*(?:Z|[+-]\d{2}(?::?\d{2})?)?$/i', $v) !== 1) {
 			return null;
 		}
 		try {

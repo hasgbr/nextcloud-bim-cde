@@ -92,12 +92,16 @@ Datas `xs:dateTime` sem fuso valem UTC. Os XSD oficiais **não** são validados 
 |---|---|
 | Política por GUID | `skip` / `overwrite` / `duplicate` (ver `api.md`); GUID de outra obra nunca é tocado; GUIDs de comentário e ponto de vista que existem em outro apontamento ganham GUID novo (o nome da imagem vem do GUID) |
 | Autor (R-13) | o e-mail só vira usuário se for de participante ativo (não leitor) **e** o importador for `admin`/`lead` ou for o seu próprio e-mail; senão fica `bcf:<texto>` (até 60 caracteres). Sem autor no arquivo vale o importador |
-| Responsável | e-mail de participante ativo; senão fica em branco (aviso no relatório) |
+| Responsável | como o autor: e-mail de participante ativo, **só** se o importador gerencia a obra ou é o próprio e-mail; senão fica em branco (aviso no relatório) |
 | Tipo / status | igual (sem distinguir caixa, espaço, hífen) a um item da lista da obra; `Active`→`in_progress`, `New`→`open`, `Done`/`Solved`→`resolved`; senão o padrão (`comment` / `open`) com nota. As listas da obra nunca são alteradas |
-| Prioridade / etapa / rótulos | fora da lista (se a obra tem lista) → ignorados com nota; lista vazia aceita qualquer texto (64 caracteres) |
+| Prioridade / etapa / rótulos | fora da lista (se a obra tem lista) → ignorados com nota; lista vazia aceita qualquer texto (prioridade 32 caracteres, etapa 64) |
 | Arquivos e documentos | só nome, projeto IFC e referência em texto (o `file_id` de outro servidor não vale); `Url` só `http(s)` |
 | Marcação de PDF | o `file_id` do `bimcde-pdf-markup.json` só vale se o importador **enxerga** aquele arquivo e o nome bate com o registrado; senão o ponto de vista entra só com a imagem |
-| Limites | 30 pontos de vista e 500 comentários por apontamento; 5000 apontamentos por arquivo; o excedente é ignorado com aviso |
+| Limites | 30 pontos de vista e 500 comentários por apontamento; por arquivo 5000 apontamentos, 50 000 comentários, 10 000 pontos de vista e 10 minutos (o resto não é processado; `skip` continua); o excedente é ignorado com aviso |
+| `overwrite` | só os campos presentes no arquivo (sem situação/tipo/título o valor atual fica; valor fora da lista também mantém); gera os mesmos eventos de uma edição (`status_updated`, `assigned_to_updated`, `updated`); comentário sem GUID não se repete (mesma data e texto) |
+| Imagens | gravadas sob um nome novo (GUID aleatório), nunca por cima de outra: uma requisição que falha só apaga o que criou |
+| Partes de um ponto de vista | câmera, linhas, cortes e componentes são validados separadamente; se o conjunto passa do teto de tamanho saem primeiro os componentes e a câmera fica |
+| E-mail como identidade | residual: o e-mail do perfil do Nextcloud não é verificado pelo servidor, então um participante poderia cadastrar o e-mail de um consultor externo para receber a autoria quando um gestor importar um arquivo dele. Por isso só o gestor mapeia e o relatório mostra o resultado; recomenda-se, em obras com consultores externos, conferir o relatório da importação |
 | Ligações (`RelatedTopic`) | só entre apontamentos desta obra, depois de gravar tudo |
 | Ida e volta | exportar → apagar → importar → exportar dá XML canônico igual (ignorando `ModifiedDate`/`ModifiedAuthor`/`ServerAssignedId`) em 3.0 e 2.1 (teste `BcfImportApiTest`) |
 

@@ -177,4 +177,80 @@ class BcfReaderTest extends TestCase {
 		self::assertSame('Primeiro', $r['topics'][0]['title']);
 		self::assertNotEmpty($r['warnings']);
 	}
+
+	public function testMissingTitleIsFlaggedSoTheImporterDoesNotBlankExistingTitles(): void {
+		$r = $this->read(['bcf.version' => '<Version VersionId="2.1"/>', self::T . '/markup.bcf' => '<Markup><Topic Guid="' . self::T . '"/></Markup>']);
+		self::assertTrue($r['topics'][0]['title_missing']);
+		$r = $this->read(['bcf.version' => '<Version VersionId="2.1"/>', self::T . '/markup.bcf' => '<Markup><Topic Guid="' . self::T . '"><Title>Ok</Title></Topic></Markup>']);
+		self::assertFalse($r['topics'][0]['title_missing']);
+	}
+
+	public function testDoctypeIsRefusedWhateverTheEncoding(): void {
+		$doc = '<?xml version="1.0"?><!DOCTYPE r [<!ENTITY x "aaaa">]><Markup><Topic Guid="' . self::T . '"><Title>&x;</Title></Topic></Markup>';
+		foreach ([mb_convert_encoding($doc, 'UTF-16LE', 'UTF-8'), $doc] as $markup) {
+			try {
+				$this->read(['bcf.version' => '<Version VersionId="2.1"/>', self::T . '/markup.bcf' => $markup]);
+				self::fail('DOCTYPE deveria ser recusado');
+			} catch (BcfImportException $e) {
+				self::assertSame(BcfImportException::UNSAFE, $e->kind());
+			}
+		}
+	}
+
+	public function testATopicWithAbsurdlyManyElementsIsIgnored(): void {
+		$markup = '<Markup><Topic Guid="' . self::T . '"><Title>x</Title>' . str_repeat('<Labels>a</Labels>', 6000) . '</Topic></Markup>';
+		$r = $this->read(['bcf.version' => '<Version VersionId="2.1"/>', self::T . '/markup.bcf' => $markup, '22222222-2222-4222-8222-222222222222/markup.bcf' => '<Markup><Topic Guid="22222222-2222-4222-8222-222222222222"><Title>b</Title></Topic></Markup>']);
+		self::assertCount(1, $r['topics'], 'só o tópico normal entra');
+		self::assertSame('b', $r['topics'][0]['title']);
+		self::assertNotEmpty($r['warnings']);
+	}
+
+	public function testHugeComponentListKeepsTheCameraAndIsBounded(): void {
+		$comp = '<Component IfcGuid="' . self::IFC . '"/>';
+		$bcfv = '<VisualizationInfo><Components><Visibility DefaultVisibility="true"><Exceptions>' . str_repeat($comp, 40000) . '</Exceptions></Visibility></Components>' . self::camera() . '</VisualizationInfo>';
+		$markup = '<Markup><Topic Guid="' . self::T . '"><Title>x</Title></Topic><Viewpoints Guid="' . self::V . '"><Viewpoint>vp.bcfv</Viewpoint></Viewpoints></Markup>';
+		$r = $this->read(['bcf.version' => '<Version VersionId="2.1"/>', self::T . '/markup.bcf' => $markup, self::T . '/vp.bcfv' => $bcfv]);
+		$vp = $r['topics'][0]['viewpoints'][0]['viewpoint'];
+		self::assertArrayHasKey('perspective_camera', $vp);
+		self::assertArrayNotHasKey('components', $vp, 'passou do teto de 20 000: a parte é descartada');
+		self::assertNotEmpty(array_filter($r['warnings'], static fn (string $w): bool => str_contains($w, 'too many components')));
+	}
+
+	public function testDuplicateCommentAndViewpointGuidsInsideATopic(): void {
+		$markup = '<Markup><Topic Guid="' . self::T . '"><Title>x</Title></Topic>'
+			. '<Comment Guid="' . self::C . '"><Date>2026-03-02T09:00:00Z</Date><Author>a</Author><Comment>um</Comment></Comment>'
+			. '<Comment Guid="' . self::C . '"><Date>2026-03-02T09:01:00Z</Date><Author>a</Author><Comment>dois</Comment></Comment>'
+			. '<Viewpoints Guid="' . self::V . '"><Viewpoint>vp.bcfv</Viewpoint></Viewpoints>'
+			. '<Viewpoints Guid="' . self::V . '"><Viewpoint>vp.bcfv</Viewpoint></Viewpoints></Markup>';
+		$r = $this->read(['bcf.version' => '<Version VersionId="2.1"/>', self::T . '/markup.bcf' => $markup, self::T . '/vp.bcfv' => self::bcfv()]);
+		$t = $r['topics'][0];
+		self::assertSame([self::C, null], array_column($t['comments'], 'guid'), 'o segundo comentário ganha identidade nova');
+		self::assertCount(1, $t['viewpoints'], 'o segundo ponto de vista com o mesmo GUID é ignorado');
+		self::assertGreaterThanOrEqual(2, count($r['warnings']));
+	}
+
+	public function testDatesAreIsoOnlyAndRelativeWordsAreRejected(): void {
+		$markup = '<Markup><Topic Guid="' . self::T . '"><Title>x</Title><CreationDate>next monday</CreationDate><DueDate>2026-04-01</DueDate><ModifiedDate>now</ModifiedDate></Topic></Markup>';
+		$t = $this->read(['bcf.version' => '<Version VersionId="2.1"/>', self::T . '/markup.bcf' => $markup])['topics'][0];
+		self::assertNull($t['modified_date']);
+		self::assertSame(strtotime('2026-04-01T00:00:00Z'), $t['due_date'], 'só a data também vale');
+		self::assertLessThan(5, abs(time() - $t['creation_date']), 'data inválida: usa a de agora');
+	}
+
+	public function testReferencesWithDotSlashAndBackslashesResolve(): void {
+		$markup = '<Markup><Topic Guid="' . self::T . '"><Title>x</Title></Topic><Viewpoints Guid="' . self::V . '"><Viewpoint>.\vp.bcfv</Viewpoint><Snapshot>./snap.png</Snapshot></Viewpoints></Markup>';
+		$r = $this->read(['bcf.version' => '<Version VersionId="2.1"/>', self::T . '/markup.bcf' => $markup, self::T . '/vp.bcfv' => self::bcfv(), self::T . '/snap.png' => "\x89PNG\r\n\x1a\n"]);
+		$v = $r['topics'][0]['viewpoints'][0];
+		self::assertSame(self::T . '/snap.png', $v['snapshot_entry']);
+		self::assertArrayHasKey('perspective_camera', $v['viewpoint']);
+	}
+
+	public function testTheSameBcfvReferencedTwiceIsParsedOnce(): void {
+		$bad = '<VisualizationInfo><Components><Selection><Component IfcGuid="curto"/></Selection></Components></VisualizationInfo>';
+		$other = '44444444-4444-4444-8444-444444444444';
+		$markup = '<Markup><Topic Guid="' . self::T . '"><Title>x</Title></Topic><Viewpoints Guid="' . self::V . '"><Viewpoint>vp.bcfv</Viewpoint></Viewpoints><Viewpoints Guid="' . $other . '"><Viewpoint>vp.bcfv</Viewpoint></Viewpoints></Markup>';
+		$r = $this->read(['bcf.version' => '<Version VersionId="2.1"/>', self::T . '/markup.bcf' => $markup, self::T . '/vp.bcfv' => $bad]);
+		self::assertCount(2, $r['topics'][0]['viewpoints']);
+		self::assertCount(1, array_filter($r['warnings'], static fn (string $w): bool => str_contains($w, 'IFC GUID')), 'o aviso aparece uma vez só');
+	}
 }

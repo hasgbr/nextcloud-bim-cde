@@ -65,6 +65,11 @@ class BcfImportService {
 	private const MAX_WARNINGS = 200;
 	private const MAX_VIEWPOINTS = 30;
 	private const MAX_COMMENTS = 500;
+	/** Tetos por importação inteira (além dos por apontamento): o custo de gravar é por linha. */
+	private const MAX_TOTAL_COMMENTS = 50000;
+	private const MAX_TOTAL_VIEWPOINTS = 10000;
+	/** Depois disso os apontamentos que faltam não são processados (rodar de novo com a política `skip` continua de onde parou). */
+	private const MAX_SECONDS = 600;
 	private const AUTHOR_COLUMN = 64;
 	private const STATUS_ALIASES = ['active' => 'in_progress', 'assigned' => 'in_progress', 'new' => 'open', 'done' => 'resolved', 'solved' => 'resolved'];
 
@@ -72,6 +77,8 @@ class BcfImportService {
 	private array $warnings = [];
 	/** @var array<string, string> */
 	private array $authorCache = [];
+	private int $totalComments = 0;
+	private int $totalViewpoints = 0;
 
 	public function __construct(
 		private readonly TopicMapper $topics,
@@ -108,6 +115,9 @@ class BcfImportService {
 		}
 		$this->warnings = [];
 		$this->authorCache = [];
+		$this->totalComments = 0;
+		$this->totalViewpoints = 0;
+		$deadline = time() + self::MAX_SECONDS;
 		try {
 			$pkg = BcfPackage::open($path);
 			$parsed = BcfReader::read($pkg);
@@ -132,6 +142,14 @@ class BcfImportService {
 		$finalGuid = [];
 		foreach ($parsed['topics'] as $t) {
 			$row = ['guid' => $t['guid'], 'title' => $t['title'], 'result' => 'failed'];
+			if (time() > $deadline) {
+				$counts['failed']++;
+				$row['notes'] = [$this->l->t('Not processed: the time limit of the import was reached. Import the file again with the policy "skip" to continue.')];
+				if (count($rows) < self::MAX_REPORT_ROWS) {
+					$rows[] = $row;
+				}
+				continue;
+			}
 			try {
 				$res = $this->importTopic($project, $uid, $access, $manages, $t, $pkg, $policy, $parsed['version']);
 				$row['result'] = $res['result'];
@@ -141,7 +159,8 @@ class BcfImportService {
 				$counts[$res['result']]++;
 				$counts['comments'] += $res['comments'];
 				$counts['viewpoints'] += $res['viewpoints'];
-				if ($res['guid'] !== null) {
+				// só quem o importador criou ou pôde alterar entra nas ligações (como na API: editar a origem)
+				if ($res['guid'] !== null && in_array($res['result'], ['created', 'duplicated', 'updated'], true)) {
 					$finalGuid[$t['guid']] = $res['guid'];
 				}
 			} catch (Throwable $e) {
@@ -184,10 +203,21 @@ class BcfImportService {
 		$topicGuid = ($existing !== null && !$overwrite) || $foreign ? BcfDefaults::guid() : $guid;
 
 		$notes = [];
-		$fields = $this->fields($project, $uid, $manages, $t, $notes);
+		$fields = $this->fields($project, $uid, $manages, $t, !$overwrite, $notes);
+		$room = max(0, self::MAX_TOTAL_VIEWPOINTS - $this->totalViewpoints);
+		if (count($t['viewpoints']) > $room) {
+			$t['viewpoints'] = array_slice($t['viewpoints'], 0, $room);
+			$this->warn($this->l->t('The import limit of viewpoints was reached; the rest was ignored.'));
+		}
+		$room = max(0, self::MAX_TOTAL_COMMENTS - $this->totalComments);
+		if (count($t['comments']) > $room) {
+			$t['comments'] = array_slice($t['comments'], 0, $room);
+			$this->warn($this->l->t('The import limit of comments was reached; the rest was ignored.'));
+		}
+		$existingComments = $overwrite ? $this->comments->findByTopic($topicGuid) : [];
 		$vps = $this->prepareViewpoints($uid, $t, $pkg, $topicGuid, $overwrite ? count($this->viewpoints->findByTopic($topicGuid)) : 0);
-		$cms = $this->prepareComments($uid, $manages, $project, $t, $topicGuid, $vps['map'], $overwrite ? count($this->comments->findByTopic($topicGuid)) : 0);
-		$eventValue = ['source' => 'bcfzip', 'bcf_version' => $version, 'original_guid' => $guid, 'original_author' => $t['creation_author']];
+		$cms = $this->prepareComments($uid, $manages, $project, $t, $topicGuid, $vps['map'], count($existingComments), $existingComments);
+		$eventValue = ['source' => 'bcfzip', 'bcf_version' => $version, 'original_guid' => $guid, 'original_author' => is_string($t['creation_author']) ? mb_substr($t['creation_author'], 0, 255) : null];
 		if ($notes !== []) {
 			$eventValue['adjusted'] = array_slice($notes, 0, 10);
 		}
@@ -198,11 +228,30 @@ class BcfImportService {
 			try {
 				if ($overwrite && $existing !== null) {
 					$topic = $existing;
+					$before = BcfSerializer::topic($topic);
 					$this->applyFields($topic, $fields);
-					$topic->setModifiedDate($this->access->now());
-					$topic->setModifiedAuthor($uid);
-					$this->topics->update($topic);
-					$this->topicService->event($project, $topicGuid, $uid, BcfDefaults::EVENT_UPDATED, null, ['source' => 'bcfzip']);
+					$changed = [];
+					foreach (BcfSerializer::topic($topic) as $k => $v) {
+						if ($before[$k] !== $v) {
+							$changed[$k] = ['from' => $before[$k], 'to' => $v];
+						}
+					}
+					if ($changed !== []) {
+						$topic->setModifiedDate($this->access->now());
+						$topic->setModifiedAuthor($uid);
+						$this->topics->update($topic);
+						// os mesmos eventos de `TopicService::update`
+						if (isset($changed['topic_status'])) {
+							$this->topicService->event($project, $topicGuid, $uid, BcfDefaults::EVENT_STATUS, null, $changed['topic_status']);
+						}
+						if (isset($changed['assigned_to'])) {
+							$this->topicService->event($project, $topicGuid, $uid, BcfDefaults::EVENT_ASSIGNED, null, $changed['assigned_to']);
+						}
+						$others = array_diff(array_keys($changed), ['topic_status', 'assigned_to', 'modified_date', 'modified_author']);
+						if ($others !== []) {
+							$this->topicService->event($project, $topicGuid, $uid, BcfDefaults::EVENT_UPDATED, null, ['fields' => array_values($others), 'source' => 'bcfzip']);
+						}
+					}
 				} else {
 					$topic = new Topic();
 					$topic->setGuid($topicGuid);
@@ -229,7 +278,7 @@ class BcfImportService {
 					$vp = $item['entity'];
 					if ($item['snapshot'] !== null) {
 						// a imagem vai antes da linha; se a transação falhar ela é removida abaixo
-						$vp->setSnapshotPath($this->snapshots->save($vp->getGuid(), $item['snapshot'][0], $item['snapshot'][1]));
+						$vp->setSnapshotPath($this->snapshots->saveFresh($item['snapshot'][0], $item['snapshot'][1]));
 						$saved[] = $vp->getSnapshotPath();
 					}
 					$this->viewpoints->insert($vp);
@@ -246,6 +295,8 @@ class BcfImportService {
 				}
 				$this->topicService->event($project, $topicGuid, $uid, BcfDefaults::EVENT_IMPORTED, null, $eventValue);
 				$this->db->commit();
+				$this->totalComments += $nCm;
+				$this->totalViewpoints += $nVp;
 				return ['result' => $overwrite ? 'updated' : ($existing !== null || $foreign ? 'duplicated' : 'created'), 'guid' => $topicGuid, 'notes' => $notes, 'comments' => $nCm, 'viewpoints' => $nVp];
 			} catch (Throwable $e) {
 				$this->db->rollBack();
@@ -253,7 +304,8 @@ class BcfImportService {
 					$this->snapshots->delete($name);
 				}
 				// duas importações ou criações simultâneas leram o mesmo número sequencial: tenta de novo
-				if ($e instanceof DbException && $e->getReason() === DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION && $attempt < 5 && !$overwrite) {
+				// (se o GUID do apontamento já foi criado por outra requisição não adianta repetir)
+				if ($e instanceof DbException && $e->getReason() === DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION && $attempt < 5 && !$overwrite && !$this->topics->exists($topicGuid)) {
 					continue;
 				}
 				throw $e;
@@ -266,17 +318,28 @@ class BcfImportService {
 	 * atualização, o que falta no arquivo fica como está).
 	 *
 	 * @param array<string, mixed> $t
+	 * @param bool $creating false na atualização (`overwrite`): só entra o que o arquivo realmente traz,
+	 *                       e um valor fora da lista deixa o campo como está (em vez de cair no padrão)
 	 * @param list<string> $notes recebe os ajustes feitos, para o relatório
 	 * @return array<string, mixed>
 	 */
-	private function fields(Project $project, string $uid, bool $manages, array $t, array &$notes): array {
+	private function fields(Project $project, string $uid, bool $manages, array $t, bool $creating, array &$notes): array {
 		$ext = $this->access->extensions($project);
 		$out = [];
-		$out['title'] = mb_substr(trim((string)$t['title']), 0, 255);
-		$out['topic_type'] = $this->pick(is_string($t['topic_type']) ? $t['topic_type'] : null, $ext['topic_type'], 'comment', $this->l->t('type'), [], $notes);
-		$out['topic_status'] = $this->pick(is_string($t['topic_status']) ? $t['topic_status'] : null, $ext['topic_status'], BcfDefaults::STATUS_OPEN, $this->l->t('status'), self::STATUS_ALIASES, $notes);
+		if ($creating || empty($t['title_missing'])) {
+			$out['title'] = mb_substr(trim((string)$t['title']), 0, 255);
+		}
+		$type = $this->pick(is_string($t['topic_type']) ? $t['topic_type'] : null, $ext['topic_type'], 'comment', $this->l->t('type'), [], $creating, $notes);
+		if ($type !== null) {
+			$out['topic_type'] = $type;
+		}
+		$status = $this->pick(is_string($t['topic_status']) ? $t['topic_status'] : null, $ext['topic_status'], BcfDefaults::STATUS_OPEN, $this->l->t('status'), self::STATUS_ALIASES, $creating, $notes);
+		if ($status !== null) {
+			$out['topic_status'] = $status;
+		}
 		foreach (['priority' => $this->l->t('priority'), 'stage' => $this->l->t('stage')] as $key => $label) {
-			$v = is_string($t[$key]) ? mb_substr(trim($t[$key]), 0, 64) : null;
+			// `priority` tem 32 caracteres no banco, `stage` 64
+			$v = is_string($t[$key]) ? mb_substr(trim($t[$key]), 0, $key === 'priority' ? 32 : 64) : null;
 			if ($v === null || $v === '') {
 				continue;
 			}
@@ -312,8 +375,9 @@ class BcfImportService {
 			$out['labels'] = array_values(array_unique($labels));
 		}
 		if (is_string($t['assigned_to']) && $t['assigned_to'] !== '') {
+			// como na autoria: o e-mail do arquivo só vale para quem gerencia a obra (ou para o próprio importador)
 			$user = $this->userByEmail($t['assigned_to']);
-			if ($user !== null && $this->access->isAssignable($project, $user)) {
+			if ($user !== null && ($manages || $user === $uid) && $this->access->isAssignable($project, $user)) {
 				$out['assigned_to'] = $user;
 			} else {
 				$notes[] = $this->l->t('The assignee "%s" is not a participant of this project and was left empty.', [mb_substr($t['assigned_to'], 0, 80)]);
@@ -354,11 +418,12 @@ class BcfImportService {
 	 * @param list<string> $list
 	 * @param array<string, string> $aliases
 	 * @param list<string> $notes
+	 * @return ?string null (só na atualização) quando o campo deve ficar como está
 	 */
-	private function pick(?string $value, array $list, string $preferred, string $label, array $aliases, array &$notes): string {
+	private function pick(?string $value, array $list, string $preferred, string $label, array $aliases, bool $creating, array &$notes): ?string {
 		$fallback = in_array($preferred, $list, true) ? $preferred : ($list[0] ?? $preferred);
 		if ($value === null || trim($value) === '') {
-			return $fallback;
+			return $creating ? $fallback : null;
 		}
 		$hit = $this->match($value, $list);
 		if ($hit === null) {
@@ -366,6 +431,10 @@ class BcfImportService {
 			$hit = $alias !== null && in_array($alias, $list, true) ? $alias : null;
 		}
 		if ($hit === null) {
+			if (!$creating) {
+				$notes[] = $this->l->t('The %1$s "%2$s" is not in the project list; the current value was kept.', [$label, mb_substr($value, 0, 64)]);
+				return null;
+			}
 			$notes[] = $this->l->t('The %1$s "%2$s" is not in the project list; "%3$s" was used.', [$label, mb_substr($value, 0, 64), $fallback]);
 			return $fallback;
 		}
@@ -451,7 +520,7 @@ class BcfImportService {
 			try {
 				$pm = ViewpointValidator::pdfMarkup($markup['pdf_markup']);
 				$node = $this->access->visibleFile($uid, $pm['file_id']);
-				if ($node !== null && ($markup['document'] === null || $node->getName() === $markup['document'])) {
+				if ($node !== null && is_string($markup['document']) && $node->getName() === $markup['document']) {
 					ViewpointValidator::assertSize($pm);
 					$vp->setKind(BcfDefaults::KIND_PDF);
 					$vp->setPdfMarkup($pm);
@@ -462,15 +531,45 @@ class BcfImportService {
 			$this->warn($this->l->t('A PDF markup could not be linked to a file you can see; only its image was imported.'));
 		}
 		$data = is_array($v['viewpoint']) ? $v['viewpoint'] : [];
+		// cada parte é validada sozinha: uma parte grande demais (os componentes, em geral) não derruba a câmera
+		$camera = [];
+		$lines = $planes = $components = null;
+		$dropped = [];
 		try {
 			$camera = ViewpointValidator::camera($data);
+		} catch (ODataException) {
+			$dropped[] = 'camera';
+		}
+		try {
 			$lines = isset($data['lines']) ? ViewpointValidator::lines($data['lines']) : null;
+		} catch (ODataException) {
+			$dropped[] = 'lines';
+		}
+		try {
 			$planes = isset($data['clipping_planes']) ? ViewpointValidator::clippingPlanes($data['clipping_planes']) : null;
+		} catch (ODataException) {
+			$dropped[] = 'clipping planes';
+		}
+		try {
 			$components = isset($data['components']) ? ViewpointValidator::components($data['components']) : null;
+		} catch (ODataException) {
+			$dropped[] = 'components';
+		}
+		// o JSON total tem teto: sai primeiro o que mais pesa (componentes), a câmera fica
+		try {
 			ViewpointValidator::assertSize([$camera, $lines, $planes, $components]);
-		} catch (ODataException $e) {
-			$this->warn($this->l->t('A viewpoint was imported without its 3D data (%s).', [$e->getMessage()]));
-			return;
+		} catch (ODataException) {
+			$components = null;
+			$dropped[] = 'components';
+			try {
+				ViewpointValidator::assertSize([$camera, $lines, $planes]);
+			} catch (ODataException) {
+				$lines = $planes = null;
+				$dropped[] = 'lines, clipping planes';
+			}
+		}
+		if ($dropped !== []) {
+			$this->warn($this->l->t('A viewpoint was imported without part of its 3D data (%s).', [implode('; ', array_unique($dropped))]));
 		}
 		$vp->setCamera($camera === [] ? null : $camera);
 		$vp->setLines($lines === [] ? null : $lines);
@@ -481,12 +580,21 @@ class BcfImportService {
 	/**
 	 * @param array<string, mixed> $t
 	 * @param array<string, string> $vpMap GUID do arquivo → GUID gravado, dos pontos de vista deste apontamento
+	 * @param list<Comment> $existing comentários que o apontamento já tem (atualização)
 	 * @return list<array{entity: Comment, present: bool}>
 	 */
-	private function prepareComments(string $uid, bool $manages, Project $project, array $t, string $topicGuid, array $vpMap, int $already): array {
+	private function prepareComments(string $uid, bool $manages, Project $project, array $t, string $topicGuid, array $vpMap, int $already, array $existing = []): array {
 		$out = [];
 		$count = $already;
+		// comentário sem GUID no arquivo: na atualização, o mesmo (data, autor, texto) não entra de novo
+		$known = [];
+		foreach ($existing as $e) {
+			$known[$e->getDate() . "\0" . $e->getComment()] = true;
+		}
 		foreach ($t['comments'] as $c) {
+			if (!is_string($c['guid']) && isset($known[((int)$c['date']) . "\0" . (string)$c['comment']])) {
+				continue;
+			}
 			$guid = is_string($c['guid']) ? $c['guid'] : BcfDefaults::guid();
 			[$guid, $present] = $this->freeGuid($this->comments, $guid, $topicGuid);
 			if ($present) {

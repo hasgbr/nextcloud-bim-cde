@@ -19,7 +19,9 @@ use ZipArchive;
  * (`..`, caminho absoluto, letra de unidade, NUL), quando há entradas demais, quando o total
  * declarado ou a razão de compressão de uma entrada é absurda (zip-bomb) ou quando um XML traz
  * `DOCTYPE`/entidades (XXE e "billion laughs"). O tamanho declarado no zip pode mentir, por isso
- * toda leitura é limitada por `getFromIndex($i, $max + 1)`.
+ * toda leitura é limitada por `getFromIndex($i, $max + 1)`, uma entrada que rende mais bytes do que
+ * declarou é recusada e há um **orçamento de bytes realmente descomprimidos** por pacote
+ * (`MAX_TOTAL_READ`): reler a mesma entrada várias vezes também gasta orçamento.
  */
 final class BcfPackage {
 	public const MAX_ARCHIVE_BYTES = 256 * 1024 * 1024;
@@ -28,6 +30,10 @@ final class BcfPackage {
 	public const MAX_XML_BYTES = 20 * 1024 * 1024;
 	public const MAX_SNAPSHOT_BYTES = 4_000_000;
 	public const MAX_JSON_BYTES = 5 * 1024 * 1024;
+	/** Soma máxima de bytes descomprimidos de fato em todas as leituras de um pacote. */
+	public const MAX_TOTAL_READ = 512 * 1024 * 1024;
+	/** Codificações de XML aceitas (todas compatíveis com ASCII, o que torna a busca por DOCTYPE confiável). */
+	private const XML_ENCODINGS = ['utf-8', 'us-ascii', 'ascii', 'iso-8859-1', 'latin1', 'windows-1252'];
 	/** Razão máxima tamanho/compactado de uma entrada grande (texto compacta bem, mas não 1000×). */
 	private const MAX_RATIO = 1000;
 	private const RATIO_FLOOR = 1024 * 1024;
@@ -36,6 +42,10 @@ final class BcfPackage {
 	private array $index = [];
 	/** @var array<string, string> nome em minúsculas → nome normalizado (busca sem diferenciar caixa) */
 	private array $lower = [];
+	/** @var array<int, int> índice no zip → tamanho declarado */
+	private array $sizes = [];
+	/** Bytes descomprimidos de fato, somados em todas as leituras. */
+	private int $consumed = 0;
 
 	private function __construct(
 		private readonly ZipArchive $zip,
@@ -94,8 +104,17 @@ final class BcfPackage {
 		if ($data === false) {
 			return null;
 		}
-		if (strlen($data) > $max) {
+		$len = strlen($data);
+		if ($len > $max) {
 			throw new BcfImportException(BcfImportException::TOO_LARGE, 'Entry too large: ' . $name);
+		}
+		// o cabeçalho do zip mentiu sobre o tamanho: é zip-bomb disfarçada
+		if ($len > ($this->sizes[$i] ?? 0)) {
+			throw new BcfImportException(BcfImportException::UNSAFE, 'Entry bigger than declared: ' . $name);
+		}
+		$this->consumed += $len;
+		if ($this->consumed > self::MAX_TOTAL_READ) {
+			throw new BcfImportException(BcfImportException::TOO_LARGE, 'Archive expands too much');
 		}
 		return $data;
 	}
@@ -112,6 +131,13 @@ final class BcfPackage {
 		}
 		if (str_starts_with($xml, "\xEF\xBB\xBF")) {
 			$xml = substr($xml, 3);
+		}
+		// UTF-16/32 escondem "<!DOCTYPE" da busca de bytes abaixo: só se aceitam codificações compatíveis com ASCII
+		if (str_starts_with($xml, "\xFF\xFE") || str_starts_with($xml, "\xFE\xFF") || str_starts_with($xml, "\x00\x00\xFE\xFF") || str_contains(substr($xml, 0, 4), "\0")) {
+			throw new BcfImportException(BcfImportException::UNSAFE, 'XML in UTF-16/32 is not accepted: ' . $name);
+		}
+		if (preg_match('/^<\?xml[^>]{0,300}?encoding\s*=\s*["\']([^"\']+)["\']/i', $xml, $m) === 1 && !in_array(strtolower($m[1]), self::XML_ENCODINGS, true)) {
+			throw new BcfImportException(BcfImportException::UNSAFE, 'XML encoding not accepted: ' . $name);
 		}
 		if (stripos($xml, '<!DOCTYPE') !== false || stripos($xml, '<!ENTITY') !== false) {
 			throw new BcfImportException(BcfImportException::UNSAFE, 'XML with DOCTYPE or entities is not accepted: ' . $name);
@@ -148,6 +174,7 @@ final class BcfPackage {
 				throw new BcfImportException(BcfImportException::UNSAFE, 'Suspicious compression ratio');
 			}
 			$this->index[$name] = $i;
+			$this->sizes[$i] = $size;
 			$this->lower[strtolower($name)] ??= $name;
 		}
 		if ($this->index === []) {

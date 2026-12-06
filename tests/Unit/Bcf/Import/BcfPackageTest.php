@@ -111,4 +111,50 @@ class BcfPackageTest extends TestCase {
 		self::assertSame(BcfImportException::UNSAFE, $this->kind(fn () => $pkg->readXml('a/markup.bcf')));
 		self::assertSame('<Markup/>', $pkg->readXml('b/markup.bcf'), 'o BOM é retirado');
 	}
+
+	public function testRefusesXmlInUtf16OrUnknownEncodings(): void {
+		// em UTF-16 a busca de bytes por "<!DOCTYPE" não acha nada: a codificação em si é recusada
+		$doc = '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE r [<!ENTITY x "aaaa">]><Markup>&x;</Markup>';
+		$utf16 = mb_convert_encoding($doc, 'UTF-16LE', 'UTF-8');
+		$pkg = BcfPackage::open($this->zip([
+			'bcf.version' => 'x',
+			'a/markup.bcf' => $utf16,
+			'b/markup.bcf' => "\xFF\xFE" . $utf16,
+			'c/markup.bcf' => "\xFE\xFF" . mb_convert_encoding($doc, 'UTF-16BE', 'UTF-8'),
+			'd/markup.bcf' => '<?xml version="1.0" encoding="UTF-16"?><Markup/>',
+			'e/markup.bcf' => '<?xml version="1.0" encoding="ISO-8859-1"?><Markup/>',
+		]));
+		foreach (['a', 'b', 'c', 'd'] as $dir) {
+			self::assertSame(BcfImportException::UNSAFE, $this->kind(fn () => $pkg->readXml($dir . '/markup.bcf')), $dir);
+		}
+		self::assertStringContainsString('<Markup/>', (string)$pkg->readXml('e/markup.bcf'), 'ASCII-compatível passa');
+	}
+
+	/** Zip cujo cabeçalho declara 100 bytes para uma entrada de 50 000 (o tamanho declarado mente). */
+	private function lyingZip(): string {
+		$path = $this->zip(['bcf.version' => 'x', 'big.bin' => str_repeat('A', 50000)]);
+		$d = (string)file_get_contents($path);
+		foreach (["PK\x01\x02" => [46, 28, 24], "PK\x03\x04" => [30, 26, 22]] as $sig => [$nameAt, $lenAt, $sizeAt]) {
+			for ($pos = 0; ($pos = strpos($d, $sig, $pos)) !== false; $pos += 4) {
+				$len = unpack('v', substr($d, $pos + $lenAt, 2))[1];
+				if (substr($d, $pos + $nameAt, $len) === 'big.bin') {
+					$d = substr_replace($d, pack('V', 100), $pos + $sizeAt, 4);
+				}
+			}
+		}
+		file_put_contents($path, $d);
+		return $path;
+	}
+
+	public function testRefusesAnEntryThatYieldsMoreThanItDeclared(): void {
+		$pkg = BcfPackage::open($this->lyingZip());
+		self::assertSame(BcfImportException::UNSAFE, $this->kind(fn () => $pkg->read('big.bin', 60000)));
+	}
+
+	public function testTotalBytesActuallyReadAreBudgeted(): void {
+		$pkg = BcfPackage::open($this->zip(['bcf.version' => 'x', 'a.bin' => str_repeat('A', 5000)]));
+		$consumed = new \ReflectionProperty($pkg, 'consumed');
+		$consumed->setValue($pkg, BcfPackage::MAX_TOTAL_READ - 100);
+		self::assertSame(BcfImportException::TOO_LARGE, $this->kind(fn () => $pkg->read('a.bin', 10000)));
+	}
 }
