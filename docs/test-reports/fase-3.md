@@ -31,7 +31,7 @@
 
 | Suíte | Resultado |
 |---|---|
-| PHPUnit unit | 328 testes, 1711 asserções, OK |
+| PHPUnit unit | 332 testes, 1741 asserções, OK (depois da revisão de fim de fase) |
 | Vitest | 134 testes em 23 arquivos, OK |
 | PHPUnit server (Nextcloud carregado, suíte completa, 11 min 47 s, medida na 3.7) | 140 testes, 1981 asserções, OK, 2 pulados (cliente de sync e desempenho opcionais, como antes) |
 | e2e Playwright | 13 arquivos de especificação, 35 testes; os da fase 3 (`issues`, `viewpoints`, `pdf-markup`, `bcf-export`, `bcf-import`) passam |
@@ -53,11 +53,30 @@
 | 3.2 (`review-3.2.md`) | achados de autorização e validação | todos corrigidos na etapa |
 | 3.4 (`review-3.4.md`) | 5 achados | todos tratados na etapa |
 | 3.7 (`review-3.7.md`) | "não mesclar": 1 alto (limites de zip/XML contornáveis) e 4 médios (DOCTYPE em UTF-16, `overwrite` zerando campos, ligações em apontamentos negados, e-mail como identidade) | todos corrigidos antes do merge, com testes; detalhes em [3.7.md](3.7.md) |
-| Fim de fase (`review-fase-3.md`) | ver abaixo | ver abaixo |
+| Fim de fase (`review-fase-3.md`) | "não etiquetar sem F1 e F2": 4 médios e 7 baixos | 10 corrigidos com testes; F9 e parte de F12 adiados para 0.3.1 (tabela abaixo) |
 
-REVISAO_FASE_3
+A revisão de fim de fase (Opus, `review-fase-3.md`) cobriu o que ainda não tinha revisão adversarial (3.1, 3.3, 3.5, 3.6) e as rotas em conjunto. Veredito: **não etiquetar v0.3 sem corrigir F1 e F2**; nenhum achado alto, autorização correta em todas as rotas, OData sem caminho até o SQL, interface sem HTML vindo de texto do usuário.
+
+| Achado | Gravidade | Tratamento |
+|---|---|---|
+| F1 valores aceitos que não cabem nas colunas (500 no PostgreSQL/MySQL) | médio | corrigido: limites 32/64 em listas, prioridade livre ≤ 32, texto sem caracteres de controle (`BcfText`) |
+| F2 imagem do ponto de vista de PDF chega a quem não vê o PDF (e vai para a exportação) | médio | corrigido: imagem e marcação omitidas, rota `snapshot` → 404 |
+| F3 memória da exportação sem teto | médio | corrigido: geração por apontamento, XML em arquivos temporários, orçamento de 512 MB e teto de 5000 apontamentos (413 com orientação). Resíduo: sem trava por usuário (várias exportações simultâneas) |
+| F4 excluir comentário/ponto de vista não deixa rastro; edição perde o texto original | médio | corrigido: eventos `comment_deleted`/`viewpoint_deleted`, auditoria quando o autor é outra pessoa, texto anterior guardado |
+| F5 exportação pode gerar XML que o XSD 3.0 recusa | baixo | corrigido (`(untitled)`, textos vazios omitidos) |
+| F6 BCF 2.1 marca URL como interna | baixo | corrigido (`isExternal="true"`) |
+| F7 limite da exportação com erro de um; nome do PDF pode ser o texto errado | baixo | corrigido |
+| F8 obra encerrada aceita escrita nas rotas BCF | baixo | corrigido: `BcfPolicy` somente leitura; 409 |
+| F9 a interface mostra no máximo 500 apontamentos, sem aviso | baixo | **adiado para 0.3.1** (paginação/aviso) |
+| F10 mudança das listas da obra sem auditoria e sem validação | baixo | corrigido (`bcf.extensions_changed`) |
+| F11 falta índice do lado inverso das ligações | baixo | corrigido (migration `Version000300`) |
+| F12 diversos (docs, `@constructor` nas menções, seta do quadro move o apontamento, sem tela para excluir ponto de vista, `extensions` GET sem limite de taxa, botão de exportar ignora a busca por texto) | informativo | docs corrigidas; o restante **adiado para 0.3.1** (lista em §6) |
+
+Testes novos desta revisão: `BcfPhase3ReviewApiTest` (6 testes de servidor), `BcfTextTest`, casos novos em `BcfPolicyTest` e `BcfZipWriterTest`. Totais atualizados na seção 3.
 
 ## 6. Riscos e pontos incertos
+
+- **Adiados para 0.3.1 (conhecidos):** a tela de apontamentos carrega no máximo 500 (sem paginação nem aviso); a seta do teclado no seletor do quadro move o apontamento a cada tecla; não há tela para excluir um ponto de vista nem para editar listas da obra, arquivos, referências e ligações depois de criar o apontamento (a API existe); o botão de exportar ignora o campo de busca por texto; `@constructor` nas menções aparece como texto estranho (cosmético); `GET extensions` sem limite de taxa; sem trava por usuário para exportações simultâneas.
 
 - **Interoperabilidade com ferramentas de terceiros** (BIMcollab, Solibri, BIMvision) não foi testada nesta VM: a verificação é pelos XSD e pelo corpus oficial. Roteiro manual: exportar um apontamento com ponto de vista 3D e abrir o `.bcfzip` na ferramenta; importar na obra um arquivo dela.
 - **E-mail do perfil como identidade na importação (R-13):** o Nextcloud não verifica o e-mail do perfil; mitigado (só gestor mapeia autor e responsável, relatório mostra o resultado) e documentado.

@@ -427,10 +427,11 @@ class TopicService {
 		$out = [];
 		if ($creating || array_key_exists('title', $in)) {
 			$title = $in['title'] ?? null;
-			if (!is_string($title) || trim($title) === '' || mb_strlen($title) > self::MAX_TITLE) {
+			$title = is_string($title) ? BcfText::clean($title) : null;
+			if ($title === null || $title === '' || mb_strlen($title) > self::MAX_TITLE) {
 				throw new ProjectException($this->l->t('The title is required and has at most %d characters.', [self::MAX_TITLE]), ProjectException::INVALID);
 			}
-			$out['title'] = trim($title);
+			$out['title'] = $title;
 		}
 		foreach (['topic_type' => $this->l->t('type'), 'topic_status' => $this->l->t('status')] as $key => $label) {
 			if ($creating || array_key_exists($key, $in)) {
@@ -448,7 +449,7 @@ class TopicService {
 				$v = $in[$key];
 				if ($v === null || $v === '') {
 					$out[$key] = null;
-				} elseif (!is_string($v) || ($ext[$key] !== [] && !in_array($v, $ext[$key], true) && $v !== ($key === 'priority' ? $current?->getPriority() : $current?->getStage())) || mb_strlen($v) > 64) {
+				} elseif (!is_string($v) || ($ext[$key] !== [] && !in_array($v, $ext[$key], true) && $v !== ($key === 'priority' ? $current?->getPriority() : $current?->getStage())) || mb_strlen($v) > ($key === 'priority' ? 32 : 64)) {
 					throw new ProjectException($this->l->t('Invalid %s for this project.', [$key === 'priority' ? $this->l->t('priority') : $this->l->t('stage')]), ProjectException::INVALID);
 				} else {
 					$out[$key] = $v;
@@ -460,6 +461,7 @@ class TopicService {
 			if ($v !== null && (!is_string($v) || mb_strlen($v) > self::MAX_DESCRIPTION)) {
 				throw new ProjectException($this->l->t('The description is too long.'), ProjectException::INVALID);
 			}
+			$v = $v === null ? null : BcfText::clean($v);
 			$out['description'] = ($v === null || $v === '') ? null : $v;
 		}
 		if (array_key_exists('labels', $in)) {
@@ -467,6 +469,7 @@ class TopicService {
 			if (!is_array($v) || !array_is_list($v) || count($v) > self::MAX_LABELS) {
 				throw new ProjectException($this->l->t('Invalid labels.'), ProjectException::INVALID);
 			}
+			$v = array_map(static fn (mixed $l): mixed => is_string($l) ? BcfText::clean($l) : $l, $v);
 			foreach ($v as $label) {
 				if (!is_string($label) || $label === '' || mb_strlen($label) > 64 || ($ext['topic_label'] !== [] && !in_array($label, $ext['topic_label'], true) && !in_array($label, $current?->getLabels() ?? [], true))) {
 					throw new ProjectException($this->l->t('Invalid labels.'), ProjectException::INVALID);

@@ -17,6 +17,7 @@ use OCA\BimCde\Exception\AccessDeniedException;
 use OCA\BimCde\Exception\ODataException;
 use OCA\BimCde\Exception\ProjectException;
 use OCA\BimCde\Model\BcfDefaults;
+use OCA\BimCde\Service\AuditService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCP\IL10N;
@@ -35,6 +36,7 @@ class ViewpointService {
 		private readonly TopicService $topics,
 		private readonly SnapshotStore $snapshots,
 		private readonly BcfAccess $access,
+		private readonly AuditService $audit,
 		private readonly IDBConnection $db,
 		private readonly IL10N $l,
 	) {
@@ -160,7 +162,7 @@ class ViewpointService {
 	public function snapshot(Project $project, string $uid, string $topicGuid, string $viewpointGuid): array {
 		$this->access->policy($project, $uid);
 		$vp = $this->find($project, $topicGuid, $viewpointGuid);
-		$loaded = $vp->getSnapshotPath() === null ? null : $this->snapshots->load($vp->getSnapshotPath());
+		$loaded = $vp->getSnapshotPath() === null || !$this->pdfVisible($uid, $vp) ? null : $this->snapshots->load($vp->getSnapshotPath());
 		return $loaded ?? throw new ProjectException($this->l->t('Snapshot not found.'), ProjectException::NOT_FOUND);
 	}
 
@@ -189,6 +191,10 @@ class ViewpointService {
 			throw $e;
 		}
 		$this->snapshots->delete($vp->getSnapshotPath());
+		$this->topics->event($project, $topicGuid, $uid, BcfDefaults::EVENT_VIEWPOINT_DELETED, null, ['viewpoint_guid' => $viewpointGuid, 'kind' => $vp->getKind()]);
+		if ($vp->getCreatedBy() !== $uid) {
+			$this->audit->log($project->getId(), $uid, 'bcf.viewpoint_deleted', 'viewpoint', $viewpointGuid, ['topic' => $topicGuid, 'author' => $vp->getCreatedBy()]);
+		}
 	}
 
 	/**
@@ -198,11 +204,18 @@ class ViewpointService {
 	 */
 	private function present(string $uid, Viewpoint $v): array {
 		$out = BcfSerializer::viewpoint($v);
-		$markup = $v->getPdfMarkup();
-		if ($markup !== null && isset($markup['file_id']) && $this->access->visibleFile($uid, (int)$markup['file_id']) === null) {
+		if (!$this->pdfVisible($uid, $v)) {
+			// a imagem de uma marcação é um recorte do PDF: também não sai para quem não enxerga o arquivo
 			$out['pdf_markup'] = ['file_id' => null, 'visible' => false];
+			unset($out['snapshot']);
 		}
 		return $out;
+	}
+
+	/** Ponto de vista 3D, ou marcação de PDF que o usuário enxerga. */
+	private function pdfVisible(string $uid, Viewpoint $v): bool {
+		$markup = $v->getPdfMarkup();
+		return $markup === null || !isset($markup['file_id']) || $this->access->visibleFile($uid, (int)$markup['file_id']) !== null;
 	}
 
 	/** @throws ProjectException NOT_FOUND */

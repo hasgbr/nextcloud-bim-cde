@@ -16,6 +16,7 @@ use OCA\BimCde\Db\ViewpointMapper;
 use OCA\BimCde\Exception\AccessDeniedException;
 use OCA\BimCde\Exception\ProjectException;
 use OCA\BimCde\Model\BcfDefaults;
+use OCA\BimCde\Service\AuditService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
 
@@ -32,6 +33,7 @@ class CommentService {
 		private readonly ViewpointMapper $viewpoints,
 		private readonly TopicService $topics,
 		private readonly BcfAccess $access,
+		private readonly AuditService $audit,
 		private readonly IL10N $l,
 	) {
 	}
@@ -107,6 +109,7 @@ class CommentService {
 		if (!$policy->canEditComment($c->getAuthor())) {
 			throw new AccessDeniedException('Cannot edit this comment');
 		}
+		$previous = $c->getComment();
 		$c->setComment($this->text($in));
 		if (array_key_exists('viewpoint_guid', $in)) {
 			$c->setViewpointGuid($this->viewpoint($topicGuid, $in['viewpoint_guid']));
@@ -114,7 +117,7 @@ class CommentService {
 		$c->setModifiedDate($this->access->now());
 		$c->setModifiedAuthor($uid);
 		$c = $this->comments->update($c);
-		$this->topics->event($project, $topicGuid, $uid, BcfDefaults::EVENT_COMMENT_EDITED, $commentGuid, null);
+		$this->topics->event($project, $topicGuid, $uid, BcfDefaults::EVENT_COMMENT_EDITED, $commentGuid, ['previous' => mb_substr($previous, 0, 2000)]);
 		return BcfSerializer::comment($c) + ['authorization' => ['comment_actions' => $policy->commentActions($uid)]];
 	}
 
@@ -129,6 +132,11 @@ class CommentService {
 			throw new AccessDeniedException('Cannot delete this comment');
 		}
 		$this->comments->delete($c);
+		// o `comment_added` fica no histórico: sem este evento ele apontaria para um comentário que não existe mais
+		$this->topics->event($project, $topicGuid, $uid, BcfDefaults::EVENT_COMMENT_DELETED, $commentGuid, ['author' => $c->getAuthor(), 'text' => mb_substr($c->getComment(), 0, 2000)]);
+		if ($c->getAuthor() !== $uid) {
+			$this->audit->log($project->getId(), $uid, 'bcf.comment_deleted', 'comment', $commentGuid, ['topic' => $topicGuid, 'author' => $c->getAuthor()]);
+		}
 	}
 
 	/** @throws ProjectException NOT_FOUND */
@@ -151,7 +159,8 @@ class CommentService {
 	 */
 	private function text(array $in): string {
 		$text = $in['comment'] ?? null;
-		if (!is_string($text) || trim($text) === '' || mb_strlen($text) > self::MAX_LENGTH) {
+		$text = is_string($text) ? BcfText::clean($text) : null;
+		if ($text === null || $text === '' || mb_strlen($text) > self::MAX_LENGTH) {
 			throw new ProjectException($this->l->t('The comment is required and has at most %d characters.', [self::MAX_LENGTH]), ProjectException::INVALID);
 		}
 		return $text;

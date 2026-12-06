@@ -399,6 +399,12 @@ msgstr "Excluir apontamento"
 msgid "Deleted"
 msgstr "Excluído em"
 
+msgid "deleted a comment"
+msgstr "excluiu um comentário"
+
+msgid "deleted a viewpoint"
+msgstr "excluiu um ponto de vista"
+
 msgid "Deleted by"
 msgstr "Excluído por"
 
@@ -1584,6 +1590,9 @@ msgstr "A descrição é longa demais."
 msgid "The description must have at most %d characters."
 msgstr "A descrição deve ter no máximo %d caracteres."
 
+msgid "The export is too large. Narrow the filter."
+msgstr "A exportação ficou grande demais. Restrinja o filtro."
+
 msgid "The file changed since it was read. Reload it."
 msgstr "O arquivo mudou depois de lido. Recarregue-o."
 
@@ -1880,6 +1889,9 @@ msgstr "Esta participação já foi encerrada."
 
 msgid "This project has no teams."
 msgstr "Esta obra não tem equipes."
+
+msgid "This project is closed."
+msgstr "Esta obra está encerrada."
 
 msgid "This project is marked as sensitive: public links, e-mail and federated shares are not allowed."
 msgstr "Esta obra é sensível: links públicos, compartilhamento por e-mail e federado não são permitidos."

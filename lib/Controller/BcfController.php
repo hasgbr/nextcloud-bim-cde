@@ -87,7 +87,7 @@ class BcfController extends Controller {
 			if (!in_array(\OCA\BimCde\Model\Role::Admin, $this->access->roles($p, $uid), true)) {
 				throw new AccessDeniedException('Only the project admin can change the lists');
 			}
-			return $this->access->saveExtensions($p, $this->body());
+			return $this->access->saveExtensions($p, $this->body(), $uid);
 		});
 	}
 

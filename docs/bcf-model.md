@@ -65,6 +65,7 @@ Decisões onde as duas versões divergem ou o modelo interno não tem o dado:
 | Ponto de vista `pdf` | só imagem + `ViewPoint` no markup; os dados da marcação em `bimcde-pdf-markup.json` (`{format, version, markups[{viewpoint_guid, document, pdf_markup}]}`) |
 | Referência a documento do app | `DocumentReference` com `Description` = nome do arquivo (sem `DocumentGuid`/`Url`: o arquivo não vai no zip) |
 | GUIDs | sempre em minúsculas (a 3.0 só aceita assim) |
+| Limites da exportação | 5000 apontamentos e 512 MB por arquivo; XML via arquivos temporários e zip em fluxo; título vazio vira `(untitled)`; 2.1 marca `isExternal="true"` em referências por URL |
 | Textos vazios | o elemento é omitido (`NonEmptyOrBlankString`); caracteres de controle do XML são removidos |
 
 
@@ -110,7 +111,11 @@ Datas `xs:dateTime` sem fuso valem UTC. Os XSD oficiais **não** são validados 
 - Um apontamento pertence a **uma** obra. O GUID é gerado pelo servidor se o cliente não enviar (e rejeitado se não for um UUID).
 - `seq` é por obra, crescente, sem reaproveitamento; em corrida, o índice único `(project_id, seq)` força nova tentativa.
 - Excluir o apontamento apaga comentários, pontos de vista (e os snapshots), arquivos, referências, ligações e o histórico (`deleteByTopic`). Só o `admin` da obra exclui.
-- O histórico de eventos nunca é editado.
+- O histórico de eventos nunca é editado. Excluir um comentário ou ponto de vista grava `comment_deleted` / `viewpoint_deleted` (autor e texto) e, quando quem exclui não é o autor, a auditoria `bcf.comment_deleted` / `bcf.viewpoint_deleted`; editar um comentário guarda o texto anterior no evento (`previous`, até 2000 caracteres).
+- Obra encerrada (`status=closed`) é somente leitura: `BcfPolicy` nega toda escrita e a listas da obra recusam alteração.
+- Tamanhos: `topic_type`, `topic_status` e `priority` até 32 caracteres; autores e `stage` até 64; `title` 255. Título, descrição, rótulos e comentários passam por `BcfText::clean` (sem caracteres de controle, sem espaços nas pontas).
+- Índice `bimcde_rel_related` em `bimcde_related_topics(related_guid)` (migration `Version000300`) para achar as ligações do outro lado do par.
+- Ponto de vista de PDF cujo arquivo o usuário não vê: imagem e marcação não são entregues.
 
 ## Desvios da BCF-API 3.0 na API interna (etapa 3.2)
 

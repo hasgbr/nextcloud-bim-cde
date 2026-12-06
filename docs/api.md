@@ -359,7 +359,7 @@ um valor fora das listas da obra.
 ## Pontos de vista
 
 `POST …/viewpoints` aceita `perspective_camera` **ou** `orthogonal_camera`, `lines`, `clipping_planes`,
-`components` (`selection`, `visibility`, `coloring`), `snapshot` (`snapshot_type` `png`/`jpg`, `snapshot_data` em base64, máx. 5 MB)
+`components` (`selection`, `visibility`, `coloring`), `snapshot` (`snapshot_type` `png`/`jpg`, `snapshot_data` em base64, máx. 4 MB)
 e, para PDF, `kind: "pdf"` + `pdf_markup` (`file_id`, `page`, `rect` normalizado 0–1, `shapes`). O `file_id` precisa
 ser de um arquivo que **quem cria** enxerga. Campos desconhecidos são descartados. Os `ifc_guid` são validados (22 caracteres base64 do IFC).
 
@@ -386,3 +386,12 @@ POST /index.php/apps/bimcde/bcf/3.0/projects/OBR1/topics
 ```
 
 Arquivos que o usuário não enxerga aparecem sem nome (`{"file_id": 905, "visible": false}`), para o apontamento não vazar nomes do WIP de outras equipes.
+Num ponto de vista de PDF cujo arquivo o usuário não enxerga, a imagem (`snapshot`, e a rota `…/snapshot` → 404) e a marcação (`pdf_markup`) também são omitidas; `file_id` vira `null`.
+
+## Regras acrescentadas na revisão da fase 3
+
+- **Obra encerrada é somente leitura**: criar, alterar, comentar, excluir, importar e salvar as listas da obra (`PUT …/extensions`) respondem **409**.
+- **Listas da obra** (`PUT …/extensions`): códigos de tipo, situação e prioridade até 32 caracteres, demais campos até 64, sem espaços nas pontas; a mudança é auditada (`bcf.extensions_changed`, valores antes e depois).
+- **Texto**: título, descrição, rótulos e comentários perdem caracteres de controle (exceto quebra de linha e tabulação) e espaços nas pontas.
+- **Histórico**: excluir comentário ou ponto de vista de outra pessoa grava o evento `comment_deleted` / `viewpoint_deleted` (autor e texto no histórico) e a auditoria `bcf.comment_deleted` / `bcf.viewpoint_deleted`; editar comentário guarda o texto anterior (`previous`).
+- **Exportação**: no máximo 5000 apontamentos por arquivo e 512 MB gravados (acima disso → 413 com orientação para filtrar); o XML vai para arquivos temporários e o zip é montado em fluxo. Título vazio sai como `(untitled)`; BCF 2.1 marca `isExternal="true"` nas referências por URL.

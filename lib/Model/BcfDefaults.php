@@ -39,6 +39,8 @@ final class BcfDefaults {
 	public const EVENT_ASSIGNED = 'assigned_to_updated';
 	public const EVENT_COMMENT = 'comment_added';
 	public const EVENT_COMMENT_EDITED = 'comment_updated';
+	public const EVENT_COMMENT_DELETED = 'comment_deleted';
+	public const EVENT_VIEWPOINT_DELETED = 'viewpoint_deleted';
 	public const EVENT_VIEWPOINT = 'viewpoint_added';
 	public const EVENT_FILE = 'file_updated';
 	public const EVENT_RELATED = 'related_updated';

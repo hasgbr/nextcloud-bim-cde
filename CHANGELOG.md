@@ -9,6 +9,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 Fase 3 completa: apontamentos (BCF). Tag `v0.3` (a criar). O pacote instalável (`bimcde-0.3.0.tar.gz` + `.sha256`) é anexado pelo workflow `Release package` ao publicar a release.
 
+### Security
+- Revisão N3 da fase 3 (`docs/research/review-fase-3.md`): obra encerrada passa a ser somente leitura em toda a API de apontamentos (inclusive as listas da obra); ponto de vista de PDF não entrega imagem nem marcação a quem não vê o arquivo; excluir comentário ou ponto de vista de outra pessoa deixa rastro no histórico e na auditoria; alterar as listas da obra é auditado e validado (comprimento, espaços); texto sem caracteres de controle.
+- Exportação limitada (5000 apontamentos, 512 MB) e em fluxo, sem manter todos os XML na memória.
+
+### Changed
+- Migration `Version000300`: índice em `bimcde_related_topics(related_guid)`.
+- Exportação BCF: título vazio sai como `(untitled)`, `document_name` vem do arquivo visível, BCF 2.1 marca `isExternal` nas URLs.
+- A tela de apontamentos mostra os novos eventos do histórico ("excluiu um comentário", "excluiu um ponto de vista").
+
 ### Fixed
 - Visualizador de PDF: o ajuste à largura inicial é refeito quando o painel de apontamentos entra, e a rolagem programática (miniatura, link) não troca mais a página pedida.
 - As imagens dos pontos de vista (`…/viewpoints/{guid}/snapshot`) só abriam com o token CSRF, que o `<img>` do navegador não envia; a rota é leitura e agora aceita só a sessão (`NoCSRFRequired`).
