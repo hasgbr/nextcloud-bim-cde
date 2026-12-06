@@ -11,10 +11,18 @@ namespace OCA\BimCde\Tests\Unit\Db;
 
 use OCA\BimCde\Db\AclRule;
 use OCA\BimCde\Db\AuditEntry;
+use OCA\BimCde\Db\Comment;
+use OCA\BimCde\Db\DocRef;
 use OCA\BimCde\Db\Member;
 use OCA\BimCde\Db\Project;
+use OCA\BimCde\Db\ProjectExtension;
 use OCA\BimCde\Db\ProjectShare;
+use OCA\BimCde\Db\RelatedTopic;
 use OCA\BimCde\Db\Team;
+use OCA\BimCde\Db\Topic;
+use OCA\BimCde\Db\TopicEvent;
+use OCA\BimCde\Db\TopicFile;
+use OCA\BimCde\Db\Viewpoint;
 use OCP\AppFramework\Db\Entity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +41,14 @@ class EntityDefaultsTest extends TestCase {
 			'ProjectShare' => [ProjectShare::class, ['projectId', 'kind', 'permissions']],
 			'AclRule' => [AclRule::class, ['projectId', 'permissions', 'createdAt', 'createdBy']],
 			'AuditEntry' => [AuditEntry::class, ['action', 'createdAt']],
+			'Topic' => [Topic::class, ['guid', 'projectId', 'seq', 'serverAssignedId', 'topicType', 'topicStatus', 'title', 'creationDate', 'creationAuthor']],
+			'TopicFile' => [TopicFile::class, ['topicGuid']],
+			'Comment' => [Comment::class, ['guid', 'topicGuid', 'date', 'author', 'comment']],
+			'Viewpoint' => [Viewpoint::class, ['guid', 'topicGuid', 'kind', 'createdAt', 'createdBy']],
+			'DocRef' => [DocRef::class, ['guid', 'topicGuid']],
+			'RelatedTopic' => [RelatedTopic::class, ['topicGuid', 'relatedGuid']],
+			'ProjectExtension' => [ProjectExtension::class, ['projectId', 'data']],
+			'TopicEvent' => [TopicEvent::class, ['projectId', 'topicGuid', 'date', 'author', 'type']],
 		];
 	}
 

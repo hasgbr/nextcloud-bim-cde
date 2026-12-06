@@ -5,6 +5,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+### Added
+- Modelo de dados dos apontamentos (etapa 3.1): tabelas `bimcde_topics`, `topic_files`, `comments`, `viewpoints`, `doc_refs`, `related_topics`, `proj_extensions` e `topic_events` (histórico somente inserção), com entidades e mappers; listas padrão em códigos neutros (`BcfDefaults`); `docs/bcf-model.md` com o mapeamento para a BCF 3.0. App 0.2.1.
+
 ## [0.2.0] - 2026-12-06
 
 Fase 2 completa: visualizadores. Tag `v0.2` (a criar). O pacote instalável (`bimcde-0.2.0.tar.gz` + `.sha256`) é anexado pelo workflow `Release package` ao publicar a release; instalação em `docs/admin-guide/*/installation.md`.
