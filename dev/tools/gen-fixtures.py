@@ -176,8 +176,11 @@ def write_ifc(model, path: str):
     model.write(path)
 
 
-def write_pdf(path: str):
-    """Prancha A3 paisagem com 2 páginas (planta e corte esquemáticos) e carimbo fictício."""
+def write_pdf(path: str, revision: int = 1):
+    """Prancha A3 paisagem com 2 páginas (planta e corte esquemáticos) e carimbo fictício.
+
+    `revision=2` desloca a parede divisória e acrescenta uma sala: serve à comparação de revisões.
+    """
     from reportlab.lib.pagesizes import A3, landscape
     from reportlab.lib.units import mm
     from reportlab.pdfgen import canvas
@@ -199,10 +202,14 @@ def write_pdf(path: str):
             c.setLineWidth(3)
             c.rect(ox, oy, 10 * s, 8 * s)
             c.setLineWidth(0.8)
-            c.line(ox + 5 * s, oy, ox + 5 * s, oy + 8 * s)
+            wall = 5 if revision == 1 else 6.5
+            c.line(ox + wall * s, oy, ox + wall * s, oy + 8 * s)
             c.setFont("Helvetica", 12)
             c.drawString(ox + 1.5 * s, oy + 4 * s, "SALA 01")
-            c.drawString(ox + 6.5 * s, oy + 4 * s, "SALA 02")
+            c.drawString(ox + (wall + 1.5) * s, oy + 4 * s, "SALA 02")
+            if revision == 2:
+                c.line(ox + wall * s, oy + 3 * s, ox + 10 * s, oy + 3 * s)
+                c.drawString(ox + (wall + 1.5) * s, oy + 1.5 * s, "SALA 03")
         else:
             c.setLineWidth(2)
             for lvl in range(2):
@@ -226,6 +233,19 @@ def write_pdf(path: str):
     c.save()
 
 
+def write_png(path: str):
+    """Imagem 800x500 com planta esquemática (para o modo imagem do visualizador)."""
+    from PIL import Image, ImageDraw
+
+    img = Image.new("RGB", (800, 500), "white")
+    d = ImageDraw.Draw(img)
+    d.rectangle((60, 60, 740, 440), outline="black", width=6)
+    d.line((400, 60, 400, 440), fill="black", width=3)
+    d.text((200, 240), "SALA 01", fill="black")
+    d.text((560, 240), "SALA 02", fill="black")
+    img.save(path, "PNG", optimize=False)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "..", "tests", "fixtures"))
@@ -246,6 +266,13 @@ def main() -> None:
     pdf = os.path.join(out, "pdf", "OBR1-ARQ-ZZ-00-DR-A-0001.pdf")
     write_pdf(pdf)
     print(f"{pdf}  {os.path.getsize(pdf)} bytes")
+    pdf2 = os.path.join(out, "pdf", "OBR1-ARQ-ZZ-00-DR-A-0001-rev2.pdf")
+    write_pdf(pdf2, revision=2)
+    print(f"{pdf2}  {os.path.getsize(pdf2)} bytes")
+    os.makedirs(os.path.join(out, "img"), exist_ok=True)
+    png = os.path.join(out, "img", "OBR1-ARQ-ZZ-00-DR-A-0003.png")
+    write_png(png)
+    print(f"{png}  {os.path.getsize(png)} bytes")
 
 
 if __name__ == "__main__":

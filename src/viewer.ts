@@ -4,97 +4,62 @@
  */
 
 /**
- * Entrada da página do visualizador (`/apps/bimcde/viewer`). Este bundle só é carregado nessa
- * página: o `bimcde-main` não inclui three.js nem That Open.
+ * Entrada da página do visualizador (`/apps/bimcde/viewer`). Só decide qual visualizador abrir pelo
+ * tipo dos arquivos pedidos e o carrega sob demanda: a página de PDF não baixa three.js nem That Open,
+ * e a de IFC não baixa o pdf.js. Este bundle também não é carregado fora da página do visualizador.
  */
+import type { ViewerState } from './viewer/state.ts'
+
 import { loadState } from '@nextcloud/initial-state'
 import { t } from '@nextcloud/l10n'
 import { api } from './services/api.ts'
-import { IfcEngine } from './viewer/engine/IfcEngine.ts'
-import { StatusBar } from './viewer/ui/StatusBar.ts'
-import { ViewerUi } from './viewer/ui/ViewerUi.ts'
+import { kindOf } from './viewer/fileKind.ts'
 
 import './viewer/viewer.scss'
 
-interface ViewerState {
-	project: string
-	files: number[]
-	assetBase: string
+interface NamedFile {
+	id: number
+	kind: ReturnType<typeof kindOf>
+	name: string
 }
 
 /**
- * Código da obra: o da URL ou, na falta dele, o da obra do primeiro arquivo aberto.
+ * Nome e tipo de cada arquivo pedido. Se o servidor não responde (arquivo sem acesso, por exemplo),
+ * o arquivo é tratado como IFC: o motor 3D mostra o erro da carga com a mensagem própria.
  *
- * @param state estado inicial da página
- * @return código, ou '' se o arquivo não pertence a nenhuma obra
+ * @param ids arquivos pedidos
  */
-async function projectOf(state: ViewerState): Promise<string> {
-	if (state.project !== '' || state.files.length === 0) {
-		return state.project
-	}
-	try {
-		return (await api.fileContext(state.files[0])).project?.code ?? ''
-	} catch {
-		return ''
-	}
+async function describe(ids: number[]): Promise<NamedFile[]> {
+	return Promise.all(ids.map(async (id) => {
+		try {
+			const name = (await api.fileContext(id)).name
+			return { id, name, kind: kindOf(name) }
+		} catch {
+			return { id, name: '', kind: 'ifc' as const }
+		}
+	}))
 }
 
 const root = document.getElementById('bimcde-viewer')
 if (root) {
 	const state = loadState<ViewerState>('bimcde', 'viewer')
-	const engine = new IfcEngine({ assetBase: state.assetBase })
-	root.dataset.state = 'loading'
-	engine.init(root).then(async () => {
-		root.dataset.state = 'ready'
-		// `reload` é atribuído logo abaixo; o botão só é clicável depois da primeira carga
-		let reload: () => void = () => {}
-		const status = new StatusBar(root, { onReloadOriginal: () => reload() })
-
-		/**
-		 * Abre um arquivo e deixa o resultado em atributos `data-*` (usados pelos testes e2e).
-		 *
-		 * @param fileId id do arquivo (nada acontece se vier vazio)
-		 * @param fromOriginal ignora o cache e converte o IFC de novo
-		 */
-		const open = async (fileId: number | undefined, fromOriginal = false): Promise<void> => {
-			if (fileId === undefined) {
-				return
-			}
-			const started = performance.now()
-			try {
-				const result = await engine.loadFile(fileId, { fromOriginal, onProgress: (p) => status.progress(p) })
-				root.dataset.loadMs = String(Math.round(performance.now() - started))
-				root.dataset.loadSource = result.source
-				root.dataset.models = String(engine.loadedIds.length)
-				status.done(result)
-				void result.saving.then((saved) => {
-					root.dataset.cacheSaved = String(saved)
-				})
-			} catch (error) {
-				root.dataset.modelError = error instanceof Error ? error.message : String(error)
-				status.failed()
-			}
+	describe(state.files).then(async (files) => {
+		const flat = files.filter((file) => file.kind === 'pdf' || file.kind === 'image')
+		const models = files.filter((file) => file.kind === 'ifc' || file.kind === 'unknown')
+		if (models.length === 0 && flat.length > 0) {
+			const kind = flat[0].kind === 'image' ? 'image' : 'pdf'
+			// a comparação precisa de dois PDFs; imagens abrem uma a uma
+			const sources = flat.filter((file) => file.kind === kind).slice(0, 2).map((file) => ({ fileId: file.id, name: file.name }))
+			const { startPdfViewer } = await import('./viewer/pdfPage.ts')
+			startPdfViewer(root, state, sources, kind)
+			return
 		}
-		reload = () => void open(state.files[0], true)
-
-		const ui = new ViewerUi(root, engine, {
-			onLoad: (fileId) => open(fileId),
-			onUnload: async (fileId) => {
-				await engine.unload(fileId)
-				root.dataset.models = String(engine.loadedIds.length)
-			},
-		})
-		// a lista de modelos da obra não bloqueia a abertura dos arquivos pedidos
-		void projectOf(state).then((code) => ui.models.load(code))
-		for (const fileId of state.files) {
-			await open(fileId)
-		}
+		const { startIfcViewer } = await import('./viewer/ifcPage.ts')
+		startIfcViewer(root, state, models.map((file) => file.id))
 	}).catch((error: unknown) => {
 		root.dataset.state = 'error'
-		// o detalhe técnico fica no atributo (para suporte); a mensagem é a que o usuário lê
 		root.dataset.error = error instanceof Error ? error.message : String(error)
 		root.textContent = t('bimcde', 'The viewer could not be started. Reload the page or contact the administrator.')
 		root.classList.add('bimcde-viewer--error')
 	})
-	window.addEventListener('pagehide', () => engine.dispose())
 }

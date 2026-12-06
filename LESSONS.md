@@ -213,3 +213,15 @@ Contexto: o painel de propriedades abria sozinho ao mudar a seleção. | Problem
 ## [2.3] Guzzle `query` substitui a query string da URL — 2026-12-06
 Contexto: teste do endpoint `GET /models?project=`. | Problema: `ocs($user,'GET','…/models?project=X')` virava `?format=…` (a opção `query` substitui a da URL) e o código chegava vazio (400). | Causa raiz: comportamento do Guzzle com `query` como array. | Solução: passar os parâmetros pelo argumento `$params` do helper. | Como evitar: em `IntegrationTestCase::ocs`, GET sempre com `$params`. | Arquivos: `tests/Server/Api/ModelApiTest.php`.
 
+
+## [2.4] `offsetTop` das páginas é relativo ao ancestral posicionado, não ao scroller — 2026-12-06
+Contexto: rolar o PDF até uma página (`scrollTop = wrap.offsetTop`). | Problema: ao abrir, a primeira página aparecia rolada ~150 px além do topo (a altura da barra de ferramentas). | Causa raiz: sem `position: relative` no contêiner de rolagem, `offsetTop` conta a partir de `#bimcde-viewer`, que inclui a barra acima. | Solução: `position: relative` no scroller. | Como evitar: ao usar `offsetTop` para rolar, garantir que o contêiner de rolagem seja o `offsetParent`. | Arquivos: `src/viewer/viewer.scss`, `src/viewer/pdf/PdfViewer.ts`.
+
+## [2.4] `destroy()` do pdf.js está na tarefa de carga, não no documento — 2026-12-06
+Contexto: liberar o worker do pdf.js ao sair da página. | Problema: `PDFDocumentProxy.destroy` não existe na v6 (erro de tipo). | Causa raiz: o método fica em `PDFDocumentLoadingTask`. | Solução: guardar as tarefas de `getDocument()` e destruí-las em `dispose()`. | Como evitar: ler o `.d.ts` antes de assumir a API. | Arquivos: `src/viewer/pdf/PdfViewer.ts`.
+
+## [2.4] Teste da suíte do servidor concorrente com e2e dá falha fantasma — 2026-12-06
+Contexto: suíte completa do servidor (≈7 min) rodando enquanto eu fazia e2e e reiniciava o Apache na mesma instância. | Problema: `CommandsTest::testAccessCheckMatchesNextcloud` falhou (máscara retornou 0), mas passa isolado. | Causa raiz: os testes de servidor e o e2e dividem a instância, os caches (APCu/Redis) e as obras; interferência. | Solução: rodar a suíte completa sem mexer na instância e repetir o teste isolado ao ver uma falha. | Como evitar: não rodar e2e nem reiniciar serviços durante `dev/tools/test-server.sh`. | Arquivos: `dev/tools/test-server.sh`.
+
+## [2.4] Erro capturado no cliente ainda aparece no console quando nasce no worker — 2026-12-06
+Contexto: a árvore espacial era pedida quando o modelo entrava na lista (`onModels`), com `try/catch`. | Problema: o e2e da 2.2 (`problems == []` no console) falhou com "Fragments: Model not found" duas vezes, embora a tela funcionasse. | Causa raiz: o worker do fragments registra o erro no próprio console antes de rejeitar a promessa; o `catch` esconde a exceção, não o log. | Solução: `IfcEngine.readyIds` (só modelos que o worker já conhece) e o `TreePanel` só consulta esses. | Como evitar: não "tentar e capturar" consultas ao worker; esperar o sinal de pronto. Manter os e2e antigos (que exigem console limpo) na rodada de cada etapa. | Arquivos: `src/viewer/engine/IfcEngine.ts`, `src/viewer/ui/TreePanel.ts`.

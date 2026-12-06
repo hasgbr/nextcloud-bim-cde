@@ -12,8 +12,10 @@ Licença: **CC0-1.0** (domínio público). Nenhum arquivo de terceiros.
 | `ifc/schema-ifc2x3.ifc` | modelo ARQ com OwnerHistory | IFC2X3 | parser de cabeçalho (5.7), compatibilidade do viewer |
 | `ifc/schema-ifc4x3.ifc` | modelo ARQ | IFC4X3_ADD2 | parser de cabeçalho (5.7) |
 | `pdf/OBR1-ARQ-ZZ-00-DR-A-0001.pdf` | prancha A3 com 2 folhas (planta e corte) e carimbo; textos pesquisáveis "OBRA EXEMPLO", "PLANTA BAIXA - PAVIMENTO TERREO", "CORTE AA" | PDF 1.4 | viewer PDF, busca, marcações 2D |
+| `pdf/OBR1-ARQ-ZZ-00-DR-A-0001-rev2.pdf` | a mesma prancha, 2ª revisão: parede divisória deslocada e "SALA 03" nova | PDF 1.4 | comparação de revisões do viewer PDF |
+| `img/OBR1-ARQ-ZZ-00-DR-A-0003.png` | planta esquemática 800×500 | PNG | modo imagem do viewer |
 
 Validação (registrada em `docs/test-reports/0.3.md`): `ifcopenshell.validate` sem erros nos 5 IFCs e geometria
 processável (`ifcopenshell.geom`) em 100% dos produtos.
 
-Ferramentas usadas só para gerar (não são dependências do app): IfcOpenShell (LGPL-3.0), ReportLab (BSD).
+Ferramentas usadas só para gerar (não são dependências do app): IfcOpenShell (LGPL-3.0), ReportLab (BSD), Pillow (HPND).

@@ -327,3 +327,38 @@ O visualizador continua sem Vue: a interface é DOM puro (`src/viewer/ui/`, help
 - **Ganchos de teste** (`data-*` em `#bimcde-viewer`): `data-selected`, `data-selected-guid`, `data-clip-planes`, `data-measurements`, `data-measure-mode`, `data-measure-pending`, `data-projection`, `data-models`; os botões usam `data-tool` e as abas `data-tab`/`data-panel`. Nada sensível; não há API de teste no `window`.
 - **Unidades.** O web-ifc converte para metros; as medições saem em m, m² e m³.
 
+
+## Visualizador de PDF e imagens (2.4)
+
+`src/viewer.ts` virou um despachante de poucos bytes: pergunta o nome de cada arquivo pedido
+(`GET /files/{id}/context`, campo `name`), classifica pela extensão (`fileKind.ts`) e carrega **sob
+demanda** só o que precisa: `ifcPage.ts` (three.js e That Open, ~842 KB gz) para IFC, ou
+`pdfPage.ts` (pdf.js, ~140 KB gz) para PDF e imagens. Se o contexto não responde, o arquivo é
+tratado como IFC e o motor 3D mostra o erro da carga. Misturar IFC e PDF na mesma URL abre o 3D.
+
+`src/viewer/pdf/PdfViewer.ts` (DOM puro, como o resto do visualizador):
+
+- **Carga:** `fileApi.fetchContent` (a mesma rota `/content`, que só entrega o que o usuário enxerga) →
+  `getDocument({ data })`. O worker, as fontes padrão, os CMaps e o WASM do pdf.js são servidos por
+  `js/vendor` (copiados pelo `vite-plugin-static-copy`), na mesma origem; a CSP da página já permite
+  `worker-src 'self' blob:`.
+- **Páginas sob demanda:** cada página é um contêiner dimensionado de imediato e o canvas só é
+  desenhado quando entra na janela de rolagem (`IntersectionObserver`, margem de 300 px). Zoom e
+  rotação redesenham só as páginas visíveis. A resolução segue o `devicePixelRatio`, limitada a 16 M
+  de pixels por canvas (`canvasRatio`) para não estourar a memória em prancha grande com zoom alto.
+- **Camada de texto** (`TextLayer` do pdf.js): invisível e selecionável; a busca marca os trechos que
+  contêm o termo (`.bimcde-pdf__hit`). O texto de todas as páginas é lido uma vez, na primeira busca,
+  e a comparação ignora caixa e acentos (`foldText`).
+- **Camada de marcações (fase 3):** um `<svg viewBox="0 0 1 1">` por página, sempre no espaço da
+  página **sem rotação**; um `<g>` interno recebe a transformação da rotação (`overlayTransform`),
+  então as marcações gravadas pela fase 3 continuam no lugar ao girar. `PdfViewer.overlayOf(página)`
+  entrega o SVG.
+- **Comparação:** com dois PDFs, a página atual das duas revisões vai para canvases temporários (a
+  segunda ajustada à largura da primeira) e é composta num canvas só: `difference` (com
+  `filter: invert(1)` no CSS, então igual = branco) ou `source-over` com opacidade.
+- **Imagens:** `Blob` + `URL.createObjectURL` (revogada em `dispose`), zoom e rotação por CSS.
+- **Contas puras testadas** (`pdfMath.ts`): limites e passo de zoom, rotação, ajuste à largura, busca,
+  navegação entre páginas, razão do canvas e transformação do overlay.
+- **Ganchos de teste** (`data-*` em `#bimcde-viewer`): `data-pdf-mode` (`pdf`|`image`), `data-pdf-state`,
+  `data-pages`, `data-page`, `data-zoom`, `data-rotation`, `data-thumbnails`, `data-search-total`,
+  `data-search-pages`, `data-compare`, `data-compare-mode`, `data-compare-rendered`, `data-image-size`.

@@ -36,7 +36,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 2.1 — Página do visualizador, CSP e assets
 - [x] 2.2 — Carga de IFC e cache de fragments
 - [x] 2.3 — Ferramentas do visualizador 3D
-- [ ] 2.4 — Visualizador PDF e imagens
+- [x] 2.4 — Visualizador PDF e imagens
 - [ ] 2.5 — Pontos de entrada
 
 ## FASE 3 — Apontamentos (BCF)

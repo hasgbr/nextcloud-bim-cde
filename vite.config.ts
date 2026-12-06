@@ -25,6 +25,10 @@ export default createAppConfig({
 					{ src: 'node_modules/@thatopen/fragments/dist/Worker/worker.mjs', dest: 'js/vendor', rename: { stripBase: true, name: 'fragments-worker.mjs' } },
 					{ src: 'node_modules/web-ifc/web-ifc.wasm', dest: 'js/vendor/web-ifc', rename: { stripBase: true } },
 					{ src: 'node_modules/pdfjs-dist/build/pdf.worker.min.mjs', dest: 'js/vendor', rename: { stripBase: true, name: 'pdf.worker.mjs' } },
+					// fontes padrão, CMaps (PDF em CJK) e WASM (JPEG 2000) do pdf.js, lidos por URL
+					{ src: 'node_modules/pdfjs-dist/standard_fonts/*', dest: 'js/vendor/pdfjs/standard_fonts', rename: { stripBase: true } },
+					{ src: 'node_modules/pdfjs-dist/cmaps/*', dest: 'js/vendor/pdfjs/cmaps', rename: { stripBase: true } },
+					{ src: 'node_modules/pdfjs-dist/wasm/*', dest: 'js/vendor/pdfjs/wasm', rename: { stripBase: true } },
 				],
 			}),
 		],

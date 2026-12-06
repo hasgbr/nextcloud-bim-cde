@@ -1,4 +1,4 @@
 # user-guide (en)
 
 - [Projects](projects.md)
-- [Viewer](viewer.md)
+- [Viewer (3D, PDF and images)](viewer.md)

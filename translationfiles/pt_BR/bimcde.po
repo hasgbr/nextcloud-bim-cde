@@ -222,6 +222,9 @@ msgstr "Código: %s"
 msgid "Common Data Environment"
 msgstr "Ambiente Comum de Dados"
 
+msgid "Compare revisions"
+msgstr "Comparar revisões"
+
 msgid "Confirm within 10 minutes with: occ bimcde:protection:confirm <code>. Then one deletion of this account is allowed for 10 minutes."
 msgstr "Confirme em até 10 minutos com: occ bimcde:protection:confirm <código>. Depois, uma exclusão desta conta fica permitida por 10 minutos."
 
@@ -281,6 +284,9 @@ msgstr "Descrição (opcional)"
 
 msgid "Details"
 msgstr "Detalhes"
+
+msgid "Difference"
+msgstr "Diferença"
 
 msgid "Disable the mask: the permissions of the existing shares apply again"
 msgstr "Desliga a máscara: as permissões dos compartilhamentos existentes voltam a valer"
@@ -356,6 +362,9 @@ msgstr "Concluir área"
 
 msgid "Fit to view"
 msgstr "Enquadrar tudo"
+
+msgid "Fit to width"
+msgstr "Ajustar à largura"
 
 msgid "fixed"
 msgstr "corrigido"
@@ -534,6 +543,9 @@ msgstr "Carregando as obras"
 msgid "Loading the trash"
 msgstr "Carregando a lixeira"
 
+msgid "Loading…"
+msgstr "Carregando…"
+
 msgid "Managed group changed outside the app"
 msgstr "Grupo gerenciado alterado fora do app"
 
@@ -548,6 +560,9 @@ msgstr "máscara desligada"
 
 msgid "mask enabled"
 msgstr "máscara ligada"
+
+msgid "Matches: {count} · Pages: {pages}"
+msgstr "Ocorrências: {count} · Páginas: {pages}"
 
 msgid "Me ({name})"
 msgstr "Eu ({name})"
@@ -606,6 +621,12 @@ msgstr "Mais recentes"
 msgid "Next"
 msgstr "Avançar"
 
+msgid "Next match"
+msgstr "Próxima ocorrência"
+
+msgid "Next page"
+msgstr "Próxima página"
+
 msgid "No"
 msgstr "Não"
 
@@ -614,6 +635,9 @@ msgstr "sem acesso"
 
 msgid "No cached fragments for this version of the file."
 msgstr "Não há fragments em cache para esta versão do arquivo."
+
+msgid "No matches"
+msgstr "Nenhuma ocorrência"
 
 msgid "No model loaded."
 msgstr "Nenhum modelo carregado."
@@ -657,6 +681,9 @@ msgstr "Só a participação nesta equipe"
 msgid "Only the participation with this role"
 msgstr "Só a participação com este papel"
 
+msgid "Opacity of the second revision"
+msgstr "Opacidade da segunda revisão"
+
 msgid "Organization"
 msgstr "Organização"
 
@@ -677,6 +704,15 @@ msgstr "Saída em JSON"
 
 msgid "Outside a CDE project"
 msgstr "Fora de obra CDE"
+
+msgid "Overlay"
+msgstr "Sobreposição"
+
+msgid "Page"
+msgstr "Página"
+
+msgid "Page {page}"
+msgstr "Página {page}"
 
 msgid "Page {page} of {pages}"
 msgstr "Página {page} de {pages}"
@@ -734,6 +770,12 @@ msgstr "Escolha uma ferramenta de medição na barra."
 
 msgid "Preparing the model…"
 msgstr "Preparando o modelo…"
+
+msgid "Previous match"
+msgstr "Ocorrência anterior"
+
+msgid "Previous page"
+msgstr "Página anterior"
 
 msgid "Print JSON instead of a table"
 msgstr "Imprime JSON em vez de tabela"
@@ -900,6 +942,9 @@ msgstr "Papel: %s"
 msgid "Roles: %s"
 msgstr "Papéis: %s"
 
+msgid "Rotate"
+msgstr "Girar"
+
 msgid "Rule removed"
 msgstr "Regra removida"
 
@@ -923,6 +968,12 @@ msgstr "Guardando o modelo otimizado para a próxima vez…"
 
 msgid "Search accounts or groups"
 msgstr "Buscar contas ou grupos"
+
+msgid "Search in the document"
+msgstr "Buscar no documento"
+
+msgid "Searching…"
+msgstr "Buscando…"
 
 msgid "Section position"
 msgstr "Posição do corte"
@@ -1112,6 +1163,9 @@ msgstr "A descrição deve ter no máximo %d caracteres."
 
 msgid "The file changed since it was read. Reload it."
 msgstr "O arquivo mudou depois de lido. Recarregue-o."
+
+msgid "The file could not be opened."
+msgstr "Não foi possível abrir o arquivo."
 
 msgid "The folder \"%s\" already exists in the service account. Choose another code or move the folder away."
 msgstr "A pasta \"%s\" já existe na conta de serviço. Escolha outro código ou mova a pasta."
@@ -1359,6 +1413,9 @@ msgstr "Este papel não pode ser vinculado a uma equipe."
 msgid "This role requires a team."
 msgstr "Este papel exige uma equipe."
 
+msgid "Thumbnails"
+msgstr "Miniaturas"
+
 msgid "Top"
 msgstr "Superior"
 
@@ -1481,6 +1538,12 @@ msgstr "Seu papel"
 
 msgid "Your role: {roles}"
 msgstr "Seu papel: {roles}"
+
+msgid "Zoom in"
+msgstr "Aproximar"
+
+msgid "Zoom out"
+msgstr "Afastar"
 
 msgid "{count} elements selected. Showing the last one."
 msgstr "{count} elementos selecionados. Mostrando o último."
