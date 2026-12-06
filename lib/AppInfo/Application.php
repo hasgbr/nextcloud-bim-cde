@@ -25,6 +25,7 @@ use OCA\BimCde\Event\TopicCreated;
 use OCA\BimCde\Event\TopicStatusChanged;
 use OCA\BimCde\Event\UserMentioned;
 use OCA\BimCde\Listener\ActivityListener;
+use OCA\BimCde\Listener\DueNoticeResetListener;
 use OCA\BimCde\Listener\FileSystemSetupListener;
 use OCA\BimCde\Listener\GroupMembershipListener;
 use OCA\BimCde\Listener\LoadSidebarListener;
@@ -109,6 +110,7 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(MemberAdded::class, NotificationListener::class);
 		$context->registerEventListener(MemberEnded::class, NotificationListener::class);
 		$context->registerEventListener(DueDateApproaching::class, NotificationListener::class);
+		$context->registerEventListener(TopicAssigned::class, DueNoticeResetListener::class);
 		$context->registerEventListener(ContainerSubmitted::class, NotificationListener::class);
 		$context->registerEventListener(ContainerApproved::class, NotificationListener::class);
 		$context->registerEventListener(ContainerRejected::class, NotificationListener::class);

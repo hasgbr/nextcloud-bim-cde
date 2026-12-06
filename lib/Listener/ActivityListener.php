@@ -17,6 +17,8 @@ use OCP\Activity\IManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Publica no app Activity (fluxo e e-mail) os mesmos avisos do sino (etapa 4.3). Quem recebe é o
@@ -30,6 +32,7 @@ class ActivityListener implements IEventListener {
 		private readonly DeliveryPlanner $planner,
 		private readonly IManager $activity,
 		private readonly ITimeFactory $time,
+		private readonly LoggerInterface $logger,
 	) {
 	}
 
@@ -42,16 +45,20 @@ class ActivityListener implements IEventListener {
 			if ($type === null) {
 				continue;
 			}
-			$a = $this->activity->generateEvent();
-			$a->setApp(Application::APP_ID)
-				->setType($type)
-				->setAffectedUser($d->uid)
-				->setAuthor($d->actor ?? '')
-				->setTimestamp($this->time->getTime())
-				->setSubject($d->subject, $d->params)
-				// o Activity guarda o id do objeto como número: a obra é o objeto (o link está no texto)
-				->setObject('bimcde_project', $d->projectId, (string)($d->params['project'] ?? ''));
-			$this->activity->publish($a);
+			try {
+				$a = $this->activity->generateEvent();
+				$a->setApp(Application::APP_ID)
+					->setType($type)
+					->setAffectedUser($d->uid)
+					->setAuthor($d->actor ?? '')
+					->setTimestamp($this->time->getTime())
+					->setSubject($d->subject, $d->params)
+					// o Activity guarda o id do objeto como número: a obra é o objeto (o link está no texto)
+					->setObject('bimcde_project', $d->projectId, (string)($d->params['project'] ?? ''));
+				$this->activity->publish($a);
+			} catch (Throwable $e) {
+				$this->logger->warning('bimcde: falha ao registrar a atividade de ' . $d->subject, ['exception' => $e]);
+			}
 		}
 	}
 }

@@ -114,7 +114,8 @@ digest, in the language of your profile.
 ### Due dates and the dashboard
 
 If an issue assigned to you has a due date, you are warned once when it is 1 to 3 days away, once on the day, and once
-when it has passed (changing the due date re-arms the warnings; closed or resolved issues are not warned). The
+when it has passed, up to 7 days late (changing the due date or reassigning the issue re-arms the warnings; closed or
+resolved issues are not warned). The
 **My issues and tasks** widget on the Nextcloud dashboard lists the open issues assigned to you, overdue ones first,
 each with its project, status and due date; click one to open it.
 

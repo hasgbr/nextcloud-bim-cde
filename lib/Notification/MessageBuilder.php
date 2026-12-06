@@ -18,7 +18,7 @@ use OCP\IUserManager;
  * fonte dos textos de apontamentos, participações, contêineres e pacotes: o sino (`Notifier`) e o
  * Activity (`Provider`, que também alimenta o e-mail) usam as mesmas frases.
  *
- * O banco guarda só códigos, uids e GUIDs; rótulos de situação e de papel e os nomes das pessoas são
+ * O banco guarda códigos, uids, GUIDs e o título do apontamento / motivo (texto do usuário); rótulos de situação e de papel e os nomes das pessoas são
  * resolvidos aqui, a cada leitura. Os textos de `l->t()` precisam ser literais (extração de l10n).
  */
 class MessageBuilder {
@@ -29,6 +29,11 @@ class MessageBuilder {
 		private readonly IURLGenerator $urls,
 		private readonly IUserManager $users,
 	) {
+	}
+
+	/** O assunto mostra o título de um apontamento (e por isso exige que quem lê ainda o veja). */
+	public static function isIssueSubject(string $subject): bool {
+		return in_array($subject, ['topic_assigned', 'topic_created', 'topic_status_changed', 'topic_due_soon', 'topic_due_today', 'topic_overdue', 'comment_added', 'user_mentioned'], true);
 	}
 
 	/**

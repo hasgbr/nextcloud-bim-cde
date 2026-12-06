@@ -13,7 +13,8 @@ Regras:
 - Os eventos só carregam dados **neutros de idioma**: uids, GUIDs, códigos, números. O texto é montado por
   quem consome, no idioma do destinatário.
 - Um ouvinte com defeito **nunca** desfaz nem quebra a ação do usuário: o `EventBus` registra a falha no log
-  (`bimcde: listener of … failed`) e segue.
+  (`bimcde: listener of … failed`) e segue. O dispatcher do Nextcloud **não** isola um ouvinte do outro: por isso o sino e
+  o Activity capturam, cada um, a falha de **cada destinatário** e seguem para o próximo.
 - Nada é disparado quando a ação é recusada (sem permissão, validação) nem quando nada mudou
   (reenviar os mesmos valores não gera evento).
 - A **importação de `.bcfzip` não dispara eventos** de apontamento: milhares de apontamentos de uma vez
@@ -48,8 +49,10 @@ avisado, e não há `CommentAdded`.
 `DeliveryPlanner` decide **quem** recebe o quê (lista de `Delivery`: uid, assunto, parâmetros, objeto); o
 `NotificationListener` entrega essa lista ao sino com `NotificationSender` e o `ActivityListener` (§3) ao Activity,
 de modo que as duas vias nunca discordam. `Notifier::prepare` monta o texto
-**no idioma de quem recebe**, a cada leitura (o banco guarda só assunto e parâmetros neutros: uids, GUIDs, códigos).
-Rótulos de situação e de papel e o nome da pessoa também são resolvidos ali.
+**no idioma de quem recebe**, a cada leitura (o banco guarda o assunto e os parâmetros: uids, GUIDs, códigos e o **título do apontamento** ou o motivo, que são
+texto do usuário). Ao mostrar um aviso de apontamento, `Notifier::prepare` (e `Activity\Provider::parse`) confere de
+novo se quem lê ainda participa da obra com papel que vê apontamentos; se não, o aviso some (`AlreadyProcessedException`
+/ `UnknownActivityException`) em vez de mostrar o título. Rótulos de situação e de papel e o nome da pessoa também são resolvidos ali.
 
 Regras comuns: nunca se notifica o próprio ator; eventos de apontamento só chegam a quem ainda **participa da obra com
 papel que vê apontamentos** (leitor e quem saiu não recebem títulos); contas desabilitadas são ignoradas; cada pessoa
@@ -97,8 +100,11 @@ quem lê (`Activity\Provider::parse`).
 - E-mail: cada pessoa escolhe por tipo (guardado em `activity` / `notify_email_<tipo>`) e o Activity junta os itens num
   digest enviado pelo job do próprio Activity (`occ activity:send-mails` força o envio). O digest sai no idioma do
   destinatário. A opção "notificação" do Activity fica desligada: o sino já cobre.
-- O app Activity do Nextcloud 35 grava o evento sempre; a escolha "fluxo" do usuário não filtra a lista (só e-mail
-  e notificação dependem dela).
+- O app Activity do Nextcloud 35 grava o evento sempre e não filtra o fluxo pela escolha do usuário; por isso as opções
+  do app **não oferecem** a caixa "fluxo" (só a de e-mail).
+- O e-mail leva o **código da obra e o título do apontamento** para fora do Nextcloud (como todo e-mail de atividade).
+  Os padrões (e-mail ligado para atribuição, menção e prazo) podem ser mudados pelo administrador em Administração ›
+  Atividade; cada usuário escolhe os seus.
 - Os eventos de contêiner e pacote (fase 5) entram no Activity quando 5.3 e 5.5 existirem.
 
 Testes: `BcfActivityTest` (fluxo lido pela API do Activity em pt_BR e en, fila de e-mail conforme a escolha do usuário
@@ -106,7 +112,7 @@ e digest enviado a um receptor SMTP de teste e lido de verdade).
 
 ## 4. Prazos e painel (4.4)
 
-**Job diário** `DueDatesJob` → `DueDateService::run()`: para cada apontamento **aberto** (situação diferente de
+**Job** `DueDatesJob` (a cada 6 horas) → `DueDateService::run()`: para cada apontamento **aberto** (situação diferente de
 `resolved` e `closed`) com responsável e prazo, em obra ativa, dispara `DueDateApproaching` com os dias que faltam,
 contados por **dia no UTC** (o mesmo em que `due_date` é gravado):
 
@@ -114,15 +120,19 @@ contados por **dia no UTC** (o mesmo em que `due_date` é gravado):
 |---|---|---|---|
 | 1 a 3 dias | `soon` (D-3) | `topic_due_soon` | "… vence em N dias" |
 | 0 | `today` (D-0) | `topic_due_today` | "… vence hoje" |
-| negativo | `late` | `topic_overdue` | "… venceu em <data>" |
+| de −1 a −7 | `late` | `topic_overdue` | "… venceu em <data>" |
+| menos de −7 | — | — | atraso antigo: continua no painel, não gera aviso |
 
 - **Idempotência:** cada aviso é gravado em `bimcde_due_notices` com a chave única (apontamento, tipo, prazo) **antes**
   de ser disparado; rodar o job duas vezes no mesmo dia, ou duas execuções em paralelo, avisa uma vez só. O tipo
   `soon` vale para qualquer dia de 1 a 3 (não se perde se o cron atrasar), mas só é enviado uma vez por prazo; o
-  vencido avisa uma vez, no primeiro dia depois do prazo. **Mudar o prazo rearma** os avisos.
+  vencido avisa uma vez, até 7 dias depois do prazo (atrasos mais antigos, por exemplo trazidos por uma importação ou
+  anteriores à atualização, não geram rajada de avisos). **Mudar o prazo ou reatribuir o apontamento rearma** os
+  avisos. Situações finais próprias de uma obra (além de `resolved`/`closed`) contam como abertas.
 - Destinatário: só o responsável, e só se ainda participa da obra com papel que vê apontamentos. Sem responsável não
   há aviso. Entra no sino, no Activity (tipo `bimcde_due`, e-mail ligado por padrão) como os demais.
-- Os registros com mais de 180 dias são apagados pelo próprio job.
+- O job roda a cada 6 horas (o aviso de cada prazo sai uma vez só; o intervalo curto evita perder um dia por atraso do
+  cron). Os registros com mais de 180 dias são apagados pelo próprio job.
 
 **Widget do painel** `bimcde_issues` ("Meus apontamentos e pendências", `IAPIWidgetV2`): os apontamentos abertos
 atribuídos a quem abre o painel, em obras ativas em que ainda tem papel que vê apontamentos, **os mais atrasados

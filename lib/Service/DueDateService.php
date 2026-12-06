@@ -39,6 +39,7 @@ class DueDateService {
 		private readonly TopicService $topicService,
 		private readonly EventBus $bus,
 		private readonly ITimeFactory $time,
+		private readonly ProjectAccessService $access,
 	) {
 	}
 
@@ -47,12 +48,14 @@ class DueDateService {
 	 */
 	public function run(?int $now = null): int {
 		$now ??= $this->time->getTime();
+		// num processo de longa duração (`occ background-job:worker`) os papéis em cache ficariam velhos
+		$this->access->clearCache();
 		$sent = 0;
 		/** @var array<int, ?Project> $projects */
 		$projects = [];
 		$after = 0;
 		do {
-			$page = $this->topics->findDueBefore(DueDatePolicy::horizon($now), $after, self::PAGE);
+			$page = $this->topics->findDueBetween(DueDatePolicy::earliest($now), DueDatePolicy::horizon($now), $after, self::PAGE);
 			$already = $this->notices->sentKeys(array_map(static fn ($t) => $t->getGuid(), $page));
 			foreach ($page as $topic) {
 				$after = max($after, (int)$topic->getId());

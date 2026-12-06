@@ -16,7 +16,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Uma vez por dia, avisa os responsáveis de apontamentos com prazo em até 3 dias, hoje ou vencido
+ * A cada 6 horas (o aviso de cada prazo sai uma vez só; o intervalo curto evita que um atraso do cron ou uma janela de manutenção pule um dia), avisa os responsáveis de apontamentos com prazo em até 3 dias, hoje ou vencido
  * (`DueDateService`; idempotente: rodar de novo no mesmo dia não repete o aviso).
  */
 class DueDatesJob extends TimedJob {
@@ -26,7 +26,7 @@ class DueDatesJob extends TimedJob {
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct($time);
-		$this->setInterval(24 * 3600);
+		$this->setInterval(6 * 3600);
 		$this->setTimeSensitivity(self::TIME_INSENSITIVE);
 	}
 

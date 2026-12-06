@@ -31,8 +31,9 @@ abstract class Setting extends ActivitySettings {
 		return $this->l->t('CDE BIM');
 	}
 
+	/** O app Activity do NC 35 não filtra o fluxo pela escolha do usuário; não se oferece uma caixa que nada faz. */
 	public function canChangeStream(): bool {
-		return true;
+		return false;
 	}
 
 	public function isDefaultEnabledStream(): bool {

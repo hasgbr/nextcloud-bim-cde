@@ -48,7 +48,7 @@ class NotificationListenerTest extends TestCase {
 		$this->recipients = $this->createMock(Recipients::class);
 		$this->recipients->method('enabled')->willReturn(true);
 		$this->recipients->method('canSeeIssues')->willReturnCallback(static fn (string $uid) => $uid !== 'leitor1' && $uid !== 'saiu');
-		$this->listener = new NotificationListener($this->sender, new DeliveryPlanner($this->recipients));
+		$this->listener = new NotificationListener($this->sender, new DeliveryPlanner($this->recipients), $this->createMock(\Psr\Log\LoggerInterface::class));
 	}
 
 	/** @return list<string> */
@@ -82,6 +82,22 @@ class NotificationListenerTest extends TestCase {
 		$this->listener->handle(new DueDateApproaching(...$this->topic(null, null), dueDate: '2026-12-09', daysLeft: 0));
 		$this->listener->handle(new DueDateApproaching(...$this->topic(null, 'leitor1'), dueDate: '2026-12-09', daysLeft: 0));
 		$this->assertSame([], $this->sent);
+	}
+
+	public function testAFailureWithOneRecipientDoesNotStopTheOthers(): void {
+		$calls = [];
+		$sender = $this->createMock(NotificationSender::class);
+		$sender->method('send')->willReturnCallback(function (string $uid) use (&$calls): void {
+			$calls[] = $uid;
+			if ($uid === 'arq1') {
+				throw new \RuntimeException('boom');
+			}
+		});
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning');
+		(new NotificationListener($sender, new DeliveryPlanner($this->recipients), $logger))
+			->handle(new TopicStatusChanged(...$this->topic('coord1', 'ele1', 'arq1'), from: 'open', to: 'resolved'));
+		$this->assertSame(['arq1', 'ele1'], $calls, 'o segundo destinatário foi avisado apesar da falha do primeiro');
 	}
 
 	public function testNeverNotifiesTheActor(): void {
@@ -179,7 +195,7 @@ class NotificationListenerTest extends TestCase {
 		$recipients = $this->createMock(Recipients::class);
 		$recipients->method('enabled')->willReturn(false);
 		$recipients->method('canSeeIssues')->willReturn(true);
-		(new NotificationListener($this->sender, new DeliveryPlanner($recipients)))->handle(new TopicAssigned(...$this->topic('arq1', 'ele1'), previous: null));
+		(new NotificationListener($this->sender, new DeliveryPlanner($recipients), $this->createMock(\Psr\Log\LoggerInterface::class)))->handle(new TopicAssigned(...$this->topic('arq1', 'ele1'), previous: null));
 		$this->assertSame([], $this->sent);
 	}
 }

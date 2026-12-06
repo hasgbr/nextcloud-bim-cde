@@ -11,6 +11,7 @@ namespace OCA\BimCde\Notification;
 
 use OCA\BimCde\AppInfo\Application;
 use OCP\L10N\IFactory;
+use OCP\Notification\AlreadyProcessedException;
 use OCP\Notification\INotification;
 use OCP\Notification\INotifier;
 use OCP\Notification\UnknownNotificationException;
@@ -26,6 +27,7 @@ class Notifier implements INotifier {
 	public function __construct(
 		private readonly IFactory $l10nFactory,
 		private readonly MessageBuilder $messages,
+		private readonly Recipients $recipients,
 	) {
 	}
 
@@ -37,7 +39,7 @@ class Notifier implements INotifier {
 		return $this->l10nFactory->get(Application::APP_ID)->t('CDE BIM');
 	}
 
-	/** @throws UnknownNotificationException */
+	/** @throws UnknownNotificationException|AlreadyProcessedException */
 	public function prepare(INotification $notification, string $languageCode): INotification {
 		if ($notification->getApp() !== Application::APP_ID) {
 			throw new UnknownNotificationException();
@@ -58,6 +60,10 @@ class Notifier implements INotifier {
 				$notification->setParsedSubject($l->t('"%1$s" could not be restored in project %2$s', [(string)($p['name'] ?? ''), (string)($p['project'] ?? '')]));
 				$notification->setParsedMessage($l->t('The item may have expired from the trash or the destination is unavailable. See the project audit.'));
 				return $notification;
+		}
+		if (!$this->recipients->mayRead($notification->getUser(), $notification->getSubject(), $notification->getSubjectParameters())) {
+			// perdeu o acesso à obra depois do envio: o aviso (com título) some em vez de ser mostrado
+			throw new AlreadyProcessedException();
 		}
 		$message = $this->messages->build($notification->getSubject(), $notification->getSubjectParameters(), $l);
 		if ($message !== null) {

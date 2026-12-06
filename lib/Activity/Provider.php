@@ -11,6 +11,7 @@ namespace OCA\BimCde\Activity;
 
 use OCA\BimCde\AppInfo\Application;
 use OCA\BimCde\Notification\MessageBuilder;
+use OCA\BimCde\Notification\Recipients;
 use OCP\Activity\Exceptions\UnknownActivityException;
 use OCP\Activity\IEvent;
 use OCP\Activity\IProvider;
@@ -19,12 +20,13 @@ use OCP\L10N\IFactory;
 
 /**
  * Texto das atividades do app (fluxo do app Activity e e-mail), no idioma de quem lê. As frases são as
- * mesmas do sino (`MessageBuilder`); o banco guarda só assunto e parâmetros neutros.
+ * mesmas do sino (`MessageBuilder`); o banco guarda o assunto e os parâmetros (códigos, uids, GUIDs e o título do apontamento); quem perdeu o acesso à obra não vê o texto.
  */
 class Provider implements IProvider {
 	public function __construct(
 		private readonly IFactory $l10nFactory,
 		private readonly MessageBuilder $messages,
+		private readonly Recipients $recipients,
 		private readonly IURLGenerator $urls,
 	) {
 	}
@@ -38,6 +40,9 @@ class Provider implements IProvider {
 			throw new UnknownActivityException();
 		}
 		$l = $this->l10nFactory->get(Application::APP_ID, $language);
+		if (!$this->recipients->mayRead($event->getAffectedUser(), $event->getSubject(), $event->getSubjectParameters())) {
+			throw new UnknownActivityException();
+		}
 		$message = $this->messages->build($event->getSubject(), $event->getSubjectParameters(), $l);
 		if ($message === null) {
 			throw new UnknownActivityException();

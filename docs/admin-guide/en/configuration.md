@@ -61,8 +61,8 @@ folder) and run `occ files:scan-app-data bimcde`; the viewer converts and stores
 
 ## Due-date reminders
 
-A daily background job (`DueDatesJob`) warns the person an issue is assigned to when its due date is 1 to 3 days away,
-is today, or has passed (one warning of each kind per due date; changing the due date re-arms it). Closed and resolved
+A background job that runs every 6 hours (`DueDatesJob`) warns the person an issue is assigned to when its due date is 1 to 3 days away,
+is today, or has passed up to 7 days ago (one warning of each kind per due date; changing the due date or reassigning the issue re-arms it). Closed and resolved
 issues, issues without an assignee and closed projects are skipped. It needs the system cron (see *Installation*). To
 run it by hand: `occ background-job:list | grep DueDatesJob`, then `occ background-job:execute <id> --force-execute`;
 running it again the same day sends nothing new. The warnings reach the Nextcloud bell and the Activity stream, and
