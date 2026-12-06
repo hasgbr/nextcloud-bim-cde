@@ -67,7 +67,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 ## FASE 5 — Fluxo ISO 19650 / ABNT PR 1015
 
 - [x] 5.1 — Metadados de contêiner
-- [ ] 5.2 — Convenção de nomenclatura (ID do contêiner)
+- [x] 5.2 — Convenção de nomenclatura (ID do contêiner)
 - [ ] 5.3 — Decisão A: verificar → revisar → aprovar para compartilhamento
 - [ ] 5.4 — Histórico, auditoria e visualização de metadados
 - [ ] 5.5 — Decisão B: pacotes de entrega, autorização e aceitação

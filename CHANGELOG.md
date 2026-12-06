@@ -6,6 +6,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 ## [Unreleased]
 
 ### Added
+- Convenção de nomenclatura (etapa 5.2): cada obra define o delimitador e os campos do ID do contêiner (lista de códigos ou conjunto de caracteres e comprimento; sem expressão regular livre); `NamingValidator` confere nomes e devolve todos os problemas, com mensagens no idioma de quem lê; aba "Nomes de arquivo" na obra (ler, conferir um nome, editar para o administrador); tabela de classificação por obra importada de CSV (tudo ou nada, 2 MB, 20 000 linhas) com busca. Migration `Version000501`. Documentação em `docs/naming.md`.
 - Metadados de contêiner (etapa 5.1): tabelas `bimcde_containers`, `bimcde_container_revisions` (somente inserção) e `bimcde_suitability_codes` (migration `Version000500`); estado e revisões neutros de idioma, `RevisionCalculator` e `StateFormatter` (PHP e TypeScript) que exibem `E/C01/C02.01/P01` em pt_BR e `W/S01/S02.01/P01` em inglês; códigos de adequação padrão e próprios da obra. Documentação em `docs/container-model.md`. Sem rotas nem interface ainda.
 - Testes com IFCs reais: `dev/tools/fetch-bsi-samples.sh` baixa os 35 IFCs de exemplo da buildingSMART (CC BY 4.0, commit fixado, sha256 conferido; não versionados) e `tests/e2e/viewer-bsi.spec.ts` carrega cada um no visualizador (IFC2X3, IFC4, IFC4X3), federa três disciplinas e faz a ida e volta de um ponto de vista 3D. Relatório em `docs/test-reports/ifc-reais.md`.
 
