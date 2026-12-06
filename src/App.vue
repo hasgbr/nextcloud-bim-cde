@@ -96,6 +96,12 @@ onMounted(loadProjects)
 	}
 }
 
+.bimcde-date {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
 .bimcde-form {
 	display: flex;
 	flex-wrap: wrap;
