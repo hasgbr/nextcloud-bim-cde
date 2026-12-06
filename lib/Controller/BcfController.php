@@ -273,7 +273,15 @@ class BcfController extends Controller {
 		}
 	}
 
-	/** Corpo JSON como lista associativa (as chaves da rota ficam de fora). @return array<mixed> */
+	/**
+	 * Corpo JSON como lista associativa (as chaves da rota ficam de fora).
+	 *
+	 * O limite real de tamanho é o do servidor (`post_max_size` e o limite do Apache/nginx): quando
+	 * o controller roda o framework já leu o corpo. A conferência de `Content-Length` é só uma
+	 * segunda barreira (documentado em `docs/admin-guide`).
+	 *
+	 * @return array<mixed>
+	 */
 	private function body(): array {
 		if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > self::MAX_BODY) {
 			throw new ProjectException($this->l->t('The request is too large.'), ProjectException::TOO_LARGE);

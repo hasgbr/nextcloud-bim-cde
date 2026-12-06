@@ -20,7 +20,7 @@ use OCA\BimCde\Exception\ODataException;
  * `.bcfzip`.
  */
 final class ViewpointValidator {
-	public const MAX_JSON_BYTES = 1_500_000;
+	public const MAX_JSON_BYTES = 512_000;
 	private const MAX_COMPONENTS = 20000;
 	private const MAX_COORD = 1.0e9;
 

@@ -310,9 +310,9 @@ Gera a auditoria `trash.restore_requested`. Quando o job termina, grava `trash.r
 | `topics/{guid}/files` | PUT | substitui a lista de arquivos (por `file_id`) | quem pode editar |
 | `topics/{guid}/document_references` | PUT | substitui as referências (`url` **ou** `file_id`) | quem pode editar |
 | `topics/{guid}/related_topics` | PUT | substitui as ligações (`[{"related_topic_guid": …}]`) | quem pode editar |
-| `topics/{guid}/comments` | GET / POST | lista / cria (até 10 000 caracteres, texto puro) | todos menos `reader` |
+| `topics/{guid}/comments` | GET / POST | lista / cria (até 10 000 caracteres, texto puro; até 500 por apontamento) | todos menos `reader` |
 | `…/comments/{guid}` | PUT / DELETE | PUT: só o autor; DELETE: autor, `lead` ou `admin` | — |
-| `topics/{guid}/viewpoints` | GET / POST | lista / cria (até 50 por apontamento) | POST: todos menos `reader` |
+| `topics/{guid}/viewpoints` | GET / POST | lista / cria (até 30 por apontamento, 512 KB cada) | POST: todos menos `reader` |
 | `…/viewpoints/{guid}` | GET / DELETE | DELETE: autor, `lead` ou `admin` | — |
 | `…/viewpoints/{guid}/snapshot` | GET | a imagem (`image/png` ou `image/jpeg`, `nosniff`) | qualquer papel que vê |
 

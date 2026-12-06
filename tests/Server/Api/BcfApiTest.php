@@ -305,7 +305,7 @@ class BcfApiTest extends BcfApiTestCase {
 		self::assertSame('segredo-arq.ifc', $mine['files'][0]['filename']);
 		self::assertTrue($mine['files'][0]['visible']);
 		$theirs = $this->json($this->call('ele1', 'GET', "$code/topics/{$t['guid']}"));
-		self::assertSame(['file_id' => $ifc->getId(), 'visible' => false], $theirs['files'][0], 'quem não vê o arquivo não recebe o nome');
+		self::assertSame(['file_id' => null, 'visible' => false], $theirs['files'][0], 'quem não vê o arquivo não recebe nome nem id');
 		// arq1 troca a lista; ele1 não pode (não é o autor nem gestão)
 		self::assertSame(403, $this->call('ele1', 'PUT', "$code/topics/{$t['guid']}/files", ['files' => []])->getStatusCode());
 		self::assertSame(200, $this->call('arq1', 'PUT', "$code/topics/{$t['guid']}/files", ['files' => []])->getStatusCode());
@@ -331,7 +331,18 @@ class BcfApiTest extends BcfApiTestCase {
 		self::assertSame([['related_topic_guid' => $b['guid']]], $this->json($this->call('arq1', 'PUT', "$code/topics/{$a['guid']}/related_topics", [['related_topic_guid' => $b['guid']]])));
 		self::assertSame(404, $this->call('arq1', 'PUT', "$code/topics/{$a['guid']}/related_topics", ['related_topics' => [$foreign['guid']]])->getStatusCode(), 'não liga apontamentos de outra obra');
 		self::assertSame(400, $this->call('arq1', 'PUT', "$code/topics/{$a['guid']}/related_topics", ['related_topics' => [$a['guid']]])->getStatusCode(), 'não liga a si mesmo');
+		// o apontamento ligado desfaz a ligação feita a partir do outro (um par, uma linha)
+		self::assertSame([], $this->json($this->call('arq1', 'PUT', "$code/topics/{$b['guid']}/related_topics", ['related_topics' => []])));
+		self::assertSame([], $this->json($this->call('arq1', 'GET', "$code/topics/{$a['guid']}"))['related_topics']);
+		// ligar dos dois lados não duplica
+		$this->call('arq1', 'PUT', "$code/topics/{$a['guid']}/related_topics", ['related_topics' => [$b['guid']]]);
+		$this->call('arq1', 'PUT', "$code/topics/{$b['guid']}/related_topics", ['related_topics' => [$a['guid']]]);
+		self::assertCount(1, $this->json($this->call('arq1', 'GET', "$code/topics/{$a['guid']}"))['related_topics']);
 		self::assertSame([], $this->json($this->call('arq1', 'PUT', "$code/topics/{$a['guid']}/related_topics", ['related_topics' => []])));
+		// excluir um dos dois leva a ligação junto
+		$this->call('arq1', 'PUT', "$code/topics/{$b['guid']}/related_topics", ['related_topics' => [$a['guid']]]);
+		self::assertSame(204, $this->call('gestor1', 'DELETE', "$code/topics/{$b['guid']}")->getStatusCode());
+		self::assertSame([], $this->json($this->call('arq1', 'GET', "$code/topics/{$a['guid']}"))['related_topics']);
 	}
 
 	public function testExtensionsAreDefaultsUntilTheAdminChangesThem(): void {
@@ -349,5 +360,45 @@ class BcfApiTest extends BcfApiTestCase {
 		self::assertSame(400, $this->call('arq1', 'POST', "$code/topics", ['title' => 'x', 'labels' => ['outro']])->getStatusCode());
 		self::assertSame(201, $this->call('arq1', 'POST', "$code/topics", ['title' => 'x', 'labels' => ['elétrica'], 'stage' => 'Projeto'])->getStatusCode());
 		self::assertSame(400, $this->call('arq1', 'POST', "$code/topics", ['title' => 'x', 'stage' => 'Obra'])->getStatusCode());
+	}
+
+	public function testRemovingAListValueDoesNotBreakFullObjectUpdates(): void {
+		$p = $this->setupProject();
+		$code = $p->getCode();
+		$this->call('gestor1', 'PUT', "$code/extensions", ['topic_label' => ['estrutura', 'elétrica']]);
+		$t = $this->newTopic('arq1', $p, ['labels' => ['estrutura'], 'assigned_to' => 'ele1']);
+		// o administrador tira "estrutura" da lista depois
+		$this->call('gestor1', 'PUT', "$code/extensions", ['topic_label' => ['elétrica']]);
+		$full = $t;
+		$full['topic_status'] = 'in_progress';
+		$r = $this->call('ele1', 'PUT', "$code/topics/{$t['guid']}", $full);
+		self::assertSame(200, $r->getStatusCode(), (string)$r->getBody());
+		self::assertSame(['estrutura'], $this->json($r)['labels']);
+		// rótulo novo fora da lista continua negado
+		self::assertSame(400, $this->call('arq1', 'PUT', "$code/topics/{$t['guid']}", ['labels' => ['estrutura', 'banana']])->getStatusCode());
+	}
+
+	public function testLabelFilterPagesAfterFiltering(): void {
+		$p = $this->setupProject();
+		$code = $p->getCode();
+		foreach (['A', 'B', 'C', 'D', 'E'] as $i => $title) {
+			$this->newTopic($i % 2 === 0 ? 'arq1' : 'ele1', $p, ['title' => $title, 'labels' => $i === 1 ? ['x'] : ['estrutura']]);
+		}
+		$q = rawurlencode("labels/any(l:l eq 'estrutura')");
+		$titles = fn (string $extra): array => array_column($this->json($this->call('coord1', 'GET', "$code/topics?\$filter=$q&\$orderby=" . rawurlencode('server_assigned_id') . $extra)), 'title');
+		self::assertSame(['A', 'C', 'D', 'E'], $titles(''));
+		self::assertSame(['C', 'D'], $titles('&$skip=1&$top=2'));
+	}
+
+	public function testDuplicateViewpointGuidIsAConflictAndLeavesNoImageBehind(): void {
+		$p = $this->setupProject();
+		$code = $p->getCode();
+		$t = $this->newTopic('arq1', $p);
+		$g = '00000000-0000-4000-8000-000000000000';
+		$body = ['guid' => $g, 'snapshot' => ['snapshot_type' => 'png', 'snapshot_data' => self::PNG]];
+		self::assertSame(201, $this->call('arq1', 'POST', "$code/topics/{$t['guid']}/viewpoints", $body)->getStatusCode());
+		self::assertSame(409, $this->call('arq1', 'POST', "$code/topics/{$t['guid']}/viewpoints", $body)->getStatusCode());
+		self::assertSame(base64_decode(self::PNG), (string)$this->call('arq1', 'GET', "$code/topics/{$t['guid']}/viewpoints/$g/snapshot")->getBody(), 'a imagem original continua');
+		self::assertSame(204, $this->call('arq1', 'DELETE', "$code/topics/{$t['guid']}/viewpoints/$g")->getStatusCode());
 	}
 }

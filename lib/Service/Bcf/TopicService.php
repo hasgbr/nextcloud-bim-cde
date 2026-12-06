@@ -45,6 +45,8 @@ class TopicService {
 	private const MAX_DESCRIPTION = 20000;
 	private const MAX_LABELS = 20;
 	private const MAX_LINKS = 50;
+	/** Teto de apontamentos examinados no filtro por rótulo (só GUID e rótulos entram na memória). */
+	public const MAX_LABEL_SCAN = 20000;
 
 	public function __construct(
 		private readonly TopicMapper $topics,
@@ -82,11 +84,17 @@ class TopicService {
 		}
 		$conditions = array_map(static fn (array $c): array => ['op' => $c['op']] + $c, $filter['conditions']);
 		$labels = $filter['labels'];
-		// rótulos ficam em JSON: o filtro por rótulo roda em PHP, então se busca sem limite e se pagina depois
-		$rows = $this->topics->search($project->getId(), $conditions, $order, $labels === [] ? $top : 5000, $labels === [] ? $skip : 0);
-		if ($labels !== []) {
-			$rows = array_values(array_filter($rows, static fn (Topic $t): bool => array_diff($labels, $t->getLabels() ?? []) === []));
-			$rows = array_slice($rows, $skip, $top);
+		if ($labels === []) {
+			$rows = $this->topics->search($project->getId(), $conditions, $order, $top, $skip);
+		} else {
+			// rótulos ficam em JSON: filtra em PHP só GUID e rótulos (leve) e carrega completos só os da página
+			$all = $this->topics->searchLabels($project->getId(), $conditions, $order, self::MAX_LABEL_SCAN);
+			if (count($all) > self::MAX_LABEL_SCAN) {
+				throw new ProjectException($this->l->t('Too many issues match; narrow the filter before filtering by label.'), ProjectException::INVALID);
+			}
+			$all = array_filter($all, static fn (array $r): bool => array_diff($labels, $r['labels']) === []);
+			$guids = array_map(static fn (array $r): string => $r['guid'], array_slice(array_values($all), $skip, $top));
+			$rows = $this->topics->findByGuids($project->getId(), $guids);
 		}
 		$out = [];
 		foreach ($rows as $t) {
@@ -166,8 +174,13 @@ class TopicService {
 				break;
 			} catch (\Throwable $e) {
 				$this->db->rollBack();
-				if ($e instanceof DbException && $e->getReason() === DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION && $attempt < 5) {
-					continue;
+				if ($e instanceof DbException && $e->getReason() === DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+					if (isset($in['guid']) && $this->topics->exists($guid)) {
+						throw new ProjectException($this->l->t('An issue with this GUID already exists.'), ProjectException::CONFLICT, $e);
+					}
+					if ($attempt < 5) {
+						continue;
+					}
 				}
 				throw $e;
 			}
@@ -188,7 +201,7 @@ class TopicService {
 	public function update(Project $project, string $uid, string $guid, array $in): array {
 		$policy = $this->access->policy($project, $uid);
 		$topic = $this->find($project, $guid);
-		$fields = $this->fields($project, $in, false);
+		$fields = $this->fields($project, $in, false, $topic);
 		$before = BcfSerializer::topic($topic);
 		$this->apply($topic, $fields);
 		$changed = [];
@@ -245,9 +258,10 @@ class TopicService {
 		$snapshotNames = array_map(static fn ($v) => $v->getSnapshotPath(), $this->viewpoints->findByTopic($guid));
 		$this->db->beginTransaction();
 		try {
-			foreach ([$this->viewpoints, $this->comments, $this->files, $this->docRefs, $this->related] as $mapper) {
+			foreach ([$this->viewpoints, $this->comments, $this->files, $this->docRefs] as $mapper) {
 				$mapper->deleteByTopic($guid);
 			}
+			$this->related->deleteAnyDirection($guid);
 			$this->deleteEvents($guid);
 			$this->topics->delete($topic);
 			$this->db->commit();
@@ -272,8 +286,10 @@ class TopicService {
 	public function setFiles(Project $project, string $uid, string $guid, mixed $files): array {
 		$topic = $this->editable($project, $uid, $guid);
 		$normalized = $this->normalizeFiles($uid, $files);
-		$this->files->deleteByTopic($guid);
-		$this->storeFiles($guid, $normalized);
+		$this->transaction(function () use ($guid, $normalized): void {
+			$this->files->deleteByTopic($guid);
+			$this->storeFiles($guid, $normalized);
+		});
 		$this->touch($project, $topic, $uid, BcfDefaults::EVENT_FILE, ['count' => count($normalized)]);
 		return $this->filesOf($uid, $guid);
 	}
@@ -287,15 +303,17 @@ class TopicService {
 	public function setDocumentReferences(Project $project, string $uid, string $guid, mixed $refs): array {
 		$topic = $this->editable($project, $uid, $guid);
 		$normalized = $this->normalizeDocRefs($uid, $refs);
-		$this->docRefs->deleteByTopic($guid);
-		$this->storeDocRefs($guid, $normalized);
+		$this->transaction(function () use ($guid, $normalized): void {
+			$this->docRefs->deleteByTopic($guid);
+			$this->storeDocRefs($guid, $normalized);
+		});
 		$this->touch($project, $topic, $uid, BcfDefaults::EVENT_FILE, ['document_references' => count($normalized)]);
 		return $this->docRefsOf($uid, $guid);
 	}
 
 	/**
 	 * @param mixed $guids
-	 * @return list<string>
+	 * @return list<array{related_topic_guid: string}>
 	 * @throws AccessDeniedException
 	 * @throws ProjectException
 	 */
@@ -313,17 +331,17 @@ class TopicService {
 			$this->find($project, $g);
 			$wanted[$g] = true;
 		}
-		$this->related->deleteByTopic($guid);
-		foreach (array_keys($wanted) as $g) {
-			$r = new RelatedTopic();
-			$r->setTopicGuid($guid);
-			$r->setRelatedGuid($g);
-			try {
+		// a ligação é simétrica: cada par é gravado numa ordem fixa (menor GUID primeiro), então existe
+		// uma única linha por par e quem edita este apontamento também desfaz ligações feitas a partir do outro
+		$this->transaction(function () use ($guid, $wanted): void {
+			$this->related->deleteAnyDirection($guid);
+			foreach (array_keys($wanted) as $g) {
+				$r = new RelatedTopic();
+				$r->setTopicGuid(min($guid, $g));
+				$r->setRelatedGuid(max($guid, $g));
 				$this->related->insert($r);
-			} catch (DbException) {
-				// o par já existe no outro sentido: vale uma ligação só
 			}
-		}
+		});
 		$this->touch($project, $topic, $uid, BcfDefaults::EVENT_RELATED, ['count' => count($wanted)]);
 		return $this->relatedOf($project, $guid);
 	}
@@ -404,7 +422,7 @@ class TopicService {
 	 * @return array<string, mixed>
 	 * @throws ProjectException
 	 */
-	private function fields(Project $project, array $in, bool $creating): array {
+	private function fields(Project $project, array $in, bool $creating, ?Topic $current = null): array {
 		$ext = $this->access->extensions($project);
 		$out = [];
 		if ($creating || array_key_exists('title', $in)) {
@@ -417,7 +435,9 @@ class TopicService {
 		foreach (['topic_type' => 'type', 'topic_status' => 'status'] as $key => $label) {
 			if ($creating || array_key_exists($key, $in)) {
 				$v = $in[$key] ?? ($creating ? ($key === 'topic_type' ? ($ext['topic_type'][0] ?? null) : ($ext['topic_status'][0] ?? null)) : null);
-				if (!is_string($v) || !in_array($v, $ext[$key], true)) {
+				// valor que já é o do apontamento não é revalidado (o administrador pode ter tirado da lista depois)
+				$same = $current !== null && $v === ($key === 'topic_type' ? $current->getTopicType() : $current->getTopicStatus());
+				if (!is_string($v) || (!$same && !in_array($v, $ext[$key], true))) {
 					throw new ProjectException($this->l->t('Invalid %s for this project.', [$label]), ProjectException::INVALID);
 				}
 				$out[$key] = $v;
@@ -428,7 +448,7 @@ class TopicService {
 				$v = $in[$key];
 				if ($v === null || $v === '') {
 					$out[$key] = null;
-				} elseif (!is_string($v) || ($ext[$key] !== [] && !in_array($v, $ext[$key], true)) || mb_strlen($v) > 64) {
+				} elseif (!is_string($v) || ($ext[$key] !== [] && !in_array($v, $ext[$key], true) && $v !== ($key === 'priority' ? $current?->getPriority() : $current?->getStage())) || mb_strlen($v) > 64) {
 					throw new ProjectException($this->l->t('Invalid %s for this project.', [$key === 'priority' ? $this->l->t('priority') : $this->l->t('stage')]), ProjectException::INVALID);
 				} else {
 					$out[$key] = $v;
@@ -448,7 +468,7 @@ class TopicService {
 				throw new ProjectException($this->l->t('Invalid labels.'), ProjectException::INVALID);
 			}
 			foreach ($v as $label) {
-				if (!is_string($label) || $label === '' || mb_strlen($label) > 64 || ($ext['topic_label'] !== [] && !in_array($label, $ext['topic_label'], true))) {
+				if (!is_string($label) || $label === '' || mb_strlen($label) > 64 || ($ext['topic_label'] !== [] && !in_array($label, $ext['topic_label'], true) && !in_array($label, $current?->getLabels() ?? [], true))) {
 					throw new ProjectException($this->l->t('Invalid labels.'), ProjectException::INVALID);
 				}
 			}
@@ -591,13 +611,25 @@ class TopicService {
 		}
 	}
 
+	/** Executa as escritas numa transação (tudo ou nada). @param callable():void $work */
+	private function transaction(callable $work): void {
+		$this->db->beginTransaction();
+		try {
+			$work();
+			$this->db->commit();
+		} catch (\Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+	}
+
 	/** @return list<array<string, mixed>> arquivos; os que o usuário não enxerga saem sem nome (`visible` falso) */
 	private function filesOf(string $uid, string $guid): array {
 		$out = [];
 		foreach ($this->files->findByTopic($guid) as $f) {
 			$id = $f->getFileId();
 			if ($id !== null && $this->access->visibleFile($uid, $id) === null) {
-				$out[] = ['file_id' => $id, 'visible' => false];
+				$out[] = ['file_id' => null, 'visible' => false];
 				continue;
 			}
 			$out[] = ['file_id' => $id, 'visible' => true, 'ifc_project' => $f->getIfcProject(), 'filename' => $f->getFilename(), 'reference' => $f->getReference(), 'date' => BcfSerializer::iso($f->getDate())];
@@ -611,7 +643,7 @@ class TopicService {
 		foreach ($this->docRefs->findByTopic($guid) as $r) {
 			$id = $r->getFileId();
 			$visible = $id === null || $this->access->visibleFile($uid, $id) !== null;
-			$out[] = ['guid' => $r->getGuid(), 'file_id' => $id, 'url' => $r->getUrl(), 'description' => $visible ? $r->getDescription() : null, 'visible' => $visible];
+			$out[] = ['guid' => $r->getGuid(), 'file_id' => $visible ? $id : null, 'url' => $r->getUrl(), 'description' => $visible ? $r->getDescription() : null, 'visible' => $visible];
 		}
 		return $out;
 	}

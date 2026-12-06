@@ -78,8 +78,70 @@ class TopicMapper extends QBMapper {
 	 */
 	public function search(int $projectId, array $conditions, array $order, ?int $limit, int $offset = 0): array {
 		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from($this->getTableName());
+		$this->applyQuery($qb, $projectId, $conditions, $order);
+		if ($limit !== null) {
+			$qb->setMaxResults($limit)->setFirstResult($offset);
+		}
+		return $this->findEntities($qb);
+	}
+
+	/**
+	 * Só GUID e rótulos de todos os que atendem às condições, na ordem pedida. Serve ao filtro por
+	 * rótulo (coluna JSON, aplicado em PHP) sem carregar descrições e demais campos de todos.
+	 *
+	 * @param list<array{field: string, op: string, value: string|int|null}> $conditions
+	 * @param list<array{field: string, dir: string}> $order
+	 * @return list<array{guid: string, labels: list<string>}>
+	 */
+	public function searchLabels(int $projectId, array $conditions, array $order, int $max): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('guid', 'labels')->from($this->getTableName());
+		$this->applyQuery($qb, $projectId, $conditions, $order);
+		$qb->setMaxResults($max + 1);
+		$res = $qb->executeQuery();
+		$out = [];
+		while (($row = $res->fetch()) !== false) {
+			$labels = is_string($row['labels']) ? json_decode($row['labels'], true) : null;
+			$out[] = ['guid' => (string)$row['guid'], 'labels' => is_array($labels) ? array_values(array_filter($labels, 'is_string')) : []];
+		}
+		$res->closeCursor();
+		return $out;
+	}
+
+	/**
+	 * Os apontamentos da obra com estes GUIDs, na mesma ordem da lista recebida.
+	 *
+	 * @param list<string> $guids
+	 * @return list<Topic>
+	 */
+	public function findByGuids(int $projectId, array $guids): array {
+		if ($guids === []) {
+			return [];
+		}
+		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from($this->getTableName())
-			->where($qb->expr()->eq('project_id', $qb->createNamedParameter($projectId, IQueryBuilder::PARAM_INT)));
+			->where($qb->expr()->eq('project_id', $qb->createNamedParameter($projectId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->in('guid', $qb->createNamedParameter($guids, IQueryBuilder::PARAM_STR_ARRAY)));
+		$byGuid = [];
+		foreach ($this->findEntities($qb) as $t) {
+			$byGuid[$t->getGuid()] = $t;
+		}
+		$out = [];
+		foreach ($guids as $g) {
+			if (isset($byGuid[$g])) {
+				$out[] = $byGuid[$g];
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * @param list<array{field: string, op: string, value: string|int|null}> $conditions
+	 * @param list<array{field: string, dir: string}> $order
+	 */
+	private function applyQuery(IQueryBuilder $qb, int $projectId, array $conditions, array $order): void {
+		$qb->where($qb->expr()->eq('project_id', $qb->createNamedParameter($projectId, IQueryBuilder::PARAM_INT)));
 		foreach ($conditions as $c) {
 			$field = $c['field'];
 			if ($c['value'] === null) {
@@ -101,9 +163,5 @@ class TopicMapper extends QBMapper {
 			$qb->addOrderBy($o['field'], $o['dir'] === 'DESC' ? 'DESC' : 'ASC');
 		}
 		$qb->addOrderBy('id', 'DESC');
-		if ($limit !== null) {
-			$qb->setMaxResults($limit)->setFirstResult($offset);
-		}
-		return $this->findEntities($qb);
 	}
 }

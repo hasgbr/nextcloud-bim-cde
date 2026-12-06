@@ -18,6 +18,7 @@ use OCA\BimCde\Exception\ODataException;
 use OCA\BimCde\Exception\ProjectException;
 use OCA\BimCde\Model\BcfDefaults;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IDBConnection;
 use OCP\IL10N;
 
 /**
@@ -26,7 +27,7 @@ use OCP\IL10N;
  * `SnapshotStore` depois de conferida pelos bytes.
  */
 class ViewpointService {
-	public const MAX_PER_TOPIC = 50;
+	public const MAX_PER_TOPIC = 30;
 
 	public function __construct(
 		private readonly ViewpointMapper $viewpoints,
@@ -34,6 +35,7 @@ class ViewpointService {
 		private readonly TopicService $topics,
 		private readonly SnapshotStore $snapshots,
 		private readonly BcfAccess $access,
+		private readonly IDBConnection $db,
 		private readonly IL10N $l,
 	) {
 	}
@@ -46,7 +48,7 @@ class ViewpointService {
 	public function list(Project $project, string $uid, string $topicGuid): array {
 		$this->access->policy($project, $uid);
 		$this->topics->find($project, $topicGuid);
-		return array_map(BcfSerializer::viewpoint(...), $this->viewpoints->findByTopic($topicGuid));
+		return array_map(fn (Viewpoint $v): array => $this->present($uid, $v), $this->viewpoints->findByTopic($topicGuid));
 	}
 
 	/**
@@ -56,7 +58,7 @@ class ViewpointService {
 	 */
 	public function get(Project $project, string $uid, string $topicGuid, string $viewpointGuid): array {
 		$this->access->policy($project, $uid);
-		return BcfSerializer::viewpoint($this->find($project, $topicGuid, $viewpointGuid));
+		return $this->present($uid, $this->find($project, $topicGuid, $viewpointGuid));
 	}
 
 	/**
@@ -127,14 +129,24 @@ class ViewpointService {
 		} catch (ODataException $e) {
 			throw new ProjectException($this->l->t('Invalid viewpoint: %s', [$e->getMessage()]), ProjectException::INVALID, $e);
 		}
+		// o nome da imagem vem do GUID: um GUID repetido não pode chegar a sobrescrever (e depois apagar) a imagem do original
+		try {
+			$this->viewpoints->findByGuid($guid);
+			throw new ProjectException($this->l->t('A viewpoint with this GUID already exists.'), ProjectException::CONFLICT);
+		} catch (DoesNotExistException) {
+		}
+		// a imagem vai antes da linha: se o insert falhar, a imagem é removida (nada fica órfão)
+		if ($snapshot !== null) {
+			$vp->setSnapshotPath($this->snapshots->save($guid, $snapshot[0], $snapshot[1]));
+		}
 		try {
 			$vp = $this->viewpoints->insert($vp);
 		} catch (\OCP\DB\Exception $e) {
+			$this->snapshots->delete($vp->getSnapshotPath());
 			throw new ProjectException($this->l->t('A viewpoint with this GUID already exists.'), ProjectException::CONFLICT, $e);
-		}
-		if ($snapshot !== null) {
-			$vp->setSnapshotPath($this->snapshots->save($guid, $snapshot[0], $snapshot[1]));
-			$vp = $this->viewpoints->update($vp);
+		} catch (\Throwable $e) {
+			$this->snapshots->delete($vp->getSnapshotPath());
+			throw $e;
 		}
 		$this->topics->event($project, $topicGuid, $uid, BcfDefaults::EVENT_VIEWPOINT, null, ['viewpoint_guid' => $guid, 'kind' => $vp->getKind()]);
 		return BcfSerializer::viewpoint($vp);
@@ -162,14 +174,35 @@ class ViewpointService {
 		if (!$policy->canDeleteViewpoint($vp->getCreatedBy())) {
 			throw new AccessDeniedException('Cannot delete this viewpoint');
 		}
-		foreach ($this->comments->findByTopic($topicGuid) as $c) {
-			if ($c->getViewpointGuid() === $viewpointGuid) {
-				$c->setViewpointGuid(null);
-				$this->comments->update($c);
+		$this->db->beginTransaction();
+		try {
+			foreach ($this->comments->findByTopic($topicGuid) as $c) {
+				if ($c->getViewpointGuid() === $viewpointGuid) {
+					$c->setViewpointGuid(null);
+					$this->comments->update($c);
+				}
 			}
+			$this->viewpoints->delete($vp);
+			$this->db->commit();
+		} catch (\Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
 		}
-		$this->viewpoints->delete($vp);
 		$this->snapshots->delete($vp->getSnapshotPath());
+	}
+
+	/**
+	 * Saída do ponto de vista; num PDF que o usuário não enxerga, nem o id do arquivo nem as marcações saem.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function present(string $uid, Viewpoint $v): array {
+		$out = BcfSerializer::viewpoint($v);
+		$markup = $v->getPdfMarkup();
+		if ($markup !== null && isset($markup['file_id']) && $this->access->visibleFile($uid, (int)$markup['file_id']) === null) {
+			$out['pdf_markup'] = ['file_id' => null, 'visible' => false];
+		}
+		return $out;
 	}
 
 	/** @throws ProjectException NOT_FOUND */

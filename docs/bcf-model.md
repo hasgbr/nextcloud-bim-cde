@@ -50,3 +50,14 @@ A tabela da BCF-XML é a referência para a 3.6; conferir os nomes exatos contra
 - `seq` é por obra, crescente, sem reaproveitamento; em corrida, o índice único `(project_id, seq)` força nova tentativa.
 - Excluir o apontamento apaga comentários, pontos de vista (e os snapshots), arquivos, referências, ligações e o histórico (`deleteByTopic`). Só o `admin` da obra exclui.
 - O histórico de eventos nunca é editado.
+
+## Desvios da BCF-API 3.0 na API interna (etapa 3.2)
+
+A API interna imita o formato, mas **não** é um servidor BCF-API. Diferenças conhecidas:
+
+- Sem as rotas `GET …/files`, `GET …/document_references`, `GET …/related_topics` e `GET …/viewpoints/{guid}/selection|coloring|visibility`: esses dados vêm dentro do `GET` do apontamento e do ponto de vista. Referências de documento, arquivos e ligações são **substituídos em bloco** por `PUT` (a BCF usa `POST`/`PUT` por item).
+- `PUT …/topics/{guid}` é **parcial** (campos ausentes não mudam), e a permissão é julgada sobre os campos que mudam de fato.
+- Ligações entre apontamentos são simétricas: uma linha por par (menor GUID primeiro); quem edita qualquer dos lados refaz a lista daquele apontamento.
+- Extensões: `extension` por obra tem só as listas; tipo, status, prioridade, etapa e rótulos só são validados quando mudam.
+- Limites: 30 pontos de vista (512 KB cada) e 500 comentários por apontamento; filtro por rótulo examina até 20 000 apontamentos.
+- Campos extras do app: `kind` e `pdf_markup` nos pontos de vista; `type`, `comment_guid` e `value` nos eventos (além de `actions[]`).

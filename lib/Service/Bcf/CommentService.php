@@ -25,6 +25,7 @@ use OCP\IL10N;
  */
 class CommentService {
 	public const MAX_LENGTH = 10000;
+	public const MAX_PER_TOPIC = 500;
 
 	public function __construct(
 		private readonly CommentMapper $comments,
@@ -65,6 +66,9 @@ class CommentService {
 		$this->topics->find($project, $topicGuid);
 		if (!$policy->canCreate()) {
 			throw new AccessDeniedException('Cannot comment');
+		}
+		if (count($this->comments->findByTopic($topicGuid)) >= self::MAX_PER_TOPIC) {
+			throw new ProjectException($this->l->t('This issue already has the maximum number of comments.'), ProjectException::CONFLICT);
 		}
 		$guid = BcfDefaults::guid();
 		if (isset($in['guid'])) {
