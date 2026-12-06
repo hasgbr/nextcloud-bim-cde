@@ -5,6 +5,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+### Added
+- Barramento de eventos do app (etapa 4.1): eventos tipados e neutros de idioma em `lib/Event/` (apontamento criado, atribuído, situação alterada, comentário, menção, prazo, participação adicionada/encerrada e, para a fase 5, contêiner e pacote), disparados pelos serviços depois de gravar; `EventBus` isola falhas dos ouvintes; menções `@uid` lidas no servidor (só quem participa e vê apontamentos). Catálogo em `docs/notifications.md`.
+
 ## [0.3.0] - 2026-12-06
 
 Fase 3 completa: apontamentos (BCF). Tag `v0.3` (a criar). O pacote instalável (`bimcde-0.3.0.tar.gz` + `.sha256`) é anexado pelo workflow `Release package` ao publicar a release.

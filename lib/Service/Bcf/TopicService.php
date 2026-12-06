@@ -22,6 +22,10 @@ use OCA\BimCde\Db\TopicFile;
 use OCA\BimCde\Db\TopicFileMapper;
 use OCA\BimCde\Db\TopicMapper;
 use OCA\BimCde\Db\ViewpointMapper;
+use OCA\BimCde\Event\EventBus;
+use OCA\BimCde\Event\TopicAssigned;
+use OCA\BimCde\Event\TopicCreated;
+use OCA\BimCde\Event\TopicStatusChanged;
 use OCA\BimCde\Exception\AccessDeniedException;
 use OCA\BimCde\Exception\ODataException;
 use OCA\BimCde\Exception\ProjectException;
@@ -59,6 +63,7 @@ class TopicService {
 		private readonly SnapshotStore $snapshots,
 		private readonly BcfAccess $access,
 		private readonly AuditService $audit,
+		private readonly EventBus $bus,
 		private readonly IDBConnection $db,
 		private readonly IL10N $l,
 	) {
@@ -186,6 +191,10 @@ class TopicService {
 			}
 		}
 		$this->audit->log($project->getId(), $uid, 'topic.created', 'topic', $guid, ['server_assigned_id' => $topic->getServerAssignedId()]);
+		$this->bus->publish(new TopicCreated(...$this->eventArgs($project, $uid, $topic)));
+		if ($topic->getAssignedTo() !== null) {
+			$this->bus->publish(new TopicAssigned(...$this->eventArgs($project, $uid, $topic), previous: null));
+		}
 		return $this->get($project, $uid, $guid, true);
 	}
 
@@ -237,6 +246,12 @@ class TopicService {
 			} catch (\Throwable $e) {
 				$this->db->rollBack();
 				throw $e;
+			}
+			if (isset($changed['topic_status'])) {
+				$this->bus->publish(new TopicStatusChanged(...$this->eventArgs($project, $uid, $topic), from: (string)$changed['topic_status']['from'], to: (string)$changed['topic_status']['to']));
+			}
+			if (isset($changed['assigned_to']) && $topic->getAssignedTo() !== null) {
+				$this->bus->publish(new TopicAssigned(...$this->eventArgs($project, $uid, $topic), previous: $changed['assigned_to']['from']));
 			}
 		}
 		return $this->get($project, $uid, $guid, true);
@@ -357,6 +372,24 @@ class TopicService {
 		$this->access->policy($project, $uid);
 		$this->find($project, $guid);
 		return array_map(BcfSerializer::event(...), $this->events->findByTopic($guid));
+	}
+
+	/**
+	 * Argumentos comuns dos eventos de apontamento (ordem do construtor de `TopicEvent`).
+	 *
+	 * @return array{projectId: int, projectCode: string, actor: ?string, topicGuid: string, serverAssignedId: string, title: string, creationAuthor: string, assignedTo: ?string}
+	 */
+	public function eventArgs(Project $project, ?string $actor, Topic $topic): array {
+		return [
+			'projectId' => $project->getId(),
+			'projectCode' => $project->getCode(),
+			'actor' => $actor,
+			'topicGuid' => $topic->getGuid(),
+			'serverAssignedId' => $topic->getServerAssignedId(),
+			'title' => $topic->getTitle(),
+			'creationAuthor' => $topic->getCreationAuthor(),
+			'assignedTo' => $topic->getAssignedTo(),
+		];
 	}
 
 	/**
