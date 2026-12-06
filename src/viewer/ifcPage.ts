@@ -92,10 +92,15 @@ export function startIfcViewer(root: HTMLElement, state: ViewerState, files: num
 
 		// o código da obra pode vir só do contexto do arquivo: o painel consulta `project` quando precisa
 		let project = state.project
+		const viewpoints = new ViewpointService(engine)
 		const issues = new IssuesPanel({
-			service: new ViewpointService(engine),
+			adapter: {
+				kind: '3d',
+				capture: () => viewpoints.capture(),
+				apply: async (vp) => (await viewpoints.apply(vp as never)).warnings,
+				links: () => ({ files: engine.loadedIds.map((id) => ({ file_id: id })) }),
+			},
 			project: () => project,
-			loadedFiles: () => engine.loadedIds,
 			onOpened: (warnings) => {
 				root.dataset.viewpointWarnings = String(warnings.length)
 				root.dataset.cameraOpened = cameraText(engine)

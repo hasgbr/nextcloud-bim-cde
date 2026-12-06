@@ -82,6 +82,8 @@ export interface Extensions {
 export type TopicInput = Partial<Pick<Topic, 'title' | 'description' | 'topic_type' | 'topic_status' | 'priority' | 'assigned_to' | 'due_date' | 'labels' | 'stage'>> & {
 	/** Arquivos (modelos IFC, PDFs) a que o apontamento se refere. */
 	files?: Array<{ file_id: number }>
+	/** Documentos a que o apontamento se refere (um PDF marcado, por exemplo). */
+	document_references?: Array<{ file_id: number, description?: string }>
 }
 
 export interface TopicFilters {

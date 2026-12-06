@@ -6,9 +6,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 ## [Unreleased]
 
 ### Fixed
+- Visualizador de PDF: o ajuste à largura inicial é refeito quando o painel de apontamentos entra, e a rolagem programática (miniatura, link) não troca mais a página pedida.
 - As imagens dos pontos de vista (`…/viewpoints/{guid}/snapshot`) só abriam com o token CSRF, que o `<img>` do navegador não envia; a rota é leitura e agora aceita só a sessão (`NoCSRFRequired`).
 
 ### Added
+- Marcações em PDF (etapa 3.5): pino, retângulo, nuvem, seta e nota sobre a página, com cor, desfazer e limpar; criam apontamento (ponto de vista `pdf` com página, formas, imagem da região e referência ao documento) e reabrem pela miniatura ou pelo link da tela de apontamentos, com zoom e rotação (`src/viewer/pdf/`). O painel **Apontamentos** passou a servir também ao PDF.
 - Pontos de vista 3D (etapa 3.4): o visualizador cria apontamentos a partir da vista (câmera, seleção por IfcGuid, visibilidade, cores, cortes e imagem) e reabre cada ponto de vista pela miniatura, pelo painel **Apontamentos** ou pelo link da tela de apontamentos (`/viewer?issue=&viewpoint=`). Conversão Y-up ↔ Z-up com matriz de coordenação base e vetor "para cima" real (`src/viewer/viewpoints/`).
 - Interface de apontamentos (etapa 3.3): aba **Apontamentos** na obra com lista e quadro por situação, filtros, criação, detalhe (campos conforme o papel, comentários com menções, imagens dos pontos de vista, histórico) e exclusão pelo administrador. Guia do usuário em `docs/user-guide/*/issues.md` / `apontamentos.md`.
 - API interna de apontamentos (etapa 3.2): 20 rotas no formato da BCF-API 3.0 (`/apps/bimcde/bcf/3.0/projects/{código}/…`) só com sessão + CSRF: apontamentos, comentários, pontos de vista 3D e PDF com imagem, arquivos, referências, ligações, histórico e extensões por obra; filtros OData (`$filter`, `$orderby`, `$top`, `$skip`); bloco `authorization`; respostas validadas contra os JSON Schemas oficiais. Ver `docs/api.md`.

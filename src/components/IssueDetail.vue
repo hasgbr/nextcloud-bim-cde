@@ -81,7 +81,7 @@
 						<component
 							:is="viewerLink(v) ? 'a' : 'span'"
 							:href="viewerLink(v) || undefined"
-							:title="viewerLink(v) ? t('bimcde', 'Open in the 3D viewer') : undefined"
+							:title="viewerLink(v) ? t('bimcde', 'Open in the viewer') : undefined"
 							data-cy="viewpoint">
 							<img
 								v-if="v.snapshot"
@@ -327,15 +327,20 @@ function dateTime(iso: string): string {
 }
 
 /**
- * Link para abrir um ponto de vista 3D no visualizador (só se o apontamento tem um modelo IFC que
- * o usuário enxerga; senão não há onde reproduzi-lo).
+ * Link para abrir um ponto de vista no visualizador: o 3D precisa de um modelo IFC do apontamento
+ * que o usuário enxergue; a marcação de PDF, do próprio PDF (senão não há onde reproduzi-los).
  *
  * @param v ponto de vista
  * @return a URL, ou '' se não há como abrir
  */
 function viewerLink(v: IssueViewpoint): string {
+	if (v.kind === 'pdf') {
+		// a marcação só traz o arquivo se o usuário enxerga o PDF
+		const fileId = (v.pdf_markup as { file_id?: number | null } | undefined)?.file_id
+		return typeof fileId === 'number' ? generateUrl(viewerPath([fileId], props.project.code, { topic: props.guid, viewpoint: v.guid })) : ''
+	}
 	const models = (topic.value?.files ?? []).filter((f) => f.file_id !== null && f.visible && /\.ifc$/i.test(f.filename ?? ''))
-	if (v.kind !== '3d' || models.length === 0) {
+	if (models.length === 0) {
 		return ''
 	}
 	return generateUrl(viewerPath(models.map((f) => f.file_id as number), props.project.code, { topic: props.guid, viewpoint: v.guid }))

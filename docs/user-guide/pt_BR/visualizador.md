@@ -60,6 +60,33 @@ cortes que não são alinhados a um eixo, o painel avisa e restaura o restante.
 
 ![Vista restaurada](../../test-reports/img/3.4-reaberto.png)
 
+## Marcar um PDF
+
+Quando o PDF pertence a uma obra, a barra de ferramentas ganha um segundo grupo de ferramentas e o painel
+**Apontamentos** abre ao lado da página. Escolha a ferramenta e desenhe na página:
+
+| Ferramenta | Como usar |
+|---|---|
+| **Pino** | Clique onde está o problema. |
+| **Retângulo**, **Nuvem** | Arraste uma caixa em volta da área. |
+| **Seta** | Arraste da cauda até a ponta. |
+| **Nota** | Digite o texto na caixa ao lado do botão, escolha **Nota** e clique onde ele deve ficar. |
+
+O seletor de cor define a cor das próximas formas; **Desfazer** remove a última e **Limpar marcação** remove
+todas. As marcas continuam no lugar quando você aproxima, afasta ou gira a vista.
+
+![PDF marcado](../../test-reports/img/3.5-marcacao.png)
+
+Digite um título e escolha **Novo apontamento desta marcação**: o apontamento guarda a página, as formas, uma
+imagem da área marcada e a referência ao PDF. Abra um apontamento no painel e clique na miniatura para voltar à
+mesma página com as mesmas marcas; o link da aba **Apontamentos** da obra faz o mesmo.
+
+![Painel de apontamentos no PDF](../../test-reports/img/3.5-painel.png)
+
+Uma marcação pertence sempre a um arquivo: abri-la a partir de outro PDF mostra um aviso em vez de desenhar.
+A BCF não tem ponto de vista 2D; na exportação de apontamentos (etapa 3.6) a marcação do PDF vai como imagem,
+referência ao documento e arquivo extra.
+
 ## Medições
 
 - **Distância:** clique em dois pontos do modelo.

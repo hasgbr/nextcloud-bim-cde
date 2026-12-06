@@ -57,6 +57,33 @@ are not aligned to an axis, the panel says so and restores the rest.
 
 ![View restored](../../test-reports/img/3.4-reaberto.png)
 
+## Marking up a PDF
+
+When the PDF belongs to a project, the toolbar has a second group of tools and the **Issues** panel opens beside
+the page. Pick a tool and draw on the page:
+
+| Tool | How to use |
+|---|---|
+| **Pin** | Click where the problem is. |
+| **Rectangle**, **Cloud** | Drag a box around the area. |
+| **Arrow** | Drag from the tail to the head. |
+| **Note** | Type the text in the box next to the button, choose **Note** and click where it goes. |
+
+The colour picker sets the colour of the next shapes; **Undo** removes the last shape and **Clear markup** removes
+them all. Marks stay in place when you zoom or rotate the view.
+
+![Marked PDF](../../test-reports/img/3.5-marcacao.png)
+
+Type a title and choose **New issue from this markup**: the issue keeps the page, the shapes, a picture of the
+marked area and a reference to the PDF. Open an issue in the panel and click its thumbnail to come back to the
+same page with the same marks; the link in the **Issues** tab of the project does the same.
+
+![Issues panel on a PDF](../../test-reports/img/3.5-painel.png)
+
+A markup always belongs to one file: opening it from another PDF shows a notice instead of drawing.
+Note that BCF has no 2D viewpoint; when issues are exported (step 3.6) the PDF markup travels as a picture, a
+document reference and an extra file.
+
 ## Measurements
 
 - **Distance:** click two points on the model.

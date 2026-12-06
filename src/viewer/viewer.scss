@@ -597,3 +597,63 @@
 		border-color: var(--color-primary-element);
 	}
 }
+
+// Marcações sobre PDF (3.5)
+.bimcde-pdf__markup {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+
+	input[type='color'] {
+		inline-size: 34px;
+		block-size: 34px;
+		padding: 0;
+		border: 1px solid var(--color-border-maxcontrast);
+		border-radius: var(--border-radius-element, 8px);
+		background: transparent;
+	}
+}
+
+// com uma ferramenta de marcação ligada, o clique marca em vez de selecionar texto
+.bimcde-pdf--marking {
+	.bimcde-pdf__page {
+		cursor: crosshair;
+		user-select: none;
+		touch-action: none;
+	}
+
+	.bimcde-pdf__text {
+		pointer-events: none;
+	}
+}
+
+// com o painel de apontamentos, a página vira uma grade: barra no topo, documento e painel lado a lado
+#bimcde-viewer.bimcde-pdf--with-panel {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 380px;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+
+	> .bimcde-toolbar {
+		grid-column: 1 / -1;
+	}
+
+	> .bimcde-pdf__body {
+		grid-column: 1;
+		grid-row: 2;
+		min-block-size: 0;
+	}
+
+	> .bimcde-pdf__message {
+		grid-column: 1;
+		grid-row: 3;
+	}
+
+	> .bimcde-panel--pdf {
+		position: static;
+		grid-column: 2;
+		grid-row: 2 / span 2;
+		inline-size: auto;
+		margin: 0 12px 12px 0;
+	}
+}
