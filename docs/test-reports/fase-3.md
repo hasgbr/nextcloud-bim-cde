@@ -33,7 +33,7 @@
 |---|---|
 | PHPUnit unit | 332 testes, 1741 asserções, OK (depois da revisão de fim de fase) |
 | Vitest | 134 testes em 23 arquivos, OK |
-| PHPUnit server (Nextcloud carregado, suíte completa, 11 min 47 s, medida na 3.7) | 140 testes, 1981 asserções, OK, 2 pulados (cliente de sync e desempenho opcionais, como antes) |
+| PHPUnit server (Nextcloud carregado, suíte completa, 13 min 26 s, medida no fechamento) | 146 testes, 2035 asserções, OK, 2 pulados (cliente de sync e desempenho opcionais, como antes) |
 | e2e Playwright | 13 arquivos de especificação, 35 testes; os da fase 3 (`issues`, `viewpoints`, `pdf-markup`, `bcf-export`, `bcf-import`) passam |
 | Cobertura das classes obrigatórias | todas ≥ 90 % (`BcfPackage` 92,2 %) |
 | Lint (PHP cs, ESLint), Psalm, l10n, `check-private-api`, `forbidden-strings` | OK |
