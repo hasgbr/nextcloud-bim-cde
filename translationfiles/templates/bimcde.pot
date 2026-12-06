@@ -303,6 +303,10 @@ msgstr ""
 msgid "Common Data Environment"
 msgstr ""
 
+#: src/viewer/pdf/PdfViewer.ts:246
+msgid "Compare revisions"
+msgstr ""
+
 #: lib/Command/ProtectionUnlock.php:44
 msgid "Confirm within 10 minutes with: occ bimcde:protection:confirm <code>. Then one deletion of this account is allowed for 10 minutes."
 msgstr ""
@@ -383,6 +387,10 @@ msgstr ""
 
 #: src/views/AuditTab.vue:25
 msgid "Details"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:201
+msgid "Difference"
 msgstr ""
 
 #: lib/Command/ProjectMask.php:43
@@ -491,6 +499,10 @@ msgstr ""
 
 #: src/viewer/ui/ViewerUi.ts:159
 msgid "Fit to view"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:219
+msgid "Fit to width"
 msgstr ""
 
 #: lib/Command/Repair.php:76
@@ -618,7 +630,7 @@ msgstr ""
 msgid "Invalid project code \"%s\". Use 2 to 16 capital letters, digits or hyphens, starting and ending with a letter or digit."
 msgstr ""
 
-#: lib/Controller/ModelApiController.php:67
+#: lib/Controller/ModelApiController.php:69
 msgid "Invalid project code."
 msgstr ""
 
@@ -743,6 +755,10 @@ msgstr ""
 msgid "Loading the trash"
 msgstr ""
 
+#: src/viewer/pdf/PdfViewer.ts:122
+msgid "Loading…"
+msgstr ""
+
 #: src/services/labels.ts:141
 msgid "Managed group changed outside the app"
 msgstr ""
@@ -761,6 +777,10 @@ msgstr ""
 
 #: src/components/AccessSimulator.vue:58
 msgid "mask enabled"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:550
+msgid "Matches: {count} · Pages: {pages}"
 msgstr ""
 
 #: src/components/AccessSimulator.vue:100
@@ -853,7 +873,15 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: src/viewer/engine/IfcEngine.ts:273
+#: src/viewer/pdf/PdfViewer.ts:224
+msgid "Next match"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:214
+msgid "Next page"
+msgstr ""
+
+#: src/viewer/engine/IfcEngine.ts:272
 msgid "No"
 msgstr ""
 
@@ -863,6 +891,10 @@ msgstr ""
 
 #: lib/Controller/FragmentController.php:108
 msgid "No cached fragments for this version of the file."
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:549
+msgid "No matches"
 msgstr ""
 
 #: src/viewer/ui/TreePanel.ts:68
@@ -923,6 +955,10 @@ msgstr ""
 msgid "Only the participation with this role"
 msgstr ""
 
+#: src/viewer/pdf/PdfViewer.ts:195
+msgid "Opacity of the second revision"
+msgstr ""
+
 #: src/views/TeamsTab.vue:13
 msgid "Organization"
 msgstr ""
@@ -950,6 +986,18 @@ msgstr ""
 
 #: src/files/SidebarTab.vue:14
 msgid "Outside a CDE project"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:202
+msgid "Overlay"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:179
+msgid "Page"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:477
+msgid "Page {page}"
 msgstr ""
 
 #: src/views/AuditTab.vue:43
@@ -1034,6 +1082,14 @@ msgstr ""
 
 #: src/viewer/ui/StatusBar.ts:113
 msgid "Preparing the model…"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:223
+msgid "Previous match"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:211
+msgid "Previous page"
 msgstr ""
 
 #: lib/Command/ProjectList.php:35
@@ -1276,6 +1332,10 @@ msgstr ""
 msgid "Roles: %s"
 msgstr ""
 
+#: src/viewer/pdf/PdfViewer.ts:220
+msgid "Rotate"
+msgstr ""
+
 #: src/services/labels.ts:145
 msgid "Rule removed"
 msgstr ""
@@ -1307,6 +1367,15 @@ msgstr ""
 
 #: src/components/PrincipalSelect.vue:11
 msgid "Search accounts or groups"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:186
+#: src/viewer/pdf/PdfViewer.ts:186
+msgid "Search in the document"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:540
+msgid "Searching…"
 msgstr ""
 
 #: src/viewer/ui/ToolsPanels.ts:83
@@ -1571,6 +1640,10 @@ msgstr ""
 
 #: lib/Controller/FragmentController.php:149
 msgid "The file changed since it was read. Reload it."
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:139
+msgid "The file could not be opened."
 msgstr ""
 
 #: lib/Service/ProjectService.php:108
@@ -1843,7 +1916,8 @@ msgstr ""
 msgid "The viewer cannot open this type of file."
 msgstr ""
 
-#: src/viewer.ts:96
+#: src/viewer.ts:62
+#: src/viewer/ifcPage.ts:94
 msgid "The viewer could not be started. Reload the page or contact the administrator."
 msgstr ""
 
@@ -1908,6 +1982,11 @@ msgstr ""
 msgid "This role requires a team."
 msgstr ""
 
+#: src/viewer/pdf/PdfViewer.ts:210
+#: src/viewer/pdf/PdfViewer.ts:230
+msgid "Thumbnails"
+msgstr ""
+
 #: src/viewer/ui/ViewerUi.ts:40
 msgid "Top"
 msgstr ""
@@ -1923,7 +2002,7 @@ msgstr ""
 #: lib/Controller/FileApiController.php:68
 #: lib/Controller/FragmentController.php:80
 #: lib/Controller/FragmentController.php:163
-#: lib/Controller/ModelApiController.php:82
+#: lib/Controller/ModelApiController.php:85
 #: lib/Controller/ProjectApiController.php:550
 #: lib/Controller/TrashApiController.php:139
 msgid "Unexpected error. See the server log."
@@ -1985,6 +2064,7 @@ msgstr ""
 msgid "Viewer panels"
 msgstr ""
 
+#: src/viewer/pdf/PdfViewer.ts:209
 #: src/viewer/ui/ViewerUi.ts:158
 msgid "Viewer tools"
 msgstr ""
@@ -2052,7 +2132,7 @@ msgstr ""
 msgid "Write a CSV report to this file on the server"
 msgstr ""
 
-#: src/viewer/engine/IfcEngine.ts:273
+#: src/viewer/engine/IfcEngine.ts:272
 msgid "Yes"
 msgstr ""
 
@@ -2061,7 +2141,7 @@ msgstr ""
 msgid "You are not allowed to create projects."
 msgstr ""
 
-#: lib/Controller/ModelApiController.php:77
+#: lib/Controller/ModelApiController.php:80
 #: lib/Controller/ProjectApiController.php:540
 #: lib/Controller/TrashApiController.php:129
 msgid "You do not have access to this project or action."
@@ -2085,6 +2165,14 @@ msgstr ""
 
 #: src/views/ProjectView.vue:16
 msgid "Your role: {roles}"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:218
+msgid "Zoom in"
+msgstr ""
+
+#: src/viewer/pdf/PdfViewer.ts:216
+msgid "Zoom out"
 msgstr ""
 
 #: src/viewer/ui/PropertiesPanel.ts:35

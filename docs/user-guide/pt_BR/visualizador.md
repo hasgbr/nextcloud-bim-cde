@@ -1,6 +1,6 @@
-# Visualizador 3D
+# Visualizador
 
-O visualizador abre modelos IFC de uma obra no navegador. Este guia cobre as ferramentas do
+O visualizador abre modelos IFC, PDFs e imagens de uma obra no navegador. Este guia cobre as ferramentas do
 visualizador 3D (navegação, propriedades, árvore, ocultar/isolar, cortes, medições e vários
 modelos ao mesmo tempo). Os exemplos usam dados fictícios (obra `OBR1`, usuário `arq1`).
 
@@ -64,3 +64,34 @@ removê-lo. A árvore passa a ter um ramo por modelo.
 ![Federação](../../test-reports/img/2.3-federacao.png)
 
 Modelos em andamento de outras equipes nunca aparecem na lista.
+
+## PDF e imagens
+
+Quando o arquivo aberto é **PDF**, **PNG** ou **JPG**, o visualizador passa para o modo documento
+(o motor 3D nem é carregado). A abertura é a mesma: `/apps/bimcde/viewer?project=OBR1&files=<id do arquivo>`.
+
+![Visualizador de PDF](../../test-reports/img/2.4-pdf.png)
+
+| Botão | O que faz |
+|---|---|
+| **Miniaturas** | Mostra uma faixa com todas as páginas; clique em uma para ir até ela. |
+| **Página anterior** / **Próxima página** / caixa de página | Navega entre as páginas. |
+| **Aproximar** / **Afastar** / **Ajustar à largura** | Zoom de 25% a 500%. A primeira vista ajusta a página à largura. |
+| **Girar** | Gira a vista de 90° em 90°. O documento não é alterado. |
+| Caixa de busca | Digite uma palavra e tecle Enter. Maiúsculas e acentos são ignorados ("terreo" acha "TÉRREO"). O visualizador vai à primeira página com resultado e destaca o texto; **Próxima ocorrência** e **Ocorrência anterior** percorrem as páginas que o contêm. |
+
+As imagens abrem no mesmo modo, com zoom e rotação (sem páginas nem busca).
+
+![Busca em um PDF](../../test-reports/img/2.4-pdf-busca.png)
+
+## Comparar duas revisões
+
+Abra dois PDFs juntos (`files=<id da revisão 1>,<id da revisão 2>`) e aparece o botão
+**Comparar revisões**. Ele mostra a página atual dos dois arquivos numa só vista:
+
+- **Diferença:** o que é igual fica branco e o que mudou é desenhado em preto.
+- **Sobreposição:** a segunda revisão sobre a primeira, com um controle de opacidade.
+
+![Comparação de revisões](../../test-reports/img/2.4-comparacao.png)
+
+A comparação ajusta a segunda revisão à largura da primeira, página a página.

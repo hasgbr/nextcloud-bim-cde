@@ -59,6 +59,8 @@ export class IfcEngine {
 	 * o conhece: consultar a estrutura ali dá "Model not found".
 	 */
 	readonly onReady = new Emitter<number>()
+	/** Modelos que o worker já conhece (só desses se pode consultar árvore e propriedades). */
+	private readonly ready = new Set<string>()
 
 	constructor(private readonly options: IfcEngineOptions) {}
 
@@ -154,6 +156,7 @@ export class IfcEngine {
 			},
 		}
 		const result = await loadModel(fileId, ops, fileApi, options)
+		this.ready.add(String(fileId))
 		this.onReady.emit(fileId)
 		if (fragments.list.size === 1) {
 			// primeiro modelo: vista isométrica, que mostra volume (a câmera padrão olha de frente)
@@ -174,6 +177,7 @@ export class IfcEngine {
 		const fragments = this.components.get(OBC.FragmentsManager)
 		const modelId = String(fileId)
 		const model = fragments.list.get(modelId)
+		this.ready.delete(modelId)
 		if (model) {
 			this.world?.scene.three.remove(model.object)
 			await fragments.core.disposeModel(modelId)
@@ -299,6 +303,11 @@ export class IfcEngine {
 			})
 		}
 		return buildTree(structure, names, geometry, modelId)
+	}
+
+	/** Ids dos arquivos que o worker já pode responder (carregados e prontos). */
+	get readyIds(): number[] {
+		return this.loadedIds.filter((id) => this.ready.has(String(id)))
 	}
 
 	/** Ids dos arquivos carregados no momento. */

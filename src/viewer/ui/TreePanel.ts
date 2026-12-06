@@ -45,15 +45,18 @@ export class TreePanel {
 				this.trees.delete(id)
 			}
 		}
+		// só consulta o worker dos modelos prontos: antes disso ele responde "Model not found"
+		// (e registra o erro no console), mesmo que a chamada seja capturada aqui
+		const ready = new Set(this.engine.readyIds.map(String))
 		for (const id of loaded) {
-			if (!this.trees.has(id)) {
+			if (ready.has(id) && !this.trees.has(id)) {
 				try {
 					const tree = await this.engine.getTree(id)
 					if (tree) {
 						this.trees.set(id, tree)
 					}
 				} catch {
-					// modelo ainda não está pronto no worker: o `onReady` dele chama de novo
+					// falha ao ler a árvore: o painel mostra o modelo sem ramos
 				}
 			}
 		}

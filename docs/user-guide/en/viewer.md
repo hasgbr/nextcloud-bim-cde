@@ -1,6 +1,6 @@
-# 3D viewer
+# Viewer
 
-The viewer opens IFC models of a project in the browser. This guide covers the tools of the 3D
+The viewer opens IFC models, PDFs and images of a project in the browser. This guide covers the tools of the 3D
 viewer (navigation, properties, tree, hide/isolate, sections, measurements and several models at
 once). The examples use fictitious data (project `OBR1`, user `arq1`).
 
@@ -62,3 +62,34 @@ to remove it. The tree then shows one branch per model.
 ![Federation](../../test-reports/img/2.3-federacao.png)
 
 Models of other teams' work in progress never appear in the list.
+
+## PDF and images
+
+When the file you open is a **PDF**, **PNG** or **JPG**, the viewer switches to the document mode
+(no 3D engine is loaded). Open it the same way: `/apps/bimcde/viewer?project=OBR1&files=<file id>`.
+
+![PDF viewer](../../test-reports/img/2.4-pdf.png)
+
+| Button | What it does |
+|---|---|
+| **Thumbnails** | Shows a strip with all pages; click one to go there. |
+| **Previous page** / **Next page** / page box | Moves between pages. |
+| **Zoom in** / **Zoom out** / **Fit to width** | Zoom from 25% to 500%. The first view fits the page to the width. |
+| **Rotate** | Turns the view in 90° steps. The document is not changed. |
+| Search box | Type a word and press Enter. Case and accents are ignored ("terreo" finds "TÉRREO"). The viewer jumps to the first page with a match and highlights the text; **Next match** and **Previous match** move through the pages that have it. |
+
+Images open in the same mode with zoom and rotation (no pages or search).
+
+![Search in a PDF](../../test-reports/img/2.4-pdf-busca.png)
+
+## Comparing two revisions
+
+Open two PDFs together (`files=<id of revision 1>,<id of revision 2>`) and a **Compare revisions**
+button appears. It shows the current page of both files in one view:
+
+- **Difference:** what is equal turns white and what changed is drawn in black.
+- **Overlay:** the second revision over the first, with a slider for its opacity.
+
+![Revision comparison](../../test-reports/img/2.4-comparacao.png)
+
+The comparison scales the second revision to the width of the first one, page by page.

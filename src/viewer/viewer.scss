@@ -333,3 +333,199 @@
 		max-block-size: 45%;
 	}
 }
+
+// ---- Visualizador de PDF e imagens (etapa 2.4) ----
+
+#bimcde-viewer.bimcde-pdf {
+	display: flex;
+	flex-direction: column;
+}
+
+.bimcde-pdf__toolbar {
+	position: static;
+	max-inline-size: none;
+	flex-wrap: wrap;
+	align-items: center;
+	margin: 8px 12px;
+}
+
+.bimcde-pdf__page-input {
+	inline-size: 5em;
+}
+
+.bimcde-pdf__search {
+	inline-size: 13em;
+}
+
+.bimcde-pdf__search-info,
+.bimcde-pdf__zoom {
+	min-inline-size: 3.5em;
+	color: var(--color-text-maxcontrast);
+	text-align: center;
+}
+
+.bimcde-pdf__compare-controls {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.bimcde-pdf__body {
+	display: flex;
+	flex: 1;
+	min-block-size: 0;
+}
+
+.bimcde-pdf__thumbs {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	gap: 8px;
+	inline-size: 148px;
+	padding: 8px;
+	overflow-y: auto;
+	border-inline-end: 1px solid var(--color-border);
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.bimcde-pdf__thumb {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	padding: 4px;
+	border: 2px solid transparent;
+	border-radius: var(--border-radius-element, 8px);
+	background: none;
+	color: var(--color-main-text);
+	cursor: pointer;
+
+	&--current {
+		border-color: var(--color-primary-element);
+	}
+}
+
+.bimcde-pdf__thumb-canvas {
+	max-inline-size: 100%;
+	background: #fff;
+	box-shadow: 0 1px 3px var(--color-box-shadow);
+}
+
+.bimcde-pdf__scroller {
+	// referência de `offsetTop` das páginas (rolar até uma página e saber qual está à vista)
+	position: relative;
+	flex: 1;
+	min-inline-size: 0;
+	padding: 8px 0;
+	overflow: auto;
+	background: var(--color-background-dark);
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.bimcde-pdf__page {
+	position: relative;
+	margin: 0 auto 12px;
+	background: #fff;
+	box-shadow: 0 1px 6px var(--color-box-shadow);
+
+	&--image {
+		overflow: hidden;
+	}
+}
+
+.bimcde-pdf__canvas {
+	display: block;
+}
+
+.bimcde-pdf__image {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 50%;
+	max-inline-size: none;
+}
+
+.bimcde-pdf__overlay {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	pointer-events: none;
+}
+
+// Camada de texto do pdf.js: invisível, mas selecionável e pesquisável.
+.bimcde-pdf__text {
+	position: absolute;
+	inset: 0;
+	overflow: clip;
+	line-height: 1;
+	opacity: 1;
+	text-align: initial;
+	color-scheme: only light;
+
+	:is(span, br) {
+		position: absolute;
+		color: transparent;
+		white-space: pre;
+		cursor: text;
+		transform-origin: 0 0;
+	}
+
+	.bimcde-pdf__hit {
+		border-radius: 2px;
+		background: rgb(255 210 0 / 45%);
+	}
+
+	::selection {
+		background: rgb(0 90 255 / 30%);
+	}
+}
+
+.bimcde-pdf__compare {
+	flex: 1;
+	min-inline-size: 0;
+	padding: 8px;
+	overflow: auto;
+	background: var(--color-background-dark);
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.bimcde-pdf__compare-canvas {
+	display: block;
+	margin: 0 auto;
+	background: #fff;
+
+	&--difference {
+		filter: invert(1);
+	}
+}
+
+.bimcde-pdf__message {
+	position: absolute;
+	inset-block-end: 12px;
+	inset-inline-start: 12px;
+	padding: 8px 14px;
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background);
+	box-shadow: 0 1px 6px var(--color-box-shadow);
+
+	&[hidden] {
+		display: none;
+	}
+
+	&--error {
+		color: var(--color-error-text);
+	}
+}
