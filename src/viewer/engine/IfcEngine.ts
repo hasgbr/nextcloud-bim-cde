@@ -11,9 +11,15 @@
  * (mesma origem); as opções padrão da biblioteca baixariam de `unpkg.com`, o que a CSP do
  * Nextcloud bloqueia e que vazaria o uso a terceiros (ver `docs/research/thatopen.md` §3 e §4).
  *
- * A carga de arquivos (`loadFile`) e o cache de fragments entram na etapa 2.2.
+ * Etapa 2.2: `loadFile` abre um IFC pelo fluxo de `modelLoader` (cache de fragments no servidor
+ * primeiro; sem cache, converte o IFC no navegador e guarda o resultado para as próximas vezes).
  */
+import type { FragmentsModel } from '@thatopen/fragments'
+import type { LoadOptions, LoadResult, ModelOps } from './modelLoader.ts'
+
 import * as OBC from '@thatopen/components'
+import { fileApi } from '../services/fileApi.ts'
+import { loadModel } from './modelLoader.ts'
 
 export interface IfcEngineOptions {
 	/** URL base (sem barra final) de `js/vendor/`, servida pelo próprio app. */
@@ -54,12 +60,97 @@ export class IfcEngine {
 
 		const fragments = this.components.get(OBC.FragmentsManager)
 		fragments.init(this.workerUrl)
+		// todo modelo que entra na lista (vindo do cache ou da conversão) vai para a cena
+		fragments.list.onItemSet.add(({ value: model }) => {
+			model.useCamera(world.camera.three)
+			world.scene.three.add(model.object)
+			void fragments.core.update(true)
+		})
+		fragments.list.onItemDeleted.add(() => {
+			void fragments.core.update(true)
+		})
+		// os fragments carregam tiles conforme a câmera: reavaliar quando ela se mexe
+		world.camera.controls.addEventListener('update', () => {
+			void fragments.core.update()
+		})
 
 		const loader = this.components.get(OBC.IfcLoader)
 		await loader.setup({
 			autoSetWasm: false,
 			wasm: { path: this.wasmPath, absolute: true },
 		})
+	}
+
+	/**
+	 * Abre um IFC do Nextcloud no visualizador.
+	 *
+	 * @param fileId id do arquivo (o servidor só entrega o que o usuário enxerga)
+	 * @param options progresso e opção de ignorar o cache
+	 * @throws {Error} se o modelo não pôde ser carregado
+	 */
+	async loadFile(fileId: number, options: LoadOptions = {}): Promise<LoadResult> {
+		const world = this.requireWorld()
+		const fragments = this.components.get(OBC.FragmentsManager)
+		const modelId = String(fileId)
+		// reabrir o mesmo arquivo (ex.: "recarregar do original") troca o modelo em vez de duplicá-lo
+		await this.unload(fileId)
+
+		const ops: ModelOps = {
+			loadFragments: async (buffer, id, onProgress) => {
+				await fragments.core.load(buffer, {
+					modelId: id,
+					camera: world.camera.three,
+					onProgress: (event) => onProgress(event.progress),
+				})
+			},
+			convertIfc: async (bytes, id) => {
+				const loader = this.components.get(OBC.IfcLoader)
+				const model = await loader.load(bytes, true, id)
+				return { exportFragments: () => model.getBuffer(false) }
+			},
+		}
+		const result = await loadModel(fileId, ops, fileApi, options)
+		this.frame(fragments.list.get(modelId))
+		return result
+	}
+
+	/**
+	 * Remove um modelo da cena e libera a memória dele.
+	 *
+	 * @param fileId id do arquivo
+	 */
+	async unload(fileId: number): Promise<void> {
+		const fragments = this.components.get(OBC.FragmentsManager)
+		const modelId = String(fileId)
+		const model = fragments.list.get(modelId)
+		if (model) {
+			this.world?.scene.three.remove(model.object)
+			await fragments.core.disposeModel(modelId)
+		}
+	}
+
+	/** Ids dos arquivos carregados no momento. */
+	get loadedIds(): number[] {
+		return [...this.components.get(OBC.FragmentsManager).list.keys()].map(Number)
+	}
+
+	/**
+	 * Enquadra a câmera no modelo recém-carregado.
+	 *
+	 * @param model modelo a enquadrar (ignorado se ainda não existe)
+	 */
+	private frame(model: FragmentsModel | undefined): void {
+		const box = model?.box
+		if (box && !box.isEmpty()) {
+			void this.world?.camera.controls.fitToBox(box, true)
+		}
+	}
+
+	private requireWorld(): OBC.SimpleWorld<OBC.SimpleScene, OBC.OrthoPerspectiveCamera, OBC.SimpleRenderer> {
+		if (!this.world || this.disposed) {
+			throw new Error('IfcEngine: init() não foi chamado')
+		}
+		return this.world
 	}
 
 	/** Libera o WebGL, o worker e os listeners. Seguro chamar mais de uma vez. */

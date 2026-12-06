@@ -52,6 +52,15 @@ usuário) dá 404.
 ## Páginas (HTML, não são API)
 - `GET /apps/bimcde/viewer?project=<CÓDIGO>&files=<id,id,…>`: página do visualizador IFC/PDF (etapa 2.1). Exige login; `project` e `files` são opcionais e saneados (até 20 IDs). Ver `docs/architecture.md` ("Página do visualizador").
 
+## Conteúdo de arquivos e cache de fragments (etapa 2.2)
+Rotas internas do visualizador, **fora do OCS** (as respostas são binárias): `/index.php/apps/bimcde/api/v1/files/{fileId}/…`. Exigem sessão e o token CSRF (`requesttoken`); não são API pública. O `fileId` é resolvido na home de quem pede: quem não enxerga o arquivo recebe **404**, como se ele não existisse.
+
+| Rota | Resposta |
+|---|---|
+| `GET …/content` | O arquivo (`.ifc`, `.pdf`, `.png`, `.jpg`, `.jpeg`; outros tipos: 415), com `ETag` e `X-Bimcde-Etag` (etag da versão lida). |
+| `GET …/fragments` | O `.frag` em cache para a versão atual do `.ifc`, com `X-Bimcde-Fragments-Source: shared` ou `user`. 404 se não há cache. |
+| `PUT …/fragments?etag=<etag>` | Corpo = o `.frag` (binário). 201 `{"source": "shared"|"user"}`; 400 etag ou corpo inválidos; 404 arquivo invisível; 409 o etag não é mais o do arquivo; 413 acima de `fragments_max_mb`; 429 limite de 30 gravações por minuto. |
+
 ## Rotas
 
 Exemplos com dados fictícios. `$U` é o usuário logado.

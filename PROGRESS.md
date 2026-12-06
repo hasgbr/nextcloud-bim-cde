@@ -34,7 +34,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 ## FASE 2 — Visualizadores
 
 - [x] 2.1 — Página do visualizador, CSP e assets
-- [ ] 2.2 — Carga de IFC e cache de fragments
+- [x] 2.2 — Carga de IFC e cache de fragments
 - [ ] 2.3 — Ferramentas do visualizador 3D
 - [ ] 2.4 — Visualizador PDF e imagens
 - [ ] 2.5 — Pontos de entrada

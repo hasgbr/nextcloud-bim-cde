@@ -293,3 +293,18 @@ A trava protege a conta de serviço (R-01) contra exclusão por qualquer caminho
 - **Bundle separado.** `src/viewer.ts` gera `bimcde-viewer.mjs` (three.js, That Open e web-ifc). O `bimcde-main` não os carrega (86 KB gz; o do viewer tem ~830 KB gz e só é baixado nesta página).
 - **Estado inicial `viewer`:** `project` (código saneado `[A-Za-z0-9-]{1,32}`, em maiúsculas), `files` (IDs inteiros positivos, sem repetição, no máximo 20) e `assetBase` (URL de `js/vendor`). A autorização de cada arquivo é verificada pelas rotas de conteúdo (2.2), não por esta página.
 - Versões exatas (sem `^`) no `package.json`: a API da That Open muda entre minors. Conferidas como as últimas do npm em 2026-12-05.
+
+## Carga de IFC e cache de fragments (2.2)
+
+**Fluxo no navegador** (`src/viewer/engine/modelLoader.ts`, testado sem WebGL por `modelLoader.spec.ts`):
+1. `GET …/files/{id}/fragments`: se há `.frag` em cache para a versão atual do arquivo, `fragments.core.load(buffer)` e pronto (sem baixar nem converter o IFC).
+2. Sem cache (404) ou com cache que não abre, `GET …/files/{id}/content` (progresso do download), `IfcLoader.load` (conversão no navegador, com o WASM local) e **depois de mostrar o modelo** `PUT …/fragments?etag=` com `model.getBuffer(false)` em segundo plano. Falhar em guardar o cache nunca incomoda quem já vê o modelo.
+3. O botão "Recarregar do IFC original" ignora o cache (defesa contra um `.frag` ruim).
+
+**Servidor** (`FragmentController`, `FragmentCacheService`; rotas internas, sessão + CSRF, `#[OpenAPI(scope: IGNORE)]` porque a resposta é binária):
+- O `fileId` vem do cliente e é resolvido em `getUserFolder($uid)->getFirstNodeById()`; quem não enxerga o arquivo recebe **404 igual a um arquivo inexistente** (conteúdo, leitura e gravação do cache).
+- **Cache em `IAppData`**, numa pasta só (`fragments/`; o `ISimpleFolder` não lista subpastas), com o nome `<escopo>-<fileId>-<etag>-<tamanho>-<mtime>.frag` e um `.json` (quem gerou, quando, tamanho) gravado por último: sem o `.json` a entrada é ignorada. O etag sozinho não basta: o Nextcloud só troca o etag de um arquivo quando o mtime muda, então duas gravações no mesmo segundo manteriam o etag. Modificar o arquivo muda o token e invalida o cache sozinho.
+- **Risco R-12 (envenenamento do cache).** Um `.frag` enviado por um usuário é exibido a outros. Por isso há dois escopos: `s` (compartilhado), alimentado só por quem tem UPDATE no arquivo de origem ou papel `admin`/`lead` na obra, e `u<sha256(uid)[0:32]>` (por usuário), para todos os demais que enxergam o arquivo. `GET` prefere o cache do próprio usuário e depois o compartilhado; o cache de um usuário nunca é lido por outro.
+- **Gravação:** o `PUT` valida o etag (400 se não é `[A-Za-z0-9]{8,64}`, 409 se não é o atual), lê o corpo em fluxo para um `php://temp` conferindo o limite `fragments_max_mb` (padrão 512; 413 acima) e só então grava; corpo com menos de 16 bytes é 400. Limite de 30 gravações por minuto por usuário (`#[UserRateLimit]`).
+- **Limpeza:** `FragmentsCleanupJob` (semanal) chama `purgeStale()`: remove entradas cujo arquivo foi excluído (inclusive na lixeira), mudou de versão ou sobrou de uma gravação interrompida.
+- A página do viewer informa o resultado em atributos `data-*` de `#bimcde-viewer` (`data-load-source` = `cache`|`ifc`, `data-load-ms`, `data-models`, `data-cache-saved`, `data-model-error`), usados pelos testes e2e.

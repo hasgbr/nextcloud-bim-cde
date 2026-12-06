@@ -198,6 +198,9 @@ msgstr "Ambiente Comum de Dados"
 msgid "Confirm within 10 minutes with: occ bimcde:protection:confirm <code>. Then one deletion of this account is allowed for 10 minutes."
 msgstr "Confirme em até 10 minutos com: occ bimcde:protection:confirm <código>. Depois, uma exclusão desta conta fica permitida por 10 minutos."
 
+msgid "Converting the model…"
+msgstr "Convertendo o modelo…"
+
 msgid "Copy the files (without it, only show what would be copied)"
 msgstr "Copia os arquivos (sem esta opção, só mostra o que seria copiado)"
 
@@ -260,6 +263,9 @@ msgstr "Desliga o modo de obra sensível"
 
 msgid "does not exist"
 msgstr "não existe"
+
+msgid "Downloading the model…"
+msgstr "Baixando o modelo…"
 
 msgid "Dry run: nothing was changed."
 msgstr "Simulação: nada foi alterado."
@@ -381,6 +387,9 @@ msgstr "Permissões inválidas \"%s\". Use as letras r, w, c, d ou as palavras r
 msgid "Invalid project code \"%s\". Use 2 to 16 capital letters, digits or hyphens, starting and ending with a letter or digit."
 msgstr "Código de obra inválido: \"%s\". Use de 2 a 16 letras maiúsculas, dígitos ou hifens, começando e terminando com letra ou dígito."
 
+msgid "Invalid request body."
+msgstr "Corpo da requisição inválido."
+
 msgid "Invalid role \"%1$s\". Use one of: %2$s."
 msgstr "Papel inválido \"%1$s\". Use um destes: %2$s."
 
@@ -486,6 +495,12 @@ msgstr "Compartilhamento \"%1$s\" ausente para o grupo %2$s."
 msgid "Mode"
 msgstr "Modo"
 
+msgid "Model ready (converted from the original IFC)."
+msgstr "Modelo pronto (convertido a partir do IFC original)."
+
+msgid "Model ready (opened from the optimized cache)."
+msgstr "Modelo pronto (aberto a partir do cache otimizado)."
+
 msgid "Mount outside the standard place: %s"
 msgstr "Montagem fora do lugar padrão: %s"
 
@@ -512,6 +527,9 @@ msgstr "Avançar"
 
 msgid "no access"
 msgstr "sem acesso"
+
+msgid "No cached fragments for this version of the file."
+msgstr "Não há fragments em cache para esta versão do arquivo."
 
 msgid "No participations."
 msgstr "Nenhuma participação."
@@ -618,6 +636,9 @@ msgstr "Permissões por papel e área"
 msgid "Person"
 msgstr "Pessoa"
 
+msgid "Preparing the model…"
+msgstr "Preparando o modelo…"
+
 msgid "Print JSON instead of a table"
 msgstr "Imprime JSON em vez de tabela"
 
@@ -717,6 +738,9 @@ msgstr "Referência"
 msgid "Register an existing folder as a legacy project, without moving or sharing anything"
 msgstr "Registra uma pasta existente como obra legada, sem mover nem compartilhar nada"
 
+msgid "Reload from the original IFC"
+msgstr "Recarregar do IFC original"
+
 msgid "Remove"
 msgstr "Remover"
 
@@ -788,6 +812,9 @@ msgstr "Regra salva: %1$s em \"%2$s\" = %3$s."
 
 msgid "Save rule"
 msgstr "Salvar regra"
+
+msgid "Saving the optimized model for the next time…"
+msgstr "Guardando o modelo otimizado para a próxima vez…"
 
 msgid "Search accounts or groups"
 msgstr "Buscar contas ou grupos"
@@ -963,6 +990,9 @@ msgstr "O registro do app para o compartilhamento \"%s\" está desatualizado."
 msgid "The description must have at most %d characters."
 msgstr "A descrição deve ter no máximo %d caracteres."
 
+msgid "The file changed since it was read. Reload it."
+msgstr "O arquivo mudou depois de lido. Recarregue-o."
+
 msgid "The folder \"%s\" already exists in the service account. Choose another code or move the folder away."
 msgstr "A pasta \"%s\" já existe na conta de serviço. Escolha outro código ou mova a pasta."
 
@@ -980,6 +1010,9 @@ msgstr "A pasta se sobrepõe à pasta da obra \"%s\"."
 
 msgid "The folder structure of project \"%s\" is incomplete. Run the repair command."
 msgstr "A estrutura de pastas da obra \"%s\" está incompleta. Execute o comando de reparo."
+
+msgid "The fragments are larger than the configured limit."
+msgstr "Os fragments excedem o limite configurado."
 
 msgid "The group \"%s\" already exists. Run the repair command."
 msgstr "O grupo \"%s\" já existe. Execute o comando de reparo."
@@ -1013,6 +1046,9 @@ msgstr "O login da conta de serviço \"%s\" não está bloqueado. Execute: occ b
 
 msgid "The mapped folders \"%1$s\" and \"%2$s\" overlap."
 msgstr "As pastas mapeadas \"%1$s\" e \"%2$s\" se sobrepõem."
+
+msgid "The model could not be loaded. You may not have access to it, or the file is not a valid IFC."
+msgstr "Não foi possível carregar o modelo. Talvez você não tenha acesso a ele, ou o arquivo não é um IFC válido."
 
 msgid "The operation failed and all changes were undone. See the server log for details."
 msgstr "A operação falhou e todas as alterações foram desfeitas. Veja o log do servidor para detalhes."
@@ -1055,6 +1091,9 @@ msgstr "A obra foi criada, mas nem tudo foi configurado: {error}"
 
 msgid "The restored item was not found."
 msgstr "O item restaurado não foi encontrado."
+
+msgid "The saved cache could not be used, so the model was converted again."
+msgstr "Não foi possível usar o cache guardado, então o modelo foi convertido de novo."
 
 msgid "The server could not be reached. Try again."
 msgstr "Não foi possível falar com o servidor. Tente de novo."
@@ -1145,6 +1184,9 @@ msgstr "A retenção das versões (%s) deixa o Nextcloud apagar versões antigas
 
 msgid "The versions retention (%s) removes old versions in less than %d days."
 msgstr "A retenção de versões (%s) remove as versões antigas em menos de %d dias."
+
+msgid "The viewer cannot open this type of file."
+msgstr "O visualizador não abre este tipo de arquivo."
 
 msgid "The viewer could not be started. Reload the page or contact the administrator."
 msgstr "Não foi possível iniciar o visualizador. Recarregue a página ou fale com o administrador."

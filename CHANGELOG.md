@@ -6,6 +6,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 ## [Unreleased]
 
 ### Added
+- Carga de IFC e cache de fragments (etapa 2.2): `GET …/files/{id}/content` e `GET`/`PUT …/files/{id}/fragments` (rotas internas, 404 para quem não enxerga o arquivo); `IfcEngine.loadFile` abre o `.frag` em cache ou converte o IFC no navegador e guarda o resultado em segundo plano; cache compartilhado só para quem edita o arquivo ou é `admin`/`lead` e cache por usuário para os demais (R-12); entrada invalidada por etag, tamanho e mtime; limite `fragments_max_mb` (512 MB); job semanal de limpeza; barra de progresso traduzida e "Recarregar do IFC original". Medido com 30 mil pilares (20 MB): 2ª abertura em 16% do tempo da 1ª. `dev/tools/gen-large-ifc.py`.
 - Visualizador (etapa 2.1): página `/apps/bimcde/viewer` com CSP próprio (`wasm-unsafe-eval` e workers só nela), bundle separado `bimcde-viewer`, `IfcEngine` com worker de fragments e WASM do web-ifc servidos do próprio app (`js/vendor/`, sem CDN), e dependências That Open, three.js e pdf.js nas últimas versões, fixadas.
 
 ### Changed
