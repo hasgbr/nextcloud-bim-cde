@@ -41,3 +41,4 @@ dump.rdb
 tests/contract/schemas/
 
 tests/contract/bcf-xsd/
+tests/contract/bcf-testcases/

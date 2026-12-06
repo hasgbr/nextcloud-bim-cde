@@ -50,7 +50,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 3.4 — Pontos de vista 3D
 - [x] 3.5 — Marcações 2D em PDF
 - [x] 3.6 — Exportar `.bcfzip`
-- [ ] 3.7 — Importar `.bcfzip`
+- [x] 3.7 — Importar `.bcfzip`
 
 ## FASE 4 — Notificações
 

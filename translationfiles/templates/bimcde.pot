@@ -32,6 +32,12 @@ msgid_plural "%n entries"
 msgstr[0] ""
 msgstr[1] ""
 
+#: lib/Service/Bcf/BcfImportService.php:372
+msgid "%n label is not in the project list and was ignored."
+msgid_plural "%n labels are not in the project list and were ignored."
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/views/ProjectWizard.vue:132
 msgid "%n member besides you"
 msgid_plural "%n members besides you"
@@ -76,6 +82,10 @@ msgstr ""
 msgid "A document reference needs either a file or a URL."
 msgstr ""
 
+#: lib/Service/Bcf/BcfImportService.php:531
+msgid "A PDF markup could not be linked to a file you can see; only its image was imported."
+msgstr ""
+
 #: lib/Service/LegacyService.php:93
 #: lib/Service/ProjectService.php:105
 #: lib/Service/ProjectService.php:365
@@ -84,6 +94,10 @@ msgstr ""
 
 #: src/viewer/ui/ToolsPanels.ts:58
 msgid "A section hides everything on one side of a plane. Add as many as you need."
+msgstr ""
+
+#: lib/Service/Bcf/BcfImportService.php:572
+msgid "A viewpoint was imported without part of its 3D data (%s)."
 msgstr ""
 
 #: lib/Service/Bcf/ViewpointService.php:135
@@ -206,14 +220,14 @@ msgstr ""
 msgid "Arrow"
 msgstr ""
 
-#: src/views/IssuesTab.vue:67
+#: src/views/IssuesTab.vue:75
 msgid "Assigned to me"
 msgstr ""
 
 #: src/components/IssueDetail.vue:48
-#: src/views/IssuesTab.vue:64
-#: src/views/IssuesTab.vue:86
-#: src/views/IssuesTab.vue:185
+#: src/views/IssuesTab.vue:72
+#: src/views/IssuesTab.vue:94
+#: src/views/IssuesTab.vue:289
 msgid "Assignee"
 msgstr ""
 
@@ -230,6 +244,10 @@ msgstr ""
 msgid "Audit trail"
 msgstr ""
 
+#: src/views/IssuesTab.vue:208
+msgid "Authors are matched to project participants by e-mail only when you manage the project or the e-mail is yours; otherwise the name from the file is kept as text."
+msgstr ""
+
 #: src/viewer/ui/ViewerUi.ts:46
 #: src/views/ProjectWizard.vue:52
 #: src/views/ProjectWizard.vue:92
@@ -240,6 +258,14 @@ msgstr ""
 
 #: lib/Command/BackupMarkVerified.php:45
 msgid "Backup verification recorded: %s."
+msgstr ""
+
+#: src/views/IssuesTab.vue:177
+msgid "BCF file (.bcfzip)"
+msgstr ""
+
+#: src/views/IssuesTab.vue:221
+msgid "BCF {version}: {topics} issue(s) read; {created} created, {updated} updated, {duplicated} imported again, {skipped} skipped, {denied} not allowed, {failed} failed. {comments} comment(s) and {viewpoints} viewpoint(s) added."
 msgstr ""
 
 #: src/views/PermissionsTab.vue:95
@@ -263,7 +289,7 @@ msgid "Calculated from the shares of the project. Only the app changes them."
 msgstr ""
 
 #: src/components/IssueDetail.vue:114
-#: src/components/IssueDetail.vue:294
+#: src/components/IssueDetail.vue:295
 #: src/views/MembersTab.vue:106
 msgid "Cancel"
 msgstr ""
@@ -317,11 +343,11 @@ msgstr ""
 msgid "changed the assignee"
 msgstr ""
 
-#: src/services/issueLabels.ts:70
+#: src/services/issueLabels.ts:71
 msgid "changed the linked files"
 msgstr ""
 
-#: src/services/issueLabels.ts:71
+#: src/services/issueLabels.ts:72
 msgid "changed the related issues"
 msgstr ""
 
@@ -331,6 +357,10 @@ msgstr ""
 
 #: lib/Command/Repair.php:39
 msgid "Check and repair folders, groups, shares and group members of the projects"
+msgstr ""
+
+#: lib/Controller/BcfController.php:287
+msgid "Choose a .bcfzip file to import."
 msgstr ""
 
 #: src/services/issueLabels.ts:33
@@ -359,6 +389,10 @@ msgstr ""
 
 #: src/viewer/ui/ToolsPanels.ts:118
 msgid "Click the second point."
+msgstr ""
+
+#: src/views/IssuesTab.vue:254
+msgid "Close"
 msgstr ""
 
 #: src/services/issueLabels.ts:22
@@ -455,7 +489,7 @@ msgstr ""
 msgid "Create a project with the ISO 19650 folder structure, groups and shares"
 msgstr ""
 
-#: src/views/IssuesTab.vue:192
+#: src/views/IssuesTab.vue:296
 msgid "Create issue"
 msgstr ""
 
@@ -469,6 +503,10 @@ msgstr ""
 
 #: src/views/ProjectList.vue:14
 msgid "Create the first project with the button on the left."
+msgstr ""
+
+#: src/views/IssuesTab.vue:419
+msgid "created"
 msgstr ""
 
 #: src/components/IssueDetail.vue:14
@@ -502,7 +540,7 @@ msgstr ""
 
 #: src/components/IssueDetail.vue:72
 #: src/components/IssueDetail.vue:164
-#: src/components/IssueDetail.vue:295
+#: src/components/IssueDetail.vue:296
 msgid "Delete issue"
 msgstr ""
 
@@ -523,7 +561,7 @@ msgid "Deletion of the protected account \"%s\" was blocked"
 msgstr ""
 
 #: src/components/IssueDetail.vue:57
-#: src/views/IssuesTab.vue:169
+#: src/views/IssuesTab.vue:273
 msgid "Description"
 msgstr ""
 
@@ -567,8 +605,8 @@ msgid "Dry run: nothing was changed."
 msgstr ""
 
 #: src/components/IssueDetail.vue:51
-#: src/views/IssuesTab.vue:87
-#: src/views/IssuesTab.vue:187
+#: src/views/IssuesTab.vue:95
+#: src/views/IssuesTab.vue:291
 msgid "Due date"
 msgstr ""
 
@@ -661,6 +699,10 @@ msgstr ""
 #: src/views/IssuesTab.vue:30
 #: src/views/IssuesTab.vue:38
 msgid "Exports the issues in the filter (all, if none) as a .bcfzip file."
+msgstr ""
+
+#: src/views/IssuesTab.vue:424
+msgid "failed"
 msgstr ""
 
 #: lib/Controller/FileApiController.php:63
@@ -788,8 +830,44 @@ msgstr ""
 msgid "Identification"
 msgstr ""
 
+#: src/views/IssuesTab.vue:185
+msgid "If an issue already exists in this project"
+msgstr ""
+
 #: lib/Command/ProjectImportLegacy.php:63
 msgid "Ignored folder (read only for everyone): %s"
+msgstr ""
+
+#: src/views/IssuesTab.vue:215
+msgid "Import"
+msgstr ""
+
+#: src/views/IssuesTab.vue:49
+msgid "Import BCF"
+msgstr ""
+
+#: src/views/IssuesTab.vue:167
+msgid "Import issues from a BCF file"
+msgstr ""
+
+#: src/views/IssuesTab.vue:205
+msgid "Import it again as a new issue"
+msgstr ""
+
+#: src/views/IssuesTab.vue:421
+msgid "imported as a new issue"
+msgstr ""
+
+#: src/services/issueLabels.ts:70
+msgid "imported this issue from a BCF file"
+msgstr ""
+
+#: src/views/IssuesTab.vue:215
+msgid "Importing…"
+msgstr ""
+
+#: src/views/IssuesTab.vue:47
+msgid "Imports issues from a .bcfzip file (BCF 2.0, 2.1 or 3.0)."
 msgstr ""
 
 #: src/services/issueLabels.ts:20
@@ -818,6 +896,10 @@ msgstr ""
 #: lib/Service/Bcf/TopicService.php:143
 #: lib/Service/Bcf/ViewpointService.php:82
 msgid "Invalid GUID."
+msgstr ""
+
+#: lib/Service/Bcf/BcfImportService.php:114
+msgid "Invalid import policy."
 msgstr ""
 
 #: lib/Service/Bcf/TopicService.php:502
@@ -929,8 +1011,16 @@ msgstr ""
 msgid "Isometric"
 msgstr ""
 
-#: src/views/IssuesTab.vue:145
+#: src/views/IssuesTab.vue:153
 msgid "Issue"
+msgstr ""
+
+#: lib/Service/Bcf/BcfImportService.php:604
+msgid "Issue \"%s\" has more comments than the limit; the rest was ignored."
+msgstr ""
+
+#: lib/Service/Bcf/BcfImportService.php:481
+msgid "Issue \"%s\" has more viewpoints than the limit; the rest was ignored."
 msgstr ""
 
 #: lib/Service/Bcf/TopicService.php:369
@@ -960,7 +1050,7 @@ msgstr ""
 msgid "Issues are available for files that belong to a project."
 msgstr ""
 
-#: src/views/IssuesTab.vue:76
+#: src/views/IssuesTab.vue:84
 msgid "Issues created in this project appear here."
 msgstr ""
 
@@ -1038,7 +1128,7 @@ msgstr ""
 msgid "Loading issue"
 msgstr ""
 
-#: src/views/IssuesTab.vue:72
+#: src/views/IssuesTab.vue:80
 msgid "Loading issues"
 msgstr ""
 
@@ -1158,7 +1248,7 @@ msgstr ""
 msgid "Mount outside the standard place: %s"
 msgstr ""
 
-#: src/views/IssuesTab.vue:131
+#: src/views/IssuesTab.vue:139
 msgid "Move {title} to"
 msgstr ""
 
@@ -1175,8 +1265,8 @@ msgstr ""
 msgid "Never delete or transfer this account: it owns the files of every project."
 msgstr ""
 
-#: src/views/IssuesTab.vue:48
-#: src/views/IssuesTab.vue:159
+#: src/views/IssuesTab.vue:56
+#: src/views/IssuesTab.vue:263
 msgid "New issue"
 msgstr ""
 
@@ -1237,11 +1327,11 @@ msgstr ""
 msgid "No cached fragments for this version of the file."
 msgstr ""
 
-#: src/views/IssuesTab.vue:76
+#: src/views/IssuesTab.vue:84
 msgid "No issue matches the filters."
 msgstr ""
 
-#: src/views/IssuesTab.vue:75
+#: src/views/IssuesTab.vue:83
 msgid "No issues"
 msgstr ""
 
@@ -1286,6 +1376,14 @@ msgstr ""
 msgid "Normal"
 msgstr ""
 
+#: src/views/IssuesTab.vue:423
+msgid "not allowed"
+msgstr ""
+
+#: lib/Service/Bcf/BcfImportService.php:147
+msgid "Not processed: the time limit of the import was reached. Import the file again with the policy \"skip\" to continue."
+msgstr ""
+
 #: src/viewer/pdf/PdfViewer.ts:375
 msgid "Note"
 msgstr ""
@@ -1294,7 +1392,7 @@ msgstr ""
 msgid "Nothing was recreated: restore the folder from the trash bin or from a backup."
 msgstr ""
 
-#: src/views/IssuesTab.vue:81
+#: src/views/IssuesTab.vue:89
 msgid "Number"
 msgstr ""
 
@@ -1501,11 +1599,12 @@ msgid "Print JSON instead of text"
 msgstr ""
 
 #: src/components/IssueDetail.vue:42
-#: src/views/IssuesTab.vue:85
-#: src/views/IssuesTab.vue:180
+#: src/views/IssuesTab.vue:93
+#: src/views/IssuesTab.vue:284
 msgid "Priority"
 msgstr ""
 
+#: lib/Service/Bcf/BcfImportService.php:340
 #: lib/Service/Bcf/TopicService.php:452
 msgid "priority"
 msgstr ""
@@ -1807,7 +1906,7 @@ msgstr ""
 msgid "Search accounts or groups"
 msgstr ""
 
-#: src/views/IssuesTab.vue:53
+#: src/views/IssuesTab.vue:61
 msgid "Search by title or number"
 msgstr ""
 
@@ -1904,6 +2003,14 @@ msgstr ""
 msgid "Since"
 msgstr ""
 
+#: src/views/IssuesTab.vue:191
+msgid "Skip it (keep what is here)"
+msgstr ""
+
+#: src/views/IssuesTab.vue:422
+msgid "skipped (already exists)"
+msgstr ""
+
 #: lib/Service/Bcf/ViewpointService.php:164
 msgid "Snapshot not found."
 msgstr ""
@@ -1912,6 +2019,7 @@ msgstr ""
 msgid "Snapshot of the viewpoint by {user}"
 msgstr ""
 
+#: lib/Service/Bcf/BcfImportService.php:340
 #: lib/Service/Bcf/TopicService.php:452
 msgid "stage"
 msgstr ""
@@ -1922,11 +2030,12 @@ msgstr ""
 
 #: lib/Command/ProjectList.php:60
 #: src/components/IssueDetail.vue:28
-#: src/views/IssuesTab.vue:58
-#: src/views/IssuesTab.vue:83
+#: src/views/IssuesTab.vue:66
+#: src/views/IssuesTab.vue:91
 msgid "Status"
 msgstr ""
 
+#: lib/Service/Bcf/BcfImportService.php:336
 #: lib/Service/Bcf/TopicService.php:435
 msgid "status"
 msgstr ""
@@ -2072,6 +2181,18 @@ msgstr ""
 msgid "Text of the note"
 msgstr ""
 
+#: lib/Service/Bcf/BcfImportService.php:349
+msgid "The %1$s \"%2$s\" is not in the project list and was left empty."
+msgstr ""
+
+#: lib/Service/Bcf/BcfImportService.php:438
+msgid "The %1$s \"%2$s\" is not in the project list; \"%3$s\" was used."
+msgstr ""
+
+#: lib/Service/Bcf/BcfImportService.php:435
+msgid "The %1$s \"%2$s\" is not in the project list; the current value was kept."
+msgstr ""
+
 #: lib/Service/ServiceAccountHardening.php:64
 msgid "The account \"%s\" does not exist."
 msgstr ""
@@ -2100,6 +2221,10 @@ msgstr ""
 msgid "The app record of share \"%s\" is out of date."
 msgstr ""
 
+#: lib/Service/Bcf/BcfImportService.php:383
+msgid "The assignee \"%s\" is not a participant of this project and was left empty."
+msgstr ""
+
 #: lib/Service/Bcf/TopicService.php:482
 msgid "The assignee must be a participant of this project."
 msgstr ""
@@ -2122,6 +2247,15 @@ msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:162
 msgid "The file could not be opened."
+msgstr ""
+
+#: lib/Controller/BcfController.php:284
+#: lib/Service/Bcf/BcfImportService.php:129
+msgid "The file is too large to import."
+msgstr ""
+
+#: lib/Service/Bcf/BcfImportService.php:128
+msgid "The file was rejected because it is not safe to import."
 msgstr ""
 
 #: lib/Service/ProjectService.php:108
@@ -2161,8 +2295,20 @@ msgstr ""
 msgid "The group for team \"%s\" already exists. Run the repair command."
 msgstr ""
 
+#: lib/Service/Bcf/BcfImportService.php:504
+msgid "The image of a viewpoint is not a valid PNG or JPEG and was ignored."
+msgstr ""
+
 #: lib/Service/LegacyService.php:148
 msgid "The import failed and nothing was recorded: %s"
+msgstr ""
+
+#: lib/Service/Bcf/BcfImportService.php:215
+msgid "The import limit of comments was reached; the rest was ignored."
+msgstr ""
+
+#: lib/Service/Bcf/BcfImportService.php:210
+msgid "The import limit of viewpoints was reached; the rest was ignored."
 msgstr ""
 
 #: src/components/IssueDetail.vue:167
@@ -2270,7 +2416,7 @@ msgstr ""
 msgid "The project was created, but not everything was set up: {error}"
 msgstr ""
 
-#: lib/Controller/BcfController.php:316
+#: lib/Controller/BcfController.php:340
 msgid "The request is too large."
 msgstr ""
 
@@ -2286,6 +2432,7 @@ msgstr ""
 #: src/services/api.ts:53
 #: src/services/bcf.ts:167
 #: src/services/bcf.ts:186
+#: src/services/bcf.ts:233
 msgid "The server could not be reached. Try again."
 msgstr ""
 
@@ -2451,12 +2598,24 @@ msgstr ""
 msgid "This element has no property sets."
 msgstr ""
 
+#: lib/Service/Bcf/BcfImportService.php:131
+msgid "This file does not contain BCF issues."
+msgstr ""
+
+#: lib/Service/Bcf/BcfImportService.php:127
+msgid "This is not a valid .bcfzip file."
+msgstr ""
+
 #: lib/Service/Bcf/CommentService.php:71
 msgid "This issue already has the maximum number of comments."
 msgstr ""
 
 #: lib/Service/Bcf/ViewpointService.php:77
 msgid "This issue already has the maximum number of viewpoints."
+msgstr ""
+
+#: lib/Service/Bcf/BcfImportService.php:169
+msgid "This issue could not be saved."
 msgstr ""
 
 #: src/viewer/ui/IssuesPanel.ts:96
@@ -2514,8 +2673,8 @@ msgid "Thumbnails"
 msgstr ""
 
 #: src/components/IssueDetail.vue:22
-#: src/views/IssuesTab.vue:82
-#: src/views/IssuesTab.vue:166
+#: src/views/IssuesTab.vue:90
+#: src/views/IssuesTab.vue:270
 msgid "Title"
 msgstr ""
 
@@ -2548,11 +2707,12 @@ msgid "Tree"
 msgstr ""
 
 #: src/components/IssueDetail.vue:35
-#: src/views/IssuesTab.vue:84
-#: src/views/IssuesTab.vue:174
+#: src/views/IssuesTab.vue:92
+#: src/views/IssuesTab.vue:278
 msgid "Type"
 msgstr ""
 
+#: lib/Service/Bcf/BcfImportService.php:332
 #: lib/Service/Bcf/TopicService.php:435
 msgid "type"
 msgstr ""
@@ -2565,7 +2725,7 @@ msgstr ""
 msgid "Undo"
 msgstr ""
 
-#: lib/Controller/BcfController.php:301
+#: lib/Controller/BcfController.php:325
 #: lib/Controller/FileApiController.php:68
 #: lib/Controller/FragmentController.php:80
 #: lib/Controller/FragmentController.php:169
@@ -2583,8 +2743,20 @@ msgstr ""
 msgid "Unknown project template \"%s\"."
 msgstr ""
 
+#: lib/Service/Bcf/BcfImportService.php:130
+msgid "Unsupported BCF version. Use 2.0, 2.1 or 3.0."
+msgstr ""
+
 #: lib/Service/Bcf/BcfExportService.php:56
 msgid "Unsupported BCF version. Use 3.0 or 2.1."
+msgstr ""
+
+#: src/views/IssuesTab.vue:198
+msgid "Update its fields and add missing comments and viewpoints"
+msgstr ""
+
+#: src/views/IssuesTab.vue:420
+msgid "updated"
 msgstr ""
 
 #: lib/Command/ProjectMask.php:51
@@ -2674,6 +2846,10 @@ msgstr ""
 msgid "warning"
 msgstr ""
 
+#: src/views/IssuesTab.vue:245
+msgid "Warnings"
+msgstr ""
+
 #: src/views/AuditTab.vue:24
 msgid "What"
 msgstr ""
@@ -2732,13 +2908,17 @@ msgstr ""
 msgid "Yes"
 msgstr ""
 
+#: lib/Service/Bcf/BcfImportService.php:200
+msgid "You are not allowed to change this issue."
+msgstr ""
+
 #: lib/Controller/ProjectApiController.php:138
 #: src/views/ProjectWizard.vue:8
 msgid "You are not allowed to create projects."
 msgstr ""
 
-#: lib/Controller/BcfController.php:285
-#: lib/Controller/BcfController.php:290
+#: lib/Controller/BcfController.php:309
+#: lib/Controller/BcfController.php:314
 #: lib/Controller/ModelApiController.php:80
 #: lib/Controller/ProjectApiController.php:540
 #: lib/Controller/TrashApiController.php:129

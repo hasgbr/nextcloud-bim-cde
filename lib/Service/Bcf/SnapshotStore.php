@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\BimCde\Service\Bcf;
 
 use OCA\BimCde\Exception\ODataException;
+use OCA\BimCde\Model\BcfDefaults;
 use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFolder;
@@ -60,16 +61,39 @@ class SnapshotStore {
 		return $type === 'png' ? 'image/png' : 'image/jpeg';
 	}
 
-	/** Grava (ou substitui) a imagem do ponto de vista. Devolve o nome interno usado em `snapshot_path`. */
+	/**
+	 * Grava a imagem do ponto de vista. Devolve o nome interno usado em `snapshot_path`.
+	 *
+	 * Nunca substitui uma imagem que já existe: quem grava e depois desfaz (transação que falhou)
+	 * apaga só o que criou, e uma requisição concorrente não perde a imagem da outra.
+	 *
+	 * @throws \RuntimeException se já existe uma imagem com esse nome
+	 */
 	public function save(string $viewpointGuid, string $bytes, string $type): string {
 		$name = $viewpointGuid . '.' . $type;
 		$folder = $this->folder(true);
 		if ($folder->fileExists($name)) {
-			$folder->getFile($name)->putContent($bytes);
-		} else {
-			$folder->newFile($name, $bytes);
+			throw new \RuntimeException('Snapshot already exists: ' . $name);
 		}
+		$folder->newFile($name, $bytes);
 		return $name;
+	}
+
+	/**
+	 * Grava a imagem sob um nome novo (GUID aleatório que ainda não existe) e devolve o nome. Usada na
+	 * importação: o GUID do ponto de vista vem de fora e pode colidir com uma imagem órfã ou com a de
+	 * outra requisição simultânea, e o nome em `snapshot_path` pode ser qualquer um no formato aceito.
+	 */
+	public function saveFresh(string $bytes, string $type): string {
+		$folder = $this->folder(true);
+		for ($i = 0; $i < 5; $i++) {
+			$name = BcfDefaults::guid() . '.' . $type;
+			if (!$folder->fileExists($name)) {
+				$folder->newFile($name, $bytes);
+				return $name;
+			}
+		}
+		throw new \RuntimeException('No free snapshot name');
 	}
 
 	/** @return ?array{0: string, 1: string} conteúdo e tipo MIME */

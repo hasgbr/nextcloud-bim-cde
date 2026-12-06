@@ -16,6 +16,7 @@ use OCA\BimCde\Exception\AccessDeniedException;
 use OCA\BimCde\Exception\ProjectException;
 use OCA\BimCde\Service\Bcf\BcfAccess;
 use OCA\BimCde\Service\Bcf\BcfExportService;
+use OCA\BimCde\Service\Bcf\BcfImportService;
 use OCA\BimCde\Service\Bcf\CommentService;
 use OCA\BimCde\Service\Bcf\TopicService;
 use OCA\BimCde\Service\Bcf\ViewpointService;
@@ -59,6 +60,7 @@ class BcfController extends Controller {
 		private readonly ViewpointService $viewpoints,
 		private readonly BcfAccess $access,
 		private readonly BcfExportService $exporter,
+		private readonly BcfImportService $importer,
 		private readonly IL10N $l,
 		private readonly LoggerInterface $logger,
 	) {
@@ -264,6 +266,28 @@ class BcfController extends Controller {
 		$response->addHeader('X-Content-Type-Options', 'nosniff');
 		$response->addHeader('Cache-Control', 'private, no-store');
 		return $response;
+	}
+
+	/**
+	 * Importa um `.bcfzip` (campo `file`) com a política `skip`, `overwrite` ou `duplicate` para
+	 * apontamentos que já existem. Devolve o relatório da importação.
+	 */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 5, period: 60)]
+	#[FrontpageRoute(verb: 'POST', url: '/bcf/import/{projectCode}')]
+	public function import(string $projectCode): Response {
+		return $this->run($projectCode, function (Project $p, string $uid): array {
+			$upload = $this->request->getUploadedFile('file');
+			$tmp = is_array($upload) && is_string($upload['tmp_name'] ?? null) ? $upload['tmp_name'] : '';
+			$error = is_array($upload) ? (int)($upload['error'] ?? UPLOAD_ERR_NO_FILE) : UPLOAD_ERR_NO_FILE;
+			if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+				throw new ProjectException($this->l->t('The file is too large to import.'), ProjectException::TOO_LARGE);
+			}
+			if ($error !== UPLOAD_ERR_OK || $tmp === '' || !is_uploaded_file($tmp)) {
+				throw new ProjectException($this->l->t('Choose a .bcfzip file to import.'), ProjectException::INVALID);
+			}
+			return $this->importer->import($p, $uid, $tmp, $this->param('policy') ?? 'skip');
+		});
 	}
 
 	/**

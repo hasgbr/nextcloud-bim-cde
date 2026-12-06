@@ -17,6 +17,7 @@ REQUIRED = [
     'lib/Service/AuditService.php',
     'lib/Model/Permission.php',
     'lib/Model/Role.php',
+    'lib/Bcf/Import/BcfPackage.php',
 ]
 
 

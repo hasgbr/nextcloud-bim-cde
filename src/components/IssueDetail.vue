@@ -229,7 +229,8 @@ const names = computed<Record<string, string>>(() => {
 	}
 	return out
 })
-const nameOf = (uid: string | null): string => (uid && names.value[uid]) || uid || ''
+// autor vindo de um .bcfzip sem conta correspondente fica como `bcf:<texto>`
+const nameOf = (uid: string | null): string => (uid && names.value[uid]) || (uid ?? '').replace(/^bcf:/, '')
 
 const statusOptions = computed<Option[]>(() => withCurrent(props.extensions.topic_status, topic.value?.topic_status ?? null, statusLabel))
 const typeOptions = computed<Option[]>(() => withCurrent(props.extensions.topic_type, topic.value?.topic_type ?? null, typeLabel))

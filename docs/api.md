@@ -324,6 +324,38 @@ mesma regra de acesso (qualquer papel que vê apontamentos; 403 para leitor e n�
 usuário; até 5000 apontamentos (acima, 400 pedindo para filtrar). `version` omitida = `3.0`, outra → 400. O `$filter` é o da lista. Os autores saem pelo
 e-mail da conta (ou o uid). A exportação é registrada na auditoria (`bcf.exported`).
 
+### Importação `.bcfzip` (3.7)
+
+`POST /index.php/apps/bimcde/bcf/import/{código}` (`multipart/form-data`, sessão + CSRF) com o campo `file` (o `.bcfzip`) e
+`policy` = `skip` (padrão) | `overwrite` | `duplicate`, a regra para um apontamento do arquivo cujo GUID **já existe na obra**:
+`skip` ignora; `overwrite` atualiza os campos (só de quem pode editar o apontamento: autor, `lead`, `admin`) e acrescenta os comentários e
+pontos de vista que faltam, sem apagar nada; `duplicate` cria um apontamento novo com GUID novo. Um GUID que existe em **outra obra** nunca é
+tocado: o apontamento entra com GUID novo (`duplicated`). Quem pode criar apontamentos pode importar (403 para leitor e não participante); 5 importações por
+minuto por usuário; erro de arquivo → 400 com `message` traduzida (não é zip, inseguro, versão não suportada, sem `markup.bcf`), grande demais → 413.
+
+Resposta `200`:
+
+```json
+{
+  "version": "3.0",
+  "policy": "skip",
+  "counts": {"topics": 2, "created": 1, "duplicated": 0, "updated": 0, "skipped": 1, "denied": 0, "failed": 0, "comments": 3, "viewpoints": 1},
+  "topics": [{"guid": "…", "title": "Colisão no eixo B", "result": "created", "notes": ["O valor de tipo \"Info\" não está na lista da obra; foi usado \"comment\"."]}],
+  "warnings": ["Viewpoint …: 1 component(s) without a valid IFC GUID were ignored."]
+}
+```
+
+`result` ∈ `created`, `duplicated`, `updated`, `skipped`, `denied`, `failed`; `topics` traz até 300 linhas (os totais em `counts` são completos) e `warnings` até 200.
+Cada apontamento é gravado numa transação; um que falha vira `failed` e não impede os demais. A importação é registrada na auditoria (`bcf.imported`) e cada
+apontamento recebe o evento `imported` no histórico (quem importou, versão do arquivo, GUID e autor originais).
+
+Defesas do pacote (`BcfPackage`): nada é extraído para o disco; limites de 256 MB de zip, 30 000 entradas, 1 GB declarado, 20 MB por XML, 4 MB por imagem e
+**512 MB realmente descomprimidos por importação** (reler a mesma entrada gasta orçamento; uma entrada que rende mais do que o cabeçalho declara é recusada); XML só
+em UTF-8/ASCII/Latin-1 e sem `DOCTYPE` (conferido também depois de interpretar); até 5000 elementos filhos por apontamento e 30 000 componentes por ponto de vista.
+Tetos por importação: 5000 apontamentos, 50 000 comentários, 10 000 pontos de vista e 10 minutos; o que passar disso não é processado e o relatório diz como continuar
+(importar de novo com `skip`). Na política `overwrite` só entram os campos que o arquivo traz: sem situação, tipo ou título o valor atual é mantido, e o mesmo vale para
+um valor fora das listas da obra.
+
 ## Pontos de vista
 
 `POST …/viewpoints` aceita `perspective_camera` **ou** `orthogonal_camera`, `lines`, `clipping_planes`,
