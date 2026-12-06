@@ -57,15 +57,16 @@ class TopicMapper extends QBMapper {
 	}
 
 	/**
-	 * Apontamentos abertos, com responsável e prazo antes de `$horizon`, em ordem de id (páginas por `$afterId`):
+	 * Apontamentos abertos, com responsável e prazo de `$since` (inclusive) até `$horizon` (exclusive), em ordem de id (páginas por `$afterId`):
 	 * o que o job diário de prazos precisa olhar (etapa 4.4).
 	 *
 	 * @return list<Topic>
 	 */
-	public function findDueBefore(int $horizon, int $afterId, int $limit): array {
+	public function findDueBetween(int $since, int $horizon, int $afterId, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from($this->getTableName())
 			->where($qb->expr()->isNotNull('due_date'))
+			->andWhere($qb->expr()->gte('due_date', $qb->createNamedParameter($since, IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->lt('due_date', $qb->createNamedParameter($horizon, IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->isNotNull('assigned_to'))
 			->andWhere($qb->expr()->notIn('topic_status', $qb->createNamedParameter(['resolved', 'closed'], IQueryBuilder::PARAM_STR_ARRAY)))
@@ -76,19 +77,26 @@ class TopicMapper extends QBMapper {
 	}
 
 	/**
-	 * Apontamentos abertos atribuídos a uma pessoa, os mais recentes primeiro (limite alto; o chamador filtra
-	 * por acesso e ordena por urgência).
+	 * Apontamentos abertos atribuídos a uma pessoa: até `$limit` com prazo (os mais atrasados primeiro) e até
+	 * `$limit` sem prazo (os mais recentes). O chamador filtra por acesso e ordena por urgência.
 	 *
 	 * @return list<Topic>
 	 */
 	public function findOpenAssignedTo(string $uid, int $limit): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')->from($this->getTableName())
-			->where($qb->expr()->eq('assigned_to', $qb->createNamedParameter($uid)))
-			->andWhere($qb->expr()->notIn('topic_status', $qb->createNamedParameter(['resolved', 'closed'], IQueryBuilder::PARAM_STR_ARRAY)))
-			->orderBy('id', 'DESC')
-			->setMaxResults($limit);
-		return $this->findEntities($qb);
+		$base = function () use ($uid) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('*')->from($this->getTableName())
+				->where($qb->expr()->eq('assigned_to', $qb->createNamedParameter($uid)))
+				->andWhere($qb->expr()->notIn('topic_status', $qb->createNamedParameter(['resolved', 'closed'], IQueryBuilder::PARAM_STR_ARRAY)));
+			return $qb;
+		};
+		// com prazo, do mais antigo (o mais atrasado) para o mais novo; sem prazo, os mais recentes.
+		// Duas consultas: a ordem dos nulos varia entre os bancos.
+		$withDue = $base();
+		$withDue->andWhere($withDue->expr()->isNotNull('due_date'))->orderBy('due_date', 'ASC')->addOrderBy('id', 'DESC')->setMaxResults($limit);
+		$noDue = $base();
+		$noDue->andWhere($noDue->expr()->isNull('due_date'))->orderBy('id', 'DESC')->setMaxResults($limit);
+		return [...$this->findEntities($withDue), ...$this->findEntities($noDue)];
 	}
 
 	/** Maior número sequencial já usado na obra (0 se não há apontamentos). */

@@ -114,7 +114,8 @@ habitual do Activity, no idioma do seu perfil.
 ### Prazos e o painel
 
 Se um apontamento atribuído a você tem prazo, você é avisado uma vez quando faltam de 1 a 3 dias, uma vez no dia e uma vez
-quando o prazo passa (mudar o prazo rearma os avisos; apontamentos fechados ou resolvidos não geram aviso). O widget
+quando o prazo passa, até 7 dias depois (mudar o prazo ou reatribuir o apontamento rearma os avisos; apontamentos
+fechados ou resolvidos não geram aviso). O widget
 **Meus apontamentos e pendências** do painel do Nextcloud lista os apontamentos abertos atribuídos a você, os atrasados
 primeiro, cada um com obra, situação e prazo; clique para abrir.
 

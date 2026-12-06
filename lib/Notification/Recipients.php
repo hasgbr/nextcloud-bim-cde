@@ -58,6 +58,19 @@ class Recipients {
 		return (new BcfPolicy($uid, $this->access->getRoles($uid, $projectId)))->canView();
 	}
 
+	/**
+	 * Quem lê ainda pode ver este aviso? O título do apontamento fica gravado no sino e no Activity; ao
+	 * mostrá-lo de novo, quem já não participa da obra com papel que vê apontamentos não o recebe.
+	 *
+	 * @param array<string, mixed> $params
+	 */
+	public function mayRead(string $uid, string $subject, array $params): bool {
+		if (!MessageBuilder::isIssueSubject($subject)) {
+			return true;
+		}
+		return $this->canSeeIssues($uid, (int)($params['project_id'] ?? 0));
+	}
+
 	/** A conta existe e está habilitada. */
 	public function enabled(string $uid): bool {
 		$user = $this->users->get($uid);

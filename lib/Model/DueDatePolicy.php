@@ -25,6 +25,13 @@ final class DueDatePolicy {
 	/** Quantos dias antes do prazo o primeiro aviso vale. */
 	public const WINDOW_DAYS = 3;
 
+	/**
+	 * Até quantos dias depois do prazo o "venceu" ainda é avisado. Passado isso o apontamento é um atraso
+	 * antigo (por exemplo, trazido por uma importação ou existente antes da atualização) e o aviso diria
+	 * pouco: ele continua no painel, mas não gera sino nem e-mail.
+	 */
+	public const LATE_WINDOW_DAYS = 7;
+
 	/** Dias de calendário (UTC) entre `$now` e o prazo: positivo = faltam, 0 = hoje, negativo = venceu. */
 	public static function daysLeft(int $dueTimestamp, int $nowTimestamp): int {
 		return intdiv($dueTimestamp, 86400) - intdiv($nowTimestamp, 86400);
@@ -36,7 +43,7 @@ final class DueDatePolicy {
 	public static function classify(int $dueTimestamp, int $nowTimestamp): ?array {
 		$days = self::daysLeft($dueTimestamp, $nowTimestamp);
 		if ($days < 0) {
-			return ['kind' => self::LATE, 'days' => $days];
+			return $days >= -self::LATE_WINDOW_DAYS ? ['kind' => self::LATE, 'days' => $days] : null;
 		}
 		if ($days === 0) {
 			return ['kind' => self::TODAY, 'days' => 0];
@@ -50,6 +57,11 @@ final class DueDatePolicy {
 	/** Apontamento que ainda pede ação (resolvido e fechado não geram aviso nem aparecem como pendência). */
 	public static function isOpen(string $status): bool {
 		return $status !== BcfDefaults::STATUS_RESOLVED && $status !== BcfDefaults::STATUS_CLOSED;
+	}
+
+	/** Primeiro instante (inclusive) cujo prazo ainda pede o aviso de "venceu": o início do dia de hoje-7. */
+	public static function earliest(int $nowTimestamp): int {
+		return (intdiv($nowTimestamp, 86400) - self::LATE_WINDOW_DAYS) * 86400;
 	}
 
 	/** Último instante (exclusivo) em que o prazo ainda pede aviso: o início do dia depois de hoje+3. */

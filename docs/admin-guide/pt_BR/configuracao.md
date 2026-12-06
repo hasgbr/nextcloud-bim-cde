@@ -62,8 +62,8 @@ de dados) e rode `occ files:scan-app-data bimcde`; o visualizador volta a conver
 
 ## Lembretes de prazo
 
-Um job diário (`DueDatesJob`) avisa o responsável de um apontamento quando o prazo está entre 1 e 3 dias, é hoje ou já
-passou (um aviso de cada tipo por prazo; mudar o prazo rearma o aviso). Apontamentos fechados ou resolvidos, sem
+Um job que roda a cada 6 horas (`DueDatesJob`) avisa o responsável de um apontamento quando o prazo está entre 1 e 3 dias, é hoje ou
+passou há até 7 dias (um aviso de cada tipo por prazo; mudar o prazo ou reatribuir rearma o aviso). Apontamentos fechados ou resolvidos, sem
 responsável, e obras encerradas ficam de fora. Precisa do cron do sistema (veja *Instalação*). Para rodar à mão:
 `occ background-job:list | grep DueDatesJob` e `occ background-job:execute <id> --force-execute`; rodar de novo no mesmo
 dia não envia nada novo. Os avisos chegam ao sino, ao fluxo de Atividades e ao resumo por e-mail, a menos que o usuário

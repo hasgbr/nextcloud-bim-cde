@@ -146,21 +146,71 @@ class BcfDueDatesTest extends BcfApiTestCase {
 		$this->assertStringContainsString('vence em 1 dia', $bell[0]);
 	}
 
-	public function testClosedProjectsAndFormerMembersAreNotWarned(): void {
+	public function testFormerMembersAndClosedProjectsAreNotWarned(): void {
 		$p = $this->setupProject();
 		$topics = Server::get(TopicService::class);
 		$topics->create($p, 'coord1', ['title' => 'Prazo hoje', 'topic_type' => 'request', 'assigned_to' => 'ele1', 'due_date' => $this->day(0)]);
+		$this->endParticipation($p->getId(), 'ele1');
 		$this->clean();
-		// quem saiu da obra deixa de receber títulos
+		Server::get(DueDateService::class)->run();
+		$this->assertSame([], $this->bell('ele1'), 'quem saiu da obra não recebe');
+
+		// obra encerrada: ninguém é avisado
+		$q = $p2 = $this->setupProject();
+		$topics->create($p2, 'coord1', ['title' => 'Obra encerrada', 'topic_type' => 'request', 'assigned_to' => 'arq1', 'due_date' => $this->day(0)]);
+		$db = Server::get(IDBConnection::class);
+		$u = $db->getQueryBuilder();
+		$u->update('bimcde_projects')->set('status', $u->createNamedParameter('closed'))->where($u->expr()->eq('id', $u->createNamedParameter($q->getId())))->executeStatement();
+		$this->clean();
+		Server::get(DueDateService::class)->run();
+		$this->assertSame([], $this->bell('arq1'));
+	}
+
+	public function testOldOverdueIssuesDoNotTriggerABurstAndReassigningStartsOver(): void {
+		$p = $this->setupProject();
+		$topics = Server::get(TopicService::class);
+		$topics->create($p, 'coord1', ['title' => 'Atraso antigo', 'topic_type' => 'request', 'assigned_to' => 'ele1', 'due_date' => $this->day(-30)]);
+		$t = $topics->create($p, 'coord1', ['title' => 'Prazo em 2 dias', 'topic_type' => 'request', 'assigned_to' => 'ele1', 'due_date' => $this->day(2)]);
+		$this->clean();
+		$this->assertSame(1, Server::get(DueDateService::class)->run(), 'só o de 2 dias; o atraso de 30 dias fica fora');
+		$this->assertCount(1, $this->bell('ele1'));
+		// reatribuído, o novo responsável recebe o mesmo aviso (a chave dos avisos não inclui a pessoa)
+		$topics->update($p, 'coord1', $t['guid'], ['assigned_to' => 'arq1']);
+		$this->assertSame(1, Server::get(DueDateService::class)->run());
+		$arq = array_values(array_filter($this->bell('arq1'), static fn (string $s) => str_contains($s, 'is due in 2 days')));
+		$this->assertCount(1, $arq);
+	}
+
+	public function testANoticeAlreadyDeliveredDisappearsWhenTheAccessIsLost(): void {
+		$p = $this->setupProject();
+		$topics = Server::get(TopicService::class);
+		$topics->create($p, 'coord1', ['title' => 'Título sigiloso', 'topic_type' => 'request', 'assigned_to' => 'ele1', 'due_date' => $this->day(0)]);
+		$this->clean();
+		Server::get(DueDateService::class)->run();
+		$this->assertCount(1, $this->bell('ele1'));
+		$r = $this->ocs('ele1', 'GET', 'apps/activity/api/v2/activity/all', ['limit' => 50]);
+		$mine = fn () => array_filter(json_decode((string)$this->ocs('ele1', 'GET', 'apps/activity/api/v2/activity/all', ['limit' => 50])->getBody(), true)['ocs']['data'] ?? [], static fn (array $a) => ($a['app'] ?? '') === 'bimcde');
+		$this->assertSame(200, $r->getStatusCode());
+		$this->assertNotEmpty($mine());
+
+		$this->endParticipation($p->getId(), 'ele1');
+		// sobra só o aviso de que a participação terminou (sem título de apontamento)
+		$bell = $this->bell('ele1');
+		$this->assertStringNotContainsString('Título sigiloso', implode(' | ', $bell), 'o título gravado no sino não aparece mais para quem perdeu o acesso');
+		$this->assertCount(1, $bell);
+		$this->assertStringContainsString('encerrou a sua participação', $bell[0]);
+		$subjects = implode(' | ', array_map(static fn (array $a) => (string)$a['subject'], $mine()));
+		$this->assertStringNotContainsString('Título sigiloso', $subjects, 'nem no fluxo do Activity');
+		$this->assertStringContainsString('encerrou a sua participação', $subjects);
+	}
+
+	private function endParticipation(int $projectId, string $uid): void {
 		$ms = Server::get(\OCA\BimCde\Service\MemberService::class);
-		foreach (Server::get(\OCA\BimCde\Db\MemberMapper::class)->findActiveByProject($p->getId()) as $m) {
-			if ($m->getPrincipalId() === 'ele1') {
+		foreach (Server::get(\OCA\BimCde\Db\MemberMapper::class)->findActiveByProject($projectId) as $m) {
+			if ($m->getPrincipalId() === $uid) {
 				$ms->end($m->getId(), 'gestor1', 'fim');
 			}
 		}
-		$this->clean();
-		Server::get(DueDateService::class)->run();
-		$this->assertSame([], $this->bell('ele1'));
 	}
 
 	public function testTheDashboardWidgetListsMyOpenIssuesMostUrgentFirst(): void {
@@ -187,7 +237,10 @@ class BcfDueDatesTest extends BcfApiTestCase {
 		$this->assertStringContainsString('Aberto', (string)$mine[2]['subtitle']);
 		$this->assertStringContainsString('#/projects/' . $p->getId() . '/issues/', (string)$mine[0]['link']);
 
-		// o leitor da obra não tem apontamentos listados mesmo que algum esteja atribuído a ele
+		// quem saiu da obra deixa de ver os apontamentos que ainda estão atribuídos a ele
+		$this->endParticipation($p->getId(), 'ele1');
+		$r = $this->ocs('ele1', 'GET', 'apps/dashboard/api/v2/widget-items', ['widgets' => ['bimcde_issues'], 'limit' => 30]);
+		$this->assertSame([], array_values(array_filter(json_decode((string)$r->getBody(), true)['ocs']['data']['bimcde_issues']['items'] ?? [], static fn (array $i) => str_contains((string)$i['subtitle'], $p->getCode()))));
 		$r = $this->ocs('leitor1', 'GET', 'apps/dashboard/api/v2/widget-items', ['widgets' => ['bimcde_issues']]);
 		$this->assertSame([], array_values(array_filter(json_decode((string)$r->getBody(), true)['ocs']['data']['bimcde_issues']['items'] ?? [], static fn (array $i) => str_contains((string)$i['subtitle'], $p->getCode()))));
 	}

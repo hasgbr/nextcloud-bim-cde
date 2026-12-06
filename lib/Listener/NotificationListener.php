@@ -14,6 +14,8 @@ use OCA\BimCde\Notification\DeliveryPlanner;
 use OCA\BimCde\Notification\NotificationSender;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Converte os eventos de domínio em notificações do sino (etapa 4.2). Quem recebe o quê é decidido
@@ -25,6 +27,7 @@ class NotificationListener implements IEventListener {
 	public function __construct(
 		private readonly NotificationSender $sender,
 		private readonly DeliveryPlanner $planner,
+		private readonly LoggerInterface $logger,
 	) {
 	}
 
@@ -32,8 +35,13 @@ class NotificationListener implements IEventListener {
 		if (!$event instanceof BimCdeEvent) {
 			return;
 		}
+		// o dispatcher do Nextcloud não isola ouvintes: uma falha com um destinatário não pode impedir os demais
 		foreach ($this->planner->plan($event) as $d) {
-			$this->sender->send($d->uid, $d->subject, $d->params, $d->objectType, $d->objectId);
+			try {
+				$this->sender->send($d->uid, $d->subject, $d->params, $d->objectType, $d->objectId);
+			} catch (Throwable $e) {
+				$this->logger->warning('bimcde: falha ao criar a notificação de ' . $d->subject, ['exception' => $e]);
+			}
 		}
 	}
 }

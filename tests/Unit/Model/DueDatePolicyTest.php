@@ -25,7 +25,9 @@ class DueDatePolicyTest extends TestCase {
 		yield 'amanhã' => ['2026-12-07', DueDatePolicy::SOON, 1];
 		yield 'hoje: D-0' => ['2026-12-06', DueDatePolicy::TODAY, 0];
 		yield 'ontem: vencido' => ['2026-12-05', DueDatePolicy::LATE, -1];
-		yield 'há um mês: vencido' => ['2026-11-06', DueDatePolicy::LATE, -30];
+		yield 'há 7 dias: ainda é aviso' => ['2026-11-29', DueDatePolicy::LATE, -7];
+		yield 'há 8 dias: atraso antigo, sem aviso' => ['2026-11-28', null, 0];
+		yield 'há um mês: atraso antigo, sem aviso' => ['2026-11-06', null, 0];
 	}
 
 	#[DataProvider('cases')]
@@ -50,6 +52,13 @@ class DueDatePolicyTest extends TestCase {
 		$this->assertSame((int)strtotime('2026-12-10 00:00:00 UTC'), $h);
 		$this->assertNotNull(DueDatePolicy::classify($h - 1, self::NOW));
 		$this->assertNull(DueDatePolicy::classify($h, self::NOW));
+	}
+
+	public function testEarliestIsTheStartOfTheLateWindow(): void {
+		$e = DueDatePolicy::earliest(self::NOW);
+		$this->assertSame((int)strtotime('2026-11-29 00:00:00 UTC'), $e);
+		$this->assertNotNull(DueDatePolicy::classify($e, self::NOW));
+		$this->assertNull(DueDatePolicy::classify($e - 1, self::NOW));
 	}
 
 	public function testOnlyResolvedAndClosedAreFinished(): void {

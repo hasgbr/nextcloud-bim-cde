@@ -4,11 +4,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: lib/Notification/Notifier.php:58
+#: lib/Notification/Notifier.php:60
 msgid "\"%1$s\" could not be restored in project %2$s"
 msgstr ""
 
-#: lib/Notification/Notifier.php:54
+#: lib/Notification/Notifier.php:56
 msgid "\"%1$s\" was restored in project %2$s"
 msgstr ""
 
@@ -222,7 +222,7 @@ msgstr ""
 msgid "An issue with this GUID already exists."
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:182
+#: lib/Notification/MessageBuilder.php:187
 #: src/services/labels.ts:22
 msgid "Appointing party"
 msgstr ""
@@ -252,7 +252,7 @@ msgstr ""
 msgid "Assignee"
 msgstr ""
 
-#: lib/Notification/Notifier.php:50
+#: lib/Notification/Notifier.php:52
 msgid "Attempt by \"%s\". The account holds the files of the CDE projects and must never be deleted or transferred."
 msgstr ""
 
@@ -339,15 +339,15 @@ msgstr ""
 msgid "CDE"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:181
+#: lib/Notification/MessageBuilder.php:186
 #: src/services/labels.ts:21
 msgid "CDE administrator"
 msgstr ""
 
 #: lib/Activity/Filter.php:30
 #: lib/Activity/Setting.php:31
-#: lib/Notification/MessageBuilder.php:146
-#: lib/Notification/Notifier.php:37
+#: lib/Notification/MessageBuilder.php:151
+#: lib/Notification/Notifier.php:39
 msgid "CDE BIM"
 msgstr ""
 
@@ -420,7 +420,7 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:174
+#: lib/Notification/MessageBuilder.php:179
 #: src/services/issueLabels.ts:22
 #: src/views/ProjectList.vue:29
 #: src/views/ProjectView.vue:30
@@ -590,7 +590,7 @@ msgstr ""
 msgid "Deleting this account removes the files of every project. Make sure there is a verified backup."
 msgstr ""
 
-#: lib/Notification/Notifier.php:49
+#: lib/Notification/Notifier.php:51
 msgid "Deletion of the protected account \"%s\" was blocked"
 msgstr ""
 
@@ -918,7 +918,7 @@ msgstr ""
 msgid "Imports issues from a .bcfzip file (BCF 2.0, 2.1 or 3.0)."
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:172
+#: lib/Notification/MessageBuilder.php:177
 #: src/services/issueLabels.ts:20
 msgid "In progress"
 msgstr ""
@@ -1123,7 +1123,7 @@ msgstr ""
 msgid "Layer 2 (fine rules): %1$s%2$s – inactive until step 1.6"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:183
+#: lib/Notification/MessageBuilder.php:188
 #: src/services/labels.ts:23
 msgid "Lead appointed party"
 msgstr ""
@@ -1487,7 +1487,7 @@ msgstr ""
 msgid "Opacity of the second revision"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:171
+#: lib/Notification/MessageBuilder.php:176
 #: src/services/issueLabels.ts:19
 msgid "Open"
 msgstr ""
@@ -1803,7 +1803,7 @@ msgstr ""
 msgid "read"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:186
+#: lib/Notification/MessageBuilder.php:191
 #: src/services/labels.ts:26
 msgid "Reader"
 msgstr ""
@@ -1816,7 +1816,7 @@ msgstr ""
 msgid "Reason (required)"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:127
+#: lib/Notification/MessageBuilder.php:132
 msgid "Reason: %s"
 msgstr ""
 
@@ -1884,7 +1884,7 @@ msgstr ""
 msgid "Request for information"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:173
+#: lib/Notification/MessageBuilder.php:178
 #: src/services/issueLabels.ts:21
 msgid "Resolved"
 msgstr ""
@@ -2177,12 +2177,12 @@ msgstr ""
 msgid "Summary: %s"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:184
+#: lib/Notification/MessageBuilder.php:189
 #: src/services/labels.ts:24
 msgid "Task team leader"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:185
+#: lib/Notification/MessageBuilder.php:190
 #: src/services/labels.ts:25
 msgid "Task team member"
 msgstr ""
@@ -2416,7 +2416,7 @@ msgstr ""
 msgid "The item is no longer in the trash."
 msgstr ""
 
-#: lib/Notification/Notifier.php:59
+#: lib/Notification/Notifier.php:61
 msgid "The item may have expired from the trash or the destination is unavailable. See the project audit."
 msgstr ""
 
@@ -3050,55 +3050,55 @@ msgstr ""
 msgid "Zoom out"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:56
+#: lib/Notification/MessageBuilder.php:61
 msgid "{actor} accepted the package {package} in {project}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:50
+#: lib/Notification/MessageBuilder.php:55
 msgid "{actor} added you to the project {project} as {role}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:53
+#: lib/Notification/MessageBuilder.php:58
 msgid "{actor} approved {container} for sharing in {project}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:40
+#: lib/Notification/MessageBuilder.php:45
 msgid "{actor} assigned the issue {issue} to you"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:55
+#: lib/Notification/MessageBuilder.php:60
 msgid "{actor} authorized the package {package} in {project}; it awaits your acceptance"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:42
+#: lib/Notification/MessageBuilder.php:47
 msgid "{actor} changed the status of {issue} to {status}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:48
+#: lib/Notification/MessageBuilder.php:53
 msgid "{actor} commented on {issue}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:41
+#: lib/Notification/MessageBuilder.php:46
 msgid "{actor} created the issue {issue}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:51
+#: lib/Notification/MessageBuilder.php:56
 msgid "{actor} ended your participation in the project {project}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:49
+#: lib/Notification/MessageBuilder.php:54
 msgid "{actor} mentioned you in {issue}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:57
+#: lib/Notification/MessageBuilder.php:62
 msgid "{actor} rejected the package {package} in {project}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:54
+#: lib/Notification/MessageBuilder.php:59
 msgid "{actor} rejected {container} in {project}"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:52
+#: lib/Notification/MessageBuilder.php:57
 msgid "{actor} submitted {container} for review in {project}"
 msgstr ""
 
@@ -3106,17 +3106,17 @@ msgstr ""
 msgid "{count} elements selected. Showing the last one."
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:45
+#: lib/Notification/MessageBuilder.php:50
 msgid "{issue} is due in %n day"
 msgid_plural "{issue} is due in %n days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/Notification/MessageBuilder.php:46
+#: lib/Notification/MessageBuilder.php:51
 msgid "{issue} is due today"
 msgstr ""
 
-#: lib/Notification/MessageBuilder.php:47
+#: lib/Notification/MessageBuilder.php:52
 msgid "{issue} was due on %s"
 msgstr ""
 

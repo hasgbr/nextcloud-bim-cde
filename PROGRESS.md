@@ -61,6 +61,8 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 4.2 — Notificações (sino)
 - [x] 4.3 — Activity + e-mail
 - [x] 4.4 — Dashboard e prazos
+- [x] Revisão N3 e relatório da fase 4 (`docs/test-reports/fase-4.md`)
+- [ ] **Release v0.4** (versão do app 0.4.0): código, relatório e pacote prontos na `main`. Falta criar a tag `v0.4` e publicar a release (pré-lançamento) para o workflow `Release package` anexar `bimcde-0.4.0.tar.gz`; a criação de tags e releases é recusada (403) na sessão do agente.
 
 ## FASE 5 — Fluxo ISO 19650 / ABNT PR 1015
 

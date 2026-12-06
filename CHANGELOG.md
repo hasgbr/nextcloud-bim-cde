@@ -5,6 +5,16 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-06
+
+Fase 4 completa: notificações. Tag `v0.4` (a criar). O pacote instalável (`bimcde-0.4.0.tar.gz` + `.sha256`) é anexado pelo workflow `Release package` ao publicar a release. **Atualização:** o app traz a migration `Version000400` (tabela `bimcde_due_notices`); rodar `occ upgrade`. Recomenda-se o cron do sistema (o job de prazos roda a cada 6 horas).
+
+### Security
+- Revisão N3 da fase 4 (`docs/research/review-fase-4.md`): o título do apontamento, que fica gravado no sino e no Activity, deixa de aparecer para quem perdeu o acesso à obra (o aviso some); falha com um destinatário não impede os demais nem o Activity; papéis em cache são limpos a cada execução do job de prazos (processo de longa duração).
+
+### Changed
+- Avisos de "venceu" só até 7 dias depois do prazo (sem rajada de avisos de atrasos antigos na atualização ou depois de uma importação); reatribuir o apontamento rearma os avisos de prazo; o job de prazos roda a cada 6 horas; o widget lê primeiro os apontamentos mais atrasados; as opções do Activity deixam de oferecer a caixa "fluxo" (o NC 35 não a aplica).
+
 ### Added
 - Prazos e painel (etapa 4.4): job diário `DueDatesJob` avisa o responsável quando o prazo de um apontamento aberto está entre 1 e 3 dias, é hoje ou venceu (uma vez por tipo e por prazo, idempotente por registro em `bimcde_due_notices`; mudar o prazo rearma), pelo sino, Activity e e-mail; widget do painel "Meus apontamentos e pendências" com os apontamentos abertos do usuário, os atrasados primeiro. Migration `Version000400`.
 - Activity e e-mail (etapa 4.3): os eventos de apontamentos e participação entram no fluxo do app Activity (filtro "CDE BIM") no idioma de quem lê, com seis opções em Configurações pessoais › Notificações; atribuição e menção vão por e-mail por padrão, as demais só se o usuário ligar, no digest do Activity. Quem recebe o quê passou a ser decidido num só lugar (`DeliveryPlanner`), usado pelo sino e pelo Activity.
