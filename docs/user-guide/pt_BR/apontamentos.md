@@ -73,3 +73,25 @@ O que vale saber:
   arquivo extra, `bimcde-pdf-markup.json`, que outras ferramentas ignoram e este app lê de volta na importação.
 - A BCF 2.1 limita o campo de visão da câmera a 45–60°; vistas mais abertas são limitadas a essa faixa. Prefira a 3.0.
 - O arquivo não leva os modelos nem os documentos, só referências aos nomes deles.
+
+## Importar de BCF
+
+**Importar BCF** (acima da lista, para quem pode criar apontamentos) lê um arquivo `.bcfzip` (ou `.bcf`) exportado por outra ferramenta BIM ou por este app
+(BCF 2.0, 2.1 e 3.0 são entendidos). Escolha o arquivo e o que fazer quando um apontamento **já existe nesta obra** (mesmo GUID):
+
+- **Ignorá-lo** (padrão): o apontamento existente fica como está.
+- **Atualizar os campos e acrescentar os comentários e pontos de vista que faltam**: só nos apontamentos que você pode editar; nada é apagado.
+- **Importá-lo de novo como um novo apontamento**: cria uma cópia.
+
+Ao terminar aparece um relatório: quantos apontamentos foram criados, atualizados, ignorados, recusados ou com falha, mais notas e avisos (por exemplo uma situação
+que não está na lista da obra, um responsável que não participa da obra ou um ponto de vista cujos dados 3D não puderam ser lidos). Nada se perde em silêncio.
+
+![Relatório da importação](../../test-reports/img/3.7-importar.png)
+
+O que vale saber:
+
+- **Autores**: o arquivo traz e-mails. Eles só são associados aos participantes da obra quando você é o administrador ou o coordenador da obra, ou quando o e-mail é o seu;
+  nos demais casos o nome do arquivo é mantido como texto (e exibido assim), para que ninguém pareça ter escrito o que não escreveu. Cada apontamento importado tem no histórico a linha "importou este apontamento de um arquivo BCF".
+- Valores fora das listas da obra (tipo, situação, prioridade, rótulos) são ajustados para o código mais próximo ou para o padrão, e o relatório avisa. As listas da obra nunca são alteradas por uma importação.
+- Modelos e documentos **não** vão dentro de um arquivo BCF: os arquivos ligados aparecem só pelo nome. Uma marcação de PDF feita por este app só é restaurada se você enxerga aquele PDF.
+- Arquivos inseguros (truques de zip, entidades XML, tamanhos absurdos) são recusados com mensagem clara antes de salvar qualquer coisa.

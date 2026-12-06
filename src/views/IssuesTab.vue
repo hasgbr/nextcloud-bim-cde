@@ -42,6 +42,14 @@
 			</div>
 			<NcButton
 				v-if="canCreate"
+				variant="tertiary"
+				data-cy="import-bcf"
+				:title="t('bimcde', 'Imports issues from a .bcfzip file (BCF 2.0, 2.1 or 3.0).')"
+				@click="openImport">
+				{{ t('bimcde', 'Import BCF') }}
+			</NcButton>
+			<NcButton
+				v-if="canCreate"
 				variant="primary"
 				data-cy="new-issue"
 				@click="openNew">
@@ -154,6 +162,102 @@
 		</NcModal>
 
 		<NcDialog
+			v-if="importing"
+			:open="true"
+			:name="t('bimcde', 'Import issues from a BCF file')"
+			size="normal"
+			@update:open="(v) => { if (!v) closeImport() }">
+			<form
+				v-if="!report"
+				class="bimcde-form"
+				data-cy="import-form"
+				@submit.prevent="runImport">
+				<NcNoteCard v-if="importError" type="error" :text="importError" />
+				<label class="bimcde-date">
+					<span>{{ t('bimcde', 'BCF file (.bcfzip)') }}</span>
+					<input
+						type="file"
+						accept=".bcfzip,.bcf,.zip,application/zip"
+						data-cy="import-file"
+						@change="onFile">
+				</label>
+				<fieldset class="bimcde-import__policy">
+					<legend>{{ t('bimcde', 'If an issue already exists in this project') }}</legend>
+					<NcCheckboxRadioSwitch
+						v-model="importPolicy"
+						type="radio"
+						value="skip"
+						name="import-policy">
+						{{ t('bimcde', 'Skip it (keep what is here)') }}
+					</NcCheckboxRadioSwitch>
+					<NcCheckboxRadioSwitch
+						v-model="importPolicy"
+						type="radio"
+						value="overwrite"
+						name="import-policy">
+						{{ t('bimcde', 'Update its fields and add missing comments and viewpoints') }}
+					</NcCheckboxRadioSwitch>
+					<NcCheckboxRadioSwitch
+						v-model="importPolicy"
+						type="radio"
+						value="duplicate"
+						name="import-policy">
+						{{ t('bimcde', 'Import it again as a new issue') }}
+					</NcCheckboxRadioSwitch>
+				</fieldset>
+				<NcNoteCard type="info" :text="t('bimcde', 'Authors are matched to project participants by e-mail only when you manage the project or the e-mail is yours; otherwise the name from the file is kept as text.')" />
+				<div class="bimcde-form__actions">
+					<NcButton
+						type="submit"
+						variant="primary"
+						:disabled="importBusy || !importFile"
+						data-cy="import-run">
+						{{ importBusy ? t('bimcde', 'Importing…') : t('bimcde', 'Import') }}
+					</NcButton>
+				</div>
+			</form>
+			<div v-else class="bimcde-import__report" data-cy="import-report">
+				<NcNoteCard :type="report.counts.failed > 0 ? 'warning' : 'success'">
+					{{ t('bimcde', 'BCF {version}: {topics} issue(s) read; {created} created, {updated} updated, {duplicated} imported again, {skipped} skipped, {denied} not allowed, {failed} failed. {comments} comment(s) and {viewpoints} viewpoint(s) added.', {
+						version: report.version,
+						topics: report.counts.topics,
+						created: report.counts.created,
+						updated: report.counts.updated,
+						duplicated: report.counts.duplicated,
+						skipped: report.counts.skipped,
+						denied: report.counts.denied,
+						failed: report.counts.failed,
+						comments: report.counts.comments,
+						viewpoints: report.counts.viewpoints,
+					}) }}
+				</NcNoteCard>
+				<ul v-if="reportNotes.length > 0" class="bimcde-import__list">
+					<li v-for="row in reportNotes" :key="row.guid">
+						<strong>{{ row.title }}</strong> — {{ resultLabel(row.result) }}
+						<ul>
+							<li v-for="(n, i) in row.notes" :key="i">
+								{{ n }}
+							</li>
+						</ul>
+					</li>
+				</ul>
+				<template v-if="report.warnings.length > 0">
+					<h4>{{ t('bimcde', 'Warnings') }}</h4>
+					<ul class="bimcde-import__list">
+						<li v-for="(w, i) in report.warnings" :key="i">
+							{{ w }}
+						</li>
+					</ul>
+				</template>
+				<div class="bimcde-form__actions">
+					<NcButton variant="primary" data-cy="import-close" @click="closeImport">
+						{{ t('bimcde', 'Close') }}
+					</NcButton>
+				</div>
+			</div>
+		</NcDialog>
+
+		<NcDialog
 			v-if="creating"
 			:open="true"
 			:name="t('bimcde', 'New issue')"
@@ -203,7 +307,7 @@
  * `issues/:guid`). Quem só lê (papel `reader`) não vê a aba. O servidor decide cada permissão;
  * aqui só se escondem os botões do que o bloco `authorization` não permite.
  */
-import type { Extensions, Topic } from '../services/bcf.ts'
+import type { Extensions, ImportPolicy, ImportReport, Topic } from '../services/bcf.ts'
 import type { Member, Project } from '../types.ts'
 
 import { getCurrentUser } from '@nextcloud/auth'
@@ -245,6 +349,12 @@ const assigneeFilter = ref<Option | null>(null)
 const onlyMine = ref(false)
 const creating = ref(false)
 const exporting = ref(false)
+const importing = ref(false)
+const importBusy = ref(false)
+const importError = ref('')
+const importFile = ref<File | null>(null)
+const importPolicy = ref<ImportPolicy>('skip')
+const report = ref<ImportReport | null>(null)
 const createError = ref('')
 const saving = ref(false)
 const form = reactive({ title: '', description: '', type: null as Option | null, priority: null as Option | null, assignee: null as Option | null, due: '' })
@@ -253,7 +363,8 @@ const guid = computed(() => (typeof route.params.guid === 'string' ? route.param
 const canCreate = computed(() => props.project.status === 'active' && props.project.roles.some((r) => r !== 'reader'))
 
 const names = computed<Record<string, string>>(() => Object.fromEntries(members.value.filter((m) => m.principalType === 'user').map((m) => [m.principalId, m.displayName])))
-const nameOf = (uid: string | null): string => (uid && names.value[uid]) || uid || ''
+// autor vindo de um .bcfzip sem conta correspondente fica como `bcf:<texto>`
+const nameOf = (uid: string | null): string => (uid && names.value[uid]) || (uid ?? '').replace(/^bcf:/, '')
 
 const statusOptions = computed<Option[]>(() => (extensions.value?.topic_status ?? []).map((c) => ({ id: c, label: statusLabel(c) })))
 const typeOptions = computed<Option[]>(() => (extensions.value?.topic_type ?? []).map((c) => ({ id: c, label: typeLabel(c) })))
@@ -293,6 +404,74 @@ const dueText = (x: Topic): string => (x.due_date ? new Date(x.due_date).toLocal
 function setView(v: 'list' | 'board'): void {
 	view.value = v
 	localStorage.setItem('bimcde.issues.view', v)
+}
+
+/** Linhas do relatório que merecem leitura: tudo o que não foi criado sem ajustes. */
+const reportNotes = computed(() => (report.value?.topics ?? []).filter((x) => x.result !== 'created' || (x.notes?.length ?? 0) > 0))
+
+/**
+ * Rótulo do resultado de um apontamento no relatório.
+ *
+ * @param result
+ */
+function resultLabel(result: string): string {
+	switch (result) {
+		case 'created': return t('bimcde', 'created')
+		case 'updated': return t('bimcde', 'updated')
+		case 'duplicated': return t('bimcde', 'imported as a new issue')
+		case 'skipped': return t('bimcde', 'skipped (already exists)')
+		case 'denied': return t('bimcde', 'not allowed')
+		default: return t('bimcde', 'failed')
+	}
+}
+
+/**
+ *
+ */
+function openImport(): void {
+	importing.value = true
+	importError.value = ''
+	importFile.value = null
+	importPolicy.value = 'skip'
+	report.value = null
+}
+
+/**
+ * Fecha o diálogo e, se houve importação, recarrega a lista.
+ */
+async function closeImport(): Promise<void> {
+	const done = report.value !== null
+	importing.value = false
+	report.value = null
+	if (done) {
+		await load()
+	}
+}
+
+/**
+ *
+ * @param e
+ */
+function onFile(e: Event): void {
+	importFile.value = (e.target as HTMLInputElement).files?.[0] ?? null
+}
+
+/**
+ * Envia o arquivo escolhido e mostra o relatório.
+ */
+async function runImport(): Promise<void> {
+	if (!importFile.value) {
+		return
+	}
+	importBusy.value = true
+	importError.value = ''
+	try {
+		report.value = await bcf.importZip(props.project.code, importFile.value, importPolicy.value)
+	} catch (e) {
+		importError.value = (e as Error).message
+	} finally {
+		importBusy.value = false
+	}
 }
 
 /**
@@ -434,6 +613,17 @@ watch(() => props.project.code, init)
 .bimcde-issues__export {
 	display: flex;
 	gap: 4px;
+}
+
+.bimcde-import__policy {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.bimcde-import__list {
+	padding-inline-start: 20px;
+	margin: 8px 0;
 }
 
 .bimcde-issues__filters {

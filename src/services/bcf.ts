@@ -202,8 +202,41 @@ async function exportZip(code: string, version: '3.0' | '2.1', filters: TopicFil
 	setTimeout(() => URL.revokeObjectURL(href), 10_000)
 }
 
+/** Relatório devolvido pela importação de um `.bcfzip`. */
+export interface ImportReport {
+	version: string
+	policy: ImportPolicy
+	counts: { topics: number, created: number, duplicated: number, updated: number, skipped: number, denied: number, failed: number, comments: number, viewpoints: number }
+	topics: { guid: string, title: string, result: 'created' | 'duplicated' | 'updated' | 'skipped' | 'denied' | 'failed', notes?: string[] }[]
+	warnings: string[]
+}
+
+/** O que fazer com um apontamento do arquivo cujo GUID já existe na obra. */
+export type ImportPolicy = 'skip' | 'overwrite' | 'duplicate'
+
+/**
+ * Envia um `.bcfzip` para importação.
+ *
+ * @param code código da obra
+ * @param file o arquivo escolhido
+ * @param policy o que fazer com GUIDs que já existem
+ */
+async function importZip(code: string, file: File, policy: ImportPolicy): Promise<ImportReport> {
+	const form = new FormData()
+	form.append('file', file)
+	form.append('policy', policy)
+	try {
+		const res = await axios.post(generateUrl(`/apps/bimcde/bcf/import/${encodeURIComponent(code)}`), form, { headers: { Accept: 'application/json' } })
+		return res.data as ImportReport
+	} catch (e: unknown) {
+		const err = e as { response?: { status?: number, data?: { message?: string } } }
+		throw new ApiError(err.response?.data?.message ?? t('bimcde', 'The server could not be reached. Try again.'), err.response?.status ?? 0)
+	}
+}
+
 export const bcf = {
 	exportZip,
+	importZip,
 	extensions: (code: string) => call<Extensions>('GET', code, '/extensions'),
 	topics: (code: string, filters: TopicFilters = {}) => call<Topic[]>('GET', code, '/topics', undefined, {
 		$filter: buildFilter(filters),

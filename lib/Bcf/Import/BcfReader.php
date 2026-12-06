@@ -37,6 +37,8 @@ final class BcfReader {
 
 	/** @var list<string> */
 	private array $warnings = [];
+	/** Componentes descartados (sem IFC GUID válido) no ponto de vista em leitura. */
+	private int $dropped = 0;
 
 	private function __construct(
 		private readonly BcfPackage $pkg,
@@ -433,32 +435,7 @@ final class BcfReader {
 		if ($c === null) {
 			return [];
 		}
-		$dropped = 0;
-		$make = function (DOMElement $comp) use ($xp, &$dropped): ?array {
-			$ifc = trim($comp->getAttribute('IfcGuid'));
-			if (preg_match('/^[0-9A-Za-z_$]{22}$/', $ifc) !== 1) {
-				$dropped++;
-				return null;
-			}
-			$item = ['ifc_guid' => $ifc];
-			foreach (['OriginatingSystem' => 'originating_system', 'AuthoringToolId' => 'authoring_tool_id'] as $tag => $key) {
-				$v = $this->text($xp, $comp, $tag);
-				if ($v !== null) {
-					$item[$key] = mb_substr($v, 0, 255);
-				}
-			}
-			return $item;
-		};
-		$list = function (?DOMNode $parent, string $path) use ($xp, $make): array {
-			$out = [];
-			foreach ($parent === null ? [] : ($xp->query($path, $parent) ?: []) as $comp) {
-				$item = $comp instanceof DOMElement ? $make($comp) : null;
-				if ($item !== null) {
-					$out[] = $item;
-				}
-			}
-			return $out;
-		};
+		$before = $this->dropped;
 		$out = [];
 		// BCF 2.0: lista plana de `Component` com os atributos Selected, Visible e Color
 		$flat = $xp->query('./*[local-name()="Component"]', $c) ?: [];
@@ -470,7 +447,7 @@ final class BcfReader {
 				if (!$comp instanceof DOMElement) {
 					continue;
 				}
-				$item = $make($comp);
+				$item = $this->componentItem($xp, $comp);
 				if ($item === null) {
 					continue;
 				}
@@ -497,7 +474,7 @@ final class BcfReader {
 		}
 		$selection = $this->first($xp, './*[local-name()="Selection"]', $c);
 		if ($selection !== null) {
-			$out['selection'] = $list($selection, './*[local-name()="Component"]');
+			$out['selection'] = $this->componentList($xp, $selection, './*[local-name()="Component"]');
 		}
 		$visibility = $this->first($xp, './*[local-name()="Visibility"]', $c);
 		if ($visibility !== null) {
@@ -511,7 +488,7 @@ final class BcfReader {
 			$out['visibility'] = [
 				// o XSD define "falso" como padrão do atributo ausente
 				'default_visibility' => $this->bool($visibility->getAttribute('DefaultVisibility')),
-				'exceptions' => $list($this->first($xp, './*[local-name()="Exceptions"]', $visibility), './*[local-name()="Component"]'),
+				'exceptions' => $this->componentList($xp, $this->first($xp, './*[local-name()="Exceptions"]', $visibility), './*[local-name()="Component"]'),
 				'view_setup_hints' => $hints,
 			];
 		}
@@ -524,8 +501,8 @@ final class BcfReader {
 				}
 				$color = strtoupper(trim($col->getAttribute('Color')));
 				$members = array_merge(
-					$list($col, './*[local-name()="Component"]'),
-					$list($this->first($xp, './*[local-name()="Components"]', $col), './*[local-name()="Component"]'),
+					$this->componentList($xp, $col, './*[local-name()="Component"]'),
+					$this->componentList($xp, $this->first($xp, './*[local-name()="Components"]', $col), './*[local-name()="Component"]'),
 				);
 				if (preg_match('/^[0-9A-F]{6}([0-9A-F]{2})?$/', $color) === 1 && $members !== []) {
 					$groups[] = ['color' => $color, 'components' => $members];
@@ -533,8 +510,37 @@ final class BcfReader {
 			}
 			$out['coloring'] = $groups;
 		}
-		if ($dropped > 0) {
-			$this->warn("Viewpoint $guid: $dropped component(s) without a valid IFC GUID were ignored.");
+		if ($this->dropped > $before) {
+			$this->warn("Viewpoint $guid: " . ($this->dropped - $before) . ' component(s) without a valid IFC GUID were ignored.');
+		}
+		return $out;
+	}
+
+	/** @return ?array<string, string> componente no formato interno, ou null se o IFC GUID é inválido (contado em `$dropped`) */
+	private function componentItem(DOMXPath $xp, DOMElement $comp): ?array {
+		$ifc = trim($comp->getAttribute('IfcGuid'));
+		if (preg_match('/^[0-9A-Za-z_$]{22}$/', $ifc) !== 1) {
+			$this->dropped++;
+			return null;
+		}
+		$item = ['ifc_guid' => $ifc];
+		foreach (['OriginatingSystem' => 'originating_system', 'AuthoringToolId' => 'authoring_tool_id'] as $tag => $key) {
+			$v = $this->text($xp, $comp, $tag);
+			if ($v !== null) {
+				$item[$key] = mb_substr($v, 0, 255);
+			}
+		}
+		return $item;
+	}
+
+	/** @return list<array<string, string>> */
+	private function componentList(DOMXPath $xp, ?DOMNode $parent, string $path): array {
+		$out = [];
+		foreach ($parent === null ? [] : ($xp->query($path, $parent) ?: []) as $comp) {
+			$item = $comp instanceof DOMElement ? $this->componentItem($xp, $comp) : null;
+			if ($item !== null) {
+				$out[] = $item;
+			}
 		}
 		return $out;
 	}

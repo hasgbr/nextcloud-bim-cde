@@ -30,6 +30,12 @@ msgstr[0] "%n registro"
 msgstr[1] "%n registros"
 msgstr[2] "%n registros"
 
+msgid "%n label is not in the project list and was ignored."
+msgid_plural "%n labels are not in the project list and were ignored."
+msgstr[0] "%n rótulo não está na lista da obra e foi ignorado."
+msgstr[1] "%n rótulos não estão na lista da obra e foram ignorados."
+msgstr[2] "%n rótulos não estão na lista da obra e foram ignorados."
+
 msgid "%n member besides you"
 msgid_plural "%n members besides you"
 msgstr[0] "%n membro além de você"
@@ -66,11 +72,17 @@ msgstr "Já existe um comentário com este GUID."
 msgid "A document reference needs either a file or a URL."
 msgstr "Uma referência a documento precisa de um arquivo ou de uma URL."
 
+msgid "A PDF markup could not be linked to a file you can see; only its image was imported."
+msgstr "Uma marcação de PDF não pôde ser ligada a um arquivo que você enxerga; só a imagem dela foi importada."
+
 msgid "A project with the code \"%s\" already exists."
 msgstr "Já existe uma obra com o código \"%s\"."
 
 msgid "A section hides everything on one side of a plane. Add as many as you need."
 msgstr "Um corte oculta tudo de um lado de um plano. Adicione quantos precisar."
+
+msgid "A viewpoint was imported without its 3D data (%s)."
+msgstr "Um ponto de vista foi importado sem os dados 3D (%s)."
 
 msgid "A viewpoint with this GUID already exists."
 msgstr "Já existe um ponto de vista com este GUID."
@@ -171,11 +183,20 @@ msgstr "Atributos"
 msgid "Audit trail"
 msgstr "Auditoria"
 
+msgid "Authors are matched to project participants by e-mail only when you manage the project or the e-mail is yours; otherwise the name from the file is kept as text."
+msgstr "Os autores só são associados aos participantes da obra pelo e-mail quando você gerencia a obra ou o e-mail é o seu; nos demais casos o nome do arquivo é mantido como texto."
+
 msgid "Back"
 msgstr "Voltar"
 
 msgid "Backup verification recorded: %s."
 msgstr "Verificação do backup registrada: %s."
+
+msgid "BCF file (.bcfzip)"
+msgstr "Arquivo BCF (.bcfzip)"
+
+msgid "BCF {version}: {topics} issue(s) read; {created} created, {updated} updated, {duplicated} imported again, {skipped} skipped, {denied} not allowed, {failed} failed. {comments} comment(s) and {viewpoints} viewpoint(s) added."
+msgstr "BCF {version}: {topics} apontamento(s) lido(s); {created} criado(s), {updated} atualizado(s), {duplicated} importado(s) de novo, {skipped} ignorado(s), {denied} não permitido(s), {failed} com falha. {comments} comentário(s) e {viewpoints} ponto(s) de vista adicionado(s)."
 
 msgid "Besides reading"
 msgstr "Além de ler"
@@ -243,6 +264,9 @@ msgstr "alterou o status"
 msgid "Check and repair folders, groups, shares and group members of the projects"
 msgstr "Verifica e repara pastas, grupos, compartilhamentos e membros dos grupos das obras"
 
+msgid "Choose a .bcfzip file to import."
+msgstr "Escolha um arquivo .bcfzip para importar."
+
 msgid "Clash"
 msgstr "Interferência"
 
@@ -263,6 +287,9 @@ msgstr "Clique no primeiro ponto da distância."
 
 msgid "Click the second point."
 msgstr "Clique no segundo ponto."
+
+msgid "Close"
+msgstr "Fechar"
 
 msgid "Closed"
 msgstr "Encerrada"
@@ -341,6 +368,9 @@ msgstr "Criar equipe"
 
 msgid "Create the first project with the button on the left."
 msgstr "Crie a primeira obra com o botão à esquerda."
+
+msgid "created"
+msgstr "criado"
 
 msgid "Created by {user} on {date}"
 msgstr "Criado por {user} em {date}"
@@ -477,6 +507,9 @@ msgstr "Exportar CSV"
 msgid "Exports the issues in the filter (all, if none) as a .bcfzip file."
 msgstr "Exporta os apontamentos do filtro (todos, se não houver filtro) como arquivo .bcfzip."
 
+msgid "failed"
+msgstr "com falha"
+
 msgid "File not found."
 msgstr "Arquivo não encontrado."
 
@@ -564,8 +597,35 @@ msgstr "Corte horizontal"
 msgid "Identification"
 msgstr "Identificação"
 
+msgid "If an issue already exists in this project"
+msgstr "Se um apontamento já existe nesta obra"
+
 msgid "Ignored folder (read only for everyone): %s"
 msgstr "Pasta ignorada (somente leitura para todos): %s"
+
+msgid "Import"
+msgstr "Importar"
+
+msgid "Import BCF"
+msgstr "Importar BCF"
+
+msgid "Import issues from a BCF file"
+msgstr "Importar apontamentos de um arquivo BCF"
+
+msgid "Import it again as a new issue"
+msgstr "Importá-lo de novo como um novo apontamento"
+
+msgid "imported as a new issue"
+msgstr "importado como novo apontamento"
+
+msgid "imported this issue from a BCF file"
+msgstr "importou este apontamento de um arquivo BCF"
+
+msgid "Importing…"
+msgstr "Importando…"
+
+msgid "Imports issues from a .bcfzip file (BCF 2.0, 2.1 or 3.0)."
+msgstr "Importa apontamentos de um arquivo .bcfzip (BCF 2.0, 2.1 ou 3.0)."
 
 msgid "In progress"
 msgstr "Em andamento"
@@ -584,6 +644,9 @@ msgstr "Prazo inválido."
 
 msgid "Invalid GUID."
 msgstr "GUID inválido."
+
+msgid "Invalid import policy."
+msgstr "Política de importação inválida."
 
 msgid "Invalid index."
 msgstr "Índice inválido."
@@ -659,6 +722,12 @@ msgstr "Isométrica"
 
 msgid "Issue"
 msgstr "Apontamento"
+
+msgid "Issue \"%s\" has more comments than the limit; the rest was ignored."
+msgstr "O apontamento \"%s\" tem mais comentários que o limite; o restante foi ignorado."
+
+msgid "Issue \"%s\" has more viewpoints than the limit; the rest was ignored."
+msgstr "O apontamento \"%s\" tem mais pontos de vista que o limite; o restante foi ignorado."
 
 msgid "Issue not found."
 msgstr "Apontamento não encontrado."
@@ -905,6 +974,9 @@ msgstr "nenhuma"
 
 msgid "Normal"
 msgstr "Normal"
+
+msgid "not allowed"
+msgstr "não permitido"
 
 msgid "Note"
 msgstr "Nota"
@@ -1344,6 +1416,12 @@ msgstr "Simular"
 msgid "Since"
 msgstr "Desde"
 
+msgid "Skip it (keep what is here)"
+msgstr "Ignorá-lo (manter o que está aqui)"
+
+msgid "skipped (already exists)"
+msgstr "ignorado (já existe)"
+
 msgid "Snapshot not found."
 msgstr "Imagem não encontrada."
 
@@ -1458,6 +1536,12 @@ msgstr "Equipes"
 msgid "Text of the note"
 msgstr "Texto da nota"
 
+msgid "The %1$s \"%2$s\" is not in the project list and was left empty."
+msgstr "O valor de %1$s \"%2$s\" não está na lista da obra e ficou em branco."
+
+msgid "The %1$s \"%2$s\" is not in the project list; \"%3$s\" was used."
+msgstr "O valor de %1$s \"%2$s\" não está na lista da obra; foi usado \"%3$s\"."
+
 msgid "The account \"%s\" does not exist."
 msgstr "A conta \"%s\" não existe."
 
@@ -1479,6 +1563,9 @@ msgstr "O app \"User retention\" está ativo: ele exclui contas inativas, e a co
 msgid "The app record of share \"%s\" is out of date."
 msgstr "O registro do app para o compartilhamento \"%s\" está desatualizado."
 
+msgid "The assignee \"%s\" is not a participant of this project and was left empty."
+msgstr "O responsável \"%s\" não é participante desta obra e ficou em branco."
+
 msgid "The assignee must be a participant of this project."
 msgstr "O responsável precisa participar desta obra."
 
@@ -1496,6 +1583,12 @@ msgstr "O arquivo mudou depois de lido. Recarregue-o."
 
 msgid "The file could not be opened."
 msgstr "Não foi possível abrir o arquivo."
+
+msgid "The file is too large to import."
+msgstr "O arquivo é grande demais para importar."
+
+msgid "The file was rejected because it is not safe to import."
+msgstr "O arquivo foi recusado porque não é seguro importá-lo."
 
 msgid "The folder \"%s\" already exists in the service account. Choose another code or move the folder away."
 msgstr "A pasta \"%s\" já existe na conta de serviço. Escolha outro código ou mova a pasta."
@@ -1523,6 +1616,9 @@ msgstr "O grupo \"%s\" já existe. Execute o comando de reparo."
 
 msgid "The group for team \"%s\" already exists. Run the repair command."
 msgstr "O grupo da equipe \"%s\" já existe. Execute o comando de reparo."
+
+msgid "The image of a viewpoint is not a valid PNG or JPEG and was ignored."
+msgstr "A imagem de um ponto de vista não é um PNG ou JPEG válido e foi ignorada."
 
 msgid "The import failed and nothing was recorded: %s"
 msgstr "A importação falhou e nada foi registrado: %s"
@@ -1734,11 +1830,20 @@ msgstr "Esta conta guarda os arquivos das obras do CDE e está protegida contra 
 msgid "This element has no property sets."
 msgstr "Este elemento não tem conjuntos de propriedades."
 
+msgid "This file does not contain BCF issues."
+msgstr "Este arquivo não contém apontamentos BCF."
+
+msgid "This is not a valid .bcfzip file."
+msgstr "Este não é um arquivo .bcfzip válido."
+
 msgid "This issue already has the maximum number of comments."
 msgstr "Este apontamento já tem o número máximo de comentários."
 
 msgid "This issue already has the maximum number of viewpoints."
 msgstr "Este apontamento já tem o número máximo de pontos de vista."
+
+msgid "This issue could not be saved."
+msgstr "Não foi possível salvar este apontamento."
 
 msgid "This issue has no 3D viewpoint."
 msgstr "Este apontamento não tem ponto de vista 3D."
@@ -1824,8 +1929,17 @@ msgstr "Erro inesperado: %s"
 msgid "Unknown project template \"%s\"."
 msgstr "Template de obra desconhecido: \"%s\"."
 
+msgid "Unsupported BCF version. Use 2.0, 2.1 or 3.0."
+msgstr "Versão do BCF não suportada. Use 2.0, 2.1 ou 3.0."
+
 msgid "Unsupported BCF version. Use 3.0 or 2.1."
 msgstr "Versão do BCF não aceita. Use 3.0 ou 2.1."
+
+msgid "Update its fields and add missing comments and viewpoints"
+msgstr "Atualizar os campos e acrescentar os comentários e pontos de vista que faltam"
+
+msgid "updated"
+msgstr "atualizado"
 
 msgid "Use either --enable or --disable."
 msgstr "Use --enable ou --disable, não os dois."
@@ -1887,6 +2001,9 @@ msgstr "Volume"
 msgid "warning"
 msgstr "aviso"
 
+msgid "Warnings"
+msgstr "Avisos"
+
 msgid "What"
 msgstr "O quê"
 
@@ -1928,6 +2045,9 @@ msgstr "Grava um relatório CSV neste arquivo do servidor"
 
 msgid "Yes"
 msgstr "Sim"
+
+msgid "You are not allowed to change this issue."
+msgstr "Você não tem permissão para alterar este apontamento."
 
 msgid "You are not allowed to create projects."
 msgstr "Você não tem permissão para criar obras."

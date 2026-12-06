@@ -72,3 +72,25 @@ Things to know:
   `bimcde-pdf-markup.json`, that other tools ignore and this app reads back on import.
 - BCF 2.1 limits the camera's field of view to 45–60°; wider views are clamped to that range. Use 3.0 when possible.
 - The file does not carry the models or documents themselves, only references to their names.
+
+## Importing from BCF
+
+**Import BCF** (above the list, for everyone who can create issues) reads a `.bcfzip` (or `.bcf`) file exported by another BIM tool or by this app
+(BCF 2.0, 2.1 and 3.0 are understood). Choose the file and what to do when an issue **already exists in this project** (same GUID):
+
+- **Skip it** (default): the existing issue stays as it is.
+- **Update its fields and add missing comments and viewpoints**: only for issues you may edit; nothing is deleted.
+- **Import it again as a new issue**: creates a copy.
+
+When it finishes you get a report: how many issues were created, updated, skipped, refused or failed, plus notes and warnings (for example a status
+that is not in the project's list, an assignee who is not a participant, or a viewpoint whose 3D data could not be read). Nothing is lost silently.
+
+![Import report](../../test-reports/img/3.7-importar.png)
+
+Things to know:
+
+- **Authors**: the file carries e-mail addresses. They are matched to project participants only when you are the project administrator or coordinator, or when the e-mail is your own;
+  otherwise the name from the file is kept as text (and shown as such), so nobody can appear to have written something they did not. Each imported issue has an "imported this issue from a BCF file" entry in its history.
+- Values that are not in the project's lists (type, status, priority, labels) are adjusted to the closest code or the default, and the report says so. The project's lists are never changed by an import.
+- Models and documents are **not** inside a BCF file: linked files appear by name only. A PDF markup written by this app is restored only if you can see that PDF.
+- Files that are not safe (zip tricks, XML entities, absurd sizes) are refused with a clear message before anything is saved.

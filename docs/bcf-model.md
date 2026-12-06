@@ -68,6 +68,39 @@ Decisões onde as duas versões divergem ou o modelo interno não tem o dado:
 | Textos vazios | o elemento é omitido (`NonEmptyOrBlankString`); caracteres de controle do XML são removidos |
 
 
+## Importação `.bcfzip` (3.7)
+
+Camadas: `lib/Bcf/Import/BcfPackage.php` (zip seguro) → `BcfReader.php` (XML → arrays internos, sem tocar o banco) → `lib/Service/Bcf/BcfImportService.php` (valida de novo e grava). O arquivo é **dado hostil**.
+
+**Zip seguro** (`BcfPackage`): recusa nomes com `..`, caminho absoluto, letra de unidade, `\` que escapa e caracteres de controle (zip-slip); no máx. 30 000 entradas, 256 MB de arquivo, 1 GB expandido, razão de compressão acima de 1000:1 em entrada maior que 1 MB (bomba); cada leitura tem teto (XML 20 MB, imagem 4 MB, JSON 5 MB) e é feita com limite **mesmo que o cabeçalho minta** o tamanho; XML com `DOCTYPE`/`ENTITY` é recusado (XXE e bilhão de risadas) e o parser usa `LIBXML_NONET`. Nada é extraído para o disco.
+
+**Leitor tolerante** (`BcfReader`): detecta 2.0, 2.1 e 3.0 (`bcf.version`; ausente = 2.1; outra versão → recusa). Um campo ou ponto de vista malformado vira **aviso** e é descartado, nunca derruba o resto. Diferenças tratadas:
+
+| Ponto | 3.0 | 2.0 / 2.1 |
+|---|---|---|
+| Comentários | `Topic/Comments/Comment` | `Comment` irmão de `Topic`, com `Viewpoint Guid` |
+| Pontos de vista | `Topic/Viewpoints/ViewPoint` | `Viewpoints` irmão de `Topic` |
+| Rótulos | `Labels/Label` | um `Labels` por rótulo |
+| Documentos | `DocumentReferences/DocumentReference/Url` | `DocumentReference/ReferencedDocument` |
+| Componentes | `Selection`, `Visibility`, `Coloring` | 2.1 igual; **2.0**: lista plana de `Component` com `Selected`, `Visible`, `Color` |
+
+Datas `xs:dateTime` sem fuso valem UTC. Os XSD oficiais **não** são validados na importação (não podem ser distribuídos com o app); a checagem estrutural é a do código. Os arquivos de teste oficiais da buildingSMART (CC BY-ND, não versionados; `dev/tools/fetch-bcf-testcases.sh`) formam o corpus de teste: todos importam sem exceção e com as contagens do XML.
+
+**Regras de gravação** (`BcfImportService`):
+
+| Ponto | Tratamento |
+|---|---|
+| Política por GUID | `skip` / `overwrite` / `duplicate` (ver `api.md`); GUID de outra obra nunca é tocado; GUIDs de comentário e ponto de vista que existem em outro apontamento ganham GUID novo (o nome da imagem vem do GUID) |
+| Autor (R-13) | o e-mail só vira usuário se for de participante ativo (não leitor) **e** o importador for `admin`/`lead` ou for o seu próprio e-mail; senão fica `bcf:<texto>` (até 60 caracteres). Sem autor no arquivo vale o importador |
+| Responsável | e-mail de participante ativo; senão fica em branco (aviso no relatório) |
+| Tipo / status | igual (sem distinguir caixa, espaço, hífen) a um item da lista da obra; `Active`→`in_progress`, `New`→`open`, `Done`/`Solved`→`resolved`; senão o padrão (`comment` / `open`) com nota. As listas da obra nunca são alteradas |
+| Prioridade / etapa / rótulos | fora da lista (se a obra tem lista) → ignorados com nota; lista vazia aceita qualquer texto (64 caracteres) |
+| Arquivos e documentos | só nome, projeto IFC e referência em texto (o `file_id` de outro servidor não vale); `Url` só `http(s)` |
+| Marcação de PDF | o `file_id` do `bimcde-pdf-markup.json` só vale se o importador **enxerga** aquele arquivo e o nome bate com o registrado; senão o ponto de vista entra só com a imagem |
+| Limites | 30 pontos de vista e 500 comentários por apontamento; 5000 apontamentos por arquivo; o excedente é ignorado com aviso |
+| Ligações (`RelatedTopic`) | só entre apontamentos desta obra, depois de gravar tudo |
+| Ida e volta | exportar → apagar → importar → exportar dá XML canônico igual (ignorando `ModifiedDate`/`ModifiedAuthor`/`ServerAssignedId`) em 3.0 e 2.1 (teste `BcfImportApiTest`) |
+
 ## Regras de domínio (aplicadas pelo serviço da 3.2)
 
 - Um apontamento pertence a **uma** obra. O GUID é gerado pelo servidor se o cliente não enviar (e rejeitado se não for um UUID).
