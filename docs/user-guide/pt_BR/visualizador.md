@@ -44,6 +44,22 @@ quantos cortes você precisar.
 
 ![Corte horizontal](../../test-reports/img/2.3-corte.png)
 
+## Apontamentos e pontos de vista
+
+Quando o arquivo pertence a uma obra, a aba **Apontamentos** lista os apontamentos da obra. Digite um título e
+escolha **Novo apontamento desta vista** para criar um apontamento que lembra o que você está vendo: a câmera, os
+elementos selecionados, o que está oculto, as cores e os cortes, mais uma imagem. O apontamento fica ligado aos
+modelos abertos.
+
+![Painel de apontamentos](../../test-reports/img/3.4-painel.png)
+
+Abra um apontamento na lista e clique em uma das miniaturas para restaurar a vista; **Adicionar a vista atual**
+inclui outro ponto de vista num apontamento que já existe. As mesmas miniaturas na aba **Apontamentos** da obra abrem
+o visualizador direto na vista gravada. Se um ponto de vista citar elementos que não estão nos modelos carregados, ou
+cortes que não são alinhados a um eixo, o painel avisa e restaura o restante.
+
+![Vista restaurada](../../test-reports/img/3.4-reaberto.png)
+
 ## Medições
 
 - **Distância:** clique em dois pontos do modelo.

@@ -23,6 +23,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\DataDisplayResponse;
@@ -36,8 +37,8 @@ use Throwable;
 
 /**
  * Apontamentos no formato da BCF-API 3.0 (etapa 3.2). **Não é API pública** (D5): serve só à
- * interface do app, com a sessão do Nextcloud e o token CSRF; não há `NoCSRFRequired`, `PublicPage`
- * nem CORS. O prefixo `/bcf/3.0/projects/{projectCode}` imita o da BCF-API só para que as respostas
+ * interface do app, com a sessão do Nextcloud e o token CSRF; não há `PublicPage` nem CORS, e `NoCSRFRequired` só na
+ * leitura da imagem do ponto de vista (o `<img>` do navegador não envia o token). O prefixo `/bcf/3.0/projects/{projectCode}` imita o da BCF-API só para que as respostas
  * tenham o mesmo formato (e possam ser validadas contra os JSON Schemas oficiais).
  *
  * Obra inexistente, obra sem participação do usuário e leitor dão a mesma resposta (403). Um GUID de
@@ -220,8 +221,12 @@ class BcfController extends Controller {
 		}, Http::STATUS_NO_CONTENT);
 	}
 
-	/** A imagem do ponto de vista (PNG ou JPEG). */
+	/**
+	 * A imagem do ponto de vista (PNG ou JPEG). Sem exigir o token CSRF: é uma leitura, e o `<img>`
+	 * do navegador não consegue enviá-lo. A sessão e o papel na obra continuam exigidos.
+	 */
 	#[NoAdminRequired]
+	#[NoCSRFRequired]
 	#[UserRateLimit(limit: 240, period: 60)]
 	#[FrontpageRoute(verb: 'GET', url: '/bcf/3.0/projects/{projectCode}/topics/{topicGuid}/viewpoints/{viewpointGuid}/snapshot')]
 	public function snapshot(string $projectCode, string $topicGuid, string $viewpointGuid): Response {
@@ -233,7 +238,7 @@ class BcfController extends Controller {
 		$response = new DataDisplayResponse($bytes, Http::STATUS_OK, ['Content-Type' => $mime]);
 		$response->addHeader('X-Content-Type-Options', 'nosniff');
 		$response->addHeader('Content-Security-Policy', "default-src 'none'; sandbox");
-		$response->addHeader('Cache-Control', 'private, max-age=3600');
+		$response->addHeader('Cache-Control', 'private, no-cache');
 		return $response;
 	}
 

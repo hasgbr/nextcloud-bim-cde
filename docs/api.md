@@ -50,7 +50,7 @@ usuário) dá 404.
 | 500 | erro inesperado (detalhes só no log do servidor) |
 
 ## Páginas (HTML, não são API)
-- `GET /apps/bimcde/viewer?project=<CÓDIGO>&files=<id,id,…>`: página do visualizador IFC/PDF (etapa 2.1). Exige login; `project` e `files` são opcionais e saneados (até 20 IDs). Ver `docs/architecture.md` ("Página do visualizador").
+- `GET /apps/bimcde/viewer?project=<CÓDIGO>&files=<id,id,…>&issue=<guid>&viewpoint=<guid>`: página do visualizador IFC/PDF (etapas 2.1 e 3.4). Exige login; todos os parâmetros são opcionais e saneados (até 20 IDs; `issue` e `viewpoint` só passam se forem GUIDs). Com `issue`, a página abre os modelos IFC do apontamento (se `files` vier vazio) e reproduz o ponto de vista. Ver `docs/architecture.md` ("Página do visualizador").
 
 ## Conteúdo de arquivos e cache de fragments (etapa 2.2)
 Rotas internas do visualizador, **fora do OCS** (as respostas são binárias): `/index.php/apps/bimcde/api/v1/files/{fileId}/…`. Exigem sessão e o token CSRF (`requesttoken`); não são API pública. O `fileId` é resolvido na home de quem pede: quem não enxerga o arquivo recebe **404**, como se ele não existisse.
@@ -314,7 +314,7 @@ Gera a auditoria `trash.restore_requested`. Quando o job termina, grava `trash.r
 | `…/comments/{guid}` | PUT / DELETE | PUT: só o autor; DELETE: autor, `lead` ou `admin` | — |
 | `topics/{guid}/viewpoints` | GET / POST | lista / cria (até 30 por apontamento, 512 KB cada) | POST: todos menos `reader` |
 | `…/viewpoints/{guid}` | GET / DELETE | DELETE: autor, `lead` ou `admin` | — |
-| `…/viewpoints/{guid}/snapshot` | GET | a imagem (`image/png` ou `image/jpeg`, `nosniff`) | qualquer papel que vê |
+| `…/viewpoints/{guid}/snapshot` | GET | a imagem (`image/png` ou `image/jpeg`, `nosniff`) | qualquer papel que vê; **sem exigir o token CSRF** (o `<img>` do navegador não o envia), só a sessão |
 
 ## Pontos de vista
 
@@ -322,6 +322,8 @@ Gera a auditoria `trash.restore_requested`. Quando o job termina, grava `trash.r
 `components` (`selection`, `visibility`, `coloring`), `snapshot` (`snapshot_type` `png`/`jpg`, `snapshot_data` em base64, máx. 5 MB)
 e, para PDF, `kind: "pdf"` + `pdf_markup` (`file_id`, `page`, `rect` normalizado 0–1, `shapes`). O `file_id` precisa
 ser de um arquivo que **quem cria** enxerga. Campos desconhecidos são descartados. Os `ifc_guid` são validados (22 caracteres base64 do IFC).
+
+**Convenções do ponto de vista 3D gravado pelo visualizador (3.4):** coordenadas e vetores no espaço do IFC/BCF (Z para cima), já descontada a matriz de coordenação base dos modelos; `camera_direction` e `camera_up_vector` unitários e ortogonais; `orthogonal_camera.view_to_world_scale` é a altura da janela em metros; em `clipping_planes`, `direction` aponta para o lado **removido**; `visibility` grava a lista menor (`default_visibility` verdadeiro com os ocultos, ou falso com os visíveis, até 20000 itens) e `coloring[].color` é `RRGGBB`.
 
 ## Filtros OData (subconjunto)
 

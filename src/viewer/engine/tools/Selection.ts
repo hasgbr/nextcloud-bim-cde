@@ -127,6 +127,41 @@ export class Selection {
 	}
 
 	/**
+	 * Seleciona exatamente estes itens, de vários modelos (usado ao abrir um ponto de vista).
+	 *
+	 * @param items itens por modelo
+	 */
+	async setMany(items: ItemMap): Promise<void> {
+		await this.clear(false)
+		for (const [modelId, ids] of items) {
+			const model = this.ctx.models().get(modelId)
+			if (model && ids.size > 0) {
+				await model.highlight([...ids], HIGHLIGHT)
+				this.selected.set(modelId, new Set(ids))
+			}
+		}
+		this.ctx.refresh()
+		this.onChange.emit(this.selected)
+	}
+
+	/**
+	 * Oculta exatamente estes itens e mostra o resto (substitui o estado de visibilidade).
+	 *
+	 * @param hidden itens ocultos por modelo
+	 */
+	async setHidden(hidden: ItemMap): Promise<void> {
+		await this.showAll()
+		for (const [modelId, ids] of hidden) {
+			if (ids.size > 0) {
+				await this.ctx.models().get(modelId)?.setVisible([...ids], false)
+				this.markHidden(modelId, [...ids], true)
+			}
+		}
+		this.ctx.refresh()
+		this.onVisibility.emit()
+	}
+
+	/**
 	 * Limpa a seleção.
 	 *
 	 * @param notify avisa os ouvintes (falso quando outra operação vai avisar em seguida)

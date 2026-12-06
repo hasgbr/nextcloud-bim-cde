@@ -49,5 +49,6 @@ with date and time. It cannot be edited.
 
 ## Linked files and viewpoints
 
-Viewpoint snapshots appear in the issue. Creating viewpoints from the 3D viewer and from PDF pages comes with the
-next releases.
+Viewpoint snapshots appear in the issue. Click a 3D snapshot to open the viewer on that view (it needs an IFC model
+linked to the issue that you are allowed to see). Create 3D viewpoints in the viewer, in the **Issues** tab of its side
+panel (see the viewer guide). Markups on PDF pages come with the next releases.

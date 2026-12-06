@@ -7,7 +7,7 @@ import type { EngineContext } from './context.ts'
 
 import { Plane, Vector3 } from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { Sections, setPlane } from './Sections.ts'
+import { sectionFromPlane, Sections, setPlane } from './Sections.ts'
 
 describe('setPlane', () => {
 	it('mantém o lado de baixo por padrão', () => {
@@ -60,5 +60,22 @@ describe('Sections', () => {
 		sections.clear()
 		expect(sections.count).toBe(0)
 		expect(sections.planes).toHaveLength(0)
+	})
+})
+
+describe('sectionFromPlane', () => {
+	it.each([
+		['x', 2.5, false],
+		['y', -4, true],
+		['z', 0, false],
+		['y', 7.25, true],
+	] as const)('desfaz setPlane (%s, %s, flip=%s)', (axis, position, flip) => {
+		const plane = new Plane()
+		setPlane(plane, axis, position, flip)
+		expect(sectionFromPlane(plane)).toEqual({ axis, position, flip })
+	})
+
+	it('plano inclinado não tem representação', () => {
+		expect(sectionFromPlane(new Plane(new Vector3(1, 1, 0).normalize(), 2))).toBeNull()
 	})
 })

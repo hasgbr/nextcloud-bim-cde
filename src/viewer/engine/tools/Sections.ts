@@ -52,6 +52,27 @@ export function setPlane(plane: Plane, axis: SectionAxis, position: number, flip
 	}
 }
 
+/**
+ * Plano qualquer → corte alinhado a um eixo, se o plano for (quase) perpendicular a um deles.
+ * Os cortes do visualizador são alinhados aos eixos; pontos de vista de outras ferramentas podem
+ * trazer planos inclinados, que não têm como ser representados aqui.
+ *
+ * @param plane plano do three (lado mantido = distância assinada ≥ 0)
+ * @return eixo, posição e lado mantido, ou null se o plano é inclinado
+ */
+export function sectionFromPlane(plane: Plane): { axis: SectionAxis, position: number, flip: boolean } | null {
+	const n = plane.normal
+	for (const axis of ['x', 'y', 'z'] as const) {
+		const component = n[axis]
+		if (Math.abs(Math.abs(component) - 1) < 1e-4) {
+			const flip = component > 0
+			// com flip: n = +eixo e constant = -posição; sem flip: n = -eixo e constant = posição
+			return { axis, position: flip ? -plane.constant : plane.constant, flip }
+		}
+	}
+	return null
+}
+
 export class Sections {
 	/** Planos ativos; mesma referência passada ao renderizador e aos modelos. */
 	readonly planes: Plane[] = []

@@ -47,7 +47,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 3.1 — Modelo de dados BCF 3.0
 - [x] 3.2 — API **interna** de apontamentos (JSON no formato da BCF-API 3.0, só sessão + CSRF, sem acesso externo)
 - [x] 3.3 — UI de apontamentos
-- [ ] 3.4 — Pontos de vista 3D
+- [x] 3.4 — Pontos de vista 3D
 - [ ] 3.5 — Marcações 2D em PDF
 - [ ] 3.6 — Exportar `.bcfzip`
 - [ ] 3.7 — Importar `.bcfzip`
