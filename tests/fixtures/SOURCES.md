@@ -19,3 +19,12 @@ Validação (registrada em `docs/test-reports/0.3.md`): `ifcopenshell.validate` 
 processável (`ifcopenshell.geom`) em 100% dos produtos.
 
 Ferramentas usadas só para gerar (não são dependências do app): IfcOpenShell (LGPL-3.0), ReportLab (BSD), Pillow (HPND).
+
+## Material de terceiros (não versionado): buildingSMART Sample-Test-Files
+
+Os IFCs de exemplo da buildingSMART **não estão neste repositório**. `dev/tools/fetch-bsi-samples.sh` os baixa do
+repositório [buildingSMART/Sample-Test-Files](https://github.com/buildingSMART/Sample-Test-Files) (commit
+`5030f652e85d3e679b392fcb38bfa3328d6d9f79`) para `tests/fixtures/large/buildingsmart/` (ignorado pelo git) e confere o sha256
+contra `tests/fixtures/buildingsmart.sha256`. Licença: **Creative Commons Attribution 4.0 (CC BY 4.0)**; atribuição:
+"Sample-Test-Files, buildingSMART International". Uso: `tests/e2e/viewer-bsi.spec.ts` (resultado em
+`docs/test-reports/ifc-reais.md`); a 5.7 (cabeçalho STEP) pode ler os mesmos arquivos nos três esquemas.

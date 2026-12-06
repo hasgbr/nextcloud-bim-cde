@@ -5,6 +5,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+### Added
+- Testes com IFCs reais: `dev/tools/fetch-bsi-samples.sh` baixa os 35 IFCs de exemplo da buildingSMART (CC BY 4.0, commit fixado, sha256 conferido; não versionados) e `tests/e2e/viewer-bsi.spec.ts` carrega cada um no visualizador (IFC2X3, IFC4, IFC4X3), federa três disciplinas e faz a ida e volta de um ponto de vista 3D. Relatório em `docs/test-reports/ifc-reais.md`.
+
+### Fixed
+- Testes do Activity leem o fluxo pelo filtro do app (no runner de CI as atividades de arquivos escondiam as do app).
+
 ## [0.4.0] - 2026-12-06
 
 Fase 4 completa: notificações. Tag `v0.4` (a criar). O pacote instalável (`bimcde-0.4.0.tar.gz` + `.sha256`) é anexado pelo workflow `Release package` ao publicar a release. **Atualização:** o app traz a migration `Version000400` (tabela `bimcde_due_notices`); rodar `occ upgrade`. Recomenda-se o cron do sistema (o job de prazos roda a cada 6 horas).
