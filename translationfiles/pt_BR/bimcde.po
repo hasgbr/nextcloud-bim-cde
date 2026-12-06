@@ -684,6 +684,12 @@ msgstr "Só a participação com este papel"
 msgid "Opacity of the second revision"
 msgstr "Opacidade da segunda revisão"
 
+msgid "Open federated model"
+msgstr "Abrir modelo federado"
+
+msgid "Open in BIM viewer"
+msgstr "Abrir no visualizador BIM"
+
 msgid "Organization"
 msgstr "Organização"
 

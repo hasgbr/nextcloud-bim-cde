@@ -362,3 +362,17 @@ tratado como IFC e o motor 3D mostra o erro da carga. Misturar IFC e PDF na mesm
 - **Ganchos de teste** (`data-*` em `#bimcde-viewer`): `data-pdf-mode` (`pdf`|`image`), `data-pdf-state`,
   `data-pages`, `data-page`, `data-zoom`, `data-rotation`, `data-thumbnails`, `data-search-total`,
   `data-search-pages`, `data-compare`, `data-compare-mode`, `data-compare-rendered`, `data-image-size`.
+
+## Pontos de entrada do visualizador (2.5)
+
+- **Ação no Files** (`src/files.ts`, mesmo script da aba "CDE", carregado por `LoadSidebar`):
+  `registerFileAction` com id `bimcde-open-viewer`, não padrão. `enabled` é síncrono, então decide só
+  pelo que o Files informa: um único arquivo (não pasta), extensão `ifc|pdf|png|jpg|jpeg` e caminho
+  sob `/CDE/` (onde o app monta as áreas de cada obra, ver 1.3). A decisão está em
+  `src/files/viewerEntry.ts` (`canOpenInViewer`, testada). O `exec` abre
+  `generateUrl('/apps/bimcde/viewer?files=<id>')` com `window.open(..., '_blank', 'noopener')`. Quem
+  não enxerga o arquivo continua sem acesso: a autorização é a das rotas de conteúdo.
+- **Obras legadas** ficam fora de `/CDE/`; para elas o acesso é pelo botão da obra ou pelo endereço.
+- **Página da obra** (`ProjectView.vue`): `NcButton` com `href` para `viewerPath([], código)`, em nova
+  aba. O visualizador abre na aba **Modelos** (lista de `GET /models?project=`); a escolha do que
+  federar é do usuário, para não carregar centenas de MB sem querer.

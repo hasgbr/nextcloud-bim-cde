@@ -163,7 +163,7 @@ msgid "Attributes"
 msgstr ""
 
 #: src/views/AuditTab.vue:7
-#: src/views/ProjectView.vue:65
+#: src/views/ProjectView.vue:80
 msgid "Audit trail"
 msgstr ""
 
@@ -219,7 +219,7 @@ msgstr ""
 msgid "Category"
 msgstr ""
 
-#: src/files.ts:18
+#: src/files.ts:21
 msgid "CDE"
 msgstr ""
 
@@ -269,7 +269,7 @@ msgid "Click the second point."
 msgstr ""
 
 #: src/views/ProjectList.vue:29
-#: src/views/ProjectView.vue:21
+#: src/views/ProjectView.vue:30
 msgid "Closed"
 msgstr ""
 
@@ -466,7 +466,7 @@ msgstr ""
 msgid "error"
 msgstr ""
 
-#: src/viewer/ui/TreePanel.ts:87
+#: src/viewer/ui/TreePanel.ts:90
 msgid "Expand or collapse"
 msgstr ""
 
@@ -711,7 +711,7 @@ msgstr ""
 
 #: src/services/labels.ts:59
 #: src/views/ProjectList.vue:28
-#: src/views/ProjectView.vue:18
+#: src/views/ProjectView.vue:27
 msgid "Legacy structure"
 msgstr ""
 
@@ -796,7 +796,7 @@ msgid "Member"
 msgstr ""
 
 #: src/views/MembersTab.vue:7
-#: src/views/ProjectView.vue:61
+#: src/views/ProjectView.vue:76
 #: src/views/ProjectWizard.vue:131
 #: src/views/ProjectWizard.vue:182
 msgid "Members"
@@ -881,7 +881,7 @@ msgstr ""
 msgid "Next page"
 msgstr ""
 
-#: src/viewer/engine/IfcEngine.ts:272
+#: src/viewer/engine/IfcEngine.ts:276
 msgid "No"
 msgstr ""
 
@@ -897,7 +897,7 @@ msgstr ""
 msgid "No matches"
 msgstr ""
 
-#: src/viewer/ui/TreePanel.ts:68
+#: src/viewer/ui/TreePanel.ts:71
 msgid "No model loaded."
 msgstr ""
 
@@ -957,6 +957,14 @@ msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:195
 msgid "Opacity of the second revision"
+msgstr ""
+
+#: src/views/ProjectView.vue:21
+msgid "Open federated model"
+msgstr ""
+
+#: src/files.ts:36
+msgid "Open in BIM viewer"
 msgstr ""
 
 #: src/views/TeamsTab.vue:13
@@ -1059,7 +1067,7 @@ msgstr ""
 
 #: lib/Command/AclList.php:59
 #: src/views/PermissionsTab.vue:59
-#: src/views/ProjectView.vue:63
+#: src/views/ProjectView.vue:78
 msgid "Permissions"
 msgstr ""
 
@@ -1175,11 +1183,11 @@ msgstr ""
 msgid "Project repaired"
 msgstr ""
 
-#: src/views/ProjectView.vue:25
+#: src/views/ProjectView.vue:34
 msgid "Project sections"
 msgstr ""
 
-#: src/views/ProjectView.vue:64
+#: src/views/ProjectView.vue:79
 #: src/views/TrashTab.vue:7
 msgid "Project trash"
 msgstr ""
@@ -1442,7 +1450,7 @@ msgstr ""
 msgid "Show ended participations"
 msgstr ""
 
-#: src/viewer/ui/TreePanel.ts:91
+#: src/viewer/ui/TreePanel.ts:94
 msgid "Show or hide"
 msgstr ""
 
@@ -1600,7 +1608,7 @@ msgid "Team {team}"
 msgstr ""
 
 #: lib/Command/ProjectList.php:60
-#: src/views/ProjectView.vue:62
+#: src/views/ProjectView.vue:77
 #: src/views/ProjectWizard.vue:129
 #: src/views/ProjectWizard.vue:182
 msgid "Teams"
@@ -2132,7 +2140,7 @@ msgstr ""
 msgid "Write a CSV report to this file on the server"
 msgstr ""
 
-#: src/viewer/engine/IfcEngine.ts:272
+#: src/viewer/engine/IfcEngine.ts:276
 msgid "Yes"
 msgstr ""
 
@@ -2163,7 +2171,7 @@ msgstr ""
 msgid "Your role"
 msgstr ""
 
-#: src/views/ProjectView.vue:16
+#: src/views/ProjectView.vue:25
 msgid "Your role: {roles}"
 msgstr ""
 

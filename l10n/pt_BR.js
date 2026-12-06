@@ -236,6 +236,8 @@ OC.L10N.register(
         "Only the participation in this team": "Só a participação nesta equipe",
         "Only the participation with this role": "Só a participação com este papel",
         "Opacity of the second revision": "Opacidade da segunda revisão",
+        "Open federated model": "Abrir modelo federado",
+        "Open in BIM viewer": "Abrir no visualizador BIM",
         "Organization": "Organização",
         "Organization (company) of the team": "Organização (empresa) da equipe",
         "Organization (optional)": "Organização (opcional)",
