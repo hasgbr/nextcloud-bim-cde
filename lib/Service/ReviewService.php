@@ -98,6 +98,7 @@ class ReviewService {
 		private readonly IFactory $l10nFactory,
 		private readonly IL10N $l,
 		private readonly LoggerInterface $logger,
+		private readonly ContainerTagger $tagger,
 	) {
 	}
 
@@ -408,6 +409,7 @@ class ReviewService {
 			$this->discard($stagingDir);
 			$this->fail($project, $review, $e, Machine::FAILED, true);
 		}
+		$this->tagger->tag((int)$review->getSourceFileid(), ContainerState::Wip);
 		$this->bus->publish(new ContainerSubmitted($project->getId(), $project->getCode(), $review->getSubmittedBy(), $container->getId(), $container->getContainerId(), $review->getTeamId(), $review->getTargetRev(), $review->getSubmittedBy()));
 	}
 
@@ -492,6 +494,7 @@ class ReviewService {
 			$destructive = true; // a partir daqui só o registro falta; repetir é seguro
 
 			$this->commitApproval($project, $container, $review, $placed, $approver);
+			$this->tagger->tag($placed->getId(), ContainerState::Shared);
 		} catch (Throwable $e) {
 			$this->fail($project, $review, $e, $destructive ? Machine::APPROVING : Machine::PENDING, false);
 		}
@@ -562,13 +565,14 @@ class ReviewService {
 		$rev = $last?->getRevNumber() ?? $container->getSharedRev();
 		$dir = $this->builder->ensureFolder($this->builder->ensureFolder($this->teamFolder($root, $template, 'archived', $team), $container->getContainerId()), $this->revisionFolder($project, $template, $rev));
 		if ($dir->nodeExists($previous->getName())) {
-			$already = $dir->get($previous->getName());
-			if (!$already instanceof File || $this->copier->hash($already)['sha256'] !== $actual) {
+			$archived = $dir->get($previous->getName());
+			if (!$archived instanceof File || $this->copier->hash($archived)['sha256'] !== $actual) {
 				throw new \RuntimeException('The archive already holds a different file for this revision');
 			}
 		} else {
-			$this->copier->copy($previous, $dir, $previous->getName());
+			$archived = $this->copier->copy($previous, $dir, $previous->getName())['file'];
 		}
+		$this->tagger->tag($archived->getId(), ContainerState::Archived);
 		$this->audit->log($project->getId(), null, 'review.revision_archived', 'container', (string)$container->getId(), ['revision' => $rev, 'sha256' => $actual]);
 		return $previous;
 	}
@@ -667,18 +671,58 @@ class ReviewService {
 	 * @return list<array<string, mixed>>
 	 */
 	public function containersOf(Project $project, string $uid): array {
-		$roles = array_map(static fn (Role $r) => $r->value, $this->access->getRoles($uid, $project->getId()));
-		$all = array_intersect($roles, [Role::Admin->value, Role::Lead->value, Role::Appointing->value]) !== [];
-		$teams = $this->access->teamsOf($uid, $project->getId());
 		$out = [];
 		foreach ($this->containers->findByProject($project->getId()) as $c) {
-			// o WIP é da equipe: quem não é dela só enxerga o que já foi compartilhado
-			if (!$all && !in_array($c->getTeamId(), $teams, true) && $c->getSharedRev() === 0 && $c->getPublishedRev() === 0) {
-				continue;
+			if ($this->canSeeContainer($project, $uid, $c)) {
+				$out[] = $this->presentContainer($c);
 			}
-			$out[] = $this->presentContainer($c);
 		}
 		return $out;
+	}
+
+	/**
+	 * O usuário pode ver este contêiner? Administração, coordenação e parte requerente veem todos; os
+	 * demais veem os da própria equipe e os que já foram compartilhados (o WIP é da equipe); o leitor, só os publicados.
+	 */
+	public function canSeeContainer(Project $project, string $uid, Container $c): bool {
+		$roles = array_map(static fn (Role $r) => $r->value, $this->access->getRoles($uid, $project->getId()));
+		if (array_intersect($roles, [Role::Admin->value, Role::Lead->value, Role::Appointing->value]) !== []) {
+			return true;
+		}
+		if (array_diff($roles, [Role::Reader->value]) === []) {
+			return $c->getPublishedRev() > 0; // o leitor só lê o Publicado
+		}
+		if (in_array($c->getTeamId(), $this->access->teamsOf($uid, $project->getId()), true)) {
+			return true;
+		}
+		return $c->getSharedRev() > 0 || $c->getPublishedRev() > 0;
+	}
+
+	/**
+	 * A cópia arquivada de uma revisão compartilhada (`03_ARQUIVADO/<equipe>/<ID>/<revisão>/`), se existe.
+	 */
+	public function archivedFile(Project $project, Container $container, int $rev): ?File {
+		try {
+			$template = $this->projectService->templateOf($project);
+			$root = $this->builder->projectRoot($project);
+			$team = $this->teams->find($container->getTeamId());
+			$path = $template->root . '/' . $template->areas['archived'] . '/' . $team->getCode() . '/' . $container->getContainerId() . '/' . $this->revisionFolder($project, $template, $rev);
+			if (!$root->nodeExists($path)) {
+				return null;
+			}
+			$dir = $root->get($path);
+			if (!$dir instanceof Folder) {
+				return null;
+			}
+			foreach ($dir->getDirectoryListing() as $n) {
+				if ($n instanceof File) {
+					return $n;
+				}
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning('bimcde: could not look up the archived copy', ['app' => Application::APP_ID, 'exception' => $e]);
+		}
+		return null;
 	}
 
 	/**
@@ -686,7 +730,10 @@ class ReviewService {
 	 */
 	public function presentContainer(Container $c): array {
 		$state = $this->stateOf($c);
-		return $c->jsonSerialize() + [
+		// os ids de arquivo internos não saem: quem pode abrir um arquivo recebe o id já conferido (ContainerHistoryService)
+		$base = $c->jsonSerialize();
+		unset($base['fileidWip'], $base['fileidShared'], $base['fileidPublished']);
+		return $base + [
 			'code' => $this->formatter->code($state, $this->l),
 			'label' => $this->formatter->label($state, $this->l),
 		];

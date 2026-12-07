@@ -104,3 +104,19 @@ test('quem enviou não vê o botão de aprovar e o outro membro nem vê a fila',
 	await expect(page.locator('[data-cy="review-approve"]')).toHaveCount(0)
 	await expect(page.locator('[data-cy="review-reject"]')).toHaveCount(0)
 })
+
+/** Etapa 5.4: a aba CDE do arquivo compartilhado mostra o estado, a revisão e a linha do tempo da aprovação. */
+test('a aba CDE mostra o estado, a revisão e quem aprovou', async ({ page }) => {
+	await login(page, 'arq1')
+	await openCdeTab(page, `/CDE/${CODE} – CDE/01_COMPARTILHADO/ARQ`, NAME)
+	const meta = page.locator('[data-cy="container-meta"]')
+	await expect(meta).toBeVisible()
+	await expect(page.locator('[data-cy="container-state"]')).toContainText(/[CS]01 — /)
+	const rows = page.locator('[data-cy="container-history"] > li')
+	await expect(rows).toHaveCount(2)
+	await expect(rows.first()).toContainText(/[CS]01/)
+	await expect(rows.first().getByRole('link', { name: /Abrir esta revisão|Open this revision/ })).toBeVisible()
+	if (SHOTS !== '') {
+		await page.screenshot({ path: `${SHOTS}/5.4-sidebar-history.png` })
+	}
+})

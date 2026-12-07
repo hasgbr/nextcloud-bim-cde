@@ -24,6 +24,9 @@ Abra a obra e escolha **Revisões**. A lista mostra os pedidos da sua equipe.
 ## Devolver um contêiner compartilhado ao trabalho (líderes da equipe)
 Na lista **Contêineres** da mesma aba, use **Devolver ao trabalho em andamento**. A revisão compartilhada continua visível como histórico; o contêiner mostra a próxima revisão em andamento (por exemplo `C02.01`) até ser enviado de novo.
 
+## Ver o histórico de um arquivo
+Abra a aba **CDE** de um arquivo de contêiner no Files. Ela mostra o ID, o estado e a revisão, a adequação, a classificação e o título, e a **linha do tempo**: cada envio, aprovação, rejeição ou devolução, com quem fez, quando, o comentário, as alterações pedidas e o `sha256` abreviado com o tamanho. **Abrir esta revisão** abre a cópia daquela revisão (a compartilhada atual ou a arquivada), se você tem acesso. O histórico só é acrescentado, nunca editado. Os arquivos também recebem uma tag de sistema ("CDE: Compartilhado" etc.) que você pode usar na busca do Files; ela não pode ser atribuída à mão.
+
 ## Quem vê o quê
 - Só a equipe dona (e, na lista de pedidos, o administrador da obra) vê os pedidos. O arquivo em revisão nunca é compartilhado: ele é lido pelo aplicativo.
 - A lista **Contêineres** mostra o código da revisão no **seu** idioma (`C01` em português, `S01` em inglês): é a mesma revisão.

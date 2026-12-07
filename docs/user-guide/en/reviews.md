@@ -24,6 +24,9 @@ Open the project and choose **Reviews**. The list shows the requests of your tea
 ## Taking a shared container back to work (team leads)
 In the **Containers** list of the same tab, use **Take back to work in progress**. The shared revision stays visible as history; the container shows the next revision in progress (for example `S02.01`) until it is sent again.
 
+## Seeing a file's history
+Open the **CDE** tab of a container file in Files. It shows the ID, state and revision, suitability, classification and title, and a **timeline**: every submission, approval, rejection or take-back, with who did it, when, the comment, the requested changes and the shortened `sha256` with the size. **Open this revision** opens the copy of that revision (the current shared one or the archived one), if you have access. The history is append-only and never edited. Files also get a system tag ("CDE: Shared" and so on) that you can use in the Files search; it cannot be assigned by hand.
+
 ## Who sees what
 - Only the owning team (and, for the list of requests, the project administrator) sees the requests. The file in review is never shared: it is read through the application.
 - The **Containers** list shows the revision code in **your** language (`S01` in English, `C01` in Portuguese): it is the same revision.
