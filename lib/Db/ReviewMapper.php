@@ -83,11 +83,78 @@ class ReviewMapper extends QBMapper {
 		$qb->update($this->getTableName())
 			->set('status', $qb->createNamedParameter($to))
 			->set('error', $qb->createNamedParameter(null, IQueryBuilder::PARAM_NULL))
+			->set('touched_at', $qb->createNamedParameter(self::now(), IQueryBuilder::PARAM_INT))
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->in('status', $qb->createNamedParameter($from, IQueryBuilder::PARAM_STR_ARRAY)));
 		if ($release) {
 			$qb->set('open_slot', $qb->createNamedParameter(null, IQueryBuilder::PARAM_NULL));
 		}
 		return $qb->executeStatement() === 1;
+	}
+
+	/**
+	 * Reserva a execução de um pedido (troca otimista): só uma das execuções simultâneas (serviço, job,
+	 * job de recuperação) que leram o mesmo `touched_at` consegue seguir.
+	 *
+	 * @param ?int $seen o `touched_at` que quem chama leu
+	 * @return bool true se esta chamada ficou com a execução
+	 */
+	public function lease(int $id, string $status, ?int $seen): bool {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName())
+			->set('touched_at', $qb->createNamedParameter(self::now(), IQueryBuilder::PARAM_INT))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('status', $qb->createNamedParameter($status)));
+		$qb->andWhere($seen === null
+			? $qb->expr()->isNull('touched_at')
+			: $qb->expr()->eq('touched_at', $qb->createNamedParameter($seen, IQueryBuilder::PARAM_INT)));
+		return $qb->executeStatement() === 1;
+	}
+
+	/**
+	 * Registra uma falha só se o pedido ainda está num dos estados esperados (não desfaz uma decisão
+	 * que outra execução já gravou).
+	 *
+	 * @param list<string> $from
+	 * @param bool $release libera o lugar do contêiner (falha definitiva)
+	 */
+	public function markFailed(int $id, array $from, string $to, string $error, bool $release, ?int $decidedAt): bool {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName())
+			->set('status', $qb->createNamedParameter($to))
+			->set('error', $qb->createNamedParameter($error))
+			->set('touched_at', $qb->createNamedParameter(self::now(), IQueryBuilder::PARAM_INT))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->in('status', $qb->createNamedParameter($from, IQueryBuilder::PARAM_STR_ARRAY)));
+		if ($release) {
+			$qb->set('open_slot', $qb->createNamedParameter(null, IQueryBuilder::PARAM_NULL));
+			$qb->set('decided_at', $qb->createNamedParameter($decidedAt, IQueryBuilder::PARAM_INT));
+		}
+		return $qb->executeStatement() === 1;
+	}
+
+	/**
+	 * Pedidos presos: em um dos estados dados e sem avançar desde `$before` (microssegundos), ou sem
+	 * marca de tempo alguma.
+	 *
+	 * @param list<string> $statuses
+	 * @return list<Review>
+	 */
+	public function findStuck(array $statuses, int $before, int $limit = 20): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from($this->getTableName())
+			->where($qb->expr()->in('status', $qb->createNamedParameter($statuses, IQueryBuilder::PARAM_STR_ARRAY)))
+			->andWhere($qb->expr()->orX(
+				$qb->expr()->isNull('touched_at'),
+				$qb->expr()->lt('touched_at', $qb->createNamedParameter($before, IQueryBuilder::PARAM_INT)),
+			))
+			->orderBy('id', 'ASC')
+			->setMaxResults($limit);
+		return $this->findEntities($qb);
+	}
+
+	/** Relógio do `touched_at`, em microssegundos. */
+	public static function now(): int {
+		return (int)(microtime(true) * 1_000_000);
 	}
 }

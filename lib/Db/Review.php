@@ -49,6 +49,10 @@ use OCP\DB\Types;
  * @method void setComment(?string $v)
  * @method ?array<mixed> getChecklistResult()
  * @method void setChecklistResult(?array<mixed> $v)
+ * @method ?int getTouchedAt()
+ * @method void setTouchedAt(?int $v)
+ * @method ?array<mixed> getProposed()
+ * @method void setProposed(?array<mixed> $v)
  * @method ?string getError()
  * @method void setError(?string $v)
  */
@@ -70,6 +74,10 @@ class Review extends Entity implements JsonSerializable {
 	protected ?string $comment = null;
 	protected ?array $checklistResult = null;
 	protected ?string $error = null;
+	/** @var ?int último avanço do pedido, em microssegundos (base do job de recuperação) */
+	protected ?int $touchedAt = null;
+	/** @var ?array<mixed> metadados propostos no envio; só vão para o contêiner na aprovação */
+	protected ?array $proposed = null;
 
 	public function __construct() {
 		$this->addType('projectId', Types::BIGINT);
@@ -89,6 +97,8 @@ class Review extends Entity implements JsonSerializable {
 		$this->addType('comment', Types::TEXT);
 		$this->addType('checklistResult', Types::JSON);
 		$this->addType('error', Types::TEXT);
+		$this->addType('touchedAt', Types::BIGINT);
+		$this->addType('proposed', Types::JSON);
 		// o setter ignora valores iguais ao inicial; sem isto um campo no valor padrão não entraria no INSERT
 		$this->markFieldUpdated('projectId');
 		$this->markFieldUpdated('containerId');

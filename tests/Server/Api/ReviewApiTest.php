@@ -383,4 +383,120 @@ class ReviewApiTest extends BcfApiTestCase {
 		self::assertSame([], $ids($this->ok($this->api('coord1', 'GET', 'reviews'))));
 		self::assertSame([], $this->ok($this->api('ele1', 'GET', 'containers'))['items'], 'o WIP de outra equipe não aparece');
 	}
+
+	// --- revisão N3 da etapa 5.3 ---------------------------------------------------------------
+
+	public function testAStuckRequestIsRetakenByTheRecoveryJob(): void {
+		Server::get(IAppConfig::class)->setValueInt('bimcde', 'review_async_bytes', 1);
+		$mapper = Server::get(ReviewMapper::class);
+		$svc = Server::get(ReviewService::class);
+		$name = $this->cname();
+		$r = $this->submit('arq1', $this->wip('ARQ', "$name.ifc", 'dados'));
+		self::assertSame('freezing', $r['status']);
+		self::assertSame(0, $svc->recoverStuck(), 'recente: o job de recuperação não mexe');
+
+		// o worker morreu: o QueuedJob já tinha saído da fila e nada o reexecutaria
+		$old = ReviewMapper::now() - 3 * 3600 * 1_000_000;
+		$this->touch((int)$r['id'], $old);
+		self::assertSame(1, $svc->recoverStuck());
+		self::assertSame('pending', $this->ok($this->api('arq_lider', 'GET', 'reviews/' . $r['id']))['status']);
+
+		$this->ok($this->api('arq_lider', 'POST', 'reviews/' . $r['id'] . '/approve'));
+		$this->touch((int)$r['id'], $old);
+		self::assertSame(1, $svc->recoverStuck());
+		self::assertSame('approved', $this->ok($this->api('arq_lider', 'GET', 'reviews/' . $r['id']))['status']);
+		self::assertSame('dados', $this->at("Obra/01_COMPARTILHADO/ARQ/$name.ifc")?->getContent());
+		self::assertSame(0, $svc->recoverStuck(), 'nada mais preso');
+		self::assertFalse($mapper->lease((int)$r['id'], 'approving', null), 'um pedido já decidido não é reservado');
+	}
+
+	public function testTwoRunnersCannotTakeTheSameRequest(): void {
+		$r = $this->submit('arq1', $this->wip('ARQ', $this->cname() . '.pdf', 'x'));
+		$mapper = Server::get(ReviewMapper::class);
+		// vale para qualquer estado: as duas leram o mesmo `touched_at` e só a primeira reserva
+		$row = $mapper->find((int)$r['id']);
+		$seen = $row->getTouchedAt();
+		self::assertNotNull($seen);
+		self::assertTrue($mapper->lease($row->getId(), $row->getStatus(), $seen));
+		self::assertFalse($mapper->lease($row->getId(), $row->getStatus(), $seen), 'a segunda leu o mesmo valor e perdeu');
+	}
+
+	public function testAnInterruptedSwapIsFinishedWithoutLosingTheArchive(): void {
+		Server::get(IAppConfig::class)->setValueInt('bimcde', 'review_async_bytes', 1);
+		$svc = Server::get(ReviewService::class);
+		$name = $this->cname();
+		$wip = $this->wip('ARQ', "$name.ifc", 'um');
+		$r1 = $this->submit('arq1', $wip);
+		$svc->process((int)$r1['id']);
+		$this->ok($this->api('arq_lider', 'POST', 'reviews/' . $r1['id'] . '/approve'));
+		$svc->process((int)$r1['id']);
+		$wip->putContent('dois');
+		$r2 = $this->submit('arq1', $wip);
+		$svc->process((int)$r2['id']);
+		$this->ok($this->api('arq_lider', 'POST', 'reviews/' . $r2['id'] . '/approve'));
+		// a queda aconteceu depois de arquivar e de apagar o arquivo antigo, e antes de dar o nome ao novo
+		$this->root()->get('Obra/03_ARQUIVADO/ARQ')->newFolder($name)->newFolder('C01')->newFile("$name.ifc", 'um');
+		$this->at("Obra/01_COMPARTILHADO/ARQ/$name.ifc")?->delete();
+		$svc->process((int)$r2['id']);
+		self::assertSame('approved', $this->ok($this->api('arq_lider', 'GET', 'reviews/' . $r2['id']))['status']);
+		self::assertSame('dois', $this->at("Obra/01_COMPARTILHADO/ARQ/$name.ifc")?->getContent());
+		self::assertSame('um', $this->at("Obra/03_ARQUIVADO/ARQ/$name/C01/$name.ifc")?->getContent());
+		self::assertNull($this->at("Obra/01_COMPARTILHADO/ARQ/.$name.ifc.review" . $r2['id']), 'sem arquivo provisório sobrando');
+	}
+
+	public function testAFileThatIsNotTheRegisteredRevisionIsNeverDeleted(): void {
+		$name = $this->cname();
+		$r = $this->submit('arq1', $this->wip('ARQ', "$name.pdf", 'novo'));
+		$this->root()->get('Obra/01_COMPARTILHADO/ARQ')->newFile("$name.pdf", 'estranho');
+		$fail = $this->api('arq_lider', 'POST', 'reviews/' . $r['id'] . '/approve');
+		self::assertSame(500, $fail->getStatusCode());
+		self::assertSame('estranho', $this->at("Obra/01_COMPARTILHADO/ARQ/$name.pdf")?->getContent());
+		self::assertSame('pending', $this->ok($this->api('arq_lider', 'GET', 'reviews/' . $r['id']))['status']);
+		self::assertNull($this->at("Obra/01_COMPARTILHADO/ARQ/.$name.pdf.review" . $r['id']));
+	}
+
+	public function testTheProposedMetadataOnlyReachesTheContainerWhenApproved(): void {
+		$name = $this->cname();
+		$wip = $this->wip('ARQ', "$name.pdf", 'v1');
+		$r1 = $this->submit('arq1', $wip, ['title' => 'Titulo aprovado']);
+		$this->ok($this->api('arq_lider', 'POST', 'reviews/' . $r1['id'] . '/approve'));
+		$wip->putContent('v2');
+		$r2 = $this->submit('arq1', $wip, ['title' => 'Titulo proposto', 'suitability_code' => 'information']);
+		$c = Server::get(ContainerMapper::class)->findByContainerId($this->p->getId(), $name);
+		self::assertSame('Titulo aprovado', $c->getTitle(), 'o compartilhado não muda no envio');
+		self::assertSame('coordination', $c->getSuitabilityCode());
+		self::assertSame('Titulo proposto', $this->ok($this->api('arq_lider', 'GET', 'reviews/' . $r2['id']))['title'], 'quem decide vê o proposto');
+		$this->ok($this->api('arq_lider', 'POST', 'reviews/' . $r2['id'] . '/reject', ['reason' => 'não']));
+		$c = Server::get(ContainerMapper::class)->findByContainerId($this->p->getId(), $name);
+		self::assertSame('Titulo aprovado', $c->getTitle());
+		$r3 = $this->submit('arq1', $wip, ['title' => 'Titulo novo', 'suitability_code' => 'information']);
+		$this->ok($this->api('arq_lider', 'POST', 'reviews/' . $r3['id'] . '/approve'));
+		$c = Server::get(ContainerMapper::class)->findByContainerId($this->p->getId(), $name);
+		self::assertSame('Titulo novo', $c->getTitle());
+		self::assertSame('information', $c->getSuitabilityCode());
+	}
+
+	public function testAContainerKeepsItsFileTypeAndTheFolderMustBeATeam(): void {
+		$name = $this->cname();
+		$wip = $this->wip('ARQ', "$name.pdf", 'v1');
+		$this->ok($this->api('arq_lider', 'POST', 'reviews/' . $this->submit('arq1', $wip)['id'] . '/approve'));
+		$other = $this->wip('ARQ', "$name.png", 'img');
+		self::assertSame(400, $this->api('arq1', 'POST', 'reviews', ['fileId' => $other->getId(), 'suitability_code' => 'coordination'])->getStatusCode());
+		$stray = $this->root()->get('WIP')->newFolder('SEMEQUIPE')->newFile($this->cname('ZZZ') . '.pdf', 'x');
+		self::assertContains($this->api('arq1', 'POST', 'reviews', ['fileId' => $stray->getId(), 'suitability_code' => 'coordination'])->getStatusCode(), [400, 404], 'nunca 500');
+	}
+
+	public function testTwoWithdrawalsAtOnceOnlyOneChangesTheState(): void {
+		$name = $this->cname();
+		$this->ok($this->api('arq_lider', 'POST', 'reviews/' . $this->submit('arq1', $this->wip('ARQ', "$name.pdf", 'v1'))['id'] . '/approve'));
+		$c = Server::get(ContainerMapper::class)->findByContainerId($this->p->getId(), $name);
+		self::assertTrue(Server::get(ContainerMapper::class)->claimState($c->getId(), 'shared', 'wip'));
+		self::assertFalse(Server::get(ContainerMapper::class)->claimState($c->getId(), 'shared', 'wip'));
+	}
+
+	private function touch(int $id, int $micro): void {
+		$db = Server::get(IDBConnection::class);
+		$u = $db->getQueryBuilder();
+		$u->update('bimcde_reviews')->set('touched_at', $u->createNamedParameter($micro))->where($u->expr()->eq('id', $u->createNamedParameter($id)))->executeStatement();
+	}
 }

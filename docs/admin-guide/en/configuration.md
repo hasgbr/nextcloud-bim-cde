@@ -67,3 +67,17 @@ issues, issues without an assignee and closed projects are skipped. It needs the
 run it by hand: `occ background-job:list | grep DueDatesJob`, then `occ background-job:execute <id> --force-execute`;
 running it again the same day sends nothing new. The warnings reach the Nextcloud bell and the Activity stream, and
 the e-mail digest unless the user turned it off in *Personal settings › Notifications*.
+
+## Review workflow (sending for review and approval)
+
+Files sent for review are frozen in the project's `_STAGING` folder and, once approved, copied to the shared area. Files larger than
+`review_async_bytes` (default 52 428 800 bytes = 50 MiB) are processed by a background job, so the **system cron is required**
+(every 5 minutes). Change the limit with `occ config:app:set bimcde review_async_bytes --value=<bytes>`.
+
+If a worker dies in the middle of a copy, `ReviewRecoveryJob` (every 10 minutes) picks the request up again when it has not
+advanced for `review_stuck_minutes` minutes (default 30, minimum 5): `occ config:app:set bimcde review_stuck_minutes --value=45`.
+Set it above the longest copy you expect. A request stuck in "Sharing…" or "Freezing the file…" for a long time with an error
+in the project's audit trail (`review.failed`) needs the administrator's attention.
+
+Project administrators can allow the author to approve their own submission (off by default; every use is audited) in the project's
+**Reviews** tab. See `docs/workflow.md` for the design and the failure behaviour.

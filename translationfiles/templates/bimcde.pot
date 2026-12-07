@@ -102,7 +102,7 @@ msgstr ""
 msgid "A comment with this GUID already exists."
 msgstr ""
 
-#: lib/Service/ReviewService.php:147
+#: lib/Service/ReviewService.php:151
 msgid "A container with this ID already belongs to another team."
 msgstr ""
 
@@ -128,8 +128,8 @@ msgstr ""
 msgid "A section hides everything on one side of a plane. Add as many as you need."
 msgstr ""
 
-#: lib/Service/ReviewService.php:730
-#: lib/Service/ReviewService.php:740
+#: lib/Service/ReviewService.php:854
+#: lib/Service/ReviewService.php:864
 msgid "A text is longer than the allowed limit."
 msgstr ""
 
@@ -473,7 +473,7 @@ msgstr ""
 msgid "Choose a .bcfzip file to import."
 msgstr ""
 
-#: lib/Service/ReviewService.php:713
+#: lib/Service/ReviewService.php:837
 msgid "Choose a suitability code that applies to the shared state."
 msgstr ""
 
@@ -593,8 +593,8 @@ msgstr ""
 msgid "Container"
 msgstr ""
 
-#: lib/Service/ReviewService.php:693
-#: lib/Service/ReviewService.php:696
+#: lib/Service/ReviewService.php:817
+#: lib/Service/ReviewService.php:820
 msgid "Container not found."
 msgstr ""
 
@@ -959,7 +959,7 @@ msgstr ""
 #: lib/Service/Bcf/TopicService.php:612
 #: lib/Service/Bcf/ViewpointService.php:103
 #: lib/Service/ReviewService.php:120
-#: lib/Service/ReviewService.php:132
+#: lib/Service/ReviewService.php:136
 msgid "File not found."
 msgstr ""
 
@@ -1779,11 +1779,13 @@ msgstr ""
 msgid "One deletion of \"%s\" is allowed until %s."
 msgstr ""
 
-#: lib/Service/ReviewService.php:276
+#: lib/Service/ReviewService.php:282
+#: lib/Service/ReviewService.php:291
 msgid "Only a shared container without a request in progress can be taken back to work in progress."
 msgstr ""
 
 #: lib/Service/ReviewService.php:123
+#: lib/Service/ReviewService.php:128
 msgid "Only files in the work in progress folder of a team can be sent for review."
 msgstr ""
 
@@ -2290,11 +2292,11 @@ msgid "Review request cancelled"
 msgstr ""
 
 #: lib/Controller/ReviewController.php:177
-#: lib/Service/ReviewService.php:538
-#: lib/Service/ReviewService.php:551
-#: lib/Service/ReviewService.php:559
-#: lib/Service/ReviewService.php:680
-#: lib/Service/ReviewService.php:683
+#: lib/Service/ReviewService.php:638
+#: lib/Service/ReviewService.php:651
+#: lib/Service/ReviewService.php:659
+#: lib/Service/ReviewService.php:804
+#: lib/Service/ReviewService.php:807
 msgid "Review request not found."
 msgstr ""
 
@@ -2777,7 +2779,11 @@ msgstr ""
 msgid "The app record of share \"%s\" is out of date."
 msgstr ""
 
-#: lib/Service/ReviewService.php:869
+#: lib/Service/ReviewService.php:993
+msgid "The approval could not be completed yet. The system will try again; see the audit if it persists."
+msgstr ""
+
+#: lib/Service/ReviewService.php:994
 msgid "The approval could not be completed. Nothing was changed; try again or see the audit."
 msgstr ""
 
@@ -2789,11 +2795,11 @@ msgstr ""
 msgid "The assignee must be a participant of this project."
 msgstr ""
 
-#: lib/Service/ReviewService.php:209
+#: lib/Service/ReviewService.php:215
 msgid "The author of the submission cannot approve it in this project."
 msgstr ""
 
-#: lib/Service/ReviewService.php:719
+#: lib/Service/ReviewService.php:843
 msgid "The classification code is not in the classification table of the project."
 msgstr ""
 
@@ -2829,7 +2835,7 @@ msgstr ""
 msgid "The file changed since it was read. Reload it."
 msgstr ""
 
-#: lib/Service/ReviewService.php:868
+#: lib/Service/ReviewService.php:992
 msgid "The file could not be frozen for review. Nothing was changed; try again."
 msgstr ""
 
@@ -2854,7 +2860,7 @@ msgstr ""
 msgid "The file must be UTF-8 text."
 msgstr ""
 
-#: lib/Service/ReviewService.php:141
+#: lib/Service/ReviewService.php:145
 msgid "The file name does not follow the naming convention of the project. %s"
 msgstr ""
 
@@ -2864,6 +2870,10 @@ msgstr ""
 
 #: lib/Controller/NamingController.php:96
 msgid "The file name is too long."
+msgstr ""
+
+#: lib/Service/ReviewService.php:766
+msgid "The file type must be the same as in the previous revision of this container."
 msgstr ""
 
 #: lib/Service/Bcf/BcfImportService.php:128
@@ -3014,7 +3024,7 @@ msgstr ""
 msgid "The project \"%s\" is closed."
 msgstr ""
 
-#: lib/Service/ReviewService.php:652
+#: lib/Service/ReviewService.php:776
 msgid "The project is closed."
 msgstr ""
 
@@ -3044,7 +3054,7 @@ msgstr ""
 msgid "The project's own classification table (for example, the Brazilian construction classification), imported from a CSV file with the columns \"code;description\". Importing replaces the whole table."
 msgstr ""
 
-#: lib/Service/ReviewService.php:241
+#: lib/Service/ReviewService.php:247
 msgid "The reason for the rejection is required."
 msgstr ""
 
@@ -3057,7 +3067,7 @@ msgstr ""
 msgid "The restored item was not found."
 msgstr ""
 
-#: lib/Service/ReviewService.php:649
+#: lib/Service/ReviewService.php:773
 msgid "The review workflow is not available in legacy projects. Migrate the project to the ISO structure first."
 msgstr ""
 
@@ -3241,11 +3251,11 @@ msgstr ""
 msgid "This code already exists."
 msgstr ""
 
-#: lib/Service/ReviewService.php:169
+#: lib/Service/ReviewService.php:179
 msgid "This container is already in review."
 msgstr ""
 
-#: lib/Service/ReviewService.php:150
+#: lib/Service/ReviewService.php:154
 msgid "This container is archived and cannot be changed."
 msgstr ""
 
@@ -3318,8 +3328,9 @@ msgstr ""
 msgid "This project uses the default convention."
 msgstr ""
 
-#: lib/Service/ReviewService.php:212
-#: lib/Service/ReviewService.php:493
+#: lib/Service/ReviewService.php:218
+#: lib/Service/ReviewService.php:579
+#: lib/Service/ReviewService.php:587
 msgid "This request is no longer waiting for a decision."
 msgstr ""
 
@@ -3366,7 +3377,7 @@ msgstr ""
 msgid "Too many issues to export at once (limit %d). Narrow the filter."
 msgstr ""
 
-#: lib/Service/ReviewService.php:757
+#: lib/Service/ReviewService.php:881
 msgid "Too many or too long requested changes."
 msgstr ""
 

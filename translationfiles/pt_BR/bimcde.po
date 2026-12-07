@@ -1950,6 +1950,9 @@ msgstr "O app \"User retention\" está ativo: ele exclui contas inativas, e a co
 msgid "The app record of share \"%s\" is out of date."
 msgstr "O registro do app para o compartilhamento \"%s\" está desatualizado."
 
+msgid "The approval could not be completed yet. The system will try again; see the audit if it persists."
+msgstr "A aprovação ainda não pôde ser concluída. O sistema vai tentar de novo; veja a auditoria se persistir."
+
 msgid "The approval could not be completed. Nothing was changed; try again or see the audit."
 msgstr "A aprovação não pôde ser concluída. Nada foi alterado; tente de novo ou veja a auditoria."
 
@@ -2015,6 +2018,9 @@ msgstr "O nome do arquivo está vazio."
 
 msgid "The file name is too long."
 msgstr "O nome do arquivo é longo demais."
+
+msgid "The file type must be the same as in the previous revision of this container."
+msgstr "O tipo de arquivo deve ser o mesmo da revisão anterior deste contêiner."
 
 msgid "The file was rejected because it is not safe to import."
 msgstr "O arquivo foi recusado porque não é seguro importá-lo."

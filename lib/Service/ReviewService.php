@@ -122,7 +122,11 @@ class ReviewService {
 		if ($ctx['isDir'] || $ctx['area'] !== 'wip' || $ctx['team'] === null) {
 			throw new ProjectException($this->l->t('Only files in the work in progress folder of a team can be sent for review.'), ProjectException::INVALID);
 		}
-		$team = $this->teams->findByProjectAndCode($project->getId(), $ctx['team']['code']);
+		try {
+			$team = $this->teams->findByProjectAndCode($project->getId(), $ctx['team']['code']);
+		} catch (DoesNotExistException) {
+			throw new ProjectException($this->l->t('Only files in the work in progress folder of a team can be sent for review.'), ProjectException::INVALID);
+		}
 		if (!in_array($team->getId(), $this->access->teamsOf($uid, $project->getId()), true)) {
 			throw new AccessDeniedException('Not a member of the owning team');
 		}
@@ -150,6 +154,8 @@ class ReviewService {
 			throw new ProjectException($this->l->t('This container is archived and cannot be changed.'), ProjectException::CONFLICT);
 		}
 
+		$this->assertSameFileType($project, $container, $ext);
+
 		$now = $this->time->getTime();
 		$review = new Review();
 		$review->setProjectId($project->getId());
@@ -162,6 +168,10 @@ class ReviewService {
 		$review->setTargetRev($container->getSharedRev() + 1);
 		$review->setSubmittedBy($uid);
 		$review->setSubmittedAt($now);
+		$review->setTouchedAt(ReviewMapper::now());
+		// os metadados só passam para o contêiner quando a aprovação é gravada: um pedido rejeitado,
+		// cancelado ou que falhou não altera o que as outras equipes veem do que já está compartilhado
+		$review->setProposed($meta);
 		try {
 			$review = $this->reviews->insert($review);
 		} catch (DbException $e) {
@@ -172,10 +182,6 @@ class ReviewService {
 		}
 
 		$container->setFileidWip($fileId);
-		$container->setSuitabilityCode($meta['suitability']);
-		$container->setClassificationCode($meta['classification']);
-		$container->setTitle($meta['title']);
-		$container->setDescription($meta['description']);
 		$container->setUpdatedAt($now);
 		$container->setUpdatedBy($uid);
 		$this->containers->update($container);
@@ -279,6 +285,11 @@ class ReviewService {
 		$now = $this->time->getTime();
 		$this->db->beginTransaction();
 		try {
+			// duas retiradas ao mesmo tempo: só a primeira muda o estado
+			if (!$this->containers->claimState($container->getId(), ContainerState::Shared->value, $next->state->value)) {
+				$this->db->rollBack();
+				throw new ProjectException($this->l->t('Only a shared container without a request in progress can be taken back to work in progress.'), ProjectException::CONFLICT);
+			}
 			$container->setState($next->state->value);
 			$container->setWipVersion($next->wipVersion);
 			$container->setUpdatedAt($now);
@@ -287,6 +298,8 @@ class ReviewService {
 			$this->revision($container, 'wip', $next->sharedRev + 1, $next->wipVersion, null, null, null, $uid, 'withdrawn', null, null);
 			$this->audit->log($project->getId(), $uid, 'container.withdrawn', 'container', (string)$container->getId(), ['container' => $container->getContainerId()]);
 			$this->db->commit();
+		} catch (ProjectException $e) {
+			throw $e;
 		} catch (Throwable $e) {
 			$this->db->rollBack();
 			throw $e;
@@ -310,11 +323,38 @@ class ReviewService {
 		} catch (DoesNotExistException) {
 			return;
 		}
+		if (!in_array($review->getStatus(), [Machine::FREEZING, Machine::APPROVING], true)
+			|| !$this->reviews->lease($review->getId(), $review->getStatus(), $review->getTouchedAt())) {
+			return; // nada a fazer, ou outra execução já ficou com o pedido
+		}
+		$review = $this->reviews->find($reviewId);
 		match ($review->getStatus()) {
 			Machine::FREEZING => $this->freeze($review),
 			Machine::APPROVING => $this->performApprove($review),
 			default => null,
 		};
+	}
+
+	/**
+	 * Retoma pedidos presos em `freezing`/`approving` (o job em fila some da fila antes de rodar: se o
+	 * processo morre no meio, nada o reexecutaria). Só toca em pedidos parados há mais de
+	 * `review_stuck_minutes` (padrão 30). Chamado pelo `ReviewRecoveryJob`.
+	 *
+	 * @return int pedidos reexecutados
+	 */
+	public function recoverStuck(): int {
+		$minutes = max(5, $this->config->getValueInt(Application::APP_ID, 'review_stuck_minutes', 30));
+		$before = ReviewMapper::now() - $minutes * 60 * 1_000_000;
+		$n = 0;
+		foreach ($this->reviews->findStuck([Machine::FREEZING, Machine::APPROVING], $before) as $r) {
+			try {
+				$this->process($r->getId());
+			} catch (Throwable) {
+				// a falha já foi registrada no pedido e na auditoria
+			}
+			$n++;
+		}
+		return $n;
 	}
 
 	/** Copia o arquivo do WIP para `_STAGING/<pedido>/` e grava o SHA-256. */
@@ -337,15 +377,15 @@ class ReviewService {
 			$stagingDir = $staging->newFolder($dirName);
 			$mtime = $source->getMTime();
 			$size = $source->getSize();
+			$etag = $source->getEtag();
 			$copy = $this->copier->copy($source, $stagingDir, $container->getContainerId() . ($review->getExt() === '' ? '' : '.' . $review->getExt()));
 			$after = $root->getFirstNodeById((int)$review->getSourceFileid());
-			if (!$after instanceof File || $after->getMTime() !== $mtime || $after->getSize() !== $size) {
+			if (!$after instanceof File || $after->getMTime() !== $mtime || $after->getSize() !== $size || $after->getEtag() !== $etag) {
 				throw new \RuntimeException('The file changed while it was being frozen');
 			}
 
 			$review->setSha256($copy['sha256']);
 			$review->setSize($copy['size']);
-			$review->setStatus(Machine::PENDING);
 			$review->setChecklistResult(['automatic' => [
 				['key' => 'name', 'ok' => true],
 				['key' => 'metadata', 'ok' => true],
@@ -353,6 +393,9 @@ class ReviewService {
 			]]);
 			$this->db->beginTransaction();
 			try {
+				if (!$this->reviews->claim($review->getId(), [Machine::FREEZING], Machine::PENDING)) {
+					throw new \RuntimeException('The request is no longer being frozen');
+				}
 				$this->reviews->update($review);
 				$this->revision($container, ContainerState::Wip->value, $review->getTargetRev(), $container->getWipVersion(), $review->getSourceFileid(), $copy['sha256'], $copy['size'], $review->getSubmittedBy(), 'submitted', null, $review->getChecklistResult());
 				$this->audit->log($project->getId(), $review->getSubmittedBy(), 'review.submitted', 'review', (string)$review->getId(), ['container' => $container->getContainerId(), 'sha256' => $copy['sha256'], 'size' => $copy['size']]);
@@ -379,12 +422,22 @@ class ReviewService {
 		$template = $this->projectService->templateOf($project);
 		$root = $this->builder->projectRoot($project);
 		$approver = (string)$review->getDecidedBy();
+		// A partir de `$destructive` o arquivo compartilhado antigo já foi apagado: uma falha depois disso
+		// não pode devolver o pedido a `pending` (o líder poderia rejeitar e deixar a pasta sem a
+		// revisão vigente). Ele fica em `approving`, com o erro, e o job de recuperação o retoma.
+		$destructive = false;
 		try {
+			// quem roda no job pode agir muito depois da decisão: reconferir o que a decisão pressupõe
+			$this->assertWorkflow($project);
+			if (!in_array($review->getTeamId(), $this->access->teamsOf($approver, $project->getId(), Role::TeamLead), true)) {
+				throw new \RuntimeException('The approver is no longer a team lead of the owning team');
+			}
 			if ($container->getState() === ContainerState::Archived->value) {
 				throw new \RuntimeException('The container was archived');
 			}
 			$destDir = $this->teamFolder($root, $template, 'shared', $team);
 			$name = $container->getContainerId() . ($review->getExt() === '' ? '' : '.' . $review->getExt());
+			$tmpName = '.' . $name . '.review' . $review->getId(); // não usar .part: o Nextcloud ignora esse sufixo
 			$sha = (string)$review->getSha256();
 
 			$stagingDir = $this->stagingDir($root, $template, $review);
@@ -396,12 +449,33 @@ class ReviewService {
 					throw new \RuntimeException('The frozen content does not match its checksum');
 				}
 				$previous = $this->archivePrevious($project, $container, $root, $template, $team);
-				if ($existing instanceof File) {
-					$existing->delete(); // já arquivado acima
-				}
-				$placed = $staged->move($destDir->getPath() . '/' . $name);
-				if (!$placed instanceof File || $this->copier->hash($placed)['sha256'] !== $sha) {
-					throw new \RuntimeException('The shared copy does not match its checksum');
+				if ($existing instanceof File && $this->copier->hash($existing)['sha256'] === $sha) {
+					$placed = $existing; // o job caiu depois da troca e antes de gravar
+				} else {
+					// só o arquivo da revisão anterior (já arquivado e conferido) pode ser substituído
+					if ($existing instanceof File && ($previous === null || $previous->getId() !== $existing->getId())) {
+						throw new \RuntimeException('A different file with this name is already in the shared folder');
+					}
+					// 1) o conteúdo novo é copiado e conferido sob um nome provisório (nada muda ainda)
+					$tmp = $destDir->nodeExists($tmpName) ? $destDir->get($tmpName) : null;
+					if (!$tmp instanceof File || $this->copier->hash($tmp)['sha256'] !== $sha) {
+						$tmp?->delete();
+						$copy = $this->copier->copy($staged, $destDir, $tmpName);
+						$tmp = $copy['file'];
+						if ($copy['sha256'] !== $sha) {
+							$tmp->delete();
+							throw new \RuntimeException('The shared copy does not match its checksum');
+						}
+					}
+					// 2) a troca: apagar o antigo e dar o nome definitivo (duas operações de metadados)
+					$destructive = true;
+					if ($existing instanceof File) {
+						$existing->delete();
+					}
+					$placed = $tmp->move($destDir->getPath() . '/' . $name);
+					if (!$placed instanceof File) {
+						throw new \RuntimeException('The shared copy could not be put in place');
+					}
 				}
 				if ($previous !== null && $previous->getName() !== $name) {
 					try {
@@ -411,14 +485,15 @@ class ReviewService {
 					}
 				}
 			} elseif ($existing instanceof File && $this->copier->hash($existing)['sha256'] === $sha) {
-				$placed = $existing; // o job caiu depois da cópia e antes de gravar: só falta o registro
+				$placed = $existing; // o job caiu depois da troca e antes de gravar: só falta o registro
 			} else {
 				throw new \RuntimeException('The frozen content is missing');
 			}
+			$destructive = true; // a partir daqui só o registro falta; repetir é seguro
 
 			$this->commitApproval($project, $container, $review, $placed, $approver);
 		} catch (Throwable $e) {
-			$this->fail($project, $review, $e, Machine::PENDING, false);
+			$this->fail($project, $review, $e, $destructive ? Machine::APPROVING : Machine::PENDING, false);
 		}
 		$this->discard($this->stagingDir($root, $template, $review));
 		$this->bus->publish(new ContainerApproved($project->getId(), $project->getCode(), $approver, $container->getId(), $container->getContainerId(), $review->getTeamId(), $this->containers->find($container->getId())->getSharedRev(), $review->getSubmittedBy()));
@@ -436,9 +511,20 @@ class ReviewService {
 			$container->setSharedRev($next->sharedRev);
 			$container->setWipVersion(0);
 			$container->setFileidShared($placed->getId());
+			$proposed = $review->getProposed() ?? [];
+			if (isset($proposed['suitability']) && is_string($proposed['suitability'])) {
+				$container->setSuitabilityCode($proposed['suitability']);
+				$container->setClassificationCode(is_string($proposed['classification'] ?? null) ? $proposed['classification'] : null);
+				$container->setTitle(is_string($proposed['title'] ?? null) ? $proposed['title'] : null);
+				$container->setDescription(is_string($proposed['description'] ?? null) ? $proposed['description'] : null);
+			}
 			$container->setUpdatedAt($now);
 			$container->setUpdatedBy($approver);
 			$this->containers->update($container);
+			// troca de estado condicional: se outra execução já gravou a decisão, esta não a repete
+			if (!$this->reviews->claim($review->getId(), [Machine::APPROVING], Machine::APPROVED, true)) {
+				throw new \RuntimeException('The approval was already recorded');
+			}
 			$review->setStatus(Machine::APPROVED);
 			$review->setOpenSlot(null);
 			$review->setDecidedAt($now);
@@ -489,19 +575,33 @@ class ReviewService {
 
 	/** Rejeição ou cancelamento: decisão final que libera o contêiner e descarta o conteúdo congelado. */
 	private function close(Project $project, Review $review, string $uid, string $action, string $to, string $decision, string $comment, array $changes): Review {
-		if (Machine::next($review->getStatus(), $action) !== $to || !$this->reviews->claim($review->getId(), [Machine::PENDING], $to, true)) {
+		if (Machine::next($review->getStatus(), $action) !== $to) {
 			throw new ProjectException($this->l->t('This request is no longer waiting for a decision.'), ProjectException::CONFLICT);
 		}
 		$now = $this->time->getTime();
-		$review = $this->reviews->find($review->getId());
-		$review->setDecidedBy($uid);
-		$review->setDecidedAt($now);
-		$review->setComment($comment === '' ? null : $comment);
-		$review->setChecklistResult($changes === [] ? $review->getChecklistResult() : (($review->getChecklistResult() ?? []) + ['changes' => $changes]));
-		$review = $this->reviews->update($review);
-		$container = $this->containers->find($review->getContainerId());
-		$this->revision($container, ContainerState::Wip->value, $review->getTargetRev(), $container->getWipVersion(), $review->getSourceFileid(), $review->getSha256(), $review->getSize(), $uid, $decision, $comment === '' ? null : $comment, $changes === [] ? null : ['changes' => $changes]);
-		$this->audit->log($project->getId(), $uid, 'review.' . $decision, 'review', (string)$review->getId(), ['container' => $container->getContainerId()]);
+		// a troca de estado, o histórico e a auditoria valem juntos ou não valem
+		$this->db->beginTransaction();
+		try {
+			if (!$this->reviews->claim($review->getId(), [Machine::PENDING], $to, true)) {
+				$this->db->rollBack();
+				throw new ProjectException($this->l->t('This request is no longer waiting for a decision.'), ProjectException::CONFLICT);
+			}
+			$review = $this->reviews->find($review->getId());
+			$review->setDecidedBy($uid);
+			$review->setDecidedAt($now);
+			$review->setComment($comment === '' ? null : $comment);
+			$review->setChecklistResult($changes === [] ? $review->getChecklistResult() : (($review->getChecklistResult() ?? []) + ['changes' => $changes]));
+			$review = $this->reviews->update($review);
+			$container = $this->containers->find($review->getContainerId());
+			$this->revision($container, ContainerState::Wip->value, $review->getTargetRev(), $container->getWipVersion(), $review->getSourceFileid(), $review->getSha256(), $review->getSize(), $uid, $decision, $comment === '' ? null : $comment, $changes === [] ? null : ['changes' => $changes]);
+			$this->audit->log($project->getId(), $uid, 'review.' . $decision, 'review', (string)$review->getId(), ['container' => $container->getContainerId()]);
+			$this->db->commit();
+		} catch (ProjectException $e) {
+			throw $e;
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
 		try {
 			$this->discard($this->stagingDir($this->builder->projectRoot($project), $this->projectService->templateOf($project), $review));
 		} catch (Throwable $e) {
@@ -606,9 +706,9 @@ class ReviewService {
 		$self = $r->getSubmittedBy() === $uid;
 		return $r->jsonSerialize() + [
 			'containerCode' => $container->getContainerId(),
-			'title' => $container->getTitle(),
-			'suitabilityCode' => $container->getSuitabilityCode(),
-			'classificationCode' => $container->getClassificationCode(),
+			'title' => $this->proposed($r, 'title') ?? $container->getTitle(),
+			'suitabilityCode' => $this->proposed($r, 'suitability') ?? $container->getSuitabilityCode(),
+			'classificationCode' => $this->proposed($r, 'classification') ?? $container->getClassificationCode(),
 			'teamCode' => $team->getCode(),
 			'teamName' => $team->getName(),
 			'targetCode' => $this->formatter->code(new RevisionState(ContainerState::Shared, $r->getTargetRev()), $this->l),
@@ -620,6 +720,12 @@ class ReviewService {
 		];
 	}
 
+	/** Metadado proposto no envio (ainda não aplicado ao contêiner). */
+	private function proposed(Review $r, string $key): ?string {
+		$v = ($r->getProposed() ?? [])[$key] ?? null;
+		return is_string($v) ? $v : null;
+	}
+
 	/** @return bool a obra permite que quem enviou também aprove? (padrão: não) */
 	public function allowSelfApproval(Project $project): bool {
 		$s = $project->getSettings();
@@ -629,7 +735,9 @@ class ReviewService {
 	/** Liga ou desliga a autoaprovação (administrador da obra); fica na auditoria. */
 	public function setSelfApproval(Project $project, bool $allow, string $actor): void {
 		$settings = $project->getSettings() ?? [];
-		$settings['workflow'] = ['allow_self_approval' => $allow];
+		$workflow = is_array($settings['workflow'] ?? null) ? $settings['workflow'] : [];
+		$workflow['allow_self_approval'] = $allow;
+		$settings['workflow'] = $workflow;
 		$project->setSettings($settings);
 		$this->projects->update($project);
 		$this->audit->log($project->getId(), $actor, 'workflow.settings_changed', 'project', (string)$project->getId(), ['allow_self_approval' => $allow]);
@@ -641,6 +749,22 @@ class ReviewService {
 
 	private function asyncBytes(): int {
 		return $this->config->getValueInt(Application::APP_ID, 'review_async_bytes', self::ASYNC_BYTES_DEFAULT);
+	}
+
+	/**
+	 * Um contêiner mantém o tipo de arquivo entre as revisões (o nome sem extensão é o ID: `X.ifc` e
+	 * `X.rvt` seriam o mesmo contêiner, e a revisão nova apagaria o formato antigo do Compartilhado).
+	 *
+	 * @throws ProjectException INVALID
+	 */
+	private function assertSameFileType(Project $project, Container $container, string $ext): void {
+		if ($container->getFileidShared() === null) {
+			return;
+		}
+		$previous = $this->builder->projectRoot($project)->getFirstNodeById($container->getFileidShared());
+		if ($previous instanceof File && strtolower(pathinfo($previous->getName(), PATHINFO_EXTENSION)) !== strtolower($ext)) {
+			throw new ProjectException($this->l->t('The file type must be the same as in the previous revision of this container.'), ProjectException::INVALID);
+		}
 	}
 
 	/** @throws ProjectException */
@@ -851,21 +975,23 @@ class ReviewService {
 	 */
 	private function fail(Project $project, Review $review, Throwable $e, string $to, bool $release): never {
 		$this->logger->error('bimcde: review ' . $review->getId() . ' failed', ['app' => Application::APP_ID, 'exception' => $e]);
+		// só mensagens do próprio fluxo vão para o pedido (a tela mostra o erro); o resto fica no log do servidor
+		$safe = $e instanceof ProjectException || get_class($e) === \RuntimeException::class
+			? mb_substr($e->getMessage(), 0, 300)
+			: 'Unexpected error; see the server log';
 		try {
-			$fresh = $this->reviews->find($review->getId());
-			$fresh->setStatus($to);
-			if ($release) {
-				$fresh->setOpenSlot(null);
-				$fresh->setDecidedAt($this->time->getTime());
+			$from = $to === Machine::FAILED ? [Machine::FREEZING] : [Machine::APPROVING];
+			// condicional: se outra execução já decidiu o pedido, a falha desta não o desfaz
+			if ($this->reviews->markFailed($review->getId(), $from, $to, $safe, $release, $this->time->getTime())) {
+				$this->audit->log($project->getId(), $review->getDecidedBy() ?? $review->getSubmittedBy(), 'review.failed', 'review', (string)$review->getId(), ['to' => $to, 'error' => $safe]);
 			}
-			$fresh->setError(mb_substr($e->getMessage(), 0, 1000));
-			$this->reviews->update($fresh);
-			$this->audit->log($project->getId(), $review->getDecidedBy() ?? $review->getSubmittedBy(), 'review.failed', 'review', (string)$review->getId(), ['to' => $to, 'error' => mb_substr($e->getMessage(), 0, 300)]);
 		} catch (Throwable $inner) {
 			$this->logger->error('bimcde: could not record the failure of review ' . $review->getId(), ['app' => Application::APP_ID, 'exception' => $inner]);
 		}
-		throw new ProjectException($to === Machine::FAILED
-			? $this->l->t('The file could not be frozen for review. Nothing was changed; try again.')
-			: $this->l->t('The approval could not be completed. Nothing was changed; try again or see the audit.'), ProjectException::FAILED, $e);
+		throw new ProjectException(match ($to) {
+			Machine::FAILED => $this->l->t('The file could not be frozen for review. Nothing was changed; try again.'),
+			Machine::APPROVING => $this->l->t('The approval could not be completed yet. The system will try again; see the audit if it persists.'),
+			default => $this->l->t('The approval could not be completed. Nothing was changed; try again or see the audit.'),
+		}, ProjectException::FAILED, $e);
 	}
 }

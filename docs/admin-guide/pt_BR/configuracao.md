@@ -68,3 +68,17 @@ responsável, e obras encerradas ficam de fora. Precisa do cron do sistema (veja
 `occ background-job:list | grep DueDatesJob` e `occ background-job:execute <id> --force-execute`; rodar de novo no mesmo
 dia não envia nada novo. Os avisos chegam ao sino, ao fluxo de Atividades e ao resumo por e-mail, a menos que o usuário
 o tenha desligado em *Configurações pessoais › Notificações*.
+
+## Fluxo de revisão (enviar para revisão e aprovar)
+
+Os arquivos enviados para revisão ficam congelados na pasta `_STAGING` da obra e, depois de aprovados, são copiados para a área compartilhada.
+Arquivos maiores que `review_async_bytes` (padrão 52 428 800 bytes = 50 MiB) são processados por um job em segundo plano, então o **cron do
+sistema é obrigatório** (a cada 5 minutos). Mude o limite com `occ config:app:set bimcde review_async_bytes --value=<bytes>`.
+
+Se um processo morre no meio de uma cópia, o `ReviewRecoveryJob` (a cada 10 minutos) retoma o pedido quando ele não avançou por
+`review_stuck_minutes` minutos (padrão 30, mínimo 5): `occ config:app:set bimcde review_stuck_minutes --value=45`. Defina um valor acima da cópia mais longa
+esperada. Um pedido parado em "Compartilhando…" ou "Congelando o arquivo…" por muito tempo, com um erro na auditoria da obra
+(`review.failed`), precisa da atenção do administrador.
+
+O administrador da obra pode permitir que o autor aprove o próprio envio (desligado por padrão; todo uso fica na auditoria) na aba
+**Revisões** da obra. Veja `docs/workflow.md` para o desenho e o comportamento em falhas.
