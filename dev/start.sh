@@ -10,7 +10,9 @@ if [[ "${1:-}" != "--only-optional" ]]; then
   pg_ctlcluster 16 main start 2>/dev/null || true
   redis-cli ping >/dev/null 2>&1 || { mkdir -p /var/lib/redis; redis-server --daemonize yes --dir /var/lib/redis; } >/dev/null
   apachectl -k graceful 2>/dev/null || apachectl start
-  if ! pgrep -f "dev/cron-loop.sh" >/dev/null; then
+  # No CI não há cron-loop: os testes executam os jobs com `occ background-job:execute`, e um cron em
+  # paralelo apagava os jobs do app da fila (ver LESSONS, "cron-loop no CI").
+  if [[ "${CI:-0}" != 1 ]] && ! pgrep -f "dev/cron-loop.sh" >/dev/null; then
     nohup "$REPO_DIR/dev/cron-loop.sh" >"$DEV_HOME/log/cron.log" 2>&1 &
   fi
 fi
