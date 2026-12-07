@@ -14,7 +14,8 @@ import xml.etree.ElementTree as ET
 REQUIRED = [
     'lib/Service/PathRuleResolver.php',
     'lib/Service/ProjectAccessService.php',
-    'lib/Service/AuditService.php',
+    # AuditService fala com o banco (transação e trava da ponta): só se testa no servidor (AuditChainTest, LESSONS [5.10]).
+    'lib/Audit/AuditHasher.php',
     'lib/Model/Permission.php',
     'lib/Model/Role.php',
     'lib/Bcf/Import/BcfPackage.php',
