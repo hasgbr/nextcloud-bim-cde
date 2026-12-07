@@ -26,7 +26,8 @@ use Throwable;
 /**
  * `occ bimcde:consistency:check [obra]`: só leitura. Junta o que `bimcde:repair --dry-run` faria (pastas, grupos,
  * shares, membros) com a existência e o tamanho das cópias vigentes e os órfãos das áreas controladas, **sem ler o
- * conteúdo dos arquivos** (para isso, `bimcde:integrity:verify`). Não grava resultado, auditoria nem notificação.
+ * conteúdo dos arquivos** (para isso, `bimcde:integrity:verify`) e **sem janela de graça** (é um diagnóstico pedido
+ * por quem opera; só aprovações e publicações em andamento são puladas). Não grava resultado, auditoria nem notificação.
  * Sai com 1 se houver qualquer divergência.
  */
 class ConsistencyCheck extends Base {
@@ -70,7 +71,7 @@ class ConsistencyCheck extends Base {
 				foreach ($this->repair->repair($p, true, false, self::ACTOR) as $f) {
 					$lines[] = ['source' => 'repair', 'check' => $f['check'], 'detail' => $f['detail']];
 				}
-				$r = $this->integrity->verify($p, false, PHP_INT_MAX, $this->time->getTime(), IntegrityService::GRACE, false);
+				$r = $this->integrity->verify($p, false, PHP_INT_MAX, $this->time->getTime(), 0, false);
 				foreach ($r['problems'] as $problem) {
 					$lines[] = ['source' => 'files', 'check' => (string)$problem['code'], 'detail' => $this->texts->describe($problem)];
 				}
