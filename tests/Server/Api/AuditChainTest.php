@@ -197,7 +197,7 @@ class AuditChainTest extends BcfApiTestCase {
 	public function testDeletingTheWholeChainOfAProjectThatHadRecordsIsDetected(): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete('bimcde_audit')->where($qb->expr()->eq('project_id', $qb->createNamedParameter($this->p->getId(), IQueryBuilder::PARAM_INT)))->executeStatement();
-		self::assertSame([AuditChainVerifier::HEAD_MISMATCH . '@' . Server::get(AuditEntryMapper::class)->head($this->p->getId())['seq']], $this->codes());
+		self::assertSame([AuditChainVerifier::EMPTY . '@', AuditChainVerifier::HEAD_MISMATCH . '@' . Server::get(AuditEntryMapper::class)->head($this->p->getId())['seq']], $this->codes());
 	}
 
 	public function testAChainWhoseRecordsAndHeadWereBothDeletedIsEmptyAndDetected(): void {
