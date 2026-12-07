@@ -40,7 +40,9 @@ class ProjectSensitive extends Base {
 			->setDescription($this->l->t('Show, enable or disable the sensitive mode of a project (no public, e-mail or federated shares)'))
 			->addArgument('project', InputArgument::REQUIRED, $this->l->t('Project code'))
 			->addOption('enable', null, InputOption::VALUE_NONE, $this->l->t('Enable: new public links, e-mail and federated shares are refused'))
-			->addOption('disable', null, InputOption::VALUE_NONE, $this->l->t('Disable the sensitive mode'));
+			->addOption('disable', null, InputOption::VALUE_NONE, $this->l->t('Disable the sensitive mode'))
+			->addOption('audit-reads', null, InputOption::VALUE_NONE, $this->l->t('Record file reads of this project in the audit trail (sensitive projects only; costs one lookup per file read on the server)'))
+			->addOption('no-audit-reads', null, InputOption::VALUE_NONE, $this->l->t('Stop recording file reads'));
 	}
 
 	protected function execute(InputInterface $input, OutputInterface $output): int {
@@ -54,10 +56,21 @@ class ProjectSensitive extends Base {
 			if ($enable || $disable) {
 				$p = $this->sensitive->setSensitive($p, $enable, self::ACTOR);
 			}
+			$auditOn = (bool)$input->getOption('audit-reads');
+			$auditOff = (bool)$input->getOption('no-audit-reads');
+			if ($auditOn && $auditOff) {
+				throw new ProjectException($this->l->t('Use either --audit-reads or --no-audit-reads.'), ProjectException::INVALID);
+			}
+			if ($auditOn || $auditOff) {
+				$p = $this->sensitive->setAuditReads($p, $auditOn, self::ACTOR);
+			}
 			$on = $this->sensitive->isSensitive($p);
 			$output->writeln($on
 				? $this->l->t('Sensitive mode of %s: enabled.', [$p->getCode()])
 				: $this->l->t('Sensitive mode of %s: disabled.', [$p->getCode()]));
+			$output->writeln($this->sensitive->isAuditingReads($p)
+				? $this->l->t('Read auditing of %s: enabled.', [$p->getCode()])
+				: $this->l->t('Read auditing of %s: disabled.', [$p->getCode()]));
 			if ($on) {
 				$existing = $this->acl->unmaskedShares($p);
 				if ($existing !== []) {

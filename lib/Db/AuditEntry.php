@@ -30,6 +30,14 @@ use OCP\DB\Types;
  * @method void setData(?array $data)
  * @method int getCreatedAt()
  * @method void setCreatedAt(int $createdAt)
+ * @method int getChainId()
+ * @method void setChainId(int $chainId)
+ * @method ?int getSeq()
+ * @method void setSeq(?int $seq)
+ * @method ?string getPrevHash()
+ * @method void setPrevHash(?string $prevHash)
+ * @method ?string getEntryHash()
+ * @method void setEntryHash(?string $entryHash)
  */
 class AuditEntry extends Entity implements JsonSerializable {
 	protected ?int $projectId = null;
@@ -39,6 +47,10 @@ class AuditEntry extends Entity implements JsonSerializable {
 	protected ?string $objectId = null;
 	protected ?array $data = null;
 	protected int $createdAt = 0;
+	protected int $chainId = 0;
+	protected ?int $seq = null;
+	protected ?string $prevHash = null;
+	protected ?string $entryHash = null;
 
 	public function __construct() {
 		$this->addType('projectId', Types::BIGINT);
@@ -48,10 +60,15 @@ class AuditEntry extends Entity implements JsonSerializable {
 		$this->addType('objectId', Types::STRING);
 		$this->addType('data', Types::JSON);
 		$this->addType('createdAt', Types::BIGINT);
+		$this->addType('chainId', Types::BIGINT);
+		$this->addType('seq', Types::BIGINT);
+		$this->addType('prevHash', Types::STRING);
+		$this->addType('entryHash', Types::STRING);
 		// O setter do Entity ignora valores iguais ao atual: sem isto, um campo que fica no valor
 		// inicial (ex.: principalType = 'user') não entraria no INSERT. O fromRow() zera a marcação.
 		$this->markFieldUpdated('action');
 		$this->markFieldUpdated('createdAt');
+		$this->markFieldUpdated('chainId');
 	}
 
 	/** @return array<string, mixed> */

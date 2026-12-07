@@ -108,6 +108,8 @@ trait CreatesProjects {
 				$qb->delete($t)->where($qb->expr()->eq('project_id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
 			}
 			$qb = $db->getQueryBuilder();
+			$qb->delete('bimcde_audit_head')->where($qb->expr()->eq('chain_id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
+			$qb = $db->getQueryBuilder();
 			$qb->delete('bimcde_projects')->where($qb->expr()->eq('id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
 			// grupos por último: o listener de exclusão de grupo só reage a obras que ainda existem
 			foreach ($groups->search(ManagedGroups::PREFIX . $pid . '-') as $g) {

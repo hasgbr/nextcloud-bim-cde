@@ -14,8 +14,28 @@
 				<NcButton :disabled="exporting || total === 0" @click="exportCsv">
 					{{ t('bimcde', 'Export CSV') }}
 				</NcButton>
+				<NcButton :disabled="verifying" @click="verify">
+					{{ t('bimcde', 'Verify integrity') }}
+				</NcButton>
+				<NcButton :disabled="exporting || total === 0" @click="exportSigned">
+					{{ t('bimcde', 'Export signed trail') }}
+				</NcButton>
 			</div>
 		</div>
+		<NcNoteCard v-if="verification && verification.ok" type="success" data-test="audit-verify-ok">
+			{{ n('bimcde', 'Integrity verified: %n record, chain intact.', 'Integrity verified: %n records, chain intact.', verification.entries) }}
+		</NcNoteCard>
+		<NcNoteCard v-else-if="verification" type="error" data-test="audit-verify-fail">
+			<p>{{ t('bimcde', 'The audit trail fails the integrity check.') }}</p>
+			<ul>
+				<li v-for="p in verification.problems" :key="`${p.seq}-${p.code}`">
+					{{ p.message }}
+				</li>
+			</ul>
+			<p v-if="verification.unsealed > 0">
+				{{ n('bimcde', '%n record has no seal.', '%n records have no seal.', verification.unsealed) }}
+			</p>
+		</NcNoteCard>
 		<table class="bimcde-table">
 			<thead>
 				<tr>
@@ -49,6 +69,7 @@
 </template>
 
 <script setup lang="ts">
+import type { AuditVerification } from '../services/audit.ts'
 /**
  * Aba "Auditoria" (só administrador da obra): trilha paginada, da mais recente para a mais
  * antiga, e exportação CSV gerada no navegador a partir da mesma API.
@@ -59,7 +80,8 @@ import { n, t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
-import { api } from '../services/api.ts'
+import { api, downloadFile } from '../services/api.ts'
+import { auditExportUrl, verifyAudit } from '../services/audit.ts'
 import { auditCsv } from '../services/csv.ts'
 import { actionLabel, dateTime } from '../services/labels.ts'
 
@@ -72,6 +94,8 @@ const total = ref(0)
 const page = ref(0)
 const error = ref('')
 const exporting = ref(false)
+const verifying = ref(false)
+const verification = ref<AuditVerification | null>(null)
 
 const pages = computed(() => Math.max(1, Math.ceil(total.value / PAGE)))
 
@@ -99,6 +123,32 @@ async function go(p: number): Promise<void> {
 		page.value = p
 	} catch (e: unknown) {
 		error.value = (e as Error).message
+	}
+}
+
+/** Confere a cadeia de selos e mostra o resultado. */
+async function verify(): Promise<void> {
+	verifying.value = true
+	error.value = ''
+	try {
+		verification.value = await verifyAudit(props.project.id)
+	} catch (e: unknown) {
+		error.value = (e as Error).message
+	} finally {
+		verifying.value = false
+	}
+}
+
+/** Baixa a trilha assinada (JSON verificável com `occ bimcde:audit:verify --file`). */
+async function exportSigned(): Promise<void> {
+	exporting.value = true
+	error.value = ''
+	try {
+		await downloadFile(auditExportUrl(props.project.id), `${props.project.code}-audit-trail.json`)
+	} catch (e: unknown) {
+		error.value = (e as Error).message
+	} finally {
+		exporting.value = false
 	}
 }
 

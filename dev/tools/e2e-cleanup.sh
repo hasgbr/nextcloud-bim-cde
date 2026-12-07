@@ -59,6 +59,8 @@ foreach (['bimcde_shares', 'bimcde_members', 'bimcde_teams', 'bimcde_acl_rules',
 	$q->delete($t)->where($q->expr()->eq('project_id', $q->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
 }
 $q = $db->getQueryBuilder();
+$q->delete('bimcde_audit_head')->where($q->expr()->eq('chain_id', $q->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
+$q = $db->getQueryBuilder();
 $q->delete('bimcde_projects')->where($q->expr()->eq('id', $q->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
 // grupos por último: o listener de exclusão de grupo só reage a obras que ainda existem
 foreach (Server::get(IGroupManager::class)->search(ManagedGroups::PREFIX . $pid . '-') as $g) { $g->delete(); }
