@@ -18,6 +18,9 @@ msgstr "\"%s\" existe, mas não é uma pasta."
 msgid "\"%s\" exists in the service account and is not a folder."
 msgstr "\"%s\" existe na conta de serviço e não é uma pasta."
 
+msgid "\"%s\" is in a controlled area but no container refers to it."
+msgstr "\"%s\" está numa área controlada, mas nenhum contêiner faz referência a ele."
+
 msgid "%1$d records written to %2$s. Keep a copy outside this server."
 msgstr "%1$d registros gravados em %2$s. Guarde uma cópia fora deste servidor."
 
@@ -27,11 +30,17 @@ msgstr "%1$s · %2$s"
 msgid "%1$s · %2$s · %3$s"
 msgstr "%1$s · %2$s · %3$s"
 
+msgid "%1$s: %2$d problem(s)"
+msgstr "%1$s: %2$d problema(s)"
+
 msgid "%1$s: %2$d records, %3$d problem(s)."
 msgstr "%1$s: %2$d registros, %3$d problema(s)."
 
 msgid "%1$s: %2$d records, chain intact."
 msgstr "%1$s: %2$d registros, cadeia íntegra."
+
+msgid "%1$s: OK (%2$d files, %3$d read)"
+msgstr "%1$s: OK (%2$d arquivos, %3$d lidos)"
 
 msgid "%n archived container is past its retention period."
 msgid_plural "%n archived containers are past their retention period."
@@ -62,6 +71,12 @@ msgid_plural "%n entries"
 msgstr[0] "%n registro"
 msgstr[1] "%n registros"
 msgstr[2] "%n registros"
+
+msgid "%n file changed recently and was left for the next run."
+msgid_plural "%n files changed recently and were left for the next run."
+msgstr[0] "%n arquivo alterado recentemente ficou para a próxima execução."
+msgstr[1] "%n arquivos alterados recentemente ficaram para a próxima execução."
+msgstr[2] "%n arquivos alterados recentemente ficaram para a próxima execução."
 
 msgid "%n item imported."
 msgid_plural "%n items imported."
@@ -125,6 +140,9 @@ msgstr[2] "%n equipes"
 
 msgid "%s: legacy project, nothing to repair."
 msgstr "%s: obra legada, nada a reparar."
+
+msgid "%s: legacy project, nothing to verify."
+msgstr "%s: obra legada, nada a verificar."
 
 msgid "%s: OK"
 msgstr "%s: OK"
@@ -515,6 +533,9 @@ msgstr "Conferir um arquivo de exportação assinado (e compará-lo com o banco)
 
 msgid "Check and repair folders, groups, shares and group members of the projects"
 msgstr "Verifica e repara pastas, grupos, compartilhamentos e membros dos grupos das obras"
+
+msgid "Check the files of the controlled areas against the recorded checksums"
+msgstr "Confere os arquivos das áreas controladas com os checksums registrados"
 
 msgid "Check the integrity of the audit trail (hash chain)"
 msgstr "Conferir a integridade da trilha de auditoria (cadeia de hashes)"
@@ -1002,6 +1023,9 @@ msgstr "Campo \"%1$s\": \"%2$s\" não é um código aceito. Aceitos: %3$s."
 msgid "Field \"%s\" is missing."
 msgstr "Falta o campo \"%s\"."
 
+msgid "File integrity"
+msgstr "Integridade dos arquivos"
+
 msgid "File name"
 msgstr "Nome do arquivo"
 
@@ -1028,6 +1052,9 @@ msgstr "Arquivo {id}"
 
 msgid "Files and folders that members deleted from the work-in-progress folders. Restoring runs in the background and can take a few minutes; the notification bell tells you when it is done."
 msgstr "Arquivos e pastas que membros excluíram das pastas de trabalho em andamento. A restauração roda em segundo plano e pode levar alguns minutos; o sino de notificações avisa quando terminar."
+
+msgid "Files of the controlled areas differ from what was recorded. See the Audit tab of the project and the runbook."
+msgstr "Há arquivos das áreas controladas diferentes do que foi registrado. Veja a aba Auditoria da obra e o runbook."
 
 msgid "Final report"
 msgstr "Relatório final"
@@ -1203,6 +1230,12 @@ msgstr "Em uso"
 msgid "Inform the reason with --reason."
 msgstr "Informe o motivo com --reason."
 
+msgid "Integrity check of project %s: %n problem found"
+msgid_plural "Integrity check of project %s: %n problems found"
+msgstr[0] "Verificação de integridade da obra %s: %n problema encontrado"
+msgstr[1] "Verificação de integridade da obra %s: %n problemas encontrados"
+msgstr[2] "Verificação de integridade da obra %s: %n problemas encontrados"
+
 msgid "Integrity verified: %n record, chain intact."
 msgid_plural "Integrity verified: %n records, chain intact."
 msgstr[0] "Integridade verificada: %n registro, cadeia íntegra."
@@ -1343,6 +1376,15 @@ msgstr "Rótulo (inglês)"
 
 msgid "Label (pt_BR)"
 msgstr "Rótulo (pt_BR)"
+
+msgid "Last check: {date}. %n problem found."
+msgid_plural "Last check: {date}. %n problems found."
+msgstr[0] "Última verificação: {date}. %n problema encontrado."
+msgstr[1] "Última verificação: {date}. %n problemas encontrados."
+msgstr[2] "Última verificação: {date}. %n problemas encontrados."
+
+msgid "Last check: {date}. {files} files match the recorded checksums and sizes."
+msgstr "Última verificação: {date}. {files} arquivos conferem com os checksums e tamanhos registrados."
 
 msgid "Last restoration test of the backup: %s."
 msgstr "Último teste de restauração do backup: %s."
@@ -1920,6 +1962,9 @@ msgstr "Código da obra (padrão: todas as obras ISO ativas)"
 msgid "Project code (default: every chain)"
 msgstr "Código da obra (padrão: todas as cadeias)"
 
+msgid "Project code (default: every ISO project)"
+msgstr "Código da obra (padrão: todas as obras ISO)"
+
 msgid "Project created"
 msgstr "Obra criada"
 
@@ -1983,6 +2028,9 @@ msgstr "Dúvida"
 msgid "read"
 msgstr "ler"
 
+msgid "Read and hash every file (the daily job reads a sample and what changed)"
+msgstr "Lê e calcula o hash de todos os arquivos (o job diário lê uma amostra e o que mudou)"
+
 msgid "Read auditing is only available for sensitive projects."
 msgstr "A auditoria de leituras só existe em obras sensíveis."
 
@@ -1991,6 +2039,9 @@ msgstr "Auditoria de leituras de %s: desativada."
 
 msgid "Read auditing of %s: enabled."
 msgstr "Auditoria de leituras de %s: ativada."
+
+msgid "Read-only check of database, folders, shares, groups and files of the projects"
+msgstr "Verificação somente leitura de banco, pastas, compartilhamentos, grupos e arquivos das obras"
 
 msgid "Reader"
 msgstr "Leitor"
@@ -2228,6 +2279,9 @@ msgstr "Buscar no documento"
 
 msgid "Searching…"
 msgstr "Buscando…"
+
+msgid "Seconds: files changed more recently than this are left for the next run"
+msgstr "Segundos: arquivos alterados há menos tempo que isso ficam para a próxima execução"
 
 msgid "Section position"
 msgstr "Posição do corte"
@@ -2598,6 +2652,9 @@ msgstr "O contêiner %s mudou depois que o pacote foi autorizado e, por isso, n�
 msgid "The container %s changed while the package was being sent. Try again."
 msgstr "O contêiner %s mudou enquanto o pacote era enviado. Tente de novo."
 
+msgid "The container %s has no recorded checksum to check its file against."
+msgstr "O contêiner %s não tem checksum registrado para conferir o arquivo."
+
 msgid "The container %s is already in another delivery package that has not been decided yet."
 msgstr "O contêiner %s já está em outro pacote de entrega que ainda não foi decidido."
 
@@ -2636,6 +2693,9 @@ msgstr "O conteúdo está completo para a sua finalidade e para o código de ade
 
 msgid "The content is consistent with the information of the other disciplines"
 msgstr "O conteúdo é consistente com a informação das outras disciplinas"
+
+msgid "The content of the file of the container %s differs from its recorded checksum."
+msgstr "O conteúdo do arquivo do contêiner %s difere do checksum registrado."
 
 msgid "The convention needs between 1 and %d fields."
 msgstr "A convenção precisa de 1 a %d campos."
@@ -2754,6 +2814,9 @@ msgstr "O nome do arquivo é longo demais."
 msgid "The file of the container %s does not match its recorded checksum. Nothing was archived."
 msgstr "O arquivo do contêiner %s não confere com a soma de verificação registrada. Nada foi arquivado."
 
+msgid "The file of the container %s is missing or cannot be read."
+msgstr "O arquivo do contêiner %s não existe ou não pode ser lido."
+
 msgid "The file of the container %s no longer matches what was authorized. Nothing was published."
 msgstr "O arquivo do contêiner %s não corresponde mais ao que foi autorizado. Nada foi publicado."
 
@@ -2766,6 +2829,9 @@ msgstr "O tipo de arquivo deve ser o mesmo da revisão anterior deste contêiner
 msgid "The file was rejected because it is not safe to import."
 msgstr "O arquivo foi recusado porque não é seguro importá-lo."
 
+msgid "The files have not been checked yet. The check runs daily; an administrator can run it now with the occ command."
+msgstr "Os arquivos ainda não foram verificados. A verificação roda diariamente; um administrador pode executá-la agora com o comando occ."
+
 msgid "The final report could not be created. Run the close action again."
 msgstr "Não foi possível criar o relatório final. Execute o encerramento de novo."
 
@@ -2777,6 +2843,9 @@ msgstr "A pasta \"%s\" já existe."
 
 msgid "The folder of project \"%s\" was not found."
 msgstr "A pasta da obra \"%s\" não foi encontrada."
+
+msgid "The folder of the project was not found."
+msgstr "A pasta da obra não foi encontrada."
 
 msgid "The folder of the sensitive project(s) %s was not found: nothing is protected there. Check the folder or run: occ bimcde:repair"
 msgstr "A pasta da(s) obra(s) sensível(is) %s não foi encontrada: nada está protegido ali. Verifique a pasta ou execute: occ bimcde:repair"
@@ -2834,6 +2903,9 @@ msgstr "O item pode ter expirado da lixeira ou o destino está indisponível. Ve
 
 msgid "The item was not found in the project trash."
 msgstr "O item não foi encontrado na lixeira da obra."
+
+msgid "The last integrity check found a problem with the file of this container. See the Audit tab of the project."
+msgstr "A última verificação de integridade encontrou um problema no arquivo deste contêiner. Veja a aba Auditoria da obra."
 
 msgid "The last restoration test of the backup was %d days ago (%s). Test again and run: occ bimcde:backup:mark-verified"
 msgstr "O último teste de restauração do backup foi há %d dias (%s). Teste de novo e execute: occ bimcde:backup:mark-verified"
@@ -3017,6 +3089,9 @@ msgstr "O arquivo compartilhado do contêiner %s não confere com o checksum reg
 
 msgid "The shares could not be switched to read-only. Run the close action again or use occ bimcde:repair."
 msgstr "Não foi possível deixar os compartilhamentos somente leitura. Execute o encerramento de novo ou use occ bimcde:repair."
+
+msgid "The size of the file of the container %s differs from the recorded one."
+msgstr "O tamanho do arquivo do contêiner %s difere do registrado."
 
 msgid "The storage mask is disabled: the existing shares apply and everyone they reach can write. A server administrator enables it with occ (see the administrator guide)."
 msgstr "A máscara de storage está desligada: valem os compartilhamentos existentes, e todos que eles alcançam podem escrever. Um administrador do servidor a liga com o occ (veja o guia do administrador)."

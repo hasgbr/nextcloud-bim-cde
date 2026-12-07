@@ -13,3 +13,6 @@ Na aba **Membros**, **Relatório de participação** baixa um CSV com o que a pe
 
 ## Auditoria de leituras
 Numa obra sensível, o administrador do sistema pode também registrar quem abriu cada arquivo. Com ela ligada, o relatório mostra essas leituras. Abrir o mesmo arquivo de novo em até dez minutos conta uma vez.
+
+## Integridade dos arquivos
+Abaixo da trilha, o cartão **Integridade dos arquivos** mostra o resultado da última verificação dos arquivos das áreas controladas (cópias compartilhada e publicada): eles são comparados com o checksum e o tamanho registrados na aprovação ou aceitação. A verificação roda todo dia no servidor; o cartão diz quando foi a última. Se achar um arquivo alterado, removido ou que ninguém registrou, o cartão lista os problemas, os administradores da obra recebem uma notificação e a aba CDE do contêiner mostra um aviso. Não corrija o arquivo por conta própria: chame o administrador do sistema, que tem um procedimento no runbook.
