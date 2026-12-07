@@ -30,6 +30,7 @@ use OCA\BimCde\Spreadsheet\Xlsx;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\DB\Exception as DbException;
+use OCP\IDBConnection;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
 
@@ -66,6 +67,7 @@ class DeliverableService {
 		private readonly ITimeFactory $time,
 		private readonly IFactory $l10nFactory,
 		private readonly IL10N $l,
+		private readonly IDBConnection $db,
 	) {
 	}
 
@@ -97,6 +99,7 @@ class DeliverableService {
 	 * @throws AccessDeniedException
 	 */
 	public function create(Project $project, string $uid, array $data): Deliverable {
+		$this->assertActive($project);
 		$scope = $this->scope($project, $uid);
 		$teams = $this->teamsById($project);
 		if ($this->deliverables->countByProject($project->getId()) >= DeliverableMapper::MAX_PER_PROJECT) {
@@ -127,6 +130,7 @@ class DeliverableService {
 	 * @throws AccessDeniedException
 	 */
 	public function update(Project $project, string $uid, int $id, array $data): Deliverable {
+		$this->assertActive($project);
 		$scope = $this->scope($project, $uid);
 		$d = $this->find($project, $id);
 		$this->assertCanEdit($scope, $d->getTeamId());
@@ -147,6 +151,7 @@ class DeliverableService {
 
 	/** @throws ProjectException @throws AccessDeniedException */
 	public function delete(Project $project, string $uid, int $id): void {
+		$this->assertActive($project);
 		$scope = $this->scope($project, $uid);
 		$d = $this->find($project, $id);
 		$this->assertCanEdit($scope, $d->getTeamId());
@@ -212,6 +217,9 @@ class DeliverableService {
 	 * @throws ProjectException INVALID quando o arquivo não pode ser lido
 	 */
 	public function import(Project $project, string $uid, string $format, string $content, bool $dryRun): array {
+		if (!$dryRun) {
+			$this->assertActive($project);
+		}
 		$scope = $this->scope($project, $uid);
 		if (!$scope['editAll'] && $scope['edit'] === []) {
 			throw new AccessDeniedException();
@@ -274,9 +282,6 @@ class DeliverableService {
 				$messages[] = $e instanceof AccessDeniedException ? $this->l->t('You cannot change items of another team.') : $e->getMessage();
 				$action = 'error';
 			}
-			$counts[match ($action) {
-				'create' => 'created', 'update' => 'updated', 'unchanged' => 'unchanged', default => 'errors'
-			}]++;
 			$report[] = ['line' => $line, 'action' => $action, 'containerId' => $containerId, 'targetState' => $state, 'messages' => $messages];
 		}
 		if ($total > DeliverableMapper::MAX_PER_PROJECT) {
@@ -309,24 +314,32 @@ class DeliverableService {
 	/** @param list<array{0: string, 1: array<string, mixed>, 2: ?Deliverable}> $plan */
 	private function apply(Project $project, string $uid, array $plan): void {
 		$now = $this->time->getTime();
-		foreach ($plan as [$action, $fields, $current]) {
-			if ($action === 'unchanged') {
-				continue;
+		// tudo ou nada: uma falha no meio (por exemplo, uma corrida por ID duplicado) não deixa importação parcial
+		$this->db->beginTransaction();
+		try {
+			foreach ($plan as [$action, $fields, $current]) {
+				if ($action === 'unchanged') {
+					continue;
+				}
+				$d = $current ?? new Deliverable();
+				if ($current === null) {
+					$d->setProjectId($project->getId());
+					$d->setCreatedBy($uid);
+					$d->setCreatedAt($now);
+				}
+				$this->fill($d, $fields);
+				$d->setUpdatedBy($uid);
+				$d->setUpdatedAt($now);
+				try {
+					$current === null ? $this->deliverables->insert($d) : $this->deliverables->update($d);
+				} catch (DbException $e) {
+					throw $this->duplicate($e, (string)$fields['containerId']);
+				}
 			}
-			$d = $current ?? new Deliverable();
-			if ($current === null) {
-				$d->setProjectId($project->getId());
-				$d->setCreatedBy($uid);
-				$d->setCreatedAt($now);
-			}
-			$this->fill($d, $fields);
-			$d->setUpdatedBy($uid);
-			$d->setUpdatedAt($now);
-			try {
-				$current === null ? $this->deliverables->insert($d) : $this->deliverables->update($d);
-			} catch (DbException $e) {
-				throw $this->duplicate($e, (string)$fields['containerId']);
-			}
+			$this->db->commit();
+		} catch (\Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
 		}
 	}
 
@@ -535,6 +548,13 @@ class DeliverableService {
 	 * @param array{view: ?list<int>, editAll: bool, edit: list<int>} $scope
 	 * @throws ProjectException FORBIDDEN
 	 */
+	/** Obra encerrada é somente leitura: o plano de entregas não muda mais (a simulação e a exportação continuam). */
+	private function assertActive(Project $project): void {
+		if ($project->getStatus() !== Project::STATUS_ACTIVE) {
+			throw new ProjectException($this->l->t('The project is closed.'), ProjectException::CONFLICT);
+		}
+	}
+
 	private function assertCanEdit(array $scope, Team|int $team): void {
 		$id = $team instanceof Team ? $team->getId() : $team;
 		if (!$this->canEdit($scope, $id)) {

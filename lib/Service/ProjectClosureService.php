@@ -176,7 +176,7 @@ class ProjectClosureService {
 	/** @return list<string> */
 	private function blockers(Project $project): array {
 		$out = [];
-		$reviews = count($this->reviewRows->findByProject($project->getId(), ['pending', 'approving']));
+		$reviews = count($this->reviewRows->findByProject($project->getId(), ['freezing', 'pending', 'approving']));
 		if ($reviews > 0) {
 			$out[] = $this->l->n('%n review request is still open', '%n review requests are still open', $reviews);
 		}

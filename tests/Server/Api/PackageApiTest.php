@@ -389,6 +389,49 @@ class PackageApiTest extends BcfApiTestCase {
 		self::assertSame(1, $this->countRevisions($ids[0], 'accepted'));
 	}
 
+	public function testAResumedAcceptanceAfterTheFirstItemWasPlacedIsNeverSentBackToAuthorized(): void {
+		$a = $this->shared('ARQ', '0001', 'planta v1');
+		$e = $this->shared('ELE', '0002', 'eletrica v1');
+		$pkg = $this->authorized([$a, $e]);
+		$config = Server::get(IAppConfig::class);
+		$config->setValueInt('bimcde', 'review_async_bytes', 1);
+		try {
+			$queued = $this->ok($this->api('contratante1', 'POST', 'packages/' . $pkg['id'] . '/accept'));
+			self::assertSame('accepting', $queued['status']);
+		} finally {
+			$config->deleteKey('bimcde', 'review_async_bytes');
+		}
+		// o processo caiu com o primeiro item já no lugar em Publicado
+		$first = $this->root()->get('Obra/02_PUBLICADO/ARQ');
+		self::assertInstanceOf(Folder::class, $first);
+		$first->newFile($this->cname('ARQ', '0001') . '.ifc', 'planta v1');
+		$service = Server::get(PackageService::class);
+
+		// o segundo item foi adulterado: a retomada não devolve o pacote a `authorized` (já há conteúdo publicado)
+		$ele = $this->at('Obra/01_COMPARTILHADO/ELE/' . $this->cname('ELE', '0002') . '.ifc');
+		self::assertNotNull($ele);
+		$ele->putContent('adulterado');
+		try {
+			$service->process($pkg['id']);
+			self::fail('a retomada deveria falhar');
+		} catch (\OCA\BimCde\Service\ProjectException) {
+		}
+		self::assertSame('accepting', Server::get(PackageMapper::class)->find($pkg['id'])->getStatus());
+		self::assertSame(0, $this->container($a)->getPublishedRev());
+
+		// quem aceitou deixou o papel e o arquivo foi restaurado: a retomada termina a publicação
+		$ele->putContent('eletrica v1');
+		$members = Server::get(\OCA\BimCde\Db\MemberMapper::class)->findActiveByProject($this->p->getId());
+		$contractor = array_values(array_filter($members, static fn ($m) => $m->getPrincipalId() === 'contratante1'))[0];
+		Server::get(MemberService::class)->end($contractor->getId(), 'test', 'saiu');
+		$service->process($pkg['id']);
+		self::assertSame('accepted', Server::get(PackageMapper::class)->find($pkg['id'])->getStatus());
+		self::assertSame(1, $this->container($a)->getPublishedRev());
+		self::assertSame(1, $this->container($e)->getPublishedRev());
+		self::assertSame('planta v1', $this->at('Obra/02_PUBLICADO/ARQ/' . $this->cname('ARQ', '0001') . '.ifc')?->getContent());
+		self::assertSame('eletrica v1', $this->at('Obra/02_PUBLICADO/ELE/' . $this->cname('ELE', '0002') . '.ifc')?->getContent());
+	}
+
 	private function countRevisions(int $containerId, string $decision): int {
 		return count(array_filter(Server::get(ContainerRevisionMapper::class)->findByContainer($containerId), static fn ($r) => $r->getDecision() === $decision));
 	}

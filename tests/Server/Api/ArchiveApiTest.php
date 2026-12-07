@@ -281,6 +281,28 @@ class ArchiveApiTest extends BcfApiTestCase {
 		$this->ok($this->api('gestor1', 'GET', 'retention'));
 	}
 
+	public function testARequestStillBeingFrozenBlocksTheClosureAndFailsIfTheProjectClosesAnyway(): void {
+		$config = \OCP\Server::get(\OCP\IAppConfig::class);
+		$config->setValueInt('bimcde', 'review_async_bytes', 1);
+		try {
+			$file = $this->root()->get('WIP/ARQ')->newFile($this->cname('ARQ', '0020') . '.ifc', 'dados para congelar');
+			$review = $this->ok($this->api('arq1', 'POST', 'reviews', ['fileId' => $file->getId(), 'suitability_code' => 'coordination']), 201);
+		} finally {
+			$config->deleteKey('bimcde', 'review_async_bytes');
+		}
+		self::assertSame('freezing', $review['status']);
+		$st = $this->ok($this->api('gestor1', 'GET', 'closure'));
+		self::assertFalse($st['canClose'], 'um pedido ainda congelando impede o encerramento');
+		self::assertSame(409, $this->api('gestor1', 'POST', 'close')->getStatusCode());
+
+		// se a obra for encerrada por outro caminho, o job não deixa o pedido pendente numa obra fechada
+		$db = Server::get(IDBConnection::class);
+		$u = $db->getQueryBuilder();
+		$u->update('bimcde_projects')->set('status', $u->createNamedParameter('closed'))->where($u->expr()->eq('id', $u->createNamedParameter($this->p->getId())))->executeStatement();
+		Server::get(\OCA\BimCde\Service\ReviewService::class)->process((int)$review['id']);
+		self::assertSame('failed', Server::get(\OCA\BimCde\Db\ReviewMapper::class)->find((int)$review['id'])->getStatus());
+	}
+
 	public function testRepairKeepsTheSharesReadOnlyOfAClosedProject(): void {
 		$this->published('ARQ', '0010', 'x');
 		$this->ok($this->api('gestor1', 'POST', 'close'));

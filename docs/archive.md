@@ -27,7 +27,7 @@ parte líder leem; só o administrador grava). Para cada contêiner arquivado: `
 ## Encerrar a obra
 `ProjectClosureService` — **só o administrador**.
 
-- `GET …/closure`: `canClose`, `blockers` (pedidos de revisão pendentes ou em aprovação; pacotes enviados, autorizados ou em aceitação),
+- `GET …/closure`: `canClose`, `blockers` (pedidos de revisão congelando, pendentes ou em aprovação; pacotes enviados, autorizados ou em aceitação),
   contagens e, se já encerrada, os dados do encerramento.
 - `POST …/close` (`{reason?}`): grava `status = closed` e `settings.closure` (data, quem, motivo) e executa **etapas retomáveis**, cada uma registrada:
   1. `shares` — todo compartilhamento nativo da obra e cada linha de `bimcde_shares` passam a `READ`;

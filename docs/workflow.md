@@ -63,7 +63,7 @@ Arquivos acima de `review_async_bytes` (padrão 50 MiB, `IAppConfig`) são proce
 - `ContainerTagger` espelha o estado em tags de sistema "CDE: Work in progress/Shared/Published/Archived" (`userVisible`, não atribuíveis por usuários; criadas no idioma padrão da instância; ids em `IAppConfig`, chaves `tag_<estado>`), para busca e filtro nativos do Files. A tag é aplicada nas transições: arquivo do WIP ao enviar, arquivo compartilhado ao aprovar, cópia arquivada ao arquivar. Falhas ao etiquetar só vão para o log: a tag é conveniência, o banco é a fonte.
 
 ## Idiomas
-Letras e nomes de estado seguem o idioma de quem lê. O **caminho de arquivamento** usa as letras no idioma do documento da obra (`settings.document_language` ou o idioma do template), gravadas na hora, para que a pasta não mude de nome com o usuário (`03_ARQUIVADO/ARQ/<ID>/C01/` numa obra pt_BR, `S01` numa obra en).
+Letras e nomes de estado seguem o idioma de quem lê. O **caminho de arquivamento** usa as letras no idioma do documento da obra (`settings.document_language` ou, sem ele, o idioma do template), para que a pasta não mude de nome com o usuário (`03_ARQUIVADO/ARQ/<ID>/C01/` numa obra pt_BR, `S01` numa obra en).
 
 ## Limitações conhecidas (para etapas seguintes)
 - Comparação visual lado a lado com a revisão anterior: 5.7 (junto com o checklist).
@@ -71,7 +71,8 @@ Letras e nomes de estado seguem o idioma de quem lê. O **caminho de arquivament
 - Aviso de nome fora da convenção ao salvar no WIP (`NodeWrittenEvent`): opcional, não feito; o envio bloqueia.
 - `wip_version` não é incrementada a cada salvamento do WIP.
 - Se `approving` não avança depois de várias retomadas (por exemplo, o staging foi apagado à mão), é preciso intervenção do administrador: ver o erro no pedido e na auditoria (`review.failed`). Não há ainda um comando `occ` para abortar um pedido preso.
-- A pasta de arquivamento usa o idioma dos documentos da obra **no momento do arquivamento**; mudar `document_language` depois cria pastas com outras letras para as revisões seguintes.
+- O caminho de arquivamento é **recalculado** a cada leitura com o idioma dos documentos da obra (não é gravado). Hoje `document_language` não tem tela nem comando e vale o idioma do template; não o mude depois de haver revisões arquivadas, ou os links das antigas deixam de abrir (revisão N3, F12; gravar o caminho fica para a 0.5.1).
+- Retomada depois da troca: se uma execução cai depois de o arquivo compartilhado ser trocado, a retomada termina a aprovação mesmo que o líder que decidiu tenha saído da obra; o pedido nunca volta a `pending` depois da troca (revisão N3, F1).
 - A lista de pedidos é limitada a 200 e a de contêineres não tem paginação.
 - Comparação com a revisão anterior e validação IDS: adiadas (ver o checklist, 5.7).
 - Coluna de estado e revisão na lista do Files: não feita (exigiria consulta em lote); o estado aparece na aba CDE e nas tags de sistema. A tag "Publicado" é aplicada na aceitação do pacote (5.5); a de "Arquivado" também nas cópias arquivadas, e o arquivamento explícito (administrador, com o encerramento da obra) está em `docs/archive.md` (5.6).

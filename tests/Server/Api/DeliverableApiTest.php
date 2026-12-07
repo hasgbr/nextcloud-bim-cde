@@ -117,6 +117,20 @@ class DeliverableApiTest extends BcfApiTestCase {
 		$this->ok($this->add('gestor1', 'ARQ', '0001', ['targetState' => 'published']), 201);
 	}
 
+	public function testAClosedProjectDoesNotChangeTheDeliveryPlan(): void {
+		$a = $this->ok($this->add('arq_lider', 'ARQ', '0001'), 201);
+		$db = Server::get(IDBConnection::class);
+		$u = $db->getQueryBuilder();
+		$u->update('bimcde_projects')->set('status', $u->createNamedParameter('closed'))->where($u->expr()->eq('id', $u->createNamedParameter($this->p->getId())))->executeStatement();
+		self::assertSame(409, $this->add('gestor1', 'ARQ', '0002')->getStatusCode());
+		self::assertSame(409, $this->api('gestor1', 'PUT', 'deliverables/' . $a['id'], ['containerId' => $a['containerCode'], 'title' => 'x', 'teamId' => $this->arq])->getStatusCode());
+		self::assertSame(409, $this->api('gestor1', 'DELETE', 'deliverables/' . $a['id'])->getStatusCode());
+		$csv = "container_id;title;team\n" . $a['containerCode'] . ";Outro;ARQ\n";
+		self::assertSame(409, $this->api('gestor1', 'POST', 'deliverables/import', ['format' => 'csv', 'content' => $csv, 'dryRun' => false])->getStatusCode());
+		self::assertCount(1, $this->items(), 'o plano continua como estava');
+		$this->ok($this->api('gestor1', 'GET', 'deliverables')); // a leitura continua
+	}
+
 	public function testUpdateAndDeleteRespectTheTeamAndAreAudited(): void {
 		$a = $this->ok($this->add('arq_lider', 'ARQ', '0001'), 201);
 		$e = $this->ok($this->add('gestor1', 'ELE', '0002'), 201);

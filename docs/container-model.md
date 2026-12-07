@@ -56,3 +56,6 @@ Padrão em C (compartilhado): para coordenação, para informação, para revis�
 
 ## O que ainda não existe (etapas seguintes)
 Convenção de nomenclatura (5.2), a máquina de estados que de fato muda os números (5.3), histórico e interface (5.4). Nesta etapa só há dados, cálculo e formatação, sem rotas.
+
+## Limitação conhecida: equivalência entre idiomas (R-26)
+As mitigações previstas para o risco R-26 (tooltip com o código equivalente no outro idioma, por exemplo `C02` = `S02`, e busca que aceita as duas formas) **não foram implementadas** na fase 5; hoje o código vem pronto do servidor no idioma de quem lê, e os documentos oficiais usam o idioma da obra. Fica para a 0.5.1 (revisão N3 da fase 5, F11).
