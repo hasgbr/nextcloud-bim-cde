@@ -197,7 +197,8 @@ class IntegrityService {
 		}
 		$deep = $hash && ($full || $mtime > $since || self::sampled($fileid, $now));
 		if (!$deep) {
-			if ($recorded->getSize() !== null && $node->getSize() !== $recorded->getSize()) {
+			// o tamanho vem do armazenamento (stat), não do cache de arquivos: o cache pode estar defasado
+			if ($recorded->getSize() !== null && $this->storedSize($node) !== $recorded->getSize()) {
 				$note(self::SIZE, $base);
 			}
 			return;
@@ -263,6 +264,16 @@ class IntegrityService {
 				$onFile($node);
 			}
 		}
+	}
+
+	/** Tamanho real do arquivo no armazenamento (cai no do cache se o armazenamento não o informa). */
+	private function storedSize(File $node): int {
+		try {
+			$size = $node->getStorage()->filesize($node->getInternalPath());
+		} catch (Throwable) {
+			$size = false;
+		}
+		return is_int($size) || is_float($size) ? (int)$size : (int)$node->getSize();
 	}
 
 	private function folderAt(Folder $root, string $path): ?Folder {
