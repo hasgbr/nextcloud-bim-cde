@@ -31,11 +31,11 @@ Regras:
 | `DueDateApproaching` | prazo em 3 dias, hoje ou vencido (`actor` nulo = sistema) | idem + `dueDate`, `daysLeft` | job diário (4.4) |
 | `MemberAdded` | participação adicionada | id da participação, tipo (`user`/`group`) e id do principal, papel, equipe | `MemberService::add` |
 | `MemberEnded` | participação encerrada | idem + motivo | `MemberService::end` |
-| `ContainerSubmitted`, `ContainerApproved`, `ContainerRejected` | decisão A (fase 5, 5.3) | id e código do contêiner, equipe, revisão (+ motivo na rejeição) | `WorkflowService` (5.3) |
+| `ContainerSubmitted`, `ContainerApproved`, `ContainerRejected` | decisão A (fase 5, 5.3) | id e código do contêiner, equipe, revisão (+ motivo na rejeição) | `ReviewService` (5.3) |
 | `PackageAuthorized`, `PackageAccepted`, `PackageRejected` | decisão B (fase 5, 5.5) | id e título do pacote (+ motivo na rejeição) | `PackageService` (5.5) |
 
-Os eventos de contêiner e de pacote já existem como classes para que as notificações da fase 4 e o fluxo da
-fase 5 usem o mesmo contrato; só passam a ser disparados quando essas etapas chegarem.
+Os eventos de contêiner e de pacote são disparados pelo fluxo da fase 5 (`ReviewService`, `PackageService`) e consumidos
+pelo `DeliveryPlanner` com o mesmo contrato dos eventos de apontamento.
 
 ### Menções
 
@@ -78,6 +78,16 @@ eventos da fase 5 já têm texto e regra de destinatário; só passam a aparecer
 
 Testes: `NotificationListenerTest` (matriz, sem Nextcloud) e `BcfNotificationsTest` (sino real, lido pela API do app
 Notifications como cada destinatário, em pt_BR e en).
+
+### Avisos de sistema (fora dos eventos de domínio)
+
+Alguns avisos não vêm de um evento de domínio: são enviados direto por `NotificationSender` e `Notifier::prepare` os monta **antes** da conferência de apontamentos, porque não têm título de apontamento.
+
+| Assunto | Quando | Quem recebe | Texto (en) |
+|---|---|---|---|
+| `account_deletion_blocked` | exclusão de conta protegida recusada (1.10) | administradores do Nextcloud | "Deletion of the protected account … was blocked" |
+| `trash_restored`, `trash_restore_failed` | restauração da lixeira da obra concluída ou falha (1.10) | quem pediu | "… was restored in project …" |
+| `integrity_warning` | a verificação de integridade (5.11) achou divergência nova nos arquivos da obra | administradores da obra **que ainda o são** na hora de ler (senão o aviso some) | "Integrity check of project …: N problems found" |
 
 ## 3. Activity e e-mail (4.3)
 

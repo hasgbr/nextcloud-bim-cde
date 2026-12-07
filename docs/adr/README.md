@@ -11,3 +11,4 @@ Modelo: `ADR-NNN-titulo-curto.md` com as seções **Contexto**, **Opções consi
 | [ADR-005](ADR-005-pdf-proprio.md) | Gerador de PDF próprio e mínimo para o relatório do pacote | aceito |
 | [ADR-006](ADR-006-planilhas-proprias.md) | Leitura e escrita próprias de CSV e XLSX | aceito |
 | [ADR-007](ADR-007-auditoria-encadeada.md) | Trilha de auditoria com selos HMAC encadeados por obra | aceito |
+| [ADR-008](ADR-008-verificacao-integridade.md) | Verificação de integridade: amostra diária, janela de graça e resultado na configuração | aceito |

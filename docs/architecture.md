@@ -376,3 +376,22 @@ tratado como IFC e o motor 3D mostra o erro da carga. Misturar IFC e PDF na mesm
 - **Página da obra** (`ProjectView.vue`): `NcButton` com `href` para `viewerPath([], código)`, em nova
   aba. O visualizador abre na aba **Modelos** (lista de `GET /models?project=`); a escolha do que
   federar é do usuário, para não carregar centenas de MB sem querer.
+
+## Fases 3 a 5: onde está cada parte
+
+O detalhe de cada tema fica no documento dedicado; aqui, o mapa.
+
+| Tema (etapas) | Documento | Classes principais |
+|---|---|---|
+| Apontamentos BCF (3.x) | [`bcf-model.md`](bcf-model.md) | `Service\Bcf\*`, `Controller\BcfController` |
+| Notificações, Activity, prazos (4.x) | [`notifications.md`](notifications.md) | `Notification\*`, `Activity\*`, `BackgroundJob\DueDatesJob` |
+| Contêineres, estados e revisões (5.1) | [`container-model.md`](container-model.md) | `Workflow\*`, `Model\ContainerState` |
+| Nomenclatura (5.2) | [`naming.md`](naming.md) | `Naming\NamingValidator` |
+| Fluxo de revisão, decisão A (5.3, 5.4, 5.7) | [`workflow.md`](workflow.md) | `Service\ReviewService`, `Service\ContainerHistoryService` |
+| Pacotes de entrega, decisão B (5.5) | [`packages.md`](packages.md) | `Service\PackageService` |
+| Arquivamento e retenção (5.6) | [`archive.md`](archive.md) | `Service\ArchiveService` |
+| Plano de entregas (5.8), troca de metadados (5.9) | [`deliverables.md`](deliverables.md), [`metadata-exchange.md`](metadata-exchange.md) | `Service\DeliverableService`, `Spreadsheet\*` |
+| Auditoria encadeada (5.10) | [`audit-chain.md`](audit-chain.md), [ADR-007](adr/ADR-007-auditoria-encadeada.md) | `Audit\AuditHasher`, `Audit\AuditChainVerifier`, `Service\AuditService` |
+| Integridade dos arquivos (5.11) | [`integrity.md`](integrity.md), [ADR-008](adr/ADR-008-verificacao-integridade.md) | `Service\IntegrityService`, `Service\IntegrityStore`, `BackgroundJob\IntegrityJob`, `Command\IntegrityVerify`, `Command\ConsistencyCheck`, `Controller\IntegrityController` |
+
+**Integridade (5.11) em uma frase:** `IntegrityService::verify()` percorre os contêineres da obra e compara a cópia vigente (compartilhada e publicada, achada pelo id do arquivo dentro da pasta da obra) com o `sha256` e o tamanho da decisão no registro imutável; `run()` guarda o resultado (`IntegrityStore`, configuração do app, sem tabela nova) e, quando o estado muda, audita (`integrity.failed`/`integrity.recovered`) e avisa os administradores; a barra lateral e a aba Auditoria só leem o resultado guardado.

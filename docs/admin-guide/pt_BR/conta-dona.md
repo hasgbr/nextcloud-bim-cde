@@ -108,7 +108,7 @@ A trava roda com a maior prioridade do evento de exclusão de usuário, antes da
 
 ### 7.2 O que a trava não cobre
 
-- **Transferência de propriedade:** `occ files:transfer-ownership` da conta dona move os dados para outra conta; não apaga. Não há evento antes do fato, então a trava não tem como impedi-lo. Os dados continuam existindo, e a verificação de integridade prevista para a etapa 5.11 deverá detectar a mudança.
+- **Transferência de propriedade:** `occ files:transfer-ownership` da conta dona move os dados para outra conta; não apaga. Não há evento antes do fato, então a trava não tem como impedi-lo. Os dados continuam existindo, e a verificação de integridade dos arquivos (`occ bimcde:integrity:verify`, também diária; ver [`../../integrity.md`](../../integrity.md)) detecta a mudança: os arquivos das áreas controladas deixam de ser encontrados (`missing`).
 - **Acesso direto ao disco ou ao banco de dados:** quem tem acesso ao servidor pode apagar arquivos ou registros sem passar pelo Nextcloud.
 - **App `bimcde` desativado:** sem o app, a trava deixa de existir.
 - **Exclusões feitas por apps externos** que removam o usuário sem passar por `User::delete()`.

@@ -9,4 +9,4 @@
 - [Arquivo, retenção e encerramento da obra](arquivo.md)
 - [Plano de entregas (TIDP e MIDP)](entregas.md)
 - [Troca de metadados](metadados.md)
-- [Trilha de auditoria e relatório de participação](auditoria.md)
+- [Trilha de auditoria, relatório de participação e integridade dos arquivos](auditoria.md)
