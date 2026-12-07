@@ -17,6 +17,7 @@ use OCA\BimCde\Exception\ProjectException;
 use OCA\BimCde\Model\Role;
 use OCA\BimCde\Service\ProjectAccessService;
 use OCA\BimCde\Service\ReviewService;
+use OCA\BimCde\Service\SuitabilityService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -29,6 +30,7 @@ use OCP\AppFramework\Http\StreamResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\L10N\IFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -47,6 +49,8 @@ class ReviewController extends Controller {
 		private readonly ProjectAccessService $access,
 		private readonly ProjectMapper $projects,
 		private readonly ReviewService $reviews,
+		private readonly SuitabilityService $suitability,
+		private readonly IFactory $l10nFactory,
 		private readonly IL10N $l,
 		private readonly LoggerInterface $logger,
 	) {
@@ -92,6 +96,17 @@ class ReviewController extends Controller {
 				'description' => $description,
 			]);
 			return new DataResponse($this->reviews->present($p, $r, $uid), Http::STATUS_CREATED);
+		});
+	}
+
+	/** Códigos de adequação que se aplicam ao estado Compartilhado, no idioma de quem lê. */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/api/v1/projects/{id}/suitability')]
+	public function suitability(int $id): DataResponse {
+		return $this->guard(function () use ($id): DataResponse {
+			$this->memberProject($id);
+			$all = $this->suitability->forProject($id, $this->l10nFactory->findLanguage(Application::APP_ID));
+			return new DataResponse(['items' => array_values(array_filter($all, static fn (array $c) => $c['state'] === 'shared'))]);
 		});
 	}
 
