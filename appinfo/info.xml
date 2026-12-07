@@ -57,6 +57,8 @@
 		<command>OCA\BimCde\Command\ProtectionUnlock</command>
 		<command>OCA\BimCde\Command\ProtectionConfirm</command>
 		<command>OCA\BimCde\Command\BackupMarkVerified</command>
+		<command>OCA\BimCde\Command\AuditVerify</command>
+		<command>OCA\BimCde\Command\AuditExportCommand</command>
 		<command>OCA\BimCde\Command\AclList</command>
 		<command>OCA\BimCde\Command\AclSet</command>
 		<command>OCA\BimCde\Command\TeamAdd</command>

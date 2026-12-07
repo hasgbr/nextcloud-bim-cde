@@ -42,6 +42,14 @@
 					</td>
 					<td v-if="isAdmin">
 						<NcButton
+							v-if="m.principalType === 'user'"
+							data-cy="member-report"
+							variant="tertiary"
+							:aria-label="t('bimcde', 'Download the participation report of {name}', { name: m.displayName })"
+							@click="report(m)">
+							{{ t('bimcde', 'Participation report') }}
+						</NcButton>
+						<NcButton
 							v-if="m.endedAt === null && project.status === 'active'"
 							variant="tertiary"
 							:aria-label="t('bimcde', 'End the participation of {name}', { name: m.displayName })"
@@ -89,7 +97,8 @@ import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import MemberForm from '../components/MemberForm.vue'
-import { api } from '../services/api.ts'
+import { api, downloadFile } from '../services/api.ts'
+import { memberReportUrl } from '../services/audit.ts'
 import { dateTime, roleLabel } from '../services/labels.ts'
 
 const props = defineProps<{ project: Project, isAdmin: boolean }>()
@@ -131,6 +140,20 @@ async function load(): Promise<void> {
 		error.value = (e as Error).message
 	} finally {
 		loading.value = false
+	}
+}
+
+/**
+ * Baixa o relatório de participação (CSV) de um membro.
+ *
+ * @param m participação
+ */
+async function report(m: Member): Promise<void> {
+	error.value = ''
+	try {
+		await downloadFile(memberReportUrl(props.project.id, m.id, 'csv'), `${props.project.code}-participation-${m.principalId}.csv`)
+	} catch (e: unknown) {
+		error.value = (e as Error).message
 	}
 }
 

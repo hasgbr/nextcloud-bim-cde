@@ -57,7 +57,7 @@ class AccessServicesTest extends TestCase {
 	protected function tearDown(): void {
 		if ($this->project !== null) {
 			$id = $this->project->getId();
-			foreach (['bimcde_members' => 'project_id', 'bimcde_audit' => 'project_id', 'bimcde_projects' => 'id'] as $table => $col) {
+			foreach (['bimcde_members' => 'project_id', 'bimcde_audit' => 'project_id', 'bimcde_audit_head' => 'chain_id', 'bimcde_projects' => 'id'] as $table => $col) {
 				$qb = $this->db->getQueryBuilder();
 				$qb->delete($table)->where($qb->expr()->eq($col, $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
 			}

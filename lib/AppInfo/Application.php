@@ -34,6 +34,7 @@ use OCA\BimCde\Listener\NotificationListener;
 use OCA\BimCde\Listener\ProjectLifecycleListener;
 use OCA\BimCde\Listener\ProtectedAccountDeletionListener;
 use OCA\BimCde\Listener\ProtectedAccountLoginListener;
+use OCA\BimCde\Listener\ReadAuditListener;
 use OCA\BimCde\Listener\SensitiveDirectDownloadListener;
 use OCA\BimCde\Listener\SensitiveShareListener;
 use OCA\BimCde\Notification\Notifier;
@@ -46,6 +47,7 @@ use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Files\Events\BeforeDirectFileDownloadEvent;
 use OCP\Files\Events\BeforeFileSystemSetupEvent;
+use OCP\Files\Events\Node\BeforeNodeReadEvent;
 use OCP\Group\Events\GroupDeletedEvent;
 use OCP\Group\Events\UserAddedEvent;
 use OCP\Group\Events\UserRemovedEvent;
@@ -91,6 +93,7 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(GroupDeletedEvent::class, ProjectLifecycleListener::class, -100);
 		$context->registerEventListener(RestrictInteractionEvent::class, SensitiveShareListener::class);
 		$context->registerEventListener(BeforeDirectFileDownloadEvent::class, SensitiveDirectDownloadListener::class);
+		$context->registerEventListener(BeforeNodeReadEvent::class, ReadAuditListener::class);
 
 		// prioridade negativa: o admin_audit registra a tentativa antes de o bloqueio abortar o login
 		$context->registerEventListener(BeforeUserLoggedInEvent::class, ProtectedAccountLoginListener::class, -100);

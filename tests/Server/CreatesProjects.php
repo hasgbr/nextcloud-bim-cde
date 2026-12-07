@@ -33,7 +33,7 @@ trait CreatesProjects {
 		return 'T' . strtoupper(bin2hex(random_bytes(3)));
 	}
 
-	private function createProject(?string $code = null, ?ProjectService $svc = null): Project {
+	protected function createProject(?string $code = null, ?ProjectService $svc = null): Project {
 		$p = ($svc ?? Server::get(ProjectService::class))->create($code ?? self::code(), 'Obra de teste', 'iso-ptbr', 'gestor1');
 		$this->created[$p->getId()] = $p->getCode();
 		return $p;
@@ -107,6 +107,8 @@ trait CreatesProjects {
 				$qb = $db->getQueryBuilder();
 				$qb->delete($t)->where($qb->expr()->eq('project_id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
 			}
+			$qb = $db->getQueryBuilder();
+			$qb->delete('bimcde_audit_head')->where($qb->expr()->eq('chain_id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
 			$qb = $db->getQueryBuilder();
 			$qb->delete('bimcde_projects')->where($qb->expr()->eq('id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
 			// grupos por último: o listener de exclusão de grupo só reage a obras que ainda existem

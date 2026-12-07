@@ -10,3 +10,4 @@ Modelo: `ADR-NNN-titulo-curto.md` com as seções **Contexto**, **Opções consi
 | [ADR-004](ADR-004-legado.md) | Importação e migração de obras legadas | aceito |
 | [ADR-005](ADR-005-pdf-proprio.md) | Gerador de PDF próprio e mínimo para o relatório do pacote | aceito |
 | [ADR-006](ADR-006-planilhas-proprias.md) | Leitura e escrita próprias de CSV e XLSX | aceito |
+| [ADR-007](ADR-007-auditoria-encadeada.md) | Trilha de auditoria com selos HMAC encadeados por obra | aceito |
