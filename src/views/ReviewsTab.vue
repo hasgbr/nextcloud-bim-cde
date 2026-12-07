@@ -65,6 +65,7 @@
 			<NcCheckboxRadioSwitch :modelValue="selfApproval" data-cy="self-approval" @update:modelValue="setSelfApproval">
 				{{ t('bimcde', 'Allow the author of a submission to approve it (recorded in the audit trail)') }}
 			</NcCheckboxRadioSwitch>
+			<ChecklistSettings :projectId="project.id" @saved="loadChecklist" />
 		</div>
 
 		<h3>{{ t('bimcde', 'Containers') }}</h3>
@@ -102,6 +103,38 @@
 				<code>{{ deciding.review.containerCode }}</code> → {{ deciding.review.targetCode }}
 			</p>
 			<template v-if="deciding.mode === 'approve'">
+				<h4>{{ t('bimcde', 'Automatic checks') }}</h4>
+				<ul class="bimcde-reviews__checks" data-cy="auto-checks">
+					<li v-for="c in deciding.review.checklistResult?.automatic ?? []" :key="c.key">
+						<span aria-hidden="true">{{ c.ok ? '✓' : '✗' }}</span>
+						<span class="hidden-visually">{{ c.ok ? t('bimcde', 'Passed') : t('bimcde', 'Failed') }}</span>
+						{{ autoCheckLabel(c) }}
+					</li>
+				</ul>
+				<NcNoteCard
+					v-for="b in deciding.review.blockers"
+					:key="b"
+					type="error"
+					data-cy="review-blocker"
+					:text="b" />
+				<template v-if="activeItems.length > 0">
+					<h4>{{ t('bimcde', 'Review criteria') }}</h4>
+					<template v-for="cat in categories" :key="cat.key">
+						<fieldset v-if="itemsOf(cat.key).length > 0" class="bimcde-reviews__group">
+							<legend>{{ cat.label }}</legend>
+							<NcCheckboxRadioSwitch
+								v-for="it in itemsOf(cat.key)"
+								:key="it.key"
+								:modelValue="checked.includes(it.key)"
+								:data-cy="`criterion-${it.key}`"
+								@update:modelValue="toggle(it.key, $event)">
+								{{ it.label }}<template v-if="it.required">
+									({{ t('bimcde', 'required') }})
+								</template>
+							</NcCheckboxRadioSwitch>
+						</fieldset>
+					</template>
+				</template>
 				<NcTextField v-model="comment" :label="t('bimcde', 'Comment (optional)')" />
 			</template>
 			<template v-else>
@@ -117,7 +150,7 @@
 				</NcButton>
 				<NcButton
 					variant="primary"
-					:disabled="busy || (deciding.mode === 'reject' && comment.trim() === '')"
+					:disabled="busy || (deciding.mode === 'reject' && comment.trim() === '') || (deciding.mode === 'approve' && !canConfirmApproval)"
 					data-cy="review-confirm"
 					@click="confirm">
 					{{ deciding.mode === 'approve' ? t('bimcde', 'Approve') : t('bimcde', 'Reject') }}
@@ -133,7 +166,7 @@
  * todos), decisão do líder da equipe (aprovar com comentário, rejeitar com motivo e alterações) e a lista
  * de contêineres com o código de revisão no idioma de quem lê.
  */
-import type { ContainerItem, Review } from '../services/reviews.ts'
+import type { ChecklistConfig, ChecklistItem, ContainerItem, Review } from '../services/reviews.ts'
 import type { Project } from '../types.ts'
 
 import { showSuccess } from '@nextcloud/dialogs'
@@ -146,8 +179,9 @@ import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import ChecklistSettings from './ChecklistSettings.vue'
 import { downloadFile } from '../services/api.ts'
-import { parseChanges, reviewsApi, reviewStatusLabel } from '../services/reviews.ts'
+import { autoCheckLabel, parseChanges, reviewsApi, reviewStatusLabel } from '../services/reviews.ts'
 
 const props = defineProps<{ project: Project, isAdmin: boolean }>()
 
@@ -160,10 +194,50 @@ const busy = ref(false)
 const deciding = ref<{ mode: 'approve' | 'reject', review: Review } | null>(null)
 const comment = ref('')
 const changes = ref('')
+const checklist = ref<ChecklistConfig | null>(null)
+const checked = ref<string[]>([])
 let timer: ReturnType<typeof setInterval> | undefined
 
 /** Só líderes de equipe veem o botão de devolver ao WIP; o servidor confere a equipe de novo. */
 const isLeader = computed(() => props.project.roles.includes('team_lead'))
+
+/** Critérios em uso e a lista de categorias do checklist. */
+const activeItems = computed<ChecklistItem[]>(() => checklist.value?.items.filter((i) => i.enabled) ?? [])
+const categories = computed(() => checklist.value?.categories ?? [])
+
+/** Os critérios obrigatórios estão marcados e nada bloqueia a aprovação? (o servidor confere de novo) */
+const canConfirmApproval = computed(() => {
+	const r = deciding.value?.review
+	return r !== undefined && r.blockers.length === 0 && activeItems.value.every((i) => !i.required || checked.value.includes(i.key))
+})
+
+/**
+ * Critérios em uso de uma categoria.
+ *
+ * @param key categoria
+ */
+function itemsOf(key: string): ChecklistItem[] {
+	return activeItems.value.filter((i) => i.category === key)
+}
+
+/**
+ * Marca ou desmarca um critério.
+ *
+ * @param key critério
+ * @param on marcado?
+ */
+function toggle(key: string, on: boolean): void {
+	checked.value = on ? [...new Set([...checked.value, key])] : checked.value.filter((k) => k !== key)
+}
+
+/** Lê o checklist da obra (a falha não impede o resto da aba). */
+async function loadChecklist(): Promise<void> {
+	try {
+		checklist.value = await reviewsApi.checklist(props.project.id)
+	} catch {
+		checklist.value = null
+	}
+}
 
 /** Lê pedidos e contêineres. */
 async function load(): Promise<void> {
@@ -187,6 +261,7 @@ async function load(): Promise<void> {
  */
 function startApprove(r: Review): void {
 	comment.value = ''
+	checked.value = []
 	deciding.value = { mode: 'approve', review: r }
 }
 
@@ -210,7 +285,7 @@ async function confirm(): Promise<void> {
 	try {
 		const { mode, review } = deciding.value
 		if (mode === 'approve') {
-			await reviewsApi.approve(props.project.id, review.id, comment.value)
+			await reviewsApi.approve(props.project.id, review.id, comment.value, checked.value)
 			showSuccess(t('bimcde', 'Approved'))
 		} else {
 			await reviewsApi.reject(props.project.id, review.id, comment.value, parseChanges(changes.value))
@@ -285,6 +360,7 @@ async function setSelfApproval(v: boolean): Promise<void> {
 
 onMounted(() => {
 	load()
+	loadChecklist()
 	// arquivos grandes são tratados em segundo plano: acompanha enquanto houver algo processando
 	timer = setInterval(() => {
 		if (items.value.some((r) => r.processing)) {
@@ -296,6 +372,15 @@ onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <style scoped>
+.bimcde-reviews__checks {
+	list-style: none;
+	padding: 0;
+}
+.bimcde-reviews__group {
+	border: 0;
+	padding: 0;
+	margin-block: calc(2 * var(--default-grid-baseline));
+}
 .bimcde-reviews__settings {
 	margin-block: calc(2 * var(--default-grid-baseline));
 }

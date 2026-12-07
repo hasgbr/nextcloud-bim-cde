@@ -35,3 +35,6 @@ Open the **CDE** tab of a container file in Files. It shows the ID, state and re
 - *"A container with this ID already belongs to another team."* The name is already used by another team: choose a different number.
 - *"This container is already in review."* There is already an open request for this name: wait for the decision or cancel it.
 - *"The approval could not be completed. Nothing was changed; try again or see the audit."* The request goes back to "Waiting for the decision"; try again, or ask the administrator to check the audit trail.
+
+## The review checklist
+When you press **Approve**, the dialog shows the **automatic checks** (file name, metadata, size and checksum, and for IFC files the schema read from the file header) and the **review criteria**, grouped by category (CDE, conformity, continuity, communication, consistency and completeness). Tick the criteria you have verified; the ones marked *required* must be ticked before the button works. If the project only accepts some IFC schemas and the file uses another one, the dialog explains it and approval is blocked: reject the request and ask for a new export. The project administrator chooses the accepted schemas and the criteria in the same tab.

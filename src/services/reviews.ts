@@ -38,6 +38,51 @@ export interface Review {
 	canReject: boolean
 	canCancel: boolean
 	canView: boolean
+	/** O que impede a aprovação agora (só para quem decide), no idioma de quem lê. */
+	blockers: string[]
+	checklistResult: ChecklistResult | null
+}
+
+/** Uma verificação automática feita ao congelar o arquivo (neutra de idioma: a interface escolhe o texto pela chave). */
+export interface AutoCheck {
+	key: 'name' | 'metadata' | 'integrity' | 'ifc_schema' | string
+	ok: boolean
+	blocking: boolean
+	found?: string[]
+	allowed?: string[]
+	readable?: boolean
+	system?: string | null
+	sha256?: string
+	size?: number
+}
+
+export interface ChecklistResult {
+	automatic?: AutoCheck[]
+	manual?: Array<{ key: string, category: string, required: boolean, checked: boolean, text?: string }>
+	changes?: string[]
+}
+
+export interface ChecklistItem {
+	key: string
+	category: string
+	categoryLabel: string
+	label: string
+	required: boolean
+	enabled: boolean
+	custom: boolean
+	text: string | null
+}
+
+export interface ChecklistConfig {
+	ifcSchemas: string[]
+	knownSchemas: string[]
+	categories: Array<{ key: string, label: string }>
+	items: ChecklistItem[]
+}
+
+export interface ChecklistInput {
+	ifc_schemas: string[]
+	items: Array<{ key: string, category?: string, required: boolean, enabled: boolean, text?: string }>
 }
 
 export interface ContainerItem {
@@ -126,7 +171,9 @@ async function call<T>(method: Method, id: number, path: string, body?: unknown,
 export const reviewsApi = {
 	list: (id: number, status: 'open' | 'all' = 'open') => call<{ items: Review[], allow_self_approval: boolean }>('GET', id, '/reviews', undefined, { status }),
 	submit: (id: number, input: SubmitInput) => call<Review>('POST', id, '/reviews', input),
-	approve: (id: number, reviewId: number, comment = '') => call<Review>('POST', id, `/reviews/${reviewId}/approve`, { comment }),
+	approve: (id: number, reviewId: number, comment = '', checked: string[] = []) => call<Review>('POST', id, `/reviews/${reviewId}/approve`, { comment, checked }),
+	checklist: (id: number) => call<ChecklistConfig>('GET', id, '/review-checklist'),
+	saveChecklist: (id: number, input: ChecklistInput) => call<ChecklistConfig>('PUT', id, '/review-checklist', input),
 	reject: (id: number, reviewId: number, reason: string, changes: string[]) => call<Review>('POST', id, `/reviews/${reviewId}/reject`, { reason, changes }),
 	cancel: (id: number, reviewId: number) => call<Review>('POST', id, `/reviews/${reviewId}/cancel`),
 	withdraw: (id: number, containerId: number) => call<ContainerItem>('POST', id, `/containers/${containerId}/withdraw`),
@@ -217,4 +264,21 @@ export function reviewStatusLabel(s: ReviewStatus): string {
  */
 export function parseChanges(text: string): string[] {
 	return text.split('\n').map((l) => l.trim()).filter((l) => l !== '')
+}
+
+/**
+ * Texto de uma verificação automática (a chave é neutra de idioma; o texto vem daqui).
+ *
+ * @param c verificação
+ */
+export function autoCheckLabel(c: AutoCheck): string {
+	switch (c.key) {
+		case 'name': return t('bimcde', 'The file name follows the naming convention')
+		case 'metadata': return t('bimcde', 'The required metadata is present')
+		case 'integrity': return t('bimcde', 'Size and checksum recorded')
+		case 'ifc_schema': return c.readable === false
+			? t('bimcde', 'IFC schema: the header could not be read')
+			: t('bimcde', 'IFC schema: {schema}', { schema: (c.found ?? []).join(', ') })
+		default: return c.key
+	}
 }

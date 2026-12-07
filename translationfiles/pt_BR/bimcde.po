@@ -135,8 +135,14 @@ msgstr "Um pacote reúne contêineres compartilhados de uma entrega. A parte for
 msgid "A PDF markup could not be linked to a file you can see; only its image was imported."
 msgstr "Uma marcação de PDF não pôde ser ligada a um arquivo que você enxerga; só a imagem dela foi importada."
 
+msgid "A project can have up to %d own review criteria."
+msgstr "Uma obra pode ter até %d critérios de revisão próprios."
+
 msgid "A project with the code \"%s\" already exists."
 msgstr "Já existe uma obra com o código \"%s\"."
+
+msgid "A review criterion needs a category and a text of up to %d characters."
+msgstr "Um critério de revisão precisa de uma categoria e de um texto de até %d caracteres."
 
 msgid "A section hides everything on one side of a plane. Add as many as you need."
 msgstr "Um corte oculta tudo de um lado de um plano. Adicione quantos precisar."
@@ -198,6 +204,9 @@ msgstr "Adiciona um usuário ou grupo a uma obra, com um papel"
 msgid "Add at least one container to the package."
 msgstr "Inclua ao menos um contêiner no pacote."
 
+msgid "Add criterion"
+msgstr "Adicionar critério"
+
 msgid "Add current markup"
 msgstr "Adicionar a marcação atual"
 
@@ -239,6 +248,9 @@ msgstr "Também devolve ao lugar padrão as montagens que os membros moveram ou 
 
 msgid "Also show ended participations"
 msgstr "Mostra também as participações encerradas"
+
+msgid "An automatic check failed."
+msgstr "Uma verificação automática falhou."
 
 msgid "An issue I created or follow receives a <strong>comment</strong>"
 msgstr "Um apontamento que criei ou acompanho recebe um <strong>comentário</strong>"
@@ -323,6 +335,9 @@ msgstr "Autorizado, aguardando aceitação"
 
 msgid "Authors are matched to project participants by e-mail only when you manage the project or the e-mail is yours; otherwise the name from the file is kept as text."
 msgstr "Os autores só são associados aos participantes da obra pelo e-mail quando você gerencia a obra ou o e-mail é o seu; nos demais casos o nome do arquivo é mantido como texto."
+
+msgid "Automatic checks"
+msgstr "Verificações automáticas"
 
 msgid "Back"
 msgstr "Voltar"
@@ -540,11 +555,26 @@ msgstr "Comentário não encontrado."
 msgid "Common Data Environment"
 msgstr "Ambiente Comum de Dados"
 
+msgid "Communication"
+msgstr "Comunicação"
+
 msgid "Compare revisions"
 msgstr "Comparar revisões"
 
+msgid "Completeness"
+msgstr "Completude"
+
+msgid "Confirm the required review criteria first: %s"
+msgstr "Confirme antes os critérios de revisão obrigatórios: %s"
+
 msgid "Confirm within 10 minutes with: occ bimcde:protection:confirm <code>. Then one deletion of this account is allowed for 10 minutes."
 msgstr "Confirme em até 10 minutos com: occ bimcde:protection:confirm <código>. Depois, uma exclusão desta conta fica permitida por 10 minutos."
+
+msgid "Conformity"
+msgstr "Conformidade"
+
+msgid "Consistency"
+msgstr "Consistência"
 
 msgid "Container"
 msgstr "Contêiner"
@@ -566,6 +596,9 @@ msgstr "Contêineres"
 
 msgid "Containers in the package"
 msgstr "Contêineres no pacote"
+
+msgid "Continuity"
+msgstr "Continuidade"
 
 msgid "Convention saved."
 msgstr "Convenção salva."
@@ -623,6 +656,9 @@ msgstr "criou o apontamento"
 
 msgid "Creating a team creates its work in progress folder, its group and its share."
 msgstr "Criar uma equipe cria a pasta Em andamento dela, o grupo e o compartilhamento."
+
+msgid "Criterion"
+msgstr "Critério"
 
 msgid "Critical"
 msgstr "Crítica"
@@ -978,6 +1014,15 @@ msgstr "Identificação"
 msgid "If an issue already exists in this project"
 msgstr "Se um apontamento já existe nesta obra"
 
+msgid "IFC schema: the header could not be read"
+msgstr "Esquema IFC: não foi possível ler o cabeçalho"
+
+msgid "IFC schema: {schema}"
+msgstr "Esquema IFC: {schema}"
+
+msgid "IFC schemas the project accepts (none ticked: any)"
+msgstr "Esquemas IFC que a obra aceita (nenhum marcado: qualquer um)"
+
 msgid "Ignored folder (read only for everyone): %s"
 msgstr "Pasta ignorada (somente leitura para todos): %s"
 
@@ -1007,6 +1052,9 @@ msgstr "Importa apontamentos de um arquivo .bcfzip (BCF 2.0, 2.1 ou 3.0)."
 
 msgid "In progress"
 msgstr "Em andamento"
+
+msgid "In use"
+msgstr "Em uso"
 
 msgid "Inform the reason with --reason."
 msgstr "Informe o motivo com --reason."
@@ -1341,6 +1389,9 @@ msgstr "Convenção de nomes alterada"
 msgid "Never delete or transfer this account: it owns the files of every project."
 msgstr "Nunca exclua nem transfira esta conta: ela é dona dos arquivos de todas as obras."
 
+msgid "New criterion"
+msgstr "Novo critério"
+
 msgid "New issue"
 msgstr "Novo apontamento"
 
@@ -1574,6 +1625,9 @@ msgstr "Participação de {name} encerrada."
 
 msgid "Participations"
 msgstr "Participações"
+
+msgid "Passed"
+msgstr "Passou"
 
 msgid "Path"
 msgstr "Caminho"
@@ -1812,6 +1866,9 @@ msgstr "Alterações requeridas (uma por linha, opcional)"
 msgid "Required"
 msgstr "Obrigatório"
 
+msgid "required"
+msgstr "obrigatório"
+
 msgid "Resolved"
 msgstr "Resolvido"
 
@@ -1856,6 +1913,15 @@ msgstr "Revisão"
 
 msgid "Review approved: container shared"
 msgstr "Revisão aprovada: contêiner compartilhado"
+
+msgid "Review checklist"
+msgstr "Checklist de revisão"
+
+msgid "Review checklist saved"
+msgstr "Checklist de revisão salvo"
+
+msgid "Review criteria"
+msgstr "Critérios de revisão"
 
 msgid "Review rejected"
 msgstr "Revisão rejeitada"
@@ -1913,6 +1979,9 @@ msgstr "Salvar"
 
 msgid "Save changes"
 msgstr "Salvar alterações"
+
+msgid "Save checklist"
+msgstr "Salvar checklist"
 
 msgid "Save convention"
 msgstr "Salvar convenção"
@@ -2021,6 +2090,9 @@ msgstr "Simular"
 
 msgid "Since"
 msgstr "Desde"
+
+msgid "Size and checksum recorded"
+msgstr "Tamanho e soma de verificação registrados"
 
 msgid "Skip it (keep what is here)"
 msgstr "Ignorá-lo (manter o que está aqui)"
@@ -2277,8 +2349,23 @@ msgstr "O contêiner mudou enquanto era arquivado. Nada foi arquivado."
 msgid "The container could not be archived. Nothing was changed; see the server log."
 msgstr "Não foi possível arquivar o contêiner. Nada foi alterado; veja o log do servidor."
 
+msgid "The container ID, title and metadata are correct"
+msgstr "O ID, o título e os metadados do contêiner estão corretos"
+
+msgid "The content follows from the previous revision and nothing was lost"
+msgstr "O conteúdo dá continuidade à revisão anterior e nada se perdeu"
+
+msgid "The content is complete for its purpose and suitability code"
+msgstr "O conteúdo está completo para a sua finalidade e para o código de adequação"
+
+msgid "The content is consistent with the information of the other disciplines"
+msgstr "O conteúdo é consistente com a informação das outras disciplinas"
+
 msgid "The convention needs between 1 and %d fields."
 msgstr "A convenção precisa de 1 a %d campos."
+
+msgid "The criteria the team leader confirms when approving, grouped by the review categories. A required criterion has to be confirmed before a request can be approved."
+msgstr "Os critérios que o líder da equipe confirma ao aprovar, agrupados pelas categorias de revisão. Um critério obrigatório precisa ser confirmado para o pedido poder ser aprovado."
 
 msgid "The current published file of the container %s does not match its recorded checksum. Nothing was published."
 msgstr "O arquivo publicado atual do contêiner %s não confere com a soma de verificação registrada. Nada foi publicado."
@@ -2316,6 +2403,9 @@ msgstr "Não foi possível abrir o arquivo."
 msgid "The file has no items."
 msgstr "O arquivo não tem itens."
 
+msgid "The file is in the agreed format and schema version"
+msgstr "O arquivo está no formato e na versão de esquema combinados"
+
 msgid "The file is too large (limit: %d MB)."
 msgstr "O arquivo é grande demais (limite: %d MB)."
 
@@ -2328,6 +2418,9 @@ msgstr "O arquivo deve ser texto UTF-8."
 msgid "The file name does not follow the naming convention of the project. %s"
 msgstr "O nome do arquivo não segue a convenção de nomenclatura da obra. %s"
 
+msgid "The file name follows the naming convention"
+msgstr "O nome do arquivo segue a convenção de nomenclatura"
+
 msgid "The file name is empty."
 msgstr "O nome do arquivo está vazio."
 
@@ -2339,6 +2432,9 @@ msgstr "O arquivo do contêiner %s não confere com a soma de verificação regi
 
 msgid "The file of the container %s no longer matches what was authorized. Nothing was published."
 msgstr "O arquivo do contêiner %s não corresponde mais ao que foi autorizado. Nada foi publicado."
+
+msgid "The file opens without errors and its size is reasonable for exchange"
+msgstr "O arquivo abre sem erros e o tamanho é razoável para a troca"
 
 msgid "The file type must be the same as in the previous revision of this container."
 msgstr "O tipo de arquivo deve ser o mesmo da revisão anterior deste contêiner."
@@ -2375,6 +2471,15 @@ msgstr "O grupo \"%s\" já existe. Execute o comando de reparo."
 
 msgid "The group for team \"%s\" already exists. Run the repair command."
 msgstr "O grupo da equipe \"%s\" já existe. Execute o comando de reparo."
+
+msgid "The header of the IFC file could not be read, so its schema cannot be checked (accepted: %s)."
+msgstr "Não foi possível ler o cabeçalho do arquivo IFC, então o esquema não pode ser conferido (aceitos: %s)."
+
+msgid "The IFC schema is not one of the supported ones."
+msgstr "O esquema IFC não é um dos aceitos pelo app."
+
+msgid "The IFC schema of the file (%1$s) is not one the project accepts (%2$s)."
+msgstr "O esquema IFC do arquivo (%1$s) não é um dos que a obra aceita (%2$s)."
 
 msgid "The image of a viewpoint is not a valid PNG or JPEG and was ignored."
 msgstr "A imagem de um ponto de vista não é um PNG ou JPEG válido e foi ignorada."
@@ -2499,14 +2604,23 @@ msgstr "A pasta de publicados já tem outro arquivo com o nome do contêiner %s.
 msgid "The reason for the rejection is required."
 msgstr "O motivo da rejeição é obrigatório."
 
+msgid "The request cannot be approved yet: %s"
+msgstr "O pedido ainda não pode ser aprovado: %s"
+
 msgid "The request is too large."
 msgstr "A requisição é grande demais."
+
+msgid "The required metadata is present"
+msgstr "Os metadados obrigatórios estão presentes"
 
 msgid "The restored item was not found."
 msgstr "O item restaurado não foi encontrado."
 
 msgid "The retention period must be between 0 and %d years."
 msgstr "O prazo de retenção deve estar entre 0 e %d anos."
+
+msgid "The review checklist is not valid."
+msgstr "O checklist de revisão não é válido."
 
 msgid "The review workflow is not available in legacy projects. Migrate the project to the ISO structure first."
 msgstr "O fluxo de revisão não está disponível em obras legadas. Migre a obra para a estrutura ISO primeiro."
