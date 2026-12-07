@@ -17,6 +17,7 @@ App para Nextcloud que implementa um **Ambiente Comum de Dados (CDE)** para proj
 - Plano completo: [`docs/PLANO.md`](docs/PLANO.md)
 - Andamento: [`PROGRESS.md`](PROGRESS.md)
 - Ambiente de desenvolvimento: [`docs/dev-setup.md`](docs/dev-setup.md)
+- Lista de QA manual para o app instalado: [`docs/qa-manual.md`](docs/qa-manual.md)
 - Regras para contribuidores e agentes: [`AGENTS.md`](AGENTS.md)
 
 Licença: [AGPL-3.0-or-later](LICENSE).

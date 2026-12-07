@@ -5,6 +5,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+### Added
+- `docs/qa-manual.md`: lista de QA manual detalhada (blocos A–N, 161 testes) para conferir o app instalado: instalação e atualização, conta dona, obras e permissões, revisão, pacotes, arquivo, entregas, auditoria e integridade, apontamentos e visualizador, notificações, idiomas e acessibilidade.
+
 ## [0.5.0] - 2026-12-07
 
 Fase 5 completa: fluxo ISO 19650 / ABNT PR 1015 (versão **v0.5-beta**). A tag `v0.5-beta` é criada pelo usuário na interface do GitHub; o pacote instalável (`bimcde-0.5.0.tar.gz` + `.sha256`) é anexado pelo workflow `Release package`. **Atualização:** o app traz as migrations `Version000500` a `Version000510` (contêineres, revisões, pedidos de revisão, pacotes, entregáveis, auditoria encadeada); rode `occ migrations:migrate bimcde` (ou `occ upgrade`) e mantenha o cron do sistema a cada 5 minutos (jobs de revisão, pacotes e integridade). A etapa de selagem da auditoria (5.10) sela o histórico existente na primeira execução. Roteiro de demonstração: `docs/demo-script.md`; relatório: `docs/test-reports/fase-5.md`.
