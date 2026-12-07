@@ -8,3 +8,4 @@
 - [Delivery packages](packages.md)
 - [Archive, retention and closing a project](archive.md)
 - [Delivery plan (TIDP and MIDP)](deliverables.md)
+- [Metadata exchange](metadata.md)

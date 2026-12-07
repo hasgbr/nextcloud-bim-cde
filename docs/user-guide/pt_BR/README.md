@@ -8,3 +8,4 @@
 - [Pacotes de entrega](pacotes.md)
 - [Arquivo, retenção e encerramento da obra](arquivo.md)
 - [Plano de entregas (TIDP e MIDP)](entregas.md)
+- [Troca de metadados](metadados.md)
