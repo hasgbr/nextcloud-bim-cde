@@ -238,6 +238,7 @@ class IntegrityTest extends BcfApiTestCase {
 		$this->published('0001', 'planta v1');
 		$this->at('Obra/02_PUBLICADO/ARQ/' . $this->cname('0001') . '.ifc')->putContent('planta v2');
 		$this->check();
+		sleep(4); // o Apache guarda a configuração do app em cache local por 3 s
 		$body = $this->ok($this->api('gestor1', 'GET', 'integrity'));
 		self::assertTrue($body['checked']);
 		self::assertFalse($body['ok']);
@@ -253,6 +254,7 @@ class IntegrityTest extends BcfApiTestCase {
 		$id = $this->published('0001', 'planta v1');
 		$this->at('Obra/02_PUBLICADO/ARQ/' . $this->cname('0001') . '.ifc')->putContent('planta v2');
 		$this->check();
+		sleep(4); // o Apache guarda a configuração do app em cache local por 3 s
 		self::assertTrue($this->ok($this->api('gestor1', 'GET', "containers/$id"))['container']['integrityWarning']);
 		self::assertFalse($this->ok($this->api('arq1', 'GET', "containers/$id"))['container']['integrityWarning']);
 	}
