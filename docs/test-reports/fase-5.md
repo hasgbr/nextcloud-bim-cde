@@ -38,8 +38,8 @@ Migrations da fase: `Version000500` a `Version000505` e `Version000510` (duas). 
 |---|---|
 | PHPUnit unit | 518 testes, 2330 asserções, OK |
 | Vitest | 183 testes em 34 arquivos, OK |
-| PHPUnit server (suíte completa) | SERVER_TOTAL |
-| e2e Playwright | E2E_TOTAL |
+| PHPUnit server (suíte completa) | 285 testes, 4330 asserções, 2 pulados (cliente de sync e desempenho opcionais), 1 incompleto: só o `IntegrityTest` falhou, por causa das montagens em cache de classes anteriores no mesmo processo (corrigido; reexecutado depois de uma classe que polui o sistema de arquivos: 15 testes, 288 asserções, OK). As classes tocadas pelas correções da revisão N3 (Review, Package, Archive, Deliverable, BcfPhase3Review) foram reexecutadas e passam |
+| e2e Playwright | 104 testes: 103 passaram, 1 pulado; `bcf-import` falhou uma vez na execução completa (clique no código da obra, intermitente) e passou ao ser reexecutado sozinho |
 | Lint (PHP cs, ESLint: 0 erros, 77 avisos de base), Psalm, l10n, `check-private-api`, `forbidden-strings` | OK |
 | Varredura de segredos no histórico (gitleaks) | feita pelo CI (job Privacy) a cada PR; o binário local não está instalado (a varredura completa do histórico continua uma pendência opcional do usuário) |
 | Integration (CI, `main`) | `f070101` (5.10): verde; a execução do fechamento está registrada em `PROGRESS.md` quando a release sair |
