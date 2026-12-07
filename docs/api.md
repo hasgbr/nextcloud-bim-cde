@@ -93,6 +93,22 @@ Rotas internas, **fora do OCS**: `/index.php/apps/bimcde/api/v1/projects/{id}/�
 | `GET /index.php/apps/bimcde/api/v1/files/{fileId}/container` | quem enxerga o arquivo | mesma resposta, a partir de um arquivo; `{container: null, history: []}` se o arquivo não é de um contêiner; 404 se o usuário não o enxerga |
 | `PUT …/workflow` | `admin` | corpo `{allow_self_approval}`; audita `workflow.settings_changed` |
 
+## Pacotes de entrega (etapa 5.5)
+Rotas internas, fora do OCS, com sessão e CSRF (`/index.php/apps/bimcde/api/v1/projects/{id}/…`). Não participante: **403**; pacote ou contêiner invisível: **404**; estado que já mudou ou contêiner em outro pacote: **409**; falha ao publicar: **500** e o pacote continua `accepting` (é retomado). Ver `docs/packages.md`.
+
+| Rota | Quem | Resposta |
+|---|---|---|
+| `GET …/packages` | participante | `{items: [...], candidates: [...]}`: os pacotes visíveis ao usuário (com `items`, `actions` e códigos no idioma de quem lê) e os contêineres que ele pode pôr num novo pacote |
+| `POST …/packages` | `admin`, `lead`, `team_lead` | corpo `{title, milestone?, containerIds[]}`; 201 com o rascunho; 400 título vazio, lista vazia ou inválida, mais de 200 itens; 409 contêiner já em outro pacote |
+| `GET …/packages/{packageId}` | quem vê o pacote | o pacote |
+| `PUT …/packages/{packageId}` | quem criou ou `admin`/`lead` | troca título, marco e contêineres do rascunho; 409 se já foi enviado |
+| `DELETE …/packages/{packageId}` | idem | só rascunho |
+| `POST …/packages/{packageId}/submit` | idem | congela os itens (`sha256`, tamanho, revisão); 400 se um arquivo não confere |
+| `POST …/packages/{packageId}/authorize` | `lead` | corpo `{comment?}`; 409 se não está `submitted` |
+| `POST …/packages/{packageId}/reject` | `lead` (em `submitted`) ou `appointing` (em `authorized`) | corpo `{reason}`, obrigatório; libera os contêineres |
+| `POST …/packages/{packageId}/accept` | `appointing` | corpo `{comment?}`; publica na hora ou devolve `status: "accepting"` quando vai para o job |
+| `GET …/packages/{packageId}/transmittal` | quem vê o pacote | PDF do relatório (`application/pdf`, `nosniff`); 400 para rascunho. Exige o token CSRF: a interface baixa pelo `axios` (`downloadFile`), não por link direto |
+
 ## Rotas
 
 Exemplos com dados fictícios. `$U` é o usuário logado.

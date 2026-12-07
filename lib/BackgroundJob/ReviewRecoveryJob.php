@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\BimCde\BackgroundJob;
 
+use OCA\BimCde\Service\PackageService;
 use OCA\BimCde\Service\ReviewService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
@@ -25,6 +26,7 @@ class ReviewRecoveryJob extends TimedJob {
 	public function __construct(
 		ITimeFactory $time,
 		private readonly ReviewService $service,
+		private readonly PackageService $packages,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct($time);
@@ -40,6 +42,14 @@ class ReviewRecoveryJob extends TimedJob {
 			}
 		} catch (Throwable $e) {
 			$this->logger->warning('bimcde: falha ao retomar pedidos de revisão', ['app' => 'bimcde', 'exception' => $e]);
+		}
+		try {
+			$n = $this->packages->recoverStuck();
+			if ($n > 0) {
+				$this->logger->info('bimcde: ' . $n . ' pacotes de entrega retomados', ['app' => 'bimcde']);
+			}
+		} catch (Throwable $e) {
+			$this->logger->warning('bimcde: falha ao retomar pacotes de entrega', ['app' => 'bimcde', 'exception' => $e]);
 		}
 	}
 }

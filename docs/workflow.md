@@ -1,6 +1,6 @@
 # Fluxo de revisão — decisão A (etapa 5.3)
 
-Como um arquivo do trabalho em andamento (WIP) vira **Compartilhado** (ISO 19650-2 §5.6; PR 1015 §6). O fluxo é a "decisão A": verificação, revisão e aprovação pela própria equipe de tarefa antes de compartilhar. A "decisão B" (pacotes, autorização e aceitação, que leva a Publicado) é a etapa 5.5.
+Como um arquivo do trabalho em andamento (WIP) vira **Compartilhado** (ISO 19650-2 §5.6; PR 1015 §6). O fluxo é a "decisão A": verificação, revisão e aprovação pela própria equipe de tarefa antes de compartilhar. A "decisão B" (pacotes, autorização e aceitação, que leva a Publicado) é a etapa 5.5 e está em [`packages.md`](packages.md). Enquanto um contêiner está num pacote aberto, aprovar uma nova revisão e retirá-lo para o WIP são recusados (409).
 
 ## Resumo do caminho
 1. **Enviar para revisão** (`submit`): quem é membro da equipe dona do WIP escolhe o arquivo e a adequação. O app confere o nome (convenção da 5.2), **congela** o conteúdo em `CDE/<OBRA>/_STAGING/<revisão pendente>/<ID>.<ext>` e grava `sha256` e tamanho. A pasta de preparação não é compartilhada com ninguém: quem revisa lê o conteúdo **pelo app** (`…/content`).
@@ -66,5 +66,5 @@ Letras e nomes de estado seguem o idioma de quem lê. O **caminho de arquivament
 - A pasta de arquivamento usa o idioma dos documentos da obra **no momento do arquivamento**; mudar `document_language` depois cria pastas com outras letras para as revisões seguintes.
 - A lista de pedidos é limitada a 200 e a de contêineres não tem paginação.
 - Checklist de revisão completo e verificações automáticas: 5.7. Nesta etapa o resultado guardado em `checklist_result` é o que existe (nome válido, tamanho e `sha256`).
-- Coluna de estado e revisão na lista do Files: não feita (exigiria consulta em lote); o estado aparece na aba CDE e nas tags de sistema. A tag "Publicado" passa a ser aplicada na 5.5 e a de "Arquivado" no arquivamento da 5.6.
+- Coluna de estado e revisão na lista do Files: não feita (exigiria consulta em lote); o estado aparece na aba CDE e nas tags de sistema. A tag "Publicado" é aplicada na aceitação do pacote (5.5); a de "Arquivado" também nas cópias arquivadas, e o arquivamento explícito é a 5.6.
 - Os nomes das tags de sistema são criados no idioma padrão da instância e não mudam com o idioma de quem vê.

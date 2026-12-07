@@ -79,5 +79,11 @@ advanced for `review_stuck_minutes` minutes (default 30, minimum 5): `occ config
 Set it above the longest copy you expect. A request stuck in "Sharing…" or "Freezing the file…" for a long time with an error
 in the project's audit trail (`review.failed`) needs the administrator's attention.
 
+Delivery packages (authorization by the lead supplier, acceptance by the appointing party) use the same settings: accepting a package of
+more than 5 containers, or whose files add up to more than `review_async_bytes`, is published by a background job (`PackageJob`) and a
+package stuck in "Being published" is resumed by `ReviewRecoveryJob` after `review_stuck_minutes`. A package that stays in that state with an
+error needs the administrator's attention (audit trail: `package.integrity_mismatch` means a shared file was changed outside the application).
+See `docs/packages.md`.
+
 Project administrators can allow the author to approve their own submission (off by default; every use is audited) in the project's
 **Reviews** tab. See `docs/workflow.md` for the design and the failure behaviour.

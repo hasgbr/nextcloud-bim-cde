@@ -7,6 +7,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { devPassword, login } from './helpers.ts'
 
 /**
@@ -86,6 +87,9 @@ test('o líder aprova na aba Revisões e o contêiner fica compartilhado', async
 	if (SHOTS !== '') {
 		await page.screenshot({ path: `${SHOTS}/5.3-reviews-pending.png` })
 	}
+	// o líder baixa o arquivo congelado pelo botão da tela (a rota exige o token CSRF)
+	const [download] = await Promise.all([page.waitForEvent('download'), row.locator('[data-cy="review-download"]').click()])
+	expect(readFileSync(await download.path(), 'utf8')).toBe('prancha de teste')
 	await row.locator('[data-cy="review-approve"]').click()
 	await page.locator('[data-cy="review-confirm"]').click()
 	await expect(page.locator('[data-cy="review-row"]')).toHaveCount(0)

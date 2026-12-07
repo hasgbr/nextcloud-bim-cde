@@ -102,3 +102,30 @@ export async function searchPrincipals(search: string): Promise<Principal[]> {
 			subline: r.source === 'groups' ? t('bimcde', 'Group') : (r.shareWithDisplayNameUnique ?? r.subline ?? r.id),
 		}))
 }
+
+/**
+ * Baixa um arquivo de uma rota da API interna. O link direto não serve: as rotas exigem o token CSRF, que
+ * só o `axios` do Nextcloud envia, e um `<a href>` receberia 412. O nome vem do `Content-Disposition`.
+ *
+ * @param url endereço da rota (já com `generateUrl`)
+ * @param fallbackName nome usado se o servidor não informar um
+ */
+export async function downloadFile(url: string, fallbackName: string): Promise<void> {
+	let res
+	try {
+		res = await axios.get(url, { responseType: 'blob' })
+	} catch (e: unknown) {
+		const err = e as { response?: { status?: number } }
+		throw new ApiError(t('bimcde', 'The file could not be downloaded.'), err.response?.status ?? 0)
+	}
+	const header = String(res.headers?.['content-disposition'] ?? '')
+	const name = /filename\*=UTF-8''([^;]+)/i.exec(header)?.[1] ?? /filename="?([^";]+)"?/i.exec(header)?.[1]
+	const href = URL.createObjectURL(res.data as Blob)
+	const a = document.createElement('a')
+	a.href = href
+	a.download = name ? decodeURIComponent(name) : fallbackName
+	document.body.appendChild(a)
+	a.click()
+	a.remove()
+	URL.revokeObjectURL(href)
+}

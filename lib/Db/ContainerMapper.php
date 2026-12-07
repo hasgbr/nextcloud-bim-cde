@@ -54,6 +54,32 @@ class ContainerMapper extends QBMapper {
 	}
 
 	/**
+	 * Trava a linha do contêiner **se ele ainda é a revisão compartilhada esperada** (estado, número e
+	 * arquivo). O UPDATE toma o bloqueio da linha até o fim da transação: quem aprova uma nova revisão ou
+	 * devolve o contêiner ao WIP não consegue gravar enquanto o envio de um pacote o congela, e vice-versa.
+	 * Num banco que não conta linhas sem mudança, a conferência por leitura cobre o caso.
+	 */
+	public function lockShared(int $id, int $rev, int $fileid, string $uid): bool {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName())
+			->set('updated_by', $qb->createNamedParameter($uid))
+			->set('updated_at', $qb->createNamedParameter(time(), IQueryBuilder::PARAM_INT))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('state', $qb->createNamedParameter('shared')))
+			->andWhere($qb->expr()->eq('shared_rev', $qb->createNamedParameter($rev, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('fileid_shared', $qb->createNamedParameter($fileid, IQueryBuilder::PARAM_INT)));
+		if ($qb->executeStatement() === 1) {
+			return true;
+		}
+		try {
+			$c = $this->find($id);
+		} catch (DoesNotExistException) {
+			return false;
+		}
+		return $c->getState() === 'shared' && $c->getSharedRev() === $rev && $c->getFileidShared() === $fileid;
+	}
+
+	/**
 	 * Troca o estado só se ainda é `$from` (troca atômica: de duas retiradas simultâneas só uma vence).
 	 */
 	public function claimState(int $id, string $from, string $to): bool {
