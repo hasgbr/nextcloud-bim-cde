@@ -263,6 +263,10 @@ class RepairService {
 		foreach ($teams as $t) {
 			$s[] = [ProjectShare::KIND_WIP, $t, ManagedGroups::team($pid, $t->getCode()), ProjectService::PERMS_WORK];
 		}
+		if ($project->getStatus() !== Project::STATUS_ACTIVE) {
+			// obra encerrada: todos os compartilhamentos só leem, e o reparo não desfaz isso
+			$s = array_map(static fn (array $e): array => [$e[0], $e[1], $e[2], Permission::READ], $s);
+		}
 		return $s;
 	}
 

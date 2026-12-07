@@ -88,3 +88,7 @@ aplicativo). Ver `docs/packages.md`.
 
 O administrador da obra pode permitir que o autor aprove o próprio envio (desligado por padrão; todo uso fica na auditoria) na aba
 **Revisões** da obra. Veja `docs/workflow.md` para o desenho e o comportamento em falhas.
+
+## Arquivo, retenção e encerramento da obra
+
+Só o administrador da obra arquiva contêineres e encerra a obra (aba **Arquivo**). O prazo de retenção (0–100 anos, 0 = nenhum) também é definido ali; ele é **informativo**: o aplicativo avisa sobre os contêineres arquivados vencidos ou que vencem em até 90 dias e **nunca apaga** nada. Encerrar a obra deixa todos os compartilhamentos somente leitura para todos (inclusive administradores), copia o trabalho em andamento para `03_ARQUIVADO/_WIP/<EQUIPE>/` (até 20 000 arquivos por equipe; isso duplica o espaço em disco deles) e gera `<CÓDIGO>-final-report.pdf` na pasta de gestão. Se uma etapa falha, a obra continua encerrada e a página pede para concluir o encerramento; o `occ bimcde:repair` mantém os compartilhamentos somente leitura. Reabrir uma obra encerrada não existe no aplicativo. Veja `docs/archive.md`.

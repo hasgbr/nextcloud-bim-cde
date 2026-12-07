@@ -52,4 +52,25 @@ class ContainerRevisionMapper extends QBMapper {
 			->orderBy('decided_at', 'DESC')->addOrderBy('id', 'DESC');
 		return $this->findEntities($qb);
 	}
+
+	/**
+	 * A decisão mais recente de cada contêiner (por tipo), numa consulta só.
+	 *
+	 * @param list<int> $containerIds
+	 * @return array<int, ContainerRevision> por id do contêiner
+	 */
+	public function latestByDecision(array $containerIds, string $decision): array {
+		$out = [];
+		foreach (array_chunk($containerIds, 500) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('*')->from($this->getTableName())
+				->where($qb->expr()->in('container_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))
+				->andWhere($qb->expr()->eq('decision', $qb->createNamedParameter($decision)))
+				->orderBy('id', 'ASC');
+			foreach ($this->findEntities($qb) as $r) {
+				$out[$r->getContainerId()] = $r; // a última (maior id) vence
+			}
+		}
+		return $out;
+	}
 }
