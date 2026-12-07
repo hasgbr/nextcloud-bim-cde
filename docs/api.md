@@ -89,6 +89,8 @@ Rotas internas, **fora do OCS**: `/index.php/apps/bimcde/api/v1/projects/{id}/�
 | `POST …/containers/{containerId}/withdraw` | `team_lead` da equipe | contêiner compartilhado volta ao WIP; a revisão continua visível |
 | `GET …/containers` | participante | contêineres visíveis (`admin`/`lead`/`appointing`: todos; demais: os da equipe e os já compartilhados), com o código no idioma de quem lê (`C01`/`S01`) |
 | `GET …/suitability` | participante | códigos de adequação do estado Compartilhado, rótulos no idioma de quem lê |
+| `GET …/containers/{containerId}` | quem vê o contêiner (`admin`/`lead`/`appointing`: todos; `reader`: só publicados; demais: os da equipe e os já compartilhados) | `{container, history[]}`: metadados (estado e código no idioma de quem lê, adequação, classificação, equipe, `wipFileId`/`sharedFileId` só se o usuário pode abrir) e a linha do tempo imutável (decisão, código, revisão, versão, autor, data, comentário, alterações pedidas, `sha256`, tamanho, `fileId` da cópia aberta pelo usuário). Contêiner invisível: 404 |
+| `GET /index.php/apps/bimcde/api/v1/files/{fileId}/container` | quem enxerga o arquivo | mesma resposta, a partir de um arquivo; `{container: null, history: []}` se o arquivo não é de um contêiner; 404 se o usuário não o enxerga |
 | `PUT …/workflow` | `admin` | corpo `{allow_self_approval}`; audita `workflow.settings_changed` |
 
 ## Rotas

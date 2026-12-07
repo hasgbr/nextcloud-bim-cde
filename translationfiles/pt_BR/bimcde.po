@@ -117,6 +117,9 @@ msgstr "Um ponto de vista foi importado sem parte dos seus dados 3D (%s)."
 msgid "A viewpoint with this GUID already exists."
 msgstr "Já existe um ponto de vista com este GUID."
 
+msgid "Accepted"
+msgstr "Aceito"
+
 msgid "Accepted codes (one per line; empty = use the character rule)"
 msgstr "Códigos aceitos (um por linha; vazio = vale a regra de caracteres)"
 
@@ -213,6 +216,9 @@ msgstr "Aprovar para compartilhamento"
 msgid "Approved"
 msgstr "Aprovado"
 
+msgid "Approved for sharing"
+msgstr "Aprovado para compartilhamento"
+
 msgid "Archived"
 msgstr "Arquivado"
 
@@ -239,6 +245,9 @@ msgstr "Atributos"
 
 msgid "Audit trail"
 msgstr "Auditoria"
+
+msgid "Authorized"
+msgstr "Autorizado"
 
 msgid "Authors are matched to project participants by e-mail only when you manage the project or the e-mail is yours; otherwise the name from the file is kept as text."
 msgstr "Os autores só são associados aos participantes da obra pelo e-mail quando você gerencia a obra ou o e-mail é o seu; nos demais casos o nome do arquivo é mantido como texto."
@@ -315,6 +324,18 @@ msgstr "CDE BIM: teste de restauração do backup"
 msgid "CDE BIM: service account and data retention"
 msgstr "CDE BIM: conta de serviço e retenção de dados"
 
+msgid "CDE: Archived"
+msgstr "CDE: Arquivado"
+
+msgid "CDE: Published"
+msgstr "CDE: Publicado"
+
+msgid "CDE: Shared"
+msgstr "CDE: Compartilhado"
+
+msgid "CDE: Work in progress"
+msgstr "CDE: Em andamento"
+
 msgid "change"
 msgstr "alterar"
 
@@ -353,6 +374,9 @@ msgstr "Escolha…"
 
 msgid "Clash"
 msgstr "Interferência"
+
+msgid "Classification"
+msgstr "Classificação"
 
 msgid "Classification table"
 msgstr "Tabela de classificação"
@@ -794,6 +818,9 @@ msgstr "Corte horizontal"
 
 msgid "I am <strong>mentioned</strong> in a comment"
 msgstr "Sou <strong>mencionado</strong> em um comentário"
+
+msgid "ID"
+msgstr "ID"
 
 msgid "Identification"
 msgstr "Identificação"
@@ -1296,6 +1323,9 @@ msgstr "Abrir no visualizador BIM"
 msgid "Open in the viewer"
 msgstr "Abrir no visualizador"
 
+msgid "Open this revision"
+msgstr "Abrir esta revisão"
+
 msgid "Open viewpoint"
 msgstr "Abrir ponto de vista"
 
@@ -1566,6 +1596,9 @@ msgstr "Remover a regra de {who} em {path}"
 msgid "Remove {name}"
 msgstr "Remover {name}"
 
+msgid "Removed user"
+msgstr "Usuário removido"
+
 msgid "Request"
 msgstr "Solicitação"
 
@@ -1713,6 +1746,9 @@ msgstr "Modo de obra sensível de %s: ligado."
 msgid "Sent by"
 msgstr "Enviado por"
 
+msgid "Sent for review"
+msgstr "Enviado para revisão"
+
 msgid "Sent for review. The team leader was notified."
 msgstr "Enviado para revisão. O líder da equipe foi avisado."
 
@@ -1859,6 +1895,9 @@ msgstr "Resumo: %s"
 
 msgid "Take back to work in progress"
 msgstr "Devolver ao trabalho em andamento"
+
+msgid "Taken back to work in progress"
+msgstr "Devolvido ao trabalho em andamento"
 
 msgid "Task team leader"
 msgstr "Líder da equipe de tarefa"

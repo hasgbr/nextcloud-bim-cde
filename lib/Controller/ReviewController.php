@@ -15,6 +15,7 @@ use OCA\BimCde\Db\ProjectMapper;
 use OCA\BimCde\Exception\AccessDeniedException;
 use OCA\BimCde\Exception\ProjectException;
 use OCA\BimCde\Model\Role;
+use OCA\BimCde\Service\ContainerHistoryService;
 use OCA\BimCde\Service\ProjectAccessService;
 use OCA\BimCde\Service\ReviewService;
 use OCA\BimCde\Service\SuitabilityService;
@@ -50,6 +51,7 @@ class ReviewController extends Controller {
 		private readonly ProjectMapper $projects,
 		private readonly ReviewService $reviews,
 		private readonly SuitabilityService $suitability,
+		private readonly ContainerHistoryService $history,
 		private readonly IFactory $l10nFactory,
 		private readonly IL10N $l,
 		private readonly LoggerInterface $logger,
@@ -204,6 +206,34 @@ class ReviewController extends Controller {
 		return $this->guard(function () use ($id): DataResponse {
 			$p = $this->memberProject($id);
 			return new DataResponse(['items' => $this->reviews->containersOf($p, $this->uid())]);
+		});
+	}
+
+	/** Um contêiner com os metadados e o histórico de decisões. */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/api/v1/projects/{id}/containers/{containerId}')]
+	public function container(int $id, int $containerId): DataResponse {
+		return $this->guard(function () use ($id, $containerId): DataResponse {
+			$p = $this->memberProject($id);
+			$out = $this->history->forContainerId($p, $this->uid(), $containerId, $this->l10nFactory->findLanguage(Application::APP_ID));
+			return $out === null
+				? new DataResponse(['message' => $this->l->t('Container not found.')], Http::STATUS_NOT_FOUND)
+				: new DataResponse($out);
+		});
+	}
+
+	/**
+	 * O contêiner de um arquivo (o ID é o nome sem a extensão), com o histórico: alimenta a aba CDE do Files.
+	 * `container` é nulo se o arquivo ainda não foi enviado para revisão; 404 se o usuário não o enxerga.
+	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/api/v1/files/{fileId}/container')]
+	public function fileContainer(int $fileId): DataResponse {
+		return $this->guard(function () use ($fileId): DataResponse {
+			$out = $this->history->forFile($this->uid(), $fileId, $this->l10nFactory->findLanguage(Application::APP_ID));
+			return $out === null
+				? new DataResponse(['message' => $this->l->t('File not found.')], Http::STATUS_NOT_FOUND)
+				: new DataResponse($out);
 		});
 	}
 

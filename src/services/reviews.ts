@@ -63,6 +63,45 @@ export interface SubmitInput {
 	description?: string
 }
 
+/** Decisões gravadas no histórico do contêiner (código neutro de idioma). */
+export type Decision = 'submitted' | 'approved' | 'rejected' | 'cancelled' | 'withdrawn' | 'authorized' | 'accepted' | 'archived'
+
+/** Uma linha da linha do tempo de um contêiner (somente leitura: o histórico é imutável). */
+export interface HistoryRow {
+	id: number
+	decision: Decision | string
+	/** Código da revisão no idioma de quem lê (ex.: C02, S02). */
+	code: string
+	revNumber: number
+	versionNumber: number
+	actor: string
+	/** Nome de exibição; nulo se o usuário foi removido. */
+	actorName: string | null
+	at: number
+	comment: string | null
+	changes: string[]
+	sha256: string | null
+	size: number | null
+	/** Arquivo que esta revisão abre (vigente ou cópia arquivada), se o usuário o enxerga. */
+	fileId: number | null
+}
+
+export interface ContainerDetail {
+	container: (ContainerItem & {
+		suitabilityCode: string | null
+		suitabilityLabel: string | null
+		classificationCode: string | null
+		description: string | null
+		wipVersion: number
+		sharedRev: number
+		teamCode: string
+		teamName: string
+		wipFileId: number | null
+		sharedFileId: number | null
+	}) | null
+	history: HistoryRow[]
+}
+
 type Method = 'GET' | 'POST' | 'PUT'
 
 /**
@@ -101,6 +140,57 @@ export const reviewsApi = {
 	 * @param reviewId
 	 */
 	contentUrl: (id: number, reviewId: number) => generateUrl(`/apps/bimcde/api/v1/projects/${id}/reviews/${reviewId}/content`),
+}
+
+/**
+ * Detalhe e histórico do contêiner de um arquivo (aba CDE do Files); `container` é nulo se o arquivo
+ * ainda não foi enviado para revisão.
+ *
+ * @param fileId arquivo do Nextcloud
+ */
+export async function containerOfFile(fileId: number): Promise<ContainerDetail> {
+	try {
+		const res = await axios.get(generateUrl(`/apps/bimcde/api/v1/files/${fileId}/container`), { headers: { Accept: 'application/json' } })
+		return res.data as ContainerDetail
+	} catch (e: unknown) {
+		const err = e as { response?: { status?: number, data?: { message?: string } } }
+		throw new ApiError(err.response?.data?.message ?? t('bimcde', 'The server could not be reached. Try again.'), err.response?.status ?? 0)
+	}
+}
+
+/**
+ * Texto de uma decisão do histórico.
+ *
+ * @param d código da decisão
+ */
+export function decisionLabel(d: string): string {
+	switch (d) {
+		case 'submitted': return t('bimcde', 'Sent for review')
+		case 'approved': return t('bimcde', 'Approved for sharing')
+		case 'rejected': return t('bimcde', 'Rejected')
+		case 'cancelled': return t('bimcde', 'Cancelled')
+		case 'withdrawn': return t('bimcde', 'Taken back to work in progress')
+		case 'authorized': return t('bimcde', 'Authorized')
+		case 'accepted': return t('bimcde', 'Accepted')
+		case 'archived': return t('bimcde', 'Archived')
+		default: return d
+	}
+}
+
+/**
+ * Tamanho em unidades legíveis (base 1024).
+ *
+ * @param bytes tamanho em bytes
+ */
+export function sizeText(bytes: number): string {
+	const units = ['B', 'KB', 'MB', 'GB']
+	let v = bytes
+	let i = 0
+	while (v >= 1024 && i < units.length - 1) {
+		v /= 1024
+		i++
+	}
+	return `${i === 0 ? v : v.toFixed(1)} ${units[i]}`
 }
 
 /**

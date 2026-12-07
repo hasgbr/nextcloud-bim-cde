@@ -319,3 +319,9 @@ Contexto: aprovar uma revisão substitui o arquivo em Compartilhado. | Problema:
 
 ## [5.3] O Nextcloud ignora arquivos com sufixo `.part` — 2026-12-07
 Contexto: nome provisório na pasta de destino. | Problema: um arquivo `*.part` era criado mas não podia ser lido (`fopen` falhava). | Causa raiz: `.part` é o sufixo de upload parcial e fica fora do cache e das leituras. | Solução: usar `.review<id>`. | Como evitar: nunca usar `.part`/`.filepart` para arquivos de trabalho dentro de pastas do Nextcloud. | Arquivos: `lib/Service/ReviewService.php`.
+
+## [5.4] Um complemento da aba não pode segurar a aba: carregue-o à parte e mocke o módulo novo nos testes antigos — 2026-12-07
+Contexto: o histórico do contêiner entrou na aba CDE do Files. | Problema: a aba só saía do "carregando" depois da segunda consulta, e o spec existente passou a falhar porque o módulo novo chamava o axios sem mock. | Causa raiz: duas chamadas encadeadas no mesmo `try` e um spec que mockava só o módulo antigo. | Solução: `loadHistory` roda sem `await`, descarta respostas de seleções antigas e engole o erro; o spec mocka `containerOfFile` e ganhou os casos do histórico. | Como evitar: toda chamada opcional numa tela ganha o próprio `try` e um mock explícito nos specs vizinhos. | Arquivos: `src/files/SidebarTab.vue`, `src/files/SidebarTab.spec.ts`.
+
+## [5.4] Dois lugares que listam o mesmo recurso precisam da mesma regra de visibilidade — 2026-12-07
+Contexto: lista de contêineres e histórico. | Problema: a lista devolvia `fileidWip` de equipes e o histórico novo podia vazar o que a lista escondia. | Causa raiz: a regra estava embutida na lista. | Solução: `ReviewService::canSeeContainer` e `presentContainer` sem os ids de arquivo; os ids só voltam no detalhe, e só se o usuário pode abrir. | Como evitar: extrair a regra de acesso antes de criar a segunda rota que a usa. | Arquivos: `lib/Service/ReviewService.php`, `lib/Service/ContainerHistoryService.php`.

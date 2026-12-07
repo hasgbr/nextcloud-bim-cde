@@ -29,6 +29,50 @@
 			<dt>{{ t('bimcde', 'Your access') }}</dt>
 			<dd>{{ permissionText(ctx.permissions) }}</dd>
 		</dl>
+		<section v-if="detail?.container" class="bimcde-sidebar__container" data-cy="container-meta">
+			<h4>{{ t('bimcde', 'Container') }}</h4>
+			<dl class="bimcde-sidebar__facts">
+				<dt>{{ t('bimcde', 'ID') }}</dt>
+				<dd>{{ detail.container.containerId }}</dd>
+				<dt>{{ t('bimcde', 'State') }}</dt>
+				<dd data-cy="container-state">
+					{{ detail.container.label }}
+				</dd>
+				<template v-if="detail.container.suitabilityLabel">
+					<dt>{{ t('bimcde', 'Suitability') }}</dt>
+					<dd>{{ detail.container.suitabilityLabel }}</dd>
+				</template>
+				<template v-if="detail.container.classificationCode">
+					<dt>{{ t('bimcde', 'Classification') }}</dt>
+					<dd>{{ detail.container.classificationCode }}</dd>
+				</template>
+				<template v-if="detail.container.title">
+					<dt>{{ t('bimcde', 'Title') }}</dt>
+					<dd>{{ detail.container.title }}</dd>
+				</template>
+			</dl>
+			<h4>{{ t('bimcde', 'History') }}</h4>
+			<ol class="bimcde-sidebar__timeline" data-cy="container-history">
+				<li v-for="h in detail.history" :key="h.id" :data-decision="h.decision">
+					<strong>{{ decisionLabel(h.decision) }}</strong> · {{ h.code }}
+					<div class="bimcde-muted">
+						{{ h.actorName ?? t('bimcde', 'Removed user') }} · {{ dateTime(h.at) }}
+					</div>
+					<div v-if="h.comment">
+						{{ h.comment }}
+					</div>
+					<ul v-if="h.changes.length > 0">
+						<li v-for="(c, i) in h.changes" :key="i">
+							{{ c }}
+						</li>
+					</ul>
+					<div v-if="h.sha256" class="bimcde-muted" :title="h.sha256">
+						SHA-256 {{ h.sha256.slice(0, 12) }}…<span v-if="h.size !== null"> · {{ sizeText(h.size) }}</span>
+					</div>
+					<a v-if="h.fileId !== null" :href="openUrl(h.fileId)">{{ t('bimcde', 'Open this revision') }}</a>
+				</li>
+			</ol>
+		</section>
 		<form
 			v-if="canSubmit && ctx?.project"
 			class="bimcde-sidebar__submit"
@@ -61,7 +105,7 @@
 </template>
 
 <script setup lang="ts">
-import type { SuitabilityOption } from '../services/reviews.ts'
+import type { ContainerDetail, SuitabilityOption } from '../services/reviews.ts'
 import type { FileContext } from '../types.ts'
 
 import { t } from '@nextcloud/l10n'
@@ -73,8 +117,8 @@ import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { api } from '../services/api.ts'
-import { contextAreaLabel, permissionText, roleLabel } from '../services/labels.ts'
-import { reviewsApi } from '../services/reviews.ts'
+import { contextAreaLabel, dateTime, permissionText, roleLabel } from '../services/labels.ts'
+import { containerOfFile, decisionLabel, reviewsApi, sizeText } from '../services/reviews.ts'
 
 /**
  * Aba "CDE" da barra lateral do Files: obra, área, equipe, papel e acesso do usuário ao item
@@ -88,6 +132,7 @@ const props = defineProps<{
 }>()
 
 const ctx = ref<FileContext | null>(null)
+const detail = ref<ContainerDetail | null>(null)
 const loading = ref(false)
 const error = ref('')
 let seq = 0
@@ -136,8 +181,32 @@ async function submit(): Promise<void> {
 	}
 }
 
+/**
+ * Endereço do Files para abrir um arquivo pelo id.
+ *
+ * @param fileId arquivo do Nextcloud
+ */
+const openUrl = (fileId: number): string => generateUrl(`/apps/files/files/${fileId}`)
+
 const roles = computed(() => (ctx.value?.roles ?? []).map(roleLabel).join(', '))
 const projectUrl = computed(() => generateUrl('/apps/bimcde/') + '#/projects/' + (ctx.value?.project?.id ?? ''))
+
+/**
+ * Carrega o contêiner e o histórico sem segurar a aba: o histórico é um complemento do contexto.
+ *
+ * @param fileId arquivo selecionado
+ * @param mine número da consulta (descarta respostas de seleções antigas)
+ */
+async function loadHistory(fileId: number, mine: number): Promise<void> {
+	try {
+		const found = await containerOfFile(fileId)
+		if (mine === seq) {
+			detail.value = found
+		}
+	} catch {
+		// sem o histórico a aba continua mostrando o contexto
+	}
+}
 
 watch(() => [props.node?.fileid, props.active] as const, async ([fileId, active]) => {
 	if (!active || fileId === undefined) {
@@ -147,12 +216,16 @@ watch(() => [props.node?.fileid, props.active] as const, async ([fileId, active]
 	loading.value = true
 	error.value = ''
 	ctx.value = null
+	detail.value = null
 	submitted.value = false
 	submitError.value = ''
 	try {
 		const result = await api.fileContext(fileId)
 		if (mine === seq) {
 			ctx.value = result
+		}
+		if (result.inProject && !result.isDir) {
+			void loadHistory(fileId, mine)
 		}
 	} catch (e: unknown) {
 		if (mine === seq) {
@@ -186,6 +259,24 @@ watch(() => [props.node?.fileid, props.active] as const, async ([fileId, active]
 	display: flex;
 	flex-direction: column;
 	gap: var(--default-grid-baseline);
+}
+.bimcde-sidebar__container {
+	margin-top: calc(3 * var(--default-grid-baseline));
+}
+.bimcde-sidebar__timeline {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: calc(2 * var(--default-grid-baseline));
+}
+.bimcde-sidebar__timeline > li {
+	border-inline-start: 2px solid var(--color-border-dark);
+	padding-inline-start: calc(2 * var(--default-grid-baseline));
+}
+.bimcde-muted {
+	color: var(--color-text-maxcontrast);
 }
 .bimcde-sidebar__facts dt {
 	color: var(--color-text-maxcontrast);

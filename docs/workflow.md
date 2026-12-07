@@ -50,6 +50,10 @@ Como um arquivo do trabalho em andamento (WIP) vira **Compartilhado** (ISO 19650
 ## Execução assíncrona
 Arquivos acima de `review_async_bytes` (padrão 50 MiB, `IAppConfig`) são processados por `ReviewJob` (`QueuedJob`): o pedido nasce `freezing` e a interface mostra "Congelando o arquivo…" (consulta periódica). O mesmo vale para aprovar ("Compartilhando…"). O job usa a conta de serviço e o usuário do pedido guardado no banco, **não** o usuário que "ficou logado". Exige o cron do sistema (ou `occ background-job:worker`). Se o processo morre no meio, `ReviewRecoveryJob` retoma o pedido.
 
+## Histórico e tags de sistema (etapa 5.4)
+- `GET …/containers/{id}` e `GET …/files/{fileId}/container` devolvem os metadados e a linha do tempo de `bimcde_container_revisions` (somente inserção). Cada linha mostra a decisão, o código **no idioma de quem lê**, o autor (`null` se a conta foi removida), a data, o comentário, as alterações pedidas, o `sha256` e o tamanho. O `fileId` só vem se o usuário pode abrir a cópia (revisão compartilhada atual ou cópia arquivada em `03_ARQUIVADO`). A visibilidade é a de `ReviewService::canSeeContainer`: a mesma regra da lista de contêineres.
+- `ContainerTagger` espelha o estado em tags de sistema "CDE: Work in progress/Shared/Published/Archived" (`userVisible`, não atribuíveis por usuários; criadas no idioma padrão da instância; ids em `IAppConfig`, chaves `tag_<estado>`), para busca e filtro nativos do Files. A tag é aplicada nas transições: arquivo do WIP ao enviar, arquivo compartilhado ao aprovar, cópia arquivada ao arquivar. Falhas ao etiquetar só vão para o log: a tag é conveniência, o banco é a fonte.
+
 ## Idiomas
 Letras e nomes de estado seguem o idioma de quem lê. O **caminho de arquivamento** usa as letras no idioma do documento da obra (`settings.document_language` ou o idioma do template), gravadas na hora, para que a pasta não mude de nome com o usuário (`03_ARQUIVADO/ARQ/<ID>/C01/` numa obra pt_BR, `S01` numa obra en).
 
@@ -62,4 +66,5 @@ Letras e nomes de estado seguem o idioma de quem lê. O **caminho de arquivament
 - A pasta de arquivamento usa o idioma dos documentos da obra **no momento do arquivamento**; mudar `document_language` depois cria pastas com outras letras para as revisões seguintes.
 - A lista de pedidos é limitada a 200 e a de contêineres não tem paginação.
 - Checklist de revisão completo e verificações automáticas: 5.7. Nesta etapa o resultado guardado em `checklist_result` é o que existe (nome válido, tamanho e `sha256`).
-- Histórico, tags de sistema e coluna no Files: 5.4.
+- Coluna de estado e revisão na lista do Files: não feita (exigiria consulta em lote); o estado aparece na aba CDE e nas tags de sistema. A tag "Publicado" passa a ser aplicada na 5.5 e a de "Arquivado" no arquivamento da 5.6.
+- Os nomes das tags de sistema são criados no idioma padrão da instância e não mudam com o idioma de quem vê.
