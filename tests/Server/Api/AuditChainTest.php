@@ -296,7 +296,9 @@ class AuditChainTest extends BcfApiTestCase {
 		$export = Server::get(AuditExport::class);
 		self::assertTrue($export->verifyDocument($doc)['ok']);
 		// alguém apaga os dois últimos registros e acerta a ponta: o banco sozinho parece íntegro...
-		$n = $doc['count'];
+		// (a própria exportação grava `audit.exported` depois do documento: o banco tem um registro a mais)
+		$n = count($this->rows());
+		self::assertSame($doc['count'] + 1, $n);
 		$this->deleteSeq($n);
 		$this->deleteSeq($n - 1);
 		$this->sql('bimcde_audit_head', ['seq' => $n - 2, 'entry_hash' => $this->seqRow($n - 2)->getEntryHash()], 'chain_id', $this->p->getId());
@@ -304,7 +306,7 @@ class AuditChainTest extends BcfApiTestCase {
 		// ...mas a cópia exportada acusa
 		$r = $export->verifyDocument($doc);
 		self::assertFalse($r['ok']);
-		self::assertSame(['database_shorter@' . ($n - 1)], $r['problems']);
+		self::assertSame(['database_shorter@' . $doc['count']], $r['problems']);
 		// e uma cópia que o banco não reconhece também
 		$this->sql('bimcde_audit', ['entry_hash' => str_repeat('a', 64)], 'id', $this->seqRow(2)->getId());
 		self::assertSame(['database_differs@2'], $export->verifyDocument($doc)['problems']);
@@ -403,7 +405,8 @@ class AuditChainTest extends BcfApiTestCase {
 		self::assertStringContainsString('attachment', $csv->getHeaderLine('Content-Disposition'));
 		$rows = Csv::read((string)$csv->getBody());
 		self::assertSame(['time', 'kind', 'action', 'object_type', 'object_id', 'seq', 'hash'], $rows[0]);
-		self::assertCount(1 + 2 + 3, $rows);
+		// a chamada JSON acima registrou `member.report_exported` sobre este membro: 3 recebidos
+		self::assertCount(1 + 3 + 3, $rows);
 		self::assertSame(400, $this->api('gestor1', 'GET', 'members/' . $ele->getId() . '/report?format=pdf')->getStatusCode());
 		self::assertSame(404, $this->api('gestor1', 'GET', 'members/999999999/report')->getStatusCode());
 		self::assertContains('member.report_exported', array_map(static fn (AuditEntry $e) => $e->getAction(), $this->rows()));

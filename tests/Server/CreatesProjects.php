@@ -33,7 +33,7 @@ trait CreatesProjects {
 		return 'T' . strtoupper(bin2hex(random_bytes(3)));
 	}
 
-	private function createProject(?string $code = null, ?ProjectService $svc = null): Project {
+	protected function createProject(?string $code = null, ?ProjectService $svc = null): Project {
 		$p = ($svc ?? Server::get(ProjectService::class))->create($code ?? self::code(), 'Obra de teste', 'iso-ptbr', 'gestor1');
 		$this->created[$p->getId()] = $p->getCode();
 		return $p;
