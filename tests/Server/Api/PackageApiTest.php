@@ -415,7 +415,7 @@ class PackageApiTest extends BcfApiTestCase {
 		try {
 			$service->process($pkg['id']);
 			self::fail('a retomada deveria falhar');
-		} catch (\OCA\BimCde\Service\ProjectException) {
+		} catch (\OCA\BimCde\Exception\ProjectException) {
 		}
 		self::assertSame('accepting', Server::get(PackageMapper::class)->find($pkg['id'])->getStatus());
 		self::assertSame(0, $this->container($a)->getPublishedRev());
