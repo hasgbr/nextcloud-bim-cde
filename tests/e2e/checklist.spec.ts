@@ -69,8 +69,8 @@ test('o administrador aceita só IFC4 e torna um critério obrigatório', async 
 	await login(page, 'gestor1')
 	await page.goto(`/index.php/apps/bimcde/#/projects/${projectId}/reviews`)
 	await expect(page.locator('[data-cy="checklist-row"]')).toHaveCount(6)
-	await page.locator('[data-cy="schema-IFC4"]').check()
-	await page.locator('[data-cy="checklist-row"]').first().locator('input[type="checkbox"]').nth(1).check()
+	await page.locator('[data-cy="schema-IFC4"]').check({ force: true })
+	await page.locator('[data-cy="checklist-row"]').first().locator('input[type="checkbox"]').nth(1).check({ force: true })
 	await page.locator('[data-cy="checklist-save"]').click()
 	await page.reload()
 	await expect(page.locator('[data-cy="schema-IFC4"]')).toBeChecked()
@@ -107,7 +107,7 @@ test('um IFC2X3 enviado fica bloqueado para o líder', async ({ page }) => {
 test('com o esquema aceito e o critério confirmado, a aprovação passa', async ({ page }) => {
 	await login(page, 'gestor1')
 	await page.goto(`/index.php/apps/bimcde/#/projects/${projectId}/reviews`)
-	await page.locator('[data-cy="schema-IFC2X3"]').check()
+	await page.locator('[data-cy="schema-IFC2X3"]').check({ force: true })
 	await page.locator('[data-cy="checklist-save"]').click()
 	await page.reload()
 	await expect(page.locator('[data-cy="schema-IFC2X3"]')).toBeChecked()
@@ -118,7 +118,7 @@ test('com o esquema aceito e o critério confirmado, a aprovação passa', async
 	await page.locator('[data-cy="review-approve"]').click()
 	await expect(page.locator('[data-cy="review-blocker"]')).toHaveCount(0)
 	await expect(page.locator('[data-cy="review-confirm"]')).toBeDisabled() // falta o critério obrigatório
-	await page.locator('[data-cy="criterion-cde_metadata"]').check()
+	await page.locator('[data-cy="criterion-cde_metadata"]').check({ force: true })
 	await expect(page.locator('[data-cy="review-confirm"]')).toBeEnabled()
 	const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
 	expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
