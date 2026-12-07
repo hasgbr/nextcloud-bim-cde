@@ -1,0 +1,130 @@
+/**
+ * SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+/**
+ * Cliente da API interna do fluxo de revisão (decisão A, etapa 5.3): sessão + CSRF, sem API pública (D5).
+ * Erros viram `ApiError` com a mensagem já traduzida pelo servidor.
+ */
+import axios from '@nextcloud/axios'
+import { t } from '@nextcloud/l10n'
+import { generateUrl } from '@nextcloud/router'
+import { ApiError } from './api.ts'
+
+export type ReviewStatus = 'freezing' | 'pending' | 'approving' | 'approved' | 'rejected' | 'cancelled' | 'failed'
+
+export interface Review {
+	id: number
+	containerId: number
+	status: ReviewStatus
+	containerCode: string
+	title: string | null
+	teamCode: string
+	teamName: string
+	suitabilityCode: string | null
+	/** Código da revisão de destino no idioma de quem lê (ex.: C02, S02). */
+	targetCode: string
+	sha256: string | null
+	size: number | null
+	submittedBy: string
+	submittedAt: number
+	decidedBy: string | null
+	decidedAt: number | null
+	comment: string | null
+	error: string | null
+	processing: boolean
+	canApprove: boolean
+	canReject: boolean
+	canCancel: boolean
+	canView: boolean
+}
+
+export interface ContainerItem {
+	id: number
+	containerId: string
+	teamId: number
+	state: 'wip' | 'shared' | 'published' | 'archived'
+	code: string
+	label: string
+	title: string | null
+}
+
+export interface SuitabilityOption {
+	code: string
+	label: string
+}
+
+export interface SubmitInput {
+	fileId: number
+	suitability_code: string
+	title?: string
+	classification_code?: string
+	description?: string
+}
+
+type Method = 'GET' | 'POST' | 'PUT'
+
+/**
+ *
+ * @param method
+ * @param id
+ * @param path
+ * @param body
+ * @param params
+ */
+async function call<T>(method: Method, id: number, path: string, body?: unknown, params?: Record<string, unknown>): Promise<T> {
+	const url = generateUrl(`/apps/bimcde/api/v1/projects/${id}${path}`)
+	try {
+		const res = await axios.request({ method, url, data: body, params, headers: { Accept: 'application/json' } })
+		return res.data as T
+	} catch (e: unknown) {
+		const err = e as { response?: { status?: number, data?: { message?: string } } }
+		throw new ApiError(err.response?.data?.message ?? t('bimcde', 'The server could not be reached. Try again.'), err.response?.status ?? 0)
+	}
+}
+
+export const reviewsApi = {
+	list: (id: number, status: 'open' | 'all' = 'open') => call<{ items: Review[], allow_self_approval: boolean }>('GET', id, '/reviews', undefined, { status }),
+	submit: (id: number, input: SubmitInput) => call<Review>('POST', id, '/reviews', input),
+	approve: (id: number, reviewId: number, comment = '') => call<Review>('POST', id, `/reviews/${reviewId}/approve`, { comment }),
+	reject: (id: number, reviewId: number, reason: string, changes: string[]) => call<Review>('POST', id, `/reviews/${reviewId}/reject`, { reason, changes }),
+	cancel: (id: number, reviewId: number) => call<Review>('POST', id, `/reviews/${reviewId}/cancel`),
+	withdraw: (id: number, containerId: number) => call<ContainerItem>('POST', id, `/containers/${containerId}/withdraw`),
+	containers: (id: number) => call<{ items: ContainerItem[] }>('GET', id, '/containers'),
+	suitability: (id: number) => call<{ items: SuitabilityOption[] }>('GET', id, '/suitability'),
+	setSelfApproval: (id: number, allow: boolean) => call<{ allow_self_approval: boolean }>('PUT', id, '/workflow', { allow_self_approval: allow }),
+	/**
+	 * Endereço para baixar o arquivo congelado (só a equipe dona).
+	 *
+	 * @param id
+	 * @param reviewId
+	 */
+	contentUrl: (id: number, reviewId: number) => generateUrl(`/apps/bimcde/api/v1/projects/${id}/reviews/${reviewId}/content`),
+}
+
+/**
+ * Texto do estado de um pedido.
+ *
+ * @param s estado do pedido
+ */
+export function reviewStatusLabel(s: ReviewStatus): string {
+	switch (s) {
+		case 'freezing': return t('bimcde', 'Freezing the file…')
+		case 'pending': return t('bimcde', 'Waiting for the decision')
+		case 'approving': return t('bimcde', 'Sharing…')
+		case 'approved': return t('bimcde', 'Approved')
+		case 'rejected': return t('bimcde', 'Rejected')
+		case 'cancelled': return t('bimcde', 'Cancelled')
+		case 'failed': return t('bimcde', 'Failed')
+	}
+}
+
+/**
+ * Converte o texto do campo "alterações requeridas" (uma por linha) na lista enviada ao servidor.
+ *
+ * @param text uma alteração por linha
+ */
+export function parseChanges(text: string): string[] {
+	return text.split('\n').map((l) => l.trim()).filter((l) => l !== '')
+}

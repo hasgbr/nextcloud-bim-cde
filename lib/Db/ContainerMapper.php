@@ -52,4 +52,16 @@ class ContainerMapper extends QBMapper {
 		}
 		return $this->findEntities($qb);
 	}
+
+	/**
+	 * Troca o estado só se ainda é `$from` (troca atômica: de duas retiradas simultâneas só uma vence).
+	 */
+	public function claimState(int $id, string $from, string $to): bool {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName())
+			->set('state', $qb->createNamedParameter($to))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('state', $qb->createNamedParameter($from)));
+		return $qb->executeStatement() === 1;
+	}
 }

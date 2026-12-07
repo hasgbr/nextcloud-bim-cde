@@ -1,0 +1,28 @@
+/**
+ * SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('@nextcloud/l10n', () => ({ t: (_app: string, s: string) => s }))
+vi.mock('@nextcloud/router', () => ({ generateUrl: (p: string) => p }))
+vi.mock('@nextcloud/axios', () => ({ default: { request: vi.fn() } }))
+
+import { parseChanges, reviewsApi, reviewStatusLabel } from './reviews.ts'
+
+describe('reviews', () => {
+	it('splits the requested changes by line and drops blanks', () => {
+		expect(parseChanges('Add legend\n\n  Check scale  \n')).toEqual(['Add legend', 'Check scale'])
+		expect(parseChanges('')).toEqual([])
+	})
+
+	it('has a label for every status', () => {
+		for (const s of ['freezing', 'pending', 'approving', 'approved', 'rejected', 'cancelled', 'failed'] as const) {
+			expect(reviewStatusLabel(s)).not.toBe('')
+		}
+	})
+
+	it('points the content link at the project review route', () => {
+		expect(reviewsApi.contentUrl(7, 12)).toBe('/apps/bimcde/api/v1/projects/7/reviews/12/content')
+	})
+})

@@ -129,6 +129,17 @@ export function subjectText(subject: string): string {
 export function actionLabel(action: string): string {
 	switch (action) {
 		case 'project.created': return t('bimcde', 'Project created')
+		case 'review.submitted': return t('bimcde', 'File sent for review')
+		case 'review.approved': return t('bimcde', 'Review approved: container shared')
+		case 'review.rejected': return t('bimcde', 'Review rejected')
+		case 'review.cancelled': return t('bimcde', 'Review request cancelled')
+		case 'review.failed': return t('bimcde', 'Review step failed')
+		case 'review.self_approved': return t('bimcde', 'Submission approved by its own author')
+		case 'review.revision_archived': return t('bimcde', 'Previous revision archived')
+		case 'review.previous_missing': return t('bimcde', 'Previous shared file not found')
+		case 'review.integrity_mismatch': return t('bimcde', 'Shared file does not match its recorded checksum')
+		case 'container.withdrawn': return t('bimcde', 'Container taken back to work in progress')
+		case 'workflow.settings_changed': return t('bimcde', 'Review settings changed')
 		case 'naming.changed': return t('bimcde', 'Naming convention changed')
 		case 'classification.imported': return t('bimcde', 'Classification table imported')
 		case 'project.create_failed': return t('bimcde', 'Project creation failed')

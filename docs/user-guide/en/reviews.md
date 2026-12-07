@@ -1,0 +1,34 @@
+# Sending files for review and approval
+
+A file you work on lives in your team's **work in progress** folder. Nobody outside your team sees it. To make it available to the other teams it goes through a review by your own team lead; once approved it becomes **Shared** (code `S01` in English, `C01` in Portuguese).
+
+## What you need
+- The file is in your team's work in progress folder (`<Project> – Work in progress – <TEAM>`).
+- The file **name** follows the project's convention (see *File names and classification*). A wrong name blocks the submission and the message tells you which field to fix.
+- The project is active and uses the ISO structure.
+
+## Sending a file (team members and team leads)
+1. In Files, open the file's **details** panel and choose the **CDE** tab.
+2. In **Send for review**, pick the **suitability** (for example "For coordination") and, if you want, a title.
+3. Press **Send for review**. The content is **frozen** at that moment: if you keep editing the file in your work folder, the review still looks at what you sent.
+4. Large files are processed in the background: the request shows "Freezing the file…" (or "Sharing…" when approving) and becomes "Waiting for the decision" when ready.
+
+## Deciding (team leads)
+Open the project and choose **Reviews**. The list shows the requests of your team.
+- **Download** the frozen file and check it.
+- **Approve**: the file becomes **Shared** with the next revision code. The previous shared revision, if any, is moved to the project's archived area before being replaced. You can add a comment.
+- **Reject**: the **reason is required**; you may list the changes you ask for. The author is notified and keeps working in the work folder. Nothing shared changes.
+- You cannot approve your own submission, unless the project administrator turned on the *allow self-approval* switch (every use is recorded in the audit trail).
+- The author or the team lead can **cancel** a request that is still waiting for a decision.
+
+## Taking a shared container back to work (team leads)
+In the **Containers** list of the same tab, use **Take back to work in progress**. The shared revision stays visible as history; the container shows the next revision in progress (for example `S02.01`) until it is sent again.
+
+## Who sees what
+- Only the owning team (and, for the list of requests, the project administrator) sees the requests. The file in review is never shared: it is read through the application.
+- The **Containers** list shows the revision code in **your** language (`S01` in English, `C01` in Portuguese): it is the same revision.
+
+## Problems
+- *"A container with this ID already belongs to another team."* The name is already used by another team: choose a different number.
+- *"This container is already in review."* There is already an open request for this name: wait for the decision or cancel it.
+- *"The approval could not be completed. Nothing was changed; try again or see the audit."* The request goes back to "Waiting for the decision"; try again, or ask the administrator to check the audit trail.

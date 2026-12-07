@@ -80,6 +80,7 @@ const tabs = computed(() => [
 	{ name: 'members', label: t('bimcde', 'Members') },
 	{ name: 'teams', label: t('bimcde', 'Teams') },
 	{ name: 'permissions', label: t('bimcde', 'Permissions') },
+	...(project.value?.mode === 'iso' && project.value.roles.some((r) => r !== 'reader') ? [{ name: 'reviews', label: t('bimcde', 'Reviews') }] : []),
 	{ name: 'naming', label: t('bimcde', 'File names') },
 	...(canRestore.value && project.value?.mode === 'iso' ? [{ name: 'trash', label: t('bimcde', 'Project trash') }] : []),
 	...(isAdmin.value ? [{ name: 'audit', label: t('bimcde', 'Audit trail') }] : []),

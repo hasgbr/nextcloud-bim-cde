@@ -74,6 +74,23 @@ Rotas internas, **fora do OCS**: `/index.php/apps/bimcde/api/v1/projects/{id}/�
 
 Regra de um campo: **lista de códigos** (comparação exata) **ou** conjunto de caracteres (`digits`, `letters`, `upper_alnum`, `alnum`) com comprimento entre `min` e `max`. Não há expressão regular escrita pelo administrador (risco de negação de serviço). Ver `docs/naming.md`.
 
+## Fluxo de revisão (etapa 5.3)
+Rotas internas, **fora do OCS**: `/index.php/apps/bimcde/api/v1/projects/{id}/…`. Exigem sessão e o token CSRF; não são API pública. Quem não participa da obra recebe **403**; recurso inexistente ou invisível, **404**; conflito de estado (já decidido, já em revisão), **409**; falha ao copiar, **500** com mensagem e o pedido volta para `pending`. Ver `docs/workflow.md`.
+
+| Rota | Quem | Resposta |
+|---|---|---|
+| `GET …/reviews?status=open\|all` | participante | `{reviews: [...]}` só das equipes de que o usuário participa (o `admin` vê os metadados de todas) |
+| `POST …/reviews` | membro ou líder da equipe dona | corpo `{fileId, suitability_code, title?, classification_code?, description?}`; 201 com o pedido; 400 nome fora da convenção, adequação inválida, arquivo fora do WIP da equipe; 409 contêiner já em revisão ou arquivado; 120 por hora por usuário |
+| `GET …/reviews/{reviewId}` | equipe dona ou `admin` | o pedido, com `container`, estados no idioma de quem lê |
+| `POST …/reviews/{reviewId}/approve` | `team_lead` da equipe | corpo `{comment?}`; 403 se for o autor (sem `allow_self_approval`); 409 se já decidido; pode devolver `status: "approving"` quando assíncrono |
+| `POST …/reviews/{reviewId}/reject` | `team_lead` da equipe | corpo `{reason, changes[]}`; `reason` obrigatório; até 20 alterações |
+| `POST …/reviews/{reviewId}/cancel` | autor (da equipe) ou líder | só em `pending` |
+| `GET …/reviews/{reviewId}/content` | só a equipe dona | o arquivo congelado (stream); só enquanto o pedido tem conteúdo em staging |
+| `POST …/containers/{containerId}/withdraw` | `team_lead` da equipe | contêiner compartilhado volta ao WIP; a revisão continua visível |
+| `GET …/containers` | participante | contêineres visíveis (`admin`/`lead`/`appointing`: todos; demais: os da equipe e os já compartilhados), com o código no idioma de quem lê (`C01`/`S01`) |
+| `GET …/suitability` | participante | códigos de adequação do estado Compartilhado, rótulos no idioma de quem lê |
+| `PUT …/workflow` | `admin` | corpo `{allow_self_approval}`; audita `workflow.settings_changed` |
+
 ## Rotas
 
 Exemplos com dados fictícios. `$U` é o usuário logado.

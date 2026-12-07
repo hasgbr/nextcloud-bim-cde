@@ -44,6 +44,7 @@
 		<job>OCA\BimCde\BackgroundJob\RevokeProtectedTokensJob</job>
 		<job>OCA\BimCde\BackgroundJob\FragmentsCleanupJob</job>
 		<job>OCA\BimCde\BackgroundJob\DueDatesJob</job>
+		<job>OCA\BimCde\BackgroundJob\ReviewRecoveryJob</job>
 	</background-jobs>
 	<commands>
 		<command>OCA\BimCde\Command\ProjectCreate</command>

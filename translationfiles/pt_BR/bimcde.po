@@ -90,8 +90,14 @@ msgstr "Um <strong>novo apontamento</strong> é criado numa obra que eu coordeno
 msgid "A comment with this GUID already exists."
 msgstr "Já existe um comentário com este GUID."
 
+msgid "A container with this ID already belongs to another team."
+msgstr "Já existe um contêiner com este ID, de outra equipe."
+
 msgid "A document reference needs either a file or a URL."
 msgstr "Uma referência a documento precisa de um arquivo ou de uma URL."
+
+msgid "A file sent for review is frozen: the team leader reviews exactly the content that was sent, even if the file is edited afterwards. Approving shares it (a new revision); rejecting sends it back to work in progress with the reason."
+msgstr "O arquivo enviado para revisão fica congelado: o líder da equipe revisa exatamente o conteúdo enviado, mesmo que o arquivo seja editado depois. Aprovar compartilha o contêiner (uma nova revisão); rejeitar o devolve ao trabalho em andamento, com o motivo."
 
 msgid "A PDF markup could not be linked to a file you can see; only its image was imported."
 msgstr "Uma marcação de PDF não pôde ser ligada a um arquivo que você enxerga; só a imagem dela foi importada."
@@ -101,6 +107,9 @@ msgstr "Já existe uma obra com o código \"%s\"."
 
 msgid "A section hides everything on one side of a plane. Add as many as you need."
 msgstr "Um corte oculta tudo de um lado de um plano. Adicione quantos precisar."
+
+msgid "A text is longer than the allowed limit."
+msgstr "Um texto passa do limite permitido."
 
 msgid "A viewpoint was imported without part of its 3D data (%s)."
 msgstr "Um ponto de vista foi importado sem parte dos seus dados 3D (%s)."
@@ -174,6 +183,9 @@ msgstr "adicionou um ponto de vista"
 msgid "All projects"
 msgstr "Todas as obras"
 
+msgid "Allow the author of a submission to approve it (recorded in the audit trail)"
+msgstr "Permitir que quem enviou também aprove o próprio envio (fica registrado na auditoria)"
+
 msgid "Also move mounts that members moved or renamed back to the standard place"
 msgstr "Também devolve ao lugar padrão as montagens que os membros moveram ou renomearam"
 
@@ -191,6 +203,15 @@ msgstr "Já existe um apontamento com este GUID."
 
 msgid "Appointing party"
 msgstr "Parte requerente"
+
+msgid "Approve"
+msgstr "Aprovar"
+
+msgid "Approve for sharing"
+msgstr "Aprovar para compartilhamento"
+
+msgid "Approved"
+msgstr "Aprovado"
 
 msgid "Archived"
 msgstr "Arquivado"
@@ -234,6 +255,9 @@ msgstr "Arquivo BCF (.bcfzip)"
 msgid "BCF {version}: {topics} issue(s) read; {created} created, {updated} updated, {duplicated} imported again, {skipped} skipped, {denied} not allowed, {failed} failed. {comments} comment(s) and {viewpoints} viewpoint(s) added."
 msgstr "BCF {version}: {topics} apontamento(s) lido(s); {created} criado(s), {updated} atualizado(s), {duplicated} importado(s) de novo, {skipped} ignorado(s), {denied} não permitido(s), {failed} com falha. {comments} comentário(s) e {viewpoints} ponto(s) de vista adicionado(s)."
 
+msgid "Becomes"
+msgstr "Vira"
+
 msgid "Besides reading"
 msgstr "Além de ler"
 
@@ -254,6 +278,12 @@ msgstr "Calculada a partir dos compartilhamentos da obra. Só o app os altera."
 
 msgid "Cancel"
 msgstr "Cancelar"
+
+msgid "Cancel request"
+msgstr "Cancelar pedido"
+
+msgid "Cancelled"
+msgstr "Cancelado"
 
 msgid "cannot be renamed or deleted"
 msgstr "não pode ser renomeada nem excluída"
@@ -315,6 +345,12 @@ msgstr "Verifica e repara pastas, grupos, compartilhamentos e membros dos grupos
 msgid "Choose a .bcfzip file to import."
 msgstr "Escolha um arquivo .bcfzip para importar."
 
+msgid "Choose a suitability code that applies to the shared state."
+msgstr "Escolha um código de adequação que se aplique ao estado Compartilhado."
+
+msgid "Choose…"
+msgstr "Escolha…"
+
 msgid "Clash"
 msgstr "Interferência"
 
@@ -375,6 +411,9 @@ msgstr "Os códigos devem ter só letras e dígitos (sem o delimitador), até 64
 msgid "Comment"
 msgstr "Comentário"
 
+msgid "Comment (optional)"
+msgstr "Comentário (opcional)"
+
 msgid "Comment not found."
 msgstr "Comentário não encontrado."
 
@@ -386,6 +425,18 @@ msgstr "Comparar revisões"
 
 msgid "Confirm within 10 minutes with: occ bimcde:protection:confirm <code>. Then one deletion of this account is allowed for 10 minutes."
 msgstr "Confirme em até 10 minutos com: occ bimcde:protection:confirm <código>. Depois, uma exclusão desta conta fica permitida por 10 minutos."
+
+msgid "Container"
+msgstr "Contêiner"
+
+msgid "Container not found."
+msgstr "Contêiner não encontrado."
+
+msgid "Container taken back to work in progress"
+msgstr "Contêiner devolvido ao trabalho em andamento"
+
+msgid "Containers"
+msgstr "Contêineres"
 
 msgid "Convention saved."
 msgstr "Convenção salva."
@@ -507,6 +558,9 @@ msgstr "Distância"
 msgid "does not exist"
 msgstr "não existe"
 
+msgid "Download"
+msgstr "Baixar"
+
 msgid "Downloading the model…"
 msgstr "Baixando o modelo…"
 
@@ -606,6 +660,9 @@ msgstr "Exportar CSV"
 msgid "Exports the issues in the filter (all, if none) as a .bcfzip file."
 msgstr "Exporta os apontamentos do filtro (todos, se não houver filtro) como arquivo .bcfzip."
 
+msgid "Failed"
+msgstr "Falhou"
+
 msgid "failed"
 msgstr "com falha"
 
@@ -632,6 +689,9 @@ msgstr "Nomes de arquivo"
 
 msgid "File not found."
 msgstr "Arquivo não encontrado."
+
+msgid "File sent for review"
+msgstr "Arquivo enviado para revisão"
 
 msgid "File {id}"
 msgstr "Arquivo {id}"
@@ -689,6 +749,9 @@ msgstr "Para informação"
 
 msgid "For review and comments"
 msgstr "Para revisão e comentários"
+
+msgid "Freezing the file…"
+msgstr "Congelando o arquivo…"
 
 msgid "from the template"
 msgstr "do template"
@@ -1131,6 +1194,9 @@ msgstr "sem acesso"
 msgid "No cached fragments for this version of the file."
 msgstr "Não há fragments em cache para esta versão do arquivo."
 
+msgid "No containers yet"
+msgstr "Ainda não há contêineres"
+
 msgid "No issue matches the filters."
 msgstr "Nenhum apontamento atende aos filtros."
 
@@ -1179,6 +1245,9 @@ msgstr "Não processado: o tempo limite da importação foi atingido. Importe o 
 msgid "Note"
 msgstr "Nota"
 
+msgid "Nothing waiting for review"
+msgstr "Nada aguardando revisão"
+
 msgid "Nothing was recreated: restore the folder from the trash bin or from a backup."
 msgstr "Nada foi recriado: restaure a pasta da lixeira ou de um backup."
 
@@ -1190,6 +1259,12 @@ msgstr "Mais antigos"
 
 msgid "One deletion of \"%s\" is allowed until %s."
 msgstr "Uma exclusão de \"%s\" está permitida até %s."
+
+msgid "Only a shared container without a request in progress can be taken back to work in progress."
+msgstr "Só um contêiner compartilhado, sem pedido em andamento, pode voltar ao trabalho em andamento."
+
+msgid "Only files in the work in progress folder of a team can be sent for review."
+msgstr "Só arquivos da pasta de trabalho em andamento de uma equipe podem ser enviados para revisão."
 
 msgid "Only show what would be changed"
 msgstr "Só mostra o que seria alterado"
@@ -1332,6 +1407,12 @@ msgstr "Ocorrência anterior"
 msgid "Previous page"
 msgstr "Página anterior"
 
+msgid "Previous revision archived"
+msgstr "Revisão anterior arquivada"
+
+msgid "Previous shared file not found"
+msgstr "Arquivo compartilhado anterior não encontrado"
+
 msgid "Print JSON instead of a table"
 msgstr "Imprime JSON em vez de tabela"
 
@@ -1449,6 +1530,12 @@ msgstr "Referência"
 msgid "Register an existing folder as a legacy project, without moving or sharing anything"
 msgstr "Registra uma pasta existente como obra legada, sem mover nem compartilhar nada"
 
+msgid "Reject"
+msgstr "Rejeitar"
+
+msgid "Rejected"
+msgstr "Rejeitado"
+
 msgid "Reload from the original IFC"
 msgstr "Recarregar do IFC original"
 
@@ -1485,6 +1572,9 @@ msgstr "Solicitação"
 msgid "Request for information"
 msgstr "Solicitação de informação"
 
+msgid "Requested changes (one per line, optional)"
+msgstr "Alterações requeridas (uma por linha, opcional)"
+
 msgid "Required"
 msgstr "Obrigatório"
 
@@ -1514,6 +1604,27 @@ msgstr "A restauração da lixeira da obra só roda na tarefa em segundo plano (
 
 msgid "Review"
 msgstr "Revisão"
+
+msgid "Review approved: container shared"
+msgstr "Revisão aprovada: contêiner compartilhado"
+
+msgid "Review rejected"
+msgstr "Revisão rejeitada"
+
+msgid "Review request cancelled"
+msgstr "Pedido de revisão cancelado"
+
+msgid "Review request not found."
+msgstr "Pedido de revisão não encontrado."
+
+msgid "Review settings changed"
+msgstr "Configurações de revisão alteradas"
+
+msgid "Review step failed"
+msgstr "Etapa da revisão falhou"
+
+msgid "Reviews"
+msgstr "Revisões"
 
 msgid "Right"
 msgstr "Direita"
@@ -1590,11 +1701,20 @@ msgstr "Veja o que uma pessoa pode fazer num caminho da obra, e por quê."
 msgid "See what you can do on a path of the project, and why."
 msgstr "Veja o que você pode fazer num caminho da obra, e por quê."
 
+msgid "Send for review"
+msgstr "Enviar para revisão"
+
 msgid "Sensitive mode of %s: disabled."
 msgstr "Modo de obra sensível de %s: desligado."
 
 msgid "Sensitive mode of %s: enabled."
 msgstr "Modo de obra sensível de %s: ligado."
+
+msgid "Sent by"
+msgstr "Enviado por"
+
+msgid "Sent for review. The team leader was notified."
+msgstr "Enviado para revisão. O líder da equipe foi avisado."
 
 msgid "Set or remove a storage mask rule of a legacy project"
 msgstr "Define ou remove uma regra da máscara de storage de uma obra legada"
@@ -1611,6 +1731,9 @@ msgstr "O compartilhamento \"%s\" aponta para outra pasta. Verifique manualmente
 msgid "Shared"
 msgstr "Compartilhado"
 
+msgid "Shared file does not match its recorded checksum"
+msgstr "O arquivo compartilhado não confere com o checksum registrado"
+
 msgid "Shares that already exist are not removed and can no longer be edited, only deleted. Review them:"
 msgstr "Os compartilhamentos que já existem não são removidos e não podem mais ser editados, só excluídos. Revise-os:"
 
@@ -1619,6 +1742,9 @@ msgstr "Compartilhamentos que cobrem o caminho"
 
 msgid "Shares the mask does not reach (public links, e-mail, federated and re-shares keep the permissions they had when created). Review them:"
 msgstr "Compartilhamentos que a máscara não alcança (links públicos, e-mail, federados e recompartilhamentos mantêm as permissões que tinham ao serem criados). Revise-os:"
+
+msgid "Sharing…"
+msgstr "Compartilhando…"
 
 msgid "Show all"
 msgstr "Mostrar tudo"
@@ -1658,6 +1784,9 @@ msgstr "etapa"
 
 msgid "Standard views"
 msgstr "Vistas padrão"
+
+msgid "State"
+msgstr "Estado"
 
 msgid "state-letter:archived"
 msgstr "A"
@@ -1716,11 +1845,20 @@ msgstr "Template da estrutura: %s"
 msgid "Subject"
 msgstr "Sujeito"
 
+msgid "Submission approved by its own author"
+msgstr "Envio aprovado pelo próprio autor"
+
+msgid "Suitability"
+msgstr "Adequação"
+
 msgid "Suitability only applies to shared and published containers."
 msgstr "A adequação só vale para contêineres compartilhados e publicados."
 
 msgid "Summary: %s"
 msgstr "Resumo: %s"
+
+msgid "Take back to work in progress"
+msgstr "Devolver ao trabalho em andamento"
 
 msgid "Task team leader"
 msgstr "Líder da equipe de tarefa"
@@ -1812,11 +1950,23 @@ msgstr "O app \"User retention\" está ativo: ele exclui contas inativas, e a co
 msgid "The app record of share \"%s\" is out of date."
 msgstr "O registro do app para o compartilhamento \"%s\" está desatualizado."
 
+msgid "The approval could not be completed yet. The system will try again; see the audit if it persists."
+msgstr "A aprovação ainda não pôde ser concluída. O sistema vai tentar de novo; veja a auditoria se persistir."
+
+msgid "The approval could not be completed. Nothing was changed; try again or see the audit."
+msgstr "A aprovação não pôde ser concluída. Nada foi alterado; tente de novo ou veja a auditoria."
+
 msgid "The assignee \"%s\" is not a participant of this project and was left empty."
 msgstr "O responsável \"%s\" não é participante desta obra e ficou em branco."
 
 msgid "The assignee must be a participant of this project."
 msgstr "O responsável precisa participar desta obra."
+
+msgid "The author of the submission cannot approve it in this project."
+msgstr "Nesta obra, quem enviou não pode aprovar o próprio envio."
+
+msgid "The classification code is not in the classification table of the project."
+msgstr "O código de classificação não está na tabela de classificação da obra."
 
 msgid "The code must have 2 to 32 characters: lowercase letters, digits and underscore, starting with a letter."
 msgstr "O código deve ter de 2 a 32 caracteres: letras minúsculas, dígitos e sublinhado, começando por uma letra."
@@ -1842,6 +1992,9 @@ msgstr "A exportação ficou grande demais. Restrinja o filtro."
 msgid "The file changed since it was read. Reload it."
 msgstr "O arquivo mudou depois de lido. Recarregue-o."
 
+msgid "The file could not be frozen for review. Nothing was changed; try again."
+msgstr "Não foi possível congelar o arquivo para revisão. Nada foi alterado; tente de novo."
+
 msgid "The file could not be opened."
 msgstr "Não foi possível abrir o arquivo."
 
@@ -1857,11 +2010,17 @@ msgstr "O arquivo é grande demais para importar."
 msgid "The file must be UTF-8 text."
 msgstr "O arquivo deve ser texto UTF-8."
 
+msgid "The file name does not follow the naming convention of the project. %s"
+msgstr "O nome do arquivo não segue a convenção de nomenclatura da obra. %s"
+
 msgid "The file name is empty."
 msgstr "O nome do arquivo está vazio."
 
 msgid "The file name is too long."
 msgstr "O nome do arquivo é longo demais."
+
+msgid "The file type must be the same as in the previous revision of this container."
+msgstr "O tipo de arquivo deve ser o mesmo da revisão anterior deste contêiner."
 
 msgid "The file was rejected because it is not safe to import."
 msgstr "O arquivo foi recusado porque não é seguro importá-lo."
@@ -1971,6 +2130,9 @@ msgstr "a pessoa não está neste compartilhamento"
 msgid "The project \"%s\" is closed."
 msgstr "A obra \"%s\" está encerrada."
 
+msgid "The project is closed."
+msgstr "A obra está encerrada."
+
 msgid "The project is closed: nothing can be restored."
 msgstr "A obra está encerrada: nada pode ser restaurado."
 
@@ -1989,11 +2151,17 @@ msgstr "A obra foi criada, mas nem tudo foi configurado: {error}"
 msgid "The project's own classification table (for example, the Brazilian construction classification), imported from a CSV file with the columns \"code;description\". Importing replaces the whole table."
 msgstr "A tabela de classificação da própria obra (por exemplo, a classificação brasileira da construção), importada de um arquivo CSV com as colunas \"código;descrição\". Importar substitui a tabela inteira."
 
+msgid "The reason for the rejection is required."
+msgstr "O motivo da rejeição é obrigatório."
+
 msgid "The request is too large."
 msgstr "A requisição é grande demais."
 
 msgid "The restored item was not found."
 msgstr "O item restaurado não foi encontrado."
+
+msgid "The review workflow is not available in legacy projects. Migrate the project to the ISO structure first."
+msgstr "O fluxo de revisão não está disponível em obras legadas. Migre a obra para a estrutura ISO primeiro."
 
 msgid "The saved cache could not be used, so the model was converted again."
 msgstr "Não foi possível usar o cache guardado, então o modelo foi convertido de novo."
@@ -2124,6 +2292,12 @@ msgstr "Esta conta guarda os arquivos das obras do CDE e está protegida contra 
 msgid "This code already exists."
 msgstr "Este código já existe."
 
+msgid "This container is already in review."
+msgstr "Este contêiner já está em revisão."
+
+msgid "This container is archived and cannot be changed."
+msgstr "Este contêiner está arquivado e não pode ser alterado."
+
 msgid "This element has no property sets."
 msgstr "Este elemento não tem conjuntos de propriedades."
 
@@ -2175,6 +2349,9 @@ msgstr "Esta obra é sensível: links públicos, compartilhamento por e-mail e f
 msgid "This project uses the default convention."
 msgstr "Esta obra usa a convenção padrão."
 
+msgid "This request is no longer waiting for a decision."
+msgstr "Este pedido não está mais aguardando decisão."
+
 msgid "This role cannot be linked to a team."
 msgstr "Este papel não pode ser vinculado a uma equipe."
 
@@ -2190,6 +2367,9 @@ msgstr "Miniaturas"
 msgid "Title"
 msgstr "Título"
 
+msgid "Title (optional)"
+msgstr "Título (opcional)"
+
 msgid "Too many coloured elements: the colours were not saved in this viewpoint."
 msgstr "Há elementos coloridos demais: as cores não foram gravadas neste ponto de vista."
 
@@ -2201,6 +2381,9 @@ msgstr "Apontamentos demais atendem ao filtro; restrinja-o antes de filtrar por 
 
 msgid "Too many issues to export at once (limit %d). Narrow the filter."
 msgstr "Apontamentos demais para exportar de uma vez (limite de %d). Restrinja o filtro."
+
+msgid "Too many or too long requested changes."
+msgstr "Alterações requeridas demais ou longas demais."
 
 msgid "Too many selected elements: the selection was not saved in this viewpoint."
 msgstr "Há elementos selecionados demais: a seleção não foi gravada neste ponto de vista."
@@ -2304,6 +2487,9 @@ msgstr "Vistas"
 msgid "Volume"
 msgstr "Volume"
 
+msgid "Waiting for the decision"
+msgstr "Aguardando a decisão"
+
 msgid "warning"
 msgstr "aviso"
 
@@ -2363,6 +2549,9 @@ msgstr "Você não tem acesso a esta obra ou ação."
 
 msgid "You do not take part in any project. Ask a CDE administrator to add you."
 msgstr "Você não participa de nenhuma obra. Peça a um administrador do CDE para incluí-lo."
+
+msgid "You sent this file: another leader has to approve it."
+msgstr "Você enviou este arquivo: outro líder precisa aprová-lo."
 
 msgid "You will be the administrator of the project. Add the other members now or later."
 msgstr "Você será o administrador da obra. Adicione os outros membros agora ou depois."
