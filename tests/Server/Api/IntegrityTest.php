@@ -22,6 +22,8 @@ use OCA\BimCde\Model\Role;
 use OCA\BimCde\Service\IntegrityService;
 use OCA\BimCde\Service\IntegrityStore;
 use OCA\BimCde\Service\MemberService;
+use OCA\BimCde\Service\PackageService;
+use OCA\BimCde\Service\ReviewService;
 use OCA\BimCde\Service\ServiceAccount;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -37,25 +39,85 @@ use Symfony\Component\Console\Tester\CommandTester;
  * resultado na API e os comandos `occ bimcde:integrity:verify` e `bimcde:consistency:check`.
  */
 class IntegrityTest extends BcfApiTestCase {
+	/** A obra é montada uma vez por classe (criar obra e membros custa ~6 s); cada teste cria e apaga os próprios contêineres. */
+	private static ?Project $fixture = null;
+	private static ?self $owner = null;
+
 	private Project $p;
+	/** Maior id da auditoria antes do teste: só o que vem depois conta. */
+	private int $auditFloor = 0;
 
 	protected function setUp(): void {
 		// nesta CLI o app Notifications não vem carregado, e sem ele `notify()` não grava nada
 		Server::get(\OCP\App\IAppManager::class)->loadApp('notifications');
 		parent::setUp();
-		Server::get(IDBConnection::class)->getQueryBuilder()->delete('ratelimit_entries')->executeStatement();
-		$this->p = $this->setupProject();
-		$ms = Server::get(MemberService::class);
-		$teams = Server::get(TeamMapper::class);
-		$ms->add($this->p->getId(), Member::PRINCIPAL_USER, 'arq_lider', Role::TeamLead, $teams->findByProjectAndCode($this->p->getId(), 'ARQ')->getId(), 'test');
-		$ms->add($this->p->getId(), Member::PRINCIPAL_USER, 'contratante1', Role::Appointing, null, 'test');
+		if (self::$fixture === null) {
+			Server::get(IDBConnection::class)->getQueryBuilder()->delete('ratelimit_entries')->executeStatement();
+			self::$owner = $this;
+			self::$fixture = $this->setupProject();
+			$ms = Server::get(MemberService::class);
+			$teams = Server::get(TeamMapper::class);
+			$ms->add(self::$fixture->getId(), Member::PRINCIPAL_USER, 'arq_lider', Role::TeamLead, $teams->findByProjectAndCode(self::$fixture->getId(), 'ARQ')->getId(), 'test');
+			$ms->add(self::$fixture->getId(), Member::PRINCIPAL_USER, 'contratante1', Role::Appointing, null, 'test');
+		}
+		$this->p = self::$fixture;
+		$this->resetWorkflow();
+		$this->auditFloor = $this->lastAuditId();
 		$this->clearBell();
 	}
 
 	protected function tearDown(): void {
 		$this->clearBell();
-		Server::get(IntegrityStore::class)->forget($this->p->getId());
-		parent::tearDown();
+		$this->resetWorkflow();
+	}
+
+	public static function tearDownAfterClass(): void {
+		if (self::$owner !== null) {
+			self::$owner->cleanupFixture();
+		}
+		self::$owner = null;
+		self::$fixture = null;
+	}
+
+	/** Deixa a obra como nova: sem contêineres, pedidos, pacotes, arquivos das áreas controladas nem resultado de verificação. */
+	private function resetWorkflow(): void {
+		$db = Server::get(IDBConnection::class);
+		$pid = $this->p->getId();
+		$ids = static function (string $table) use ($db, $pid): array {
+			$qb = $db->getQueryBuilder();
+			$qb->select('id')->from($table)->where($qb->expr()->eq('project_id', $qb->createNamedParameter($pid, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)));
+			$res = $qb->executeQuery();
+			$out = $res->fetchFirstColumn();
+			$res->closeCursor();
+			return $out;
+		};
+		$byParent = static function (string $table, string $col, array $parents) use ($db): void {
+			if ($parents === []) {
+				return;
+			}
+			$qb = $db->getQueryBuilder();
+			$qb->delete($table)->where($qb->expr()->in($col, $qb->createNamedParameter($parents, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT_ARRAY)))->executeStatement();
+		};
+		$byParent('bimcde_container_revisions', 'container_id', $ids('bimcde_containers'));
+		$byParent('bimcde_pkg_items', 'package_id', $ids('bimcde_packages'));
+		foreach (['bimcde_packages', 'bimcde_reviews', 'bimcde_containers'] as $t) {
+			$qb = $db->getQueryBuilder();
+			$qb->delete($t)->where($qb->expr()->eq('project_id', $qb->createNamedParameter($pid, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)))->executeStatement();
+		}
+		foreach (['WIP/ARQ', 'Obra/01_COMPARTILHADO/ARQ', 'Obra/02_PUBLICADO/ARQ', 'Obra/03_ARQUIVADO/ARQ', '_STAGING'] as $dir) {
+			$folder = $this->root()->get($dir);
+			if ($folder instanceof Folder) {
+				foreach ($folder->getDirectoryListing() as $child) {
+					$child->delete();
+				}
+			}
+		}
+		Server::get(IntegrityStore::class)->forget($pid);
+	}
+
+	private function lastAuditId(): int {
+		$rows = Server::get(AuditEntryMapper::class)->findByProject($this->p->getId(), 1);
+		return $rows === [] ? 0 : $rows[0]->getId();
 	}
 
 	private function clearBell(): void {
@@ -98,20 +160,21 @@ class IntegrityTest extends BcfApiTestCase {
 		return $n;
 	}
 
-	/** Leva um arquivo do WIP até Publicado. @return int o id do contêiner */
+	/** Leva um arquivo do WIP até Publicado, direto pelos serviços (sem HTTP). @return int o id do contêiner */
 	private function published(string $n, string $content): int {
 		$dir = $this->root()->get('WIP/ARQ');
 		self::assertInstanceOf(Folder::class, $dir);
-		$name = $this->cname($n) . '.ifc';
-		$file = $dir->newFile($name, '');
+		$file = $dir->newFile($this->cname($n) . '.ifc', '');
 		$file->putContent($content);
-		$review = $this->ok($this->api('arq1', 'POST', 'reviews', ['fileId' => $file->getId(), 'suitability_code' => 'coordination', 'title' => "Item $n"]), 201);
-		$this->ok($this->api('arq_lider', 'POST', 'reviews/' . $review['id'] . '/approve'));
+		$reviews = Server::get(ReviewService::class);
+		$review = $reviews->submit($this->p, 'arq1', $file->getId(), ['suitability_code' => 'coordination', 'title' => "Item $n"]);
+		$reviews->approve($this->p, 'arq_lider', $review->getId());
 		$id = Server::get(ContainerMapper::class)->findByContainerId($this->p->getId(), $this->cname($n))->getId();
-		$pkg = $this->ok($this->api('coord1', 'POST', 'packages', ['title' => 'Entrega', 'containerIds' => [$id]]), 201);
-		$this->ok($this->api('coord1', 'POST', 'packages/' . $pkg['id'] . '/submit'));
-		$this->ok($this->api('coord1', 'POST', 'packages/' . $pkg['id'] . '/authorize'));
-		$this->ok($this->api('contratante1', 'POST', 'packages/' . $pkg['id'] . '/accept'));
+		$packages = Server::get(PackageService::class);
+		$pkg = $packages->create($this->p, 'coord1', 'Entrega', null, [$id]);
+		$packages->submit($this->p, 'coord1', $pkg->getId());
+		$packages->authorize($this->p, 'coord1', $pkg->getId());
+		$packages->accept($this->p, 'contratante1', $pkg->getId());
 		return $id;
 	}
 
@@ -133,7 +196,7 @@ class IntegrityTest extends BcfApiTestCase {
 
 	/** @return list<string> */
 	private function actions(): array {
-		return array_map(static fn ($a) => $a->getAction(), Server::get(AuditEntryMapper::class)->findByProject($this->p->getId(), 500));
+		return array_values(array_map(static fn ($a) => $a->getAction(), array_filter(Server::get(AuditEntryMapper::class)->findByProject($this->p->getId(), 500), fn ($a) => $a->getId() > $this->auditFloor)));
 	}
 
 	/** @return list<string> os avisos de integridade do sino (há outros avisos do fluxo, de outros assuntos) */
@@ -299,10 +362,10 @@ class IntegrityTest extends BcfApiTestCase {
 		$id = $this->published('0001', 'planta v1');
 		$this->ageContainer($id);
 		$c = Server::get(ContainerMapper::class)->find($id);
-		$review = $this->ok($this->api('arq1', 'POST', 'reviews', ['fileId' => $c->getFileidWip(), 'suitability_code' => 'coordination', 'title' => 'Nova revisão']), 201);
+		$review = Server::get(ReviewService::class)->submit($this->p, 'arq1', $c->getFileidWip(), ['suitability_code' => 'coordination', 'title' => 'Nova revisão']);
 		// a aprovação trocou o arquivo compartilhado e ainda não gravou o registro
 		$qb = Server::get(IDBConnection::class)->getQueryBuilder();
-		$qb->update('bimcde_reviews')->set('status', $qb->createNamedParameter('approving'))->where($qb->expr()->eq('id', $qb->createNamedParameter($review['id'], \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)))->executeStatement();
+		$qb->update('bimcde_reviews')->set('status', $qb->createNamedParameter('approving'))->where($qb->expr()->eq('id', $qb->createNamedParameter($review->getId(), \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)))->executeStatement();
 		$this->at('Obra/01_COMPARTILHADO/ARQ/' . $this->cname('0001') . '.ifc')->delete();
 		$r = $this->check(true, 0);
 		self::assertTrue($r['ok'], json_encode($r['problems']));
@@ -324,13 +387,20 @@ class IntegrityTest extends BcfApiTestCase {
 		self::assertSame(['Obra/01_COMPARTILHADO/ARQ/.escondido.ifc', 'Obra/03_ARQUIVADO/ARQ/solto.ifc'], $paths);
 	}
 
-	public function testOnlyTheProjectAdminReadsTheResult(): void {
+	public function testTheApiAndTheSidebarShowTheResultOnlyToTheAdmin(): void {
 		self::assertSame(['checked' => false], $this->ok($this->api('gestor1', 'GET', 'integrity')));
-		$this->published('0001', 'planta v1');
+		$id = $this->published('0001', 'planta v1');
 		$this->at('Obra/02_PUBLICADO/ARQ/' . $this->cname('0001') . '.ifc')->putContent('planta v2');
 		$this->check();
-		sleep(4); // o Apache guarda a configuração do app em cache local por 3 s
-		$body = $this->ok($this->api('gestor1', 'GET', 'integrity'));
+		// o Apache guarda a configuração do app em cache local por ~3 s: espera só o necessário
+		$body = [];
+		for ($i = 0; $i < 12; $i++) {
+			$body = $this->ok($this->api('gestor1', 'GET', 'integrity'));
+			if ($body['checked']) {
+				break;
+			}
+			usleep(500000);
+		}
 		self::assertTrue($body['checked']);
 		self::assertFalse($body['ok']);
 		self::assertSame(1, $body['problemCount']);
@@ -339,13 +409,7 @@ class IntegrityTest extends BcfApiTestCase {
 		foreach (['coord1', 'arq1', 'leitor1', 'externo1'] as $user) {
 			self::assertSame(403, $this->api($user, 'GET', 'integrity')->getStatusCode(), $user);
 		}
-	}
-
-	public function testTheSidebarWarnsOnlyTheAdmin(): void {
-		$id = $this->published('0001', 'planta v1');
-		$this->at('Obra/02_PUBLICADO/ARQ/' . $this->cname('0001') . '.ifc')->putContent('planta v2');
-		$this->check();
-		sleep(4); // o Apache guarda a configuração do app em cache local por 3 s
+		// a barra lateral do contêiner: só o administrador vê o aviso
 		self::assertTrue($this->ok($this->api('gestor1', 'GET', "containers/$id"))['container']['integrityWarning']);
 		self::assertFalse($this->ok($this->api('arq1', 'GET', "containers/$id"))['container']['integrityWarning']);
 	}
