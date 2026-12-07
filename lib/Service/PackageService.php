@@ -565,7 +565,8 @@ class PackageService {
 	/**
 	 * Publica o pacote em quatro passos, para que ele seja decidido **inteiro**:
 	 * 1. verificação prévia de todos os itens, sem alterar nada (se falhar, o pacote volta a `authorized`
-	 *    com o erro anotado e a parte requerente decide de novo);
+	 *    com o erro anotado e a parte requerente decide de novo; numa retomada depois de a troca ter
+	 *    começado, a falha deixa o pacote em `accepting`);
 	 * 2. cópia de cada arquivo para uma pasta de preparação, fora de `02_PUBLICADO`, conferindo o SHA-256;
 	 * 3. troca item a item (arquiva o publicado anterior e põe o novo no lugar, por renomeação);
 	 * 4. um único commit no banco com todas as revisões, os contêineres, os itens e o pacote.
@@ -593,9 +594,18 @@ class PackageService {
 		$p = $this->packages->find($packageId);
 		$project = $this->projects->find($p->getProjectId());
 		$actor = (string)$p->getDecidedBy();
+		// Retomada depois de a troca ter começado: a decisão já produziu efeito no disco (o publicado anterior
+		// foi arquivado ou trocado). Voltar a `authorized` deixaria em `02_PUBLICADO` conteúdo que ninguém
+		// aceitou; então a retomada não reavalia o papel de quem aceitou e, se algo mais falhar, o pacote
+		// continua `accepting` com o erro, à espera de nova tentativa.
+		$resumed = false;
 		try {
-			$plan = $this->preflight($project, $p, $actor);
+			$resumed = $this->publicationStarted($project, $p);
+			$plan = $this->preflight($project, $p, $actor, $resumed);
 		} catch (Throwable $e) {
+			if ($resumed) {
+				$this->fail($project, $p, $e);
+			}
 			$this->revert($project, $p, $e);
 		}
 		try {
@@ -630,14 +640,39 @@ class PackageService {
 	}
 
 	/**
+	 * Alguma execução anterior já mexeu em `02_PUBLICADO` para este pacote? Sim quando algum item já tem o
+	 * arquivo autorizado no lugar (com outro id que o publicado vigente) ou quando o publicado vigente de
+	 * um item já não existe (foi arquivado e a troca não terminou).
+	 */
+	private function publicationStarted(Project $project, Package $p): bool {
+		$template = $this->projectService->templateOf($project);
+		$root = $this->builder->projectRoot($project);
+		foreach ($this->items->findByPackage($p->getId()) as $item) {
+			$c = $this->container($project, $item->getContainerId());
+			$previousId = $c->getFileidPublished();
+			if ($previousId !== null && $root->getFirstNodeById($previousId) === null) {
+				return true;
+			}
+			$team = $this->teams->find($item->getTeamId());
+			$dest = $this->teamFolder($root, $template, 'published', $team);
+			$name = $c->getContainerId() . ($item->getExt() === '' ? '' : '.' . $item->getExt());
+			$existing = $dest->nodeExists($name) ? $dest->get($name) : null;
+			if ($existing instanceof File && $existing->getId() !== $previousId && $this->copier->hash($existing)['sha256'] === (string)$item->getSha256()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Passo 1: confere **todos** os itens antes de tocar em qualquer arquivo.
 	 *
 	 * @return array<int, array{item: PackageItem, container: Container, team: Team, name: string, dest: Folder, source: ?File, existing: ?File, placed: ?File}>
 	 * @throws ProjectException o motivo da recusa, já traduzido
 	 */
-	private function preflight(Project $project, Package $p, string $actor): array {
+	private function preflight(Project $project, Package $p, string $actor, bool $resumed = false): array {
 		$this->assertWorkflow($project);
-		if (!in_array(Role::Appointing, $this->access->getRoles($actor, $project->getId()), true)) {
+		if (!$resumed && !in_array(Role::Appointing, $this->access->getRoles($actor, $project->getId()), true)) {
 			throw new ProjectException($this->l->t('The person who accepted this package is no longer the appointing party. Accept it again.'), ProjectException::CONFLICT);
 		}
 		$template = $this->projectService->templateOf($project);

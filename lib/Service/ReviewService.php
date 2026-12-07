@@ -394,6 +394,7 @@ class ReviewService {
 		$root = $this->builder->projectRoot($project);
 		$stagingDir = null;
 		try {
+			$this->assertWorkflow($project); // obra encerrada entre o envio e o job: o pedido falha e libera a vaga
 			$source = $root->getFirstNodeById((int)$review->getSourceFileid());
 			if (!$source instanceof File) {
 				throw new \RuntimeException('The source file no longer exists');
@@ -453,21 +454,29 @@ class ReviewService {
 		// revisão vigente). Ele fica em `approving`, com o erro, e o job de recuperação o retoma.
 		$destructive = false;
 		try {
-			// quem roda no job pode agir muito depois da decisão: reconferir o que a decisão pressupõe
-			$this->assertWorkflow($project);
-			if (!in_array($review->getTeamId(), $this->access->teamsOf($approver, $project->getId(), Role::TeamLead), true)) {
-				throw new \RuntimeException('The approver is no longer a team lead of the owning team');
-			}
-			if ($container->getState() === ContainerState::Archived->value) {
-				throw new \RuntimeException('The container was archived');
-			}
-			if ($this->packageItems->findOpenByContainer($container->getId()) !== null) {
-				throw new \RuntimeException('The container is in a delivery package that has not been decided yet');
-			}
 			$destDir = $this->teamFolder($root, $template, 'shared', $team);
 			$name = $container->getContainerId() . ($review->getExt() === '' ? '' : '.' . $review->getExt());
 			$tmpName = '.' . $name . '.review' . $review->getId(); // não usar .part: o Nextcloud ignora esse sufixo
 			$sha = (string)$review->getSha256();
+
+			// Uma execução anterior pode ter caído depois de trocar o arquivo compartilhado. Daí em diante a
+			// decisão já produziu efeito no disco: o que falta é gravar o registro, e uma condição que mudou
+			// entretanto (o líder saiu da equipe, por exemplo) não pode devolver o pedido a `pending`, onde
+			// uma rejeição deixaria em C um conteúdo que ninguém decidiu manter.
+			$destructive = $this->swapStarted($destDir, $name, $tmpName, $sha, $container);
+			if (!$destructive) {
+				// quem roda no job pode agir muito depois da decisão: reconferir o que a decisão pressupõe
+				$this->assertWorkflow($project);
+				if (!in_array($review->getTeamId(), $this->access->teamsOf($approver, $project->getId(), Role::TeamLead), true)) {
+					throw new \RuntimeException('The approver is no longer a team lead of the owning team');
+				}
+				if ($container->getState() === ContainerState::Archived->value) {
+					throw new \RuntimeException('The container was archived');
+				}
+				if ($this->packageItems->findOpenByContainer($container->getId()) !== null) {
+					throw new \RuntimeException('The container is in a delivery package that has not been decided yet');
+				}
+			}
 
 			$stagingDir = $this->stagingDir($root, $template, $review);
 			$staged = $stagingDir?->nodeExists($name) === true ? $stagingDir->get($name) : null;
@@ -527,6 +536,23 @@ class ReviewService {
 		}
 		$this->discard($this->stagingDir($root, $template, $review));
 		$this->bus->publish(new ContainerApproved($project->getId(), $project->getCode(), $approver, $container->getId(), $container->getContainerId(), $review->getTeamId(), $this->containers->find($container->getId())->getSharedRev(), $review->getSubmittedBy()));
+	}
+
+	/**
+	 * Já houve troca do arquivo compartilhado por uma execução anterior? Sim quando o arquivo com o nome
+	 * definitivo já tem o conteúdo aprovado, ou quando só resta a cópia provisória conferida e havia uma
+	 * revisão compartilhada antes (o antigo foi apagado).
+	 */
+	private function swapStarted(Folder $destDir, string $name, string $tmpName, string $sha, Container $container): bool {
+		if ($destDir->nodeExists($name)) {
+			$existing = $destDir->get($name);
+			return $existing instanceof File && $this->copier->hash($existing)['sha256'] === $sha;
+		}
+		if ($container->getSharedRev() > 0 && $destDir->nodeExists($tmpName)) {
+			$tmp = $destDir->get($tmpName);
+			return $tmp instanceof File && $this->copier->hash($tmp)['sha256'] === $sha;
+		}
+		return false;
 	}
 
 	/** A decisão: revisão imutável + contêiner + pedido, numa transação. */

@@ -36,7 +36,7 @@ A **primeira execução** de uma obra (sem resultado anterior) lê tudo, como um
 Existência e tamanho são conferidos em **todos**. `occ bimcde:integrity:verify --full` lê tudo.
 
 ### Janela de graça
-Uma aprovação troca arquivos e registros em passos. Arquivos alterados há **menos de 30 minutos** (`--grace=<segundos>`) ficam para a próxima execução e aparecem como `deferred`; os contêineres cuja aprovação (`approving`) ou publicação (`accepting`) está em andamento, ou que mudaram há menos que a graça, também ficam para depois. Assim a verificação não acusa uma aprovação em andamento como adulteração. O adiamento vale por no máximo **duas execuções seguidas** por arquivo: quem mexe no arquivo todo dia não escapa para sempre (na terceira ele é lido mesmo assim).
+Uma aprovação troca arquivos e registros em passos. Arquivos alterados há **menos de 30 minutos** (`--grace=<segundos>`) ficam para a próxima execução e aparecem como `deferred`; os contêineres cuja aprovação (`approving`) ou publicação (`accepting`) está em andamento, ou que mudaram há menos que a graça, também ficam para depois (esse adiamento por contêiner ainda não tem limite de execuções seguidas, ao contrário do adiamento por arquivo; um pedido preso em `approving` impede a conferência daquele contêiner até ser resolvido — revisão N3, F15, previsto para a 0.5.1). Assim a verificação não acusa uma aprovação em andamento como adulteração. O adiamento vale por no máximo **duas execuções seguidas** por arquivo: quem mexe no arquivo todo dia não escapa para sempre (na terceira ele é lido mesmo assim).
 
 ## Quando divergir
 Na primeira execução que acha problema (ou quando o conjunto de problemas muda):

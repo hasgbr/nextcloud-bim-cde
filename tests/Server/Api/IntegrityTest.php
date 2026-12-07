@@ -59,6 +59,10 @@ class IntegrityTest extends BcfApiTestCase {
 			$teams = Server::get(TeamMapper::class);
 			$ms->add(self::$fixture->getId(), Member::PRINCIPAL_USER, 'arq_lider', Role::TeamLead, $teams->findByProjectAndCode(self::$fixture->getId(), 'ARQ')->getId(), 'test');
 			$ms->add(self::$fixture->getId(), Member::PRINCIPAL_USER, 'contratante1', Role::Appointing, null, 'test');
+			// classes anteriores no mesmo processo deixam o sistema de arquivos dos usuários montado sem os
+			// compartilhamentos desta obra nova (em produção cada requisição monta tudo do zero; LESSONS 1.4)
+			\OC_Util::tearDownFS();
+			Server::get(\OCA\BimCde\Service\ProjectAccessService::class)->clearCache();
 		}
 		$this->p = self::$fixture;
 		$this->resetWorkflow();

@@ -77,6 +77,8 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 5.9 — Troca de metadados (PR 1015 §7)
 - [x] 5.10 — Segurança (19650-5) e encerramento de participação
 - [x] 5.11 — Verificação de integridade e consistência `[N2→N3]`
+- [x] Revisão N3 e relatório da fase 5 (`docs/test-reports/fase-5.md`, `docs/research/review-fase-5.md`, `docs/demo-script.md`)
+- [ ] **Release v0.5-beta** (versão do app 0.5.0): código, relatório e pacote prontos na `main`. Falta criar a tag `v0.5-beta` e publicar a release (pré-lançamento) para o workflow `Release package` anexar `bimcde-0.5.0.tar.gz` e o `.sha256`.
 
 ## FASE 6 — (ADIADA, fora do escopo da v1) Integrações externas via API
 

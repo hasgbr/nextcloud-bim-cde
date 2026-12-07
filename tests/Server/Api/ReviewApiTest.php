@@ -354,6 +354,29 @@ class ReviewApiTest extends BcfApiTestCase {
 		self::assertCount(2, Server::get(ContainerRevisionMapper::class)->findByContainer($c->getId()));
 	}
 
+	public function testAResumedApprovalWhoseApproverLeftAfterTheSwapStillFinishesAndNeverGoesBackToPending(): void {
+		Server::get(IAppConfig::class)->setValueInt('bimcde', 'review_async_bytes', 1);
+		$name = $this->cname();
+		$r = $this->submit('arq1', $this->wip('ARQ', "$name.ifc", 'dados'));
+		$svc = Server::get(ReviewService::class);
+		$svc->process((int)$r['id']);
+		$this->ok($this->api('arq_lider', 'POST', 'reviews/' . $r['id'] . '/approve'));
+		// a queda aconteceu depois da troca: o conteúdo já está em Compartilhado, só falta o registro...
+		$staged = $this->at('_STAGING/' . $r['id'] . "/$name.ifc");
+		self::assertNotNull($staged);
+		$staged->move($this->root()->get('Obra/01_COMPARTILHADO/ARQ')->getPath() . "/$name.ifc");
+		// ...e, enquanto isso, o líder que decidiu deixou a obra
+		$members = Server::get(\OCA\BimCde\Db\MemberMapper::class)->findActiveByProject($this->p->getId());
+		$leader = array_values(array_filter($members, static fn ($m) => $m->getPrincipalId() === 'arq_lider'))[0];
+		Server::get(MemberService::class)->end($leader->getId(), 'test', 'saiu');
+		$svc->process((int)$r['id']);
+		$row = Server::get(ReviewMapper::class)->find((int)$r['id']);
+		self::assertNotSame('pending', $row->getStatus(), 'depois da troca o pedido nunca volta a pendente');
+		self::assertSame('approved', $row->getStatus());
+		self::assertSame(1, Server::get(ContainerMapper::class)->findByContainerId($this->p->getId(), $name)->getSharedRev());
+		self::assertSame('dados', $this->at("Obra/01_COMPARTILHADO/ARQ/$name.ifc")?->getContent());
+	}
+
 	public function testTheLeaderTakesASharedContainerBackToWip(): void {
 		$name = $this->cname();
 		$wip = $this->wip('ARQ', "$name.pdf", 'v1');
