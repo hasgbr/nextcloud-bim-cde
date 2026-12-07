@@ -44,7 +44,7 @@ Os PDFs das normas são exemplares licenciados. **Nunca** commitar os PDFs nem t
 | ISO-13 | 19650-4 §7 | Critérios de revisão: CDE (nome e metadados), conformidade (esquema/formato), continuidade, comunicação (tamanho e checksum), consistência e completude. | Etapa 5.7 (checklist + verificações automáticas) |
 | ISO-14 | 19650-2 §5.4.4–5.4.5 | TIDP/MIDP: plano de entregas por equipe e consolidado, com datas-marco. | Etapa 5.8 |
 | ISO-15 | PR 1015 §7 | Troca de metadados entre CDEs, manual (CSV/XLSX) ou automatizada (API). | Etapa 5.9 (manual por arquivo; a via automatizada por API fica adiada) |
-| ISO-16 | 19650-5 §9.2.8 e outros | Revogar acessos ao fim da participação, trilha de auditoria e projeto sensível. | Etapas 1.9 e 5.10 |
+| ISO-16 | 19650-5 §9.2.8 e outros | Revogar acessos ao fim da participação, trilha de auditoria e projeto sensível. | Etapas 1.9, 5.10 e 5.11 |
 | ISO-17 | PR 1015 Tab. 2 | Funcionalidades desejáveis: pastas e permissões, usuários/funções/empresas, notificações, viewer IFC com navegação, cortes, medidas, propriedades e federação, viewer de PDF/imagem, BCF import/export, histórico, relatórios, acesso móvel, APIs. | Fases 1–6 |
 
 ### 0.3 Decisões de arquitetura (já tomadas — o agente não altera)

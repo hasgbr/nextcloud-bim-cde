@@ -13,3 +13,6 @@ On the **Members** tab, **Participation report** downloads a CSV with what the p
 
 ## Read auditing
 In a sensitive project the system administrator can also record who opened which file. When it is on, the report shows those readings. Opening the same file again within ten minutes counts once.
+
+## File integrity
+Under the trail, the **File integrity** card shows the result of the last check of the files in the controlled areas (shared and published copies): they are compared with the checksum and size recorded when they were approved or accepted. The check runs daily on the server; the card says when it last ran. If it finds a file that was changed, removed or that nobody registered, the card lists the problems, the project administrators get a notification and the container's CDE tab shows a warning. Do not fix the file yourself: call the system administrator, who has a procedure in the runbook.

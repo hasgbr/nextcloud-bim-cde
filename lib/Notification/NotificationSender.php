@@ -37,4 +37,11 @@ class NotificationSender {
 			->setSubject($subject, $params);
 		$this->manager->notify($n);
 	}
+
+	/** Retira de todos os destinatários as notificações de um objeto (por exemplo, quando o problema avisado foi resolvido). */
+	public function dismiss(string $objectType, string $objectId): void {
+		$n = $this->manager->createNotification();
+		$n->setApp(Application::APP_ID)->setObject($objectType, $objectId);
+		$this->manager->markProcessed($n);
+	}
 }

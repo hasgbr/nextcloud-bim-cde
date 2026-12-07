@@ -4,7 +4,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: lib/Notification/Notifier.php:60
+#: lib/Notification/Notifier.php:73
 msgid "\"%1$s\" could not be restored in project %2$s"
 msgstr ""
 
@@ -18,6 +18,10 @@ msgstr ""
 
 #: lib/Service/StructureBuilder.php:64
 msgid "\"%s\" exists in the service account and is not a folder."
+msgstr ""
+
+#: lib/Service/IntegrityProblemText.php:30
+msgid "\"%s\" is in a controlled area but no container refers to it."
 msgstr ""
 
 #: lib/Command/AuditExportCommand.php:70
@@ -38,6 +42,16 @@ msgstr ""
 
 #: lib/Command/AuditVerify.php:69
 msgid "%1$s: %2$d records, chain intact."
+msgstr ""
+
+#: lib/Command/IntegrityVerify.php:87
+msgid "%1$s: %n problem"
+msgid_plural "%1$s: %n problems"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/Command/IntegrityVerify.php:84
+msgid "%1$s: OK (%2$d files, %3$d read)"
 msgstr ""
 
 #: src/views/ArchiveTab.vue:16
@@ -64,9 +78,15 @@ msgid_plural "%n delivery packages are still open"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/AuditTab.vue:11
+#: src/views/AuditTab.vue:12
 msgid "%n entry"
 msgid_plural "%n entries"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/Command/IntegrityVerify.php:84
+msgid "%n file changed recently and was left for the next run."
+msgid_plural "%n files changed recently and were left for the next run."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -100,7 +120,7 @@ msgid_plural "%n records have no seal (they were inserted outside the app)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/AuditTab.vue:39
+#: src/views/AuditTab.vue:40
 msgid "%n record has no seal."
 msgid_plural "%n records have no seal."
 msgstr[0] ""
@@ -112,7 +132,7 @@ msgid_plural "%n records are outside their chain (invalid chain or sequence numb
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/AuditTab.vue:36
+#: src/views/AuditTab.vue:37
 msgid "%n record is outside its chain."
 msgid_plural "%n records are outside their chain."
 msgstr[0] ""
@@ -134,6 +154,11 @@ msgstr[1] ""
 msgid "%s: legacy project, nothing to repair."
 msgstr ""
 
+#: lib/Command/IntegrityVerify.php:65
+msgid "%s: legacy project, nothing to verify."
+msgstr ""
+
+#: lib/Command/ConsistencyCheck.php:91
 #: lib/Command/Repair.php:70
 msgid "%s: OK"
 msgstr ""
@@ -250,7 +275,7 @@ msgid "Accept and publish"
 msgstr ""
 
 #: lib/Service/PackageService.php:989
-#: src/services/reviews.ts:221
+#: src/services/reviews.ts:223
 msgid "Accepted"
 msgstr ""
 
@@ -420,12 +445,12 @@ msgstr ""
 msgid "Approve for sharing"
 msgstr ""
 
-#: src/services/reviews.ts:253
+#: src/services/reviews.ts:255
 #: src/views/ReviewsTab.vue:289
 msgid "Approved"
 msgstr ""
 
-#: src/services/reviews.ts:216
+#: src/services/reviews.ts:218
 msgid "Approved for sharing"
 msgstr ""
 
@@ -449,7 +474,7 @@ msgstr ""
 
 #: lib/Workflow/StateFormatter.php:52
 #: src/services/labels.ts:41
-#: src/services/reviews.ts:222
+#: src/services/reviews.ts:224
 #: src/services/stateFormatter.ts:53
 msgid "Archived"
 msgstr ""
@@ -514,7 +539,7 @@ msgid "Authorize"
 msgstr ""
 
 #: lib/Service/PackageService.php:986
-#: src/services/reviews.ts:220
+#: src/services/reviews.ts:222
 msgid "Authorized"
 msgstr ""
 
@@ -600,8 +625,8 @@ msgstr ""
 msgid "Cancel request"
 msgstr ""
 
-#: src/services/reviews.ts:218
-#: src/services/reviews.ts:255
+#: src/services/reviews.ts:220
+#: src/services/reviews.ts:257
 msgid "Cancelled"
 msgstr ""
 
@@ -709,6 +734,10 @@ msgstr ""
 msgid "Check and repair folders, groups, shares and group members of the projects"
 msgstr ""
 
+#: lib/Command/IntegrityVerify.php:43
+msgid "Check the files of the controlled areas against the recorded checksums"
+msgstr ""
+
 #: lib/Command/AuditVerify.php:43
 msgid "Check the integrity of the audit trail (hash chain)"
 msgstr ""
@@ -721,7 +750,7 @@ msgstr ""
 msgid "Choose a suitability code that applies to the shared state."
 msgstr ""
 
-#: src/files/SidebarTab.vue:88
+#: src/files/SidebarTab.vue:93
 msgid "Choose…"
 msgstr ""
 
@@ -730,7 +759,7 @@ msgid "Clash"
 msgstr ""
 
 #: lib/Service/MetadataExchangeService.php:386
-#: src/files/SidebarTab.vue:46
+#: src/files/SidebarTab.vue:51
 #: src/services/metadata.ts:76
 msgid "Classification"
 msgstr ""
@@ -893,7 +922,7 @@ msgstr ""
 msgid "Consistency"
 msgstr ""
 
-#: src/files/SidebarTab.vue:33
+#: src/files/SidebarTab.vue:38
 #: src/views/ArchiveTab.vue:38
 #: src/views/PackagesTab.vue:36
 #: src/views/ReviewsTab.vue:17
@@ -1156,7 +1185,7 @@ msgstr ""
 msgid "Description (optional)"
 msgstr ""
 
-#: src/views/AuditTab.vue:48
+#: src/views/AuditTab.vue:67
 msgid "Details"
 msgstr ""
 
@@ -1365,7 +1394,7 @@ msgstr ""
 msgid "Export BCF 3.0"
 msgstr ""
 
-#: src/views/AuditTab.vue:15
+#: src/views/AuditTab.vue:16
 #: src/views/DeliverablesTab.vue:58
 #: src/views/MetadataTab.vue:14
 msgid "Export CSV"
@@ -1379,7 +1408,7 @@ msgstr ""
 msgid "Export of project %s is NOT intact:"
 msgstr ""
 
-#: src/views/AuditTab.vue:21
+#: src/views/AuditTab.vue:22
 msgid "Export signed trail"
 msgstr ""
 
@@ -1397,7 +1426,7 @@ msgstr ""
 msgid "Exports the issues in the filter (all, if none) as a .bcfzip file."
 msgstr ""
 
-#: src/services/reviews.ts:256
+#: src/services/reviews.ts:258
 #: src/views/ReviewsTab.vue:110
 msgid "Failed"
 msgstr ""
@@ -1420,6 +1449,10 @@ msgstr ""
 
 #: lib/Naming/NamingMessages.php:34
 msgid "Field \"%s\" is missing."
+msgstr ""
+
+#: src/views/AuditTab.vue:43
+msgid "File integrity"
 msgstr ""
 
 #: src/views/NamingTab.vue:137
@@ -1465,6 +1498,10 @@ msgstr ""
 
 #: src/views/TrashTab.vue:9
 msgid "Files and folders that members deleted from the work-in-progress folders. Restoring runs in the background and can take a few minutes; the notification bell tells you when it is done."
+msgstr ""
+
+#: lib/Notification/Notifier.php:69
+msgid "Files of the controlled areas differ from what was recorded. See the Audit tab of the project and the runbook."
 msgstr ""
 
 #: lib/Service/ProjectClosureService.php:286
@@ -1546,7 +1583,7 @@ msgstr ""
 msgid "For review and comments"
 msgstr ""
 
-#: src/services/reviews.ts:250
+#: src/services/reviews.ts:252
 msgid "Freezing the file…"
 msgstr ""
 
@@ -1601,7 +1638,7 @@ msgid "High"
 msgstr ""
 
 #: src/components/IssueDetail.vue:150
-#: src/files/SidebarTab.vue:54
+#: src/files/SidebarTab.vue:59
 msgid "History"
 msgstr ""
 
@@ -1617,7 +1654,7 @@ msgstr ""
 msgid "I am <strong>mentioned</strong> in a comment"
 msgstr ""
 
-#: src/files/SidebarTab.vue:35
+#: src/files/SidebarTab.vue:40
 msgid "ID"
 msgstr ""
 
@@ -1629,11 +1666,11 @@ msgstr ""
 msgid "If an issue already exists in this project"
 msgstr ""
 
-#: src/services/reviews.ts:280
+#: src/services/reviews.ts:282
 msgid "IFC schema: the header could not be read"
 msgstr ""
 
-#: src/services/reviews.ts:281
+#: src/services/reviews.ts:283
 msgid "IFC schema: {schema}"
 msgstr ""
 
@@ -1707,7 +1744,13 @@ msgstr ""
 msgid "Inform the reason with --reason."
 msgstr ""
 
-#: src/views/AuditTab.vue:26
+#: lib/Notification/Notifier.php:63
+msgid "Integrity check of project %s: %n problem found"
+msgid_plural "Integrity check of project %s: %n problems found"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/views/AuditTab.vue:27
 msgid "Integrity verified: %n record, chain intact."
 msgid_plural "Integrity verified: %n records, chain intact."
 msgstr[0] ""
@@ -1917,6 +1960,16 @@ msgstr ""
 #: src/views/NamingTab.vue:38
 #: src/views/NamingTab.vue:52
 msgid "Label (pt_BR)"
+msgstr ""
+
+#: src/views/AuditTab.vue:51
+msgid "Last check: {date}. %n problem found."
+msgid_plural "Last check: {date}. %n problems found."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/views/AuditTab.vue:48
+msgid "Last check: {date}. {files} files match the recorded checksums and sizes."
 msgstr ""
 
 #: lib/SetupCheck/BackupCheck.php:52
@@ -2260,7 +2313,7 @@ msgstr ""
 msgid "New team"
 msgstr ""
 
-#: src/views/AuditTab.vue:64
+#: src/views/AuditTab.vue:83
 #: src/views/TrashTab.vue:49
 msgid "Newer"
 msgstr ""
@@ -2407,7 +2460,7 @@ msgstr ""
 msgid "Number"
 msgstr ""
 
-#: src/views/AuditTab.vue:68
+#: src/views/AuditTab.vue:87
 #: src/views/TrashTab.vue:53
 msgid "Older"
 msgstr ""
@@ -2471,7 +2524,7 @@ msgstr ""
 msgid "Open in the viewer"
 msgstr ""
 
-#: src/files/SidebarTab.vue:72
+#: src/files/SidebarTab.vue:77
 msgid "Open this revision"
 msgstr ""
 
@@ -2541,12 +2594,12 @@ msgstr ""
 msgid "Page {page}"
 msgstr ""
 
-#: src/views/AuditTab.vue:66
+#: src/views/AuditTab.vue:85
 #: src/views/TrashTab.vue:51
 msgid "Page {page} of {pages}"
 msgstr ""
 
-#: src/views/AuditTab.vue:62
+#: src/views/AuditTab.vue:81
 #: src/views/TrashTab.vue:47
 msgid "Pages"
 msgstr ""
@@ -2688,6 +2741,8 @@ msgid "Print JSON instead of text"
 msgstr ""
 
 #: lib/Command/AuditVerify.php:46
+#: lib/Command/ConsistencyCheck.php:49
+#: lib/Command/IntegrityVerify.php:47
 msgid "Print the result as JSON"
 msgstr ""
 
@@ -2759,6 +2814,11 @@ msgstr ""
 
 #: lib/Command/AuditVerify.php:44
 msgid "Project code (default: every chain)"
+msgstr ""
+
+#: lib/Command/ConsistencyCheck.php:48
+#: lib/Command/IntegrityVerify.php:44
+msgid "Project code (default: every ISO project)"
 msgstr ""
 
 #: src/services/labels.ts:131
@@ -2851,6 +2911,10 @@ msgstr ""
 msgid "read"
 msgstr ""
 
+#: lib/Command/IntegrityVerify.php:45
+msgid "Read and hash every file (the daily job reads a sample and what changed)"
+msgstr ""
+
 #: lib/Service/SensitiveProjectService.php:89
 msgid "Read auditing is only available for sensitive projects."
 msgstr ""
@@ -2861,6 +2925,10 @@ msgstr ""
 
 #: lib/Command/ProjectSensitive.php:72
 msgid "Read auditing of %s: enabled."
+msgstr ""
+
+#: lib/Command/ConsistencyCheck.php:47
+msgid "Read-only check of database, folders, shares, groups and files of the projects"
 msgstr ""
 
 #: lib/Notification/MessageBuilder.php:191
@@ -2922,8 +2990,8 @@ msgstr ""
 #: lib/Service/PackageService.php:989
 #: lib/Service/PackageService.php:1270
 #: src/services/packages.ts:117
-#: src/services/reviews.ts:217
-#: src/services/reviews.ts:254
+#: src/services/reviews.ts:219
+#: src/services/reviews.ts:256
 #: src/views/ReviewsTab.vue:292
 msgid "Rejected"
 msgstr ""
@@ -2981,7 +3049,7 @@ msgstr ""
 
 #: lib/Service/PackageService.php:1280
 #: lib/Service/ProjectClosureService.php:289
-#: src/files/SidebarTab.vue:59
+#: src/files/SidebarTab.vue:64
 msgid "Removed user"
 msgstr ""
 
@@ -3221,6 +3289,10 @@ msgstr ""
 msgid "Searching…"
 msgstr ""
 
+#: lib/Command/IntegrityVerify.php:46
+msgid "Seconds: files changed more recently than this are left for the next run"
+msgstr ""
+
 #: src/viewer/ui/ToolsPanels.ts:83
 msgid "Section position"
 msgstr ""
@@ -3245,8 +3317,8 @@ msgstr ""
 msgid "Send a spreadsheet exported from the register after editing the title, description, suitability code or classification. Containers are matched by ID; a column that is not in the file is left as it is, and an empty cell clears the field. State, revision and file never change here. Nothing is saved until you confirm, and a single error stops the whole import."
 msgstr ""
 
-#: src/files/SidebarTab.vue:81
-#: src/files/SidebarTab.vue:101
+#: src/files/SidebarTab.vue:86
+#: src/files/SidebarTab.vue:106
 msgid "Send for review"
 msgstr ""
 
@@ -3262,11 +3334,11 @@ msgstr ""
 msgid "Sent by"
 msgstr ""
 
-#: src/services/reviews.ts:215
+#: src/services/reviews.ts:217
 msgid "Sent for review"
 msgstr ""
 
-#: src/files/SidebarTab.vue:83
+#: src/files/SidebarTab.vue:88
 msgid "Sent for review. The team leader was notified."
 msgstr ""
 
@@ -3319,7 +3391,7 @@ msgstr ""
 msgid "Shares the mask does not reach (public links, e-mail, federated and re-shares keep the permissions they had when created). Review them:"
 msgstr ""
 
-#: src/services/reviews.ts:252
+#: src/services/reviews.ts:254
 msgid "Sharing…"
 msgstr ""
 
@@ -3363,7 +3435,7 @@ msgstr ""
 msgid "Size (bytes)"
 msgstr ""
 
-#: src/services/reviews.ts:278
+#: src/services/reviews.ts:280
 msgid "Size and checksum recorded"
 msgstr ""
 
@@ -3403,7 +3475,7 @@ msgid "Standard views"
 msgstr ""
 
 #: lib/Service/MetadataExchangeService.php:382
-#: src/files/SidebarTab.vue:37
+#: src/files/SidebarTab.vue:42
 #: src/views/ReviewsTab.vue:77
 msgid "State"
 msgstr ""
@@ -3521,8 +3593,8 @@ msgid "Submitted"
 msgstr ""
 
 #: lib/Service/MetadataExchangeService.php:385
-#: src/files/SidebarTab.vue:42
-#: src/files/SidebarTab.vue:85
+#: src/files/SidebarTab.vue:47
+#: src/files/SidebarTab.vue:90
 msgid "Suitability"
 msgstr ""
 
@@ -3547,7 +3619,7 @@ msgstr ""
 msgid "Take back to work in progress"
 msgstr ""
 
-#: src/services/reviews.ts:219
+#: src/services/reviews.ts:221
 msgid "Taken back to work in progress"
 msgstr ""
 
@@ -3725,7 +3797,7 @@ msgstr ""
 msgid "The assignee must be a participant of this project."
 msgstr ""
 
-#: src/views/AuditTab.vue:29
+#: src/views/AuditTab.vue:30
 msgid "The audit trail fails the integrity check."
 msgstr ""
 
@@ -3768,6 +3840,10 @@ msgstr ""
 
 #: lib/Service/PackageService.php:401
 msgid "The container %s changed while the package was being sent. Try again."
+msgstr ""
+
+#: lib/Service/IntegrityProblemText.php:29
+msgid "The container %s has no recorded checksum to check its file against."
 msgstr ""
 
 #: lib/Service/PackageService.php:418
@@ -3821,6 +3897,10 @@ msgstr ""
 
 #: lib/Service/ReviewChecklistService.php:302
 msgid "The content is consistent with the information of the other disciplines"
+msgstr ""
+
+#: lib/Service/IntegrityProblemText.php:28
+msgid "The content of the file of the container %s differs from its recorded checksum."
 msgstr ""
 
 #: lib/Service/NamingService.php:93
@@ -3976,7 +4056,7 @@ msgstr ""
 msgid "The file name does not follow the naming convention of the project. %s"
 msgstr ""
 
-#: src/services/reviews.ts:276
+#: src/services/reviews.ts:278
 msgid "The file name follows the naming convention"
 msgstr ""
 
@@ -3988,8 +4068,16 @@ msgstr ""
 msgid "The file name is too long."
 msgstr ""
 
+#: lib/Service/IntegrityProblemText.php:31
+msgid "The file of the container %1$s is not where it should be: \"%2$s\"."
+msgstr ""
+
 #: lib/Service/ArchiveService.php:207
 msgid "The file of the container %s does not match its recorded checksum. Nothing was archived."
+msgstr ""
+
+#: lib/Service/IntegrityProblemText.php:26
+msgid "The file of the container %s is missing or cannot be read."
 msgstr ""
 
 #: lib/Service/PackageService.php:676
@@ -4008,6 +4096,10 @@ msgstr ""
 msgid "The file was rejected because it is not safe to import."
 msgstr ""
 
+#: src/views/AuditTab.vue:45
+msgid "The files have not been checked yet. The check runs daily; an administrator can run it now with the occ command."
+msgstr ""
+
 #: lib/Service/ProjectClosureService.php:172
 msgid "The final report could not be created. Run the close action again."
 msgstr ""
@@ -4022,6 +4114,10 @@ msgstr ""
 
 #: lib/Service/StructureBuilder.php:132
 msgid "The folder of project \"%s\" was not found."
+msgstr ""
+
+#: lib/Service/IntegrityProblemText.php:32
+msgid "The folder of the project was not found."
 msgstr ""
 
 #: lib/SetupCheck/ServiceAccountCheck.php:128
@@ -4093,12 +4189,16 @@ msgstr ""
 msgid "The item is no longer in the trash."
 msgstr ""
 
-#: lib/Notification/Notifier.php:61
+#: lib/Notification/Notifier.php:74
 msgid "The item may have expired from the trash or the destination is unavailable. See the project audit."
 msgstr ""
 
 #: lib/Service/ProjectTrashService.php:124
 msgid "The item was not found in the project trash."
+msgstr ""
+
+#: src/files/SidebarTab.vue:37
+msgid "The last integrity check found a problem with the file of this container. See the Audit tab of the project."
 msgstr ""
 
 #: lib/SetupCheck/BackupCheck.php:50
@@ -4274,7 +4374,7 @@ msgstr ""
 msgid "The request is too large."
 msgstr ""
 
-#: src/services/reviews.ts:277
+#: src/services/reviews.ts:279
 msgid "The required metadata is present"
 msgstr ""
 
@@ -4306,9 +4406,14 @@ msgstr ""
 msgid "The seal of the file does not match: it was edited, or it was made on another instance."
 msgstr ""
 
+#: src/views/AuditTab.vue:59
+msgid "The search for unregistered files stopped at its limit in this project; the teams checked rotate every day."
+msgstr ""
+
 #: src/services/api.ts:53
 #: src/services/archive.ts:71
 #: src/services/audit.ts:44
+#: src/services/audit.ts:79
 #: src/services/bcf.ts:167
 #: src/services/bcf.ts:186
 #: src/services/bcf.ts:233
@@ -4316,8 +4421,8 @@ msgstr ""
 #: src/services/metadata.ts:51
 #: src/services/naming.ts:74
 #: src/services/packages.ts:83
-#: src/services/reviews.ts:167
-#: src/services/reviews.ts:204
+#: src/services/reviews.ts:169
+#: src/services/reviews.ts:206
 msgid "The server could not be reached. Try again."
 msgstr ""
 
@@ -4371,6 +4476,10 @@ msgstr ""
 
 #: lib/Service/ProjectClosureService.php:170
 msgid "The shares could not be switched to read-only. Run the close action again or use occ bimcde:repair."
+msgstr ""
+
+#: lib/Service/IntegrityProblemText.php:27
+msgid "The size of the file of the container %s differs from the recorded one."
 msgstr ""
 
 #: src/views/PermissionsTab.vue:51
@@ -4675,7 +4784,7 @@ msgstr ""
 #: lib/Service/DeliverableService.php:615
 #: lib/Service/MetadataExchangeService.php:379
 #: src/components/IssueDetail.vue:22
-#: src/files/SidebarTab.vue:50
+#: src/files/SidebarTab.vue:55
 #: src/services/metadata.ts:73
 #: src/views/DeliverablesTab.vue:159
 #: src/views/IssuesTab.vue:90
@@ -4684,7 +4793,7 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
-#: src/files/SidebarTab.vue:95
+#: src/files/SidebarTab.vue:100
 msgid "Title (optional)"
 msgstr ""
 
@@ -4746,6 +4855,7 @@ msgstr ""
 #: lib/Controller/FileApiController.php:68
 #: lib/Controller/FragmentController.php:80
 #: lib/Controller/FragmentController.php:169
+#: lib/Controller/IntegrityController.php:87
 #: lib/Controller/MetadataController.php:152
 #: lib/Controller/ModelApiController.php:85
 #: lib/Controller/NamingController.php:172
@@ -4770,6 +4880,7 @@ msgstr ""
 
 #: lib/Service/AuditProblemText.php:34
 #: lib/Service/AuditProblemText.php:52
+#: lib/Service/IntegrityProblemText.php:33
 msgid "Unknown problem."
 msgstr ""
 
@@ -4831,7 +4942,7 @@ msgstr ""
 msgid "User that owns the folder"
 msgstr ""
 
-#: src/views/AuditTab.vue:18
+#: src/views/AuditTab.vue:19
 msgid "Verify integrity"
 msgstr ""
 
@@ -4899,7 +5010,7 @@ msgstr ""
 msgid "Waiting for authorization"
 msgstr ""
 
-#: src/services/reviews.ts:251
+#: src/services/reviews.ts:253
 msgid "Waiting for the decision"
 msgstr ""
 
@@ -4911,12 +5022,12 @@ msgstr ""
 msgid "Warnings"
 msgstr ""
 
-#: src/views/AuditTab.vue:47
+#: src/views/AuditTab.vue:66
 msgid "What"
 msgstr ""
 
 #: lib/Service/PackageService.php:979
-#: src/views/AuditTab.vue:45
+#: src/views/AuditTab.vue:64
 msgid "When"
 msgstr ""
 
@@ -4925,7 +5036,7 @@ msgid "Where the person sees it"
 msgstr ""
 
 #: lib/Service/PackageService.php:979
-#: src/views/AuditTab.vue:46
+#: src/views/AuditTab.vue:65
 #: src/views/PermissionsTab.vue:58
 #: src/views/PermissionsTab.vue:91
 msgid "Who"
@@ -5005,6 +5116,7 @@ msgstr ""
 #: lib/Controller/BcfController.php:309
 #: lib/Controller/BcfController.php:314
 #: lib/Controller/DeliverableController.php:190
+#: lib/Controller/IntegrityController.php:84
 #: lib/Controller/MetadataController.php:139
 #: lib/Controller/ModelApiController.php:80
 #: lib/Controller/NamingController.php:161

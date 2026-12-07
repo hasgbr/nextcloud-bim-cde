@@ -40,6 +40,10 @@ test('o administrador verifica a integridade e baixa a trilha assinada', async (
 	await page.locator('[data-cy="audit-verify"]').click()
 	await expect(page.locator('[data-cy="audit-verify-ok"]')).toBeVisible()
 	await expect(page.locator('[data-cy="audit-verify-fail"]')).toHaveCount(0)
+	// cartão de integridade dos arquivos: a obra de teste ainda não tem contêiner, então o job (ou o occ) não rodou
+	// ou rodou sem problemas; em nenhum dos dois casos há alerta
+	await expect(page.getByRole('heading', { name: /^(Integridade dos arquivos|File integrity)$/ })).toBeVisible()
+	await expect(page.locator('[data-cy="integrity-fail"]')).toHaveCount(0)
 
 	const [file] = await Promise.all([page.waitForEvent('download'), page.locator('[data-cy="audit-export-signed"]').click()])
 	expect(file.suggestedFilename()).toBe(`${CODE}-audit-trail.json`)

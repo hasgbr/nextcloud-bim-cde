@@ -55,6 +55,19 @@ class Notifier implements INotifier {
 				$p = $notification->getSubjectParameters();
 				$notification->setParsedSubject($l->t('"%1$s" was restored in project %2$s', [(string)($p['name'] ?? ''), (string)($p['project'] ?? '')]));
 				return $notification;
+			case 'integrity_warning':
+				$p = $notification->getSubjectParameters();
+				if (!$this->recipients->isAdmin($notification->getUser(), (int)($p['project_id'] ?? 0))) {
+					throw new AlreadyProcessedException();
+				}
+				$notification->setParsedSubject($l->n(
+					'Integrity check of project %s: %n problem found',
+					'Integrity check of project %s: %n problems found',
+					(int)($p['count'] ?? 0),
+					[(string)($p['project'] ?? '')],
+				));
+				$notification->setParsedMessage($l->t('Files of the controlled areas differ from what was recorded. See the Audit tab of the project and the runbook.'));
+				return $notification;
 			case 'trash_restore_failed':
 				$p = $notification->getSubjectParameters();
 				$notification->setParsedSubject($l->t('"%1$s" could not be restored in project %2$s', [(string)($p['name'] ?? ''), (string)($p['project'] ?? '')]));

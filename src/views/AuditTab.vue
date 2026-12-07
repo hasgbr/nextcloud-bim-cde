@@ -6,6 +6,7 @@
 	<section>
 		<h3>{{ t('bimcde', 'Audit trail') }}</h3>
 		<NcNoteCard v-if="error" type="error" :text="error" />
+		<NcNoteCard v-if="integrityError" type="error" :text="integrityError" />
 		<div class="bimcde-form">
 			<p class="bimcde-muted">
 				{{ n('bimcde', '%n entry', '%n entries', total) }}
@@ -39,6 +40,24 @@
 				{{ n('bimcde', '%n record has no seal.', '%n records have no seal.', verification.unsealed) }}
 			</p>
 		</NcNoteCard>
+		<h4>{{ t('bimcde', 'File integrity') }}</h4>
+		<p v-if="integrity && !integrity.checked" class="bimcde-muted" data-cy="integrity-never">
+			{{ t('bimcde', 'The files have not been checked yet. The check runs daily; an administrator can run it now with the occ command.') }}
+		</p>
+		<NcNoteCard v-else-if="integrity && integrity.ok" type="success" data-cy="integrity-ok">
+			{{ t('bimcde', 'Last check: {date}. {files} files match the recorded checksums and sizes.', { date: dateTime(integrity.at), files: integrity.files }) }}
+		</NcNoteCard>
+		<NcNoteCard v-else-if="integrity" type="error" data-cy="integrity-fail">
+			<p>{{ n('bimcde', 'Last check: {date}. %n problem found.', 'Last check: {date}. %n problems found.', integrity.problemCount, { date: dateTime(integrity.at) }) }}</p>
+			<ul>
+				<li v-for="(p, i) in integrity.problems" :key="i">
+					{{ p.message }}
+				</li>
+			</ul>
+		</NcNoteCard>
+		<p v-if="integrity && integrity.checked && integrity.incomplete" class="bimcde-muted" data-cy="integrity-incomplete">
+			{{ t('bimcde', 'The search for unregistered files stopped at its limit in this project; the teams checked rotate every day.') }}
+		</p>
 		<table class="bimcde-table">
 			<thead>
 				<tr>
@@ -73,6 +92,7 @@
 
 <script setup lang="ts">
 import type { AuditVerification } from '../services/audit.ts'
+import type { IntegrityResult } from '../services/audit.ts'
 /**
  * Aba "Auditoria" (só administrador da obra): trilha paginada, da mais recente para a mais
  * antiga, e exportação CSV gerada no navegador a partir da mesma API.
@@ -84,7 +104,7 @@ import { computed, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import { api, downloadFile } from '../services/api.ts'
-import { auditExportUrl, verifyAudit } from '../services/audit.ts'
+import { auditExportUrl, getIntegrity, verifyAudit } from '../services/audit.ts'
 import { auditCsv } from '../services/csv.ts'
 import { actionLabel, dateTime } from '../services/labels.ts'
 
@@ -99,6 +119,8 @@ const error = ref('')
 const exporting = ref(false)
 const verifying = ref(false)
 const verification = ref<AuditVerification | null>(null)
+const integrity = ref<IntegrityResult | null>(null)
+const integrityError = ref('')
 
 const pages = computed(() => Math.max(1, Math.ceil(total.value / PAGE)))
 
@@ -181,7 +203,19 @@ async function exportCsv(): Promise<void> {
 	}
 }
 
-watch(() => props.project.id, () => go(0), { immediate: true })
+/** Carrega o resultado da última verificação de integridade dos arquivos. */
+async function loadIntegrity(): Promise<void> {
+	try {
+		integrity.value = await getIntegrity(props.project.id)
+	} catch (e: unknown) {
+		integrityError.value = (e as Error).message
+	}
+}
+
+watch(() => props.project.id, () => {
+	void loadIntegrity()
+	return go(0)
+}, { immediate: true })
 </script>
 
 <style scoped lang="scss">

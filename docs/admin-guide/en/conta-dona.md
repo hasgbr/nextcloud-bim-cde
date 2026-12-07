@@ -108,7 +108,7 @@ The lock runs with the highest priority of the user deletion event, before the t
 
 ### 7.2 What the lock does not cover
 
-- **Ownership transfer:** `occ files:transfer-ownership` of the owner account moves the data to another account; it does not delete it. There is no event before the fact, so the lock cannot stop it. The data still exists, and the integrity check planned for step 5.11 should detect the change.
+- **Ownership transfer:** `occ files:transfer-ownership` of the owner account moves the data to another account; it does not delete it. There is no event before the fact, so the lock cannot stop it. The data still exists, and the file integrity check (`occ bimcde:integrity:verify`, also run daily; see [`../../integrity.md`](../../integrity.md)) detects the change: the files of the controlled areas are no longer found (`missing`).
 - **Direct access to the disk or the database:** whoever has access to the server can delete files or records without going through Nextcloud.
 - **Disabled `bimcde` app:** without the app, the lock no longer exists.
 - **Deletions by external apps** that remove a user without going through `User::delete()`.

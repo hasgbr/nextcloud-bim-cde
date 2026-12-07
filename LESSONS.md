@@ -395,3 +395,15 @@ Contexto: teste unitário de `AuditService` com `IDBConnection` simulado. | Prob
 
 ## [5.10] Limpeza de teste precisa apagar também a linha da ponta da cadeia — 2026-12-07
 Contexto: tabela nova `bimcde_audit_head` (uma linha por cadeia). | Problema: apagar os registros da obra e deixar a ponta faz a próxima conferência acusar `head_mismatch`. | Solução: `CreatesProjects`, `AccessServicesTest` e `dev/tools/e2e-cleanup.sh` apagam a ponta por `chain_id`. | Como evitar: tabela nova de estado auxiliar entra em todos os caminhos de limpeza no mesmo commit. | Arquivos: `tests/Server/CreatesProjects.php`, `dev/tools/e2e-cleanup.sh`.
+
+## [5.11] O tamanho do cache de arquivos do NC não é confiável para conferir integridade — 2026-12-07
+Contexto: verificação rápida de tamanho usando `File::getSize()` contra o tamanho registrado da decisão. | Problema: a cópia publicada, intacta, acusou `size_mismatch` (o tamanho do cache estava defasado). | Causa raiz (provável): `getSize()` lê o cache de arquivos (oc_filecache), que pode divergir do armazenamento (não investigado a fundo). | Solução: `storedSize()` usa `Storage::filesize()` (stat real) e cai para o cache só se o armazenamento não informa. | Como evitar: verificação de integridade sempre contra o armazenamento, nunca contra o cache. | Arquivos: `lib/Service/IntegrityService.php`.
+
+## [5.11] Janela de graça: arquivos recém-criados pelo próprio fluxo também ficam para depois — 2026-12-07
+Contexto: teste da janela de graça (30 min) com a obra criada segundos antes. | Problema: o esperado era 1 arquivo adiado, mas as duas cópias (compartilhada e publicada) acabaram de ser gravadas pela aprovação. | Solução: o teste envelhece a cópia que não deve ser adiada com `touch(now-7200)`. | Como evitar: em teste de integridade, controlar o `mtime` explicitamente. | Arquivos: `tests/Server/Api/IntegrityTest.php`.
+
+## [5.11] `run()` é final em `PHPUnit\Framework\TestCase` — 2026-12-07
+Contexto: helper de teste chamado `run()`. | Problema: `Cannot override final method TestCase::run()` (fatal, a suíte nem começa). | Solução: renomeado para `check()`. | Como evitar: não nomear helpers `run`, `runBare`, `count`, `status`, `name`.
+
+## [5.11] Montar a obra e o fluxo uma vez por classe e pelos serviços corta a suíte de integração em ~4× — 2026-12-07
+Contexto: `IntegrityTest` criava obra + fluxo completo (sessão, revisão, aprovação, pacote, aceite) por HTTP em cada teste. | Problema: ~16 s por teste (obra ~6 s, HTTP ~10 s) para uma verificação que leva 0,1 s; 275 s para 15 testes. | Causa raiz: custo de montagem, não do que se testa; cada chamada HTTP reabre o NC inteiro. | Solução: obra e membros em `setUp` na primeira vez (estático), contêineres criados por `ReviewService`/`PackageService`, `resetWorkflow()` entre testes, `tearDownAfterClass` limpa a obra; leitura por HTTP só onde o canal é o objeto do teste, com repetição curta em vez de `sleep` fixo. Resultado: 71 s. | Como evitar: medir antes (`--log-junit`), separar a montagem do que se verifica e usar HTTP só para testar HTTP. | Arquivos: `tests/Server/Api/IntegrityTest.php`, `tests/Server/Api/BcfApiTestCase.php` (`cleanupFixture()`).

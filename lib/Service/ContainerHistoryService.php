@@ -18,6 +18,7 @@ use OCA\BimCde\Db\ProjectMapper;
 use OCA\BimCde\Db\TeamMapper;
 use OCA\BimCde\Model\ContainerState;
 use OCA\BimCde\Model\RevisionState;
+use OCA\BimCde\Model\Role;
 use OCA\BimCde\Naming\NamingValidator;
 use OCA\BimCde\Workflow\StateFormatter;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -45,6 +46,8 @@ class ContainerHistoryService {
 		private readonly StateFormatter $formatter,
 		private readonly IUserManager $users,
 		private readonly IL10N $l,
+		private readonly IntegrityStore $integrity,
+		private readonly ProjectAccessService $access,
 	) {
 	}
 
@@ -111,6 +114,8 @@ class ContainerHistoryService {
 				'teamName' => $team->getName(),
 				'wipFileId' => $this->openable($uid, $c->getFileidWip()),
 				'sharedFileId' => $this->openable($uid, $c->getFileidShared()),
+				// só quem administra a obra vê o aviso (o resultado da verificação é dele)
+				'integrityWarning' => $this->integrity->hasWarning($project->getId(), $c->getId()) && in_array(Role::Admin, $this->access->getRoles($uid, $project->getId()), true),
 			],
 			'history' => $history,
 		];

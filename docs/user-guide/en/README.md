@@ -9,4 +9,4 @@
 - [Archive, retention and closing a project](archive.md)
 - [Delivery plan (TIDP and MIDP)](deliverables.md)
 - [Metadata exchange](metadata.md)
-- [Audit trail and participation report](audit.md)
+- [Audit trail, participation report and file integrity](audit.md)

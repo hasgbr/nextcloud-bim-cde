@@ -110,6 +110,8 @@ In a sensitive project, there are no public links, and no e-mail, federated, Tea
 | `bimcde:project:sensitive <CODE> --audit-reads` / `--no-audit-reads` | Records (or stops recording) file reads of the project in the audit trail. Only for sensitive projects; costs one lookup per file read on the server. |
 | `bimcde:audit:verify [<CODE>] [--file=<path>] [--json]` | Checks the hash chain of the audit trail (all chains, or one project). With `--file`, checks a signed export and compares it with the database. Exit code `1` if anything fails. |
 | `bimcde:audit:export <CODE> --output=<path>` | Writes the signed audit trail of a project (JSON, mode 0600, never overwrites). Keep a copy off the server. Recorded as `audit.exported`. |
+| `bimcde:integrity:verify [<CODE>] [--full] [--grace=<s>] [--json]` | Checks the current copies of every container (existence, size and SHA-256 against the recorded decisions) and looks for orphan files in the controlled areas. Stores the result, audits it and notifies the project administrators, like the daily job. `--full` reads every file (the daily job reads what changed plus a 10% sample); files changed less than `--grace` seconds ago (default 1800) are left for the next run. Exit code `1` on any problem. See [`../../integrity.md`](../../integrity.md). |
+| `bimcde:consistency:check [<CODE>] [--json]` | Read-only: `bimcde:repair --dry-run` plus existence, size and orphans of the files, without reading contents and without storing or notifying anything. Exit code `1` on any finding. |
 
 ## Deletion lock and backup
 

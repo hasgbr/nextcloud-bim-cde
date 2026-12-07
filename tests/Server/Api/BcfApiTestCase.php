@@ -37,6 +37,11 @@ abstract class BcfApiTestCase extends IntegrationTestCase {
 		$this->cleanupProjects();
 	}
 
+	/** Limpeza das obras de teste para quem monta a obra uma vez por classe (`tearDownAfterClass`). */
+	protected function cleanupFixture(): void {
+		$this->cleanupProjects();
+	}
+
 	/** @return array{0: Client, 1: string} */
 	protected function session(string $user): array {
 		if (!isset($this->clients[$user])) {
