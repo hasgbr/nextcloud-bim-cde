@@ -110,6 +110,8 @@ Numa obra sensível, não há links públicos, compartilhamento por e-mail, fede
 | `bimcde:project:sensitive <CÓDIGO> --audit-reads` / `--no-audit-reads` | Registra (ou deixa de registrar) as leituras de arquivos da obra na trilha de auditoria. Só em obra sensível; custa uma consulta a cada leitura de arquivo no servidor. |
 | `bimcde:audit:verify [<CÓDIGO>] [--file=<caminho>] [--json]` | Confere a cadeia de hashes da trilha de auditoria (todas as cadeias ou uma obra). Com `--file`, confere uma exportação assinada e a compara com o banco. Código de saída `1` se algo falhar. |
 | `bimcde:audit:export <CÓDIGO> --output=<caminho>` | Grava a trilha de auditoria assinada de uma obra (JSON, permissão 0600, nunca sobrescreve). Guarde uma cópia fora do servidor. Fica registrado como `audit.exported`. |
+| `bimcde:integrity:verify [<CÓDIGO>] [--full] [--grace=<s>] [--json]` | Confere as cópias vigentes de cada contêiner (existência, tamanho e SHA-256 contra as decisões registradas) e procura arquivos órfãos nas áreas controladas. Grava o resultado, audita e avisa os administradores da obra, como o job diário. `--full` lê todos os arquivos (o job diário lê o que mudou mais uma amostra de 10%); arquivos alterados há menos de `--grace` segundos (padrão 1800) ficam para a próxima execução. Sai com `1` se houver problema. Ver [`../../integrity.md`](../../integrity.md). |
+| `bimcde:consistency:check [<CÓDIGO>] [--json]` | Só leitura: o `bimcde:repair --dry-run` mais existência, tamanho e órfãos dos arquivos, sem ler conteúdo e sem gravar nem notificar nada. Sai com `1` se achar algo. |
 
 ## Trava de exclusão e backup
 

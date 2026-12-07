@@ -1,0 +1,287 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\BimCde\Tests\Server\Api;
+
+use GuzzleHttp\Psr7\Response;
+use OCA\BimCde\Command\ConsistencyCheck;
+use OCA\BimCde\Command\IntegrityVerify;
+use OCA\BimCde\Db\AuditEntryMapper;
+use OCA\BimCde\Db\ContainerMapper;
+use OCA\BimCde\Db\Member;
+use OCA\BimCde\Db\Project;
+use OCA\BimCde\Db\ProjectMapper;
+use OCA\BimCde\Db\TeamMapper;
+use OCA\BimCde\Model\Role;
+use OCA\BimCde\Service\IntegrityService;
+use OCA\BimCde\Service\IntegrityStore;
+use OCA\BimCde\Service\MemberService;
+use OCA\BimCde\Service\ServiceAccount;
+use OCP\Files\File;
+use OCP\Files\Folder;
+use OCP\IDBConnection;
+use OCP\Notification\IManager;
+use OCP\Server;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Tester\CommandTester;
+
+/**
+ * Etapa 5.11: verificação de integridade (R-02, R-09). Cópias vigentes adulteradas, apagadas ou sem registro,
+ * arquivos órfãos, janela de graça, recuperação, aviso aos administradores (sino, auditoria e barra lateral),
+ * resultado na API e os comandos `occ bimcde:integrity:verify` e `bimcde:consistency:check`.
+ */
+class IntegrityTest extends BcfApiTestCase {
+	private Project $p;
+
+	protected function setUp(): void {
+		// nesta CLI o app Notifications não vem carregado, e sem ele `notify()` não grava nada
+		Server::get(\OCP\App\IAppManager::class)->loadApp('notifications');
+		parent::setUp();
+		Server::get(IDBConnection::class)->getQueryBuilder()->delete('ratelimit_entries')->executeStatement();
+		$this->p = $this->setupProject();
+		$ms = Server::get(MemberService::class);
+		$teams = Server::get(TeamMapper::class);
+		$ms->add($this->p->getId(), Member::PRINCIPAL_USER, 'arq_lider', Role::TeamLead, $teams->findByProjectAndCode($this->p->getId(), 'ARQ')->getId(), 'test');
+		$ms->add($this->p->getId(), Member::PRINCIPAL_USER, 'contratante1', Role::Appointing, null, 'test');
+		$this->clearBell();
+	}
+
+	protected function tearDown(): void {
+		$this->clearBell();
+		Server::get(IntegrityStore::class)->forget($this->p->getId());
+		parent::tearDown();
+	}
+
+	private function clearBell(): void {
+		$m = Server::get(IManager::class);
+		foreach (['gestor1', 'coord1'] as $uid) {
+			$n = $m->createNotification();
+			$n->setApp('bimcde')->setUser($uid);
+			$m->markProcessed($n);
+		}
+	}
+
+	private function api(string $user, string $method, string $path, ?array $body = null): Response {
+		[$client, $token] = $this->session($user);
+		$options = ['headers' => ['requesttoken' => $token]];
+		if ($body !== null) {
+			$options['json'] = $body;
+		}
+		return $client->request($method, 'index.php/apps/bimcde/api/v1/projects/' . $this->p->getId() . '/' . $path, $options);
+	}
+
+	/** @return array<string, mixed> */
+	private function ok(Response $r, int $status = 200): array {
+		self::assertSame($status, $r->getStatusCode(), (string)$r->getBody());
+		return $this->json($r);
+	}
+
+	private function cname(string $n): string {
+		return $this->p->getCode() . "-ARQ-ZZ-ZZ-M3-A-$n";
+	}
+
+	private function root(): Folder {
+		$node = Server::get(ServiceAccount::class)->folder()->get('CDE/' . $this->p->getCode());
+		self::assertInstanceOf(Folder::class, $node);
+		return $node;
+	}
+
+	private function at(string $path): File {
+		$n = $this->root()->get($path);
+		self::assertInstanceOf(File::class, $n);
+		return $n;
+	}
+
+	/** Leva um arquivo do WIP até Publicado. @return int o id do contêiner */
+	private function published(string $n, string $content): int {
+		$dir = $this->root()->get('WIP/ARQ');
+		self::assertInstanceOf(Folder::class, $dir);
+		$name = $this->cname($n) . '.ifc';
+		$file = $dir->newFile($name, '');
+		$file->putContent($content);
+		$review = $this->ok($this->api('arq1', 'POST', 'reviews', ['fileId' => $file->getId(), 'suitability_code' => 'coordination', 'title' => "Item $n"]), 201);
+		$this->ok($this->api('arq_lider', 'POST', 'reviews/' . $review['id'] . '/approve'));
+		$id = Server::get(ContainerMapper::class)->findByContainerId($this->p->getId(), $this->cname($n))->getId();
+		$pkg = $this->ok($this->api('coord1', 'POST', 'packages', ['title' => 'Entrega', 'containerIds' => [$id]]), 201);
+		$this->ok($this->api('coord1', 'POST', 'packages/' . $pkg['id'] . '/submit'));
+		$this->ok($this->api('coord1', 'POST', 'packages/' . $pkg['id'] . '/authorize'));
+		$this->ok($this->api('contratante1', 'POST', 'packages/' . $pkg['id'] . '/accept'));
+		return $id;
+	}
+
+	/** @return array<string, mixed> */
+	private function check(bool $full = true, int $grace = 0): array {
+		return Server::get(IntegrityService::class)->run(Server::get(ProjectMapper::class)->find($this->p->getId()), $full, 'test', $grace);
+	}
+
+	/** @return list<string> */
+	private function codes(array $result): array {
+		return array_map(static fn (array $p): string => (string)$p['code'], $result['problems']);
+	}
+
+	/** @return list<string> */
+	private function actions(): array {
+		return array_map(static fn ($a) => $a->getAction(), Server::get(AuditEntryMapper::class)->findByProject($this->p->getId(), 500));
+	}
+
+	/** @return list<string> */
+	private function bell(string $uid): array {
+		$r = $this->ocs($uid, 'GET', 'apps/notifications/api/v2/notifications');
+		self::assertSame(200, $r->getStatusCode(), (string)$r->getBody());
+		$data = json_decode((string)$r->getBody(), true)['ocs']['data'] ?? [];
+		return array_values(array_map(static fn (array $n) => (string)$n['subject'], array_filter($data, static fn (array $n) => ($n['app'] ?? '') === 'bimcde')));
+	}
+
+	public function testAnUntouchedProjectIsClean(): void {
+		$id = $this->published('0001', 'planta v1');
+		$r = $this->check();
+		self::assertTrue($r['ok'], json_encode($r['problems']));
+		self::assertSame(2, $r['files'], 'a cópia compartilhada e a publicada');
+		self::assertSame(2, $r['hashed']);
+		self::assertSame([], $r['problems']);
+		self::assertNotContains('integrity.failed', $this->actions());
+		self::assertFalse(Server::get(IntegrityStore::class)->hasWarning($this->p->getId(), $id));
+	}
+
+	public function testAPublishedFileChangedBehindTheAppIsDetectedAndRecovers(): void {
+		$id = $this->published('0001', 'planta v1');
+		$name = $this->cname('0001') . '.ifc';
+		$published = $this->at("Obra/02_PUBLICADO/ARQ/$name");
+		$published->putContent('planta v2'); // mesmo tamanho, outro conteúdo
+		$r = $this->check();
+		self::assertFalse($r['ok']);
+		self::assertSame(['hash_mismatch'], $this->codes($r));
+		self::assertSame($this->cname('0001'), $r['problems'][0]['container']);
+		self::assertSame('published', $r['problems'][0]['kind']);
+		self::assertSame("Obra/02_PUBLICADO/ARQ/$name", $r['problems'][0]['path']);
+		self::assertTrue(Server::get(IntegrityStore::class)->hasWarning($this->p->getId(), $id));
+		self::assertContains('integrity.failed', $this->actions());
+		self::assertNotEmpty($this->bell('gestor1'), 'o administrador recebe o aviso no sino');
+		self::assertSame([], $this->bell('coord1'), 'quem não administra não recebe');
+
+		// rodar de novo sem mudança não repete auditoria nem aviso
+		$before = count(array_filter($this->actions(), static fn ($a) => $a === 'integrity.failed'));
+		$this->check();
+		self::assertSame($before, count(array_filter($this->actions(), static fn ($a) => $a === 'integrity.failed')));
+
+		// o conteúdo de volta: a verificação normaliza e audita a recuperação
+		$published->putContent('planta v1');
+		$r = $this->check();
+		self::assertTrue($r['ok'], json_encode($r['problems']));
+		self::assertContains('integrity.recovered', $this->actions());
+		self::assertFalse(Server::get(IntegrityStore::class)->hasWarning($this->p->getId(), $id));
+	}
+
+	public function testADifferentSizeIsReportedAndTheQuickCheckDoesNotReadContents(): void {
+		$this->published('0001', 'planta v1');
+		$name = $this->cname('0001') . '.ifc';
+		$this->at("Obra/01_COMPARTILHADO/ARQ/$name")->putContent('planta v1 acrescida');
+		$svc = Server::get(IntegrityService::class);
+		$p = Server::get(ProjectMapper::class)->find($this->p->getId());
+		// verificação rápida: só existência e tamanho, nada de SHA (`since` no futuro e sem amostra)
+		$quick = $svc->verify($p, false, PHP_INT_MAX, time() + 86400, 0, false);
+		self::assertSame(['size_mismatch'], $this->codes($quick));
+		self::assertSame(0, $quick['hashed']);
+		$full = $this->check();
+		self::assertSame(['size_mismatch'], $this->codes($full));
+	}
+
+	public function testAMissingFileIsReported(): void {
+		$id = $this->published('0001', 'planta v1');
+		$name = $this->cname('0001') . '.ifc';
+		$this->at("Obra/01_COMPARTILHADO/ARQ/$name")->delete();
+		$r = $this->check();
+		self::assertFalse($r['ok']);
+		self::assertSame(['missing'], $this->codes($r));
+		self::assertTrue(Server::get(IntegrityStore::class)->hasWarning($this->p->getId(), $id));
+	}
+
+	public function testOrphansInTheControlledAreasAreReported(): void {
+		$this->published('0001', 'planta v1');
+		$shared = $this->root()->get('Obra/01_COMPARTILHADO/ARQ');
+		self::assertInstanceOf(Folder::class, $shared);
+		$shared->newFile('solto.pdf', 'sem registro');
+		$archive = $this->root()->get('Obra/03_ARQUIVADO/ARQ');
+		self::assertInstanceOf(Folder::class, $archive);
+		$archive->newFolder('ID-SEM-CONTEINER');
+		$r = $this->check();
+		self::assertSame(['orphan', 'orphan'], $this->codes($r));
+		$paths = array_map(static fn (array $p) => $p['path'], $r['problems']);
+		sort($paths);
+		self::assertSame(['Obra/01_COMPARTILHADO/ARQ/solto.pdf', 'Obra/03_ARQUIVADO/ARQ/ID-SEM-CONTEINER'], $paths);
+	}
+
+	public function testRecentChangesAreLeftForTheNextRun(): void {
+		$this->published('0001', 'planta v1');
+		$name = $this->cname('0001') . '.ifc';
+		$this->at("Obra/02_PUBLICADO/ARQ/$name")->putContent('planta v2');
+		$shared = $this->root()->get('Obra/01_COMPARTILHADO/ARQ');
+		self::assertInstanceOf(Folder::class, $shared);
+		$shared->newFile('recente.pdf', 'chegou agora');
+		// com a janela de graça (padrão), uma aprovação em andamento não vira falso positivo
+		$r = $this->check(true, IntegrityService::GRACE);
+		self::assertTrue($r['ok'], json_encode($r['problems']));
+		self::assertSame(1, $r['deferred']);
+		self::assertSame(1, $r['hashed']);
+	}
+
+	public function testOnlyTheProjectAdminReadsTheResult(): void {
+		self::assertSame(['checked' => false], $this->ok($this->api('gestor1', 'GET', 'integrity')));
+		$this->published('0001', 'planta v1');
+		$this->at('Obra/02_PUBLICADO/ARQ/' . $this->cname('0001') . '.ifc')->putContent('planta v2');
+		$this->check();
+		$body = $this->ok($this->api('gestor1', 'GET', 'integrity'));
+		self::assertTrue($body['checked']);
+		self::assertFalse($body['ok']);
+		self::assertSame(1, $body['problemCount']);
+		self::assertSame('hash_mismatch', $body['problems'][0]['code']);
+		self::assertStringContainsString($this->cname('0001'), $body['problems'][0]['message']);
+		foreach (['coord1', 'arq1', 'leitor1', 'externo1'] as $user) {
+			self::assertSame(403, $this->api($user, 'GET', 'integrity')->getStatusCode(), $user);
+		}
+	}
+
+	public function testTheSidebarWarnsOnlyTheAdmin(): void {
+		$id = $this->published('0001', 'planta v1');
+		$this->at('Obra/02_PUBLICADO/ARQ/' . $this->cname('0001') . '.ifc')->putContent('planta v2');
+		$this->check();
+		self::assertTrue($this->ok($this->api('gestor1', 'GET', "containers/$id"))['container']['integrityWarning']);
+		self::assertFalse($this->ok($this->api('arq1', 'GET', "containers/$id"))['container']['integrityWarning']);
+	}
+
+	public function testOccCommands(): void {
+		$this->published('0001', 'planta v1');
+		$run = static function (string $class, array $input): CommandTester {
+			$t = new CommandTester(Server::get($class));
+			$t->execute($input);
+			return $t;
+		};
+		$code = $this->p->getCode();
+		$t = $run(IntegrityVerify::class, ['project' => $code, '--grace' => '0', '--full' => true]);
+		self::assertSame(Command::SUCCESS, $t->getStatusCode(), $t->getDisplay());
+		self::assertStringContainsString("$code: OK", $t->getDisplay());
+		$t = $run(ConsistencyCheck::class, ['project' => $code]);
+		self::assertSame(Command::SUCCESS, $t->getStatusCode(), $t->getDisplay());
+		self::assertSame(Command::FAILURE, $run(IntegrityVerify::class, ['project' => 'NAOEXISTE'])->getStatusCode());
+
+		$this->at('Obra/02_PUBLICADO/ARQ/' . $this->cname('0001') . '.ifc')->putContent('planta v2');
+		$t = $run(IntegrityVerify::class, ['project' => $code, '--grace' => '0', '--full' => true]);
+		self::assertSame(Command::FAILURE, $t->getStatusCode(), $t->getDisplay());
+		self::assertStringContainsString('checksum', $t->getDisplay());
+		$json = json_decode($run(IntegrityVerify::class, ['project' => $code, '--grace' => '0', '--full' => true, '--json' => true])->getDisplay(), true);
+		self::assertFalse($json[$code]['ok']);
+
+		// o consistency:check não lê conteúdo (mesmo tamanho passa), mas acusa o que falta
+		self::assertSame(Command::SUCCESS, $run(ConsistencyCheck::class, ['project' => $code])->getStatusCode());
+		$this->at('Obra/01_COMPARTILHADO/ARQ/' . $this->cname('0001') . '.ifc')->delete();
+		$t = $run(ConsistencyCheck::class, ['project' => $code]);
+		self::assertSame(Command::FAILURE, $t->getStatusCode(), $t->getDisplay());
+		self::assertStringContainsString('missing', $t->getDisplay());
+	}
+}

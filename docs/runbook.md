@@ -103,6 +103,24 @@ O setup check "CDE BIM: conta de serviço e retenção de dados" (Administraçã
 6. **Linhas fora da cadeia** (`seq` menor que 1 ou cadeia diferente da obra) e **registros sem selo** reprovam a conferência e impedem a exportação. Não há comando que os sele ou apague: é evidência. Investigue quem inseriu e, se a trilha precisa voltar a ser exportável, restaure o banco do backup anterior.
 7. Se a causa foi uma alteração legítima feita por SQL, registre o motivo fora do app; a cadeia continuará acusando o ponto, que fica como marco conhecido.
 
+## A verificação de integridade dos arquivos falha
+
+O job diário (ou `occ bimcde:integrity:verify <OBRA>`) acusa arquivos das áreas controladas que não conferem com o registro. Os administradores da obra recebem um aviso, a aba "Auditoria" mostra o cartão "Integridade dos arquivos" e o arquivo afetado ganha um aviso na barra lateral.
+
+1. **Não corrija nada ainda.** Rode `occ bimcde:integrity:verify <OBRA> --full --json` e guarde a saída: é a evidência. Confira também `occ bimcde:audit:verify <OBRA>` (a trilha foi mexida?).
+2. Por código:
+   - `hash_mismatch` / `size_mismatch`: o conteúdo mudou fora do fluxo. Veja quem e quando: Atividade do arquivo, `data/nextcloud.log` e o `mtime`.
+   - `missing`: o arquivo foi apagado, movido ou transferido (`occ files:transfer-ownership` da conta de serviço). Procure na lixeira da conta de serviço e em `03_ARQUIVADO`.
+   - `orphan`: alguém (ou algo) colocou um arquivo numa área controlada sem passar pelo fluxo, ou um registro foi apagado do banco.
+   - `no_record`: a revisão vigente não tem SHA-256 registrado (registro antigo): não é adulteração, mas não há com o que comparar.
+3. Restaurar o arquivo original (a conta de serviço não faz login, então não há "Versões" pela interface):
+   1. **lixeira** da conta de serviço, para `missing`: `occ trashbin:restore <conta de serviço>` (veja `--help` para filtrar por nome);
+   2. **outra cópia com o mesmo SHA-256**: a cópia compartilhada e a publicada nascem da mesma aprovação; se só uma foi adulterada, a outra (ou a cópia arquivada em `03_ARQUIVADO/<EQ>/<ID>/<REV>/`) serve de fonte. Compare `sha256sum` com o SHA registrado (aba de histórico do contêiner) antes de copiar de volta;
+   3. **backup** do armazenamento (restaure sempre banco e arquivos juntos), copiando só os arquivos afetados.
+4. Depois de restaurar, rode `occ files:scan --path=<conta de serviço>/files/CDE/<OBRA>` e `occ bimcde:integrity:verify <OBRA> --full`. A volta ao normal gera `integrity.recovered`.
+5. `orphan`: confirme de onde veio. Se for legítimo e quiser registrar, envie-o pelo fluxo (WIP → revisão); se não for, mova para fora da área (não há remoção automática).
+6. `occ bimcde:consistency:check <OBRA>` mostra, de uma vez, divergências de pastas, grupos, shares, membros e arquivos (só leitura); `occ bimcde:repair <OBRA>` reconcilia o que for reparável.
+
 ## Obra sensível
 
 - Ver se a obra está marcada: `occ bimcde:project:sensitive <CÓDIGO>`.

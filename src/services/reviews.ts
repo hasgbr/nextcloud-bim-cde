@@ -143,6 +143,8 @@ export interface ContainerDetail {
 		teamName: string
 		wipFileId: number | null
 		sharedFileId: number | null
+		/** A última verificação de integridade achou problema neste contêiner (só para administradores). */
+		integrityWarning?: boolean
 	}) | null
 	history: HistoryRow[]
 }

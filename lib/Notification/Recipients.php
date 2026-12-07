@@ -71,6 +71,11 @@ class Recipients {
 		return $this->canSeeIssues($uid, (int)($params['project_id'] ?? 0));
 	}
 
+	/** Ainda é administrador da obra (avisos de integridade só vão a quem administra). */
+	public function isAdmin(string $uid, int $projectId): bool {
+		return in_array(Role::Admin, $this->access->getRoles($uid, $projectId), true);
+	}
+
 	/** A conta existe e está habilitada. */
 	public function enabled(string $uid): bool {
 		$user = $this->users->get($uid);

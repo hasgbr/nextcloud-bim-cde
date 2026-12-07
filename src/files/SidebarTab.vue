@@ -30,6 +30,11 @@
 			<dd>{{ permissionText(ctx.permissions) }}</dd>
 		</dl>
 		<section v-if="detail?.container" class="bimcde-sidebar__container" data-cy="container-meta">
+			<NcNoteCard
+				v-if="detail.container.integrityWarning"
+				type="error"
+				data-cy="integrity-warning"
+				:text="t('bimcde', 'The last integrity check found a problem with the file of this container. See the Audit tab of the project.')" />
 			<h4>{{ t('bimcde', 'Container') }}</h4>
 			<dl class="bimcde-sidebar__facts">
 				<dt>{{ t('bimcde', 'ID') }}</dt>
