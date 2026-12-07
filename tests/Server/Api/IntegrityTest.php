@@ -130,12 +130,12 @@ class IntegrityTest extends BcfApiTestCase {
 		return array_map(static fn ($a) => $a->getAction(), Server::get(AuditEntryMapper::class)->findByProject($this->p->getId(), 500));
 	}
 
-	/** @return list<string> */
+	/** @return list<string> os avisos de integridade do sino (há outros avisos do fluxo, de outros assuntos) */
 	private function bell(string $uid): array {
 		$r = $this->ocs($uid, 'GET', 'apps/notifications/api/v2/notifications');
 		self::assertSame(200, $r->getStatusCode(), (string)$r->getBody());
 		$data = json_decode((string)$r->getBody(), true)['ocs']['data'] ?? [];
-		return array_values(array_map(static fn (array $n) => (string)$n['subject'], array_filter($data, static fn (array $n) => ($n['app'] ?? '') === 'bimcde')));
+		return array_values(array_map(static fn (array $n) => (string)$n['subject'], array_filter($data, static fn (array $n) => ($n['app'] ?? '') === 'bimcde' && ($n['object_type'] ?? '') === 'integrity')));
 	}
 
 	public function testAnUntouchedProjectIsClean(): void {
@@ -186,7 +186,7 @@ class IntegrityTest extends BcfApiTestCase {
 		$p = Server::get(ProjectMapper::class)->find($this->p->getId());
 		// verificação rápida: só existência e tamanho, nada de SHA (`since` no futuro e sem amostra)
 		$quick = $svc->verify($p, false, PHP_INT_MAX, time() + 86400, 0, false);
-		self::assertSame(['size_mismatch'], $this->codes($quick));
+		self::assertSame(['size_mismatch'], $this->codes($quick), json_encode($quick['problems']));
 		self::assertSame(0, $quick['hashed']);
 		$full = $this->check();
 		self::assertSame(['size_mismatch'], $this->codes($full));
@@ -221,6 +221,8 @@ class IntegrityTest extends BcfApiTestCase {
 		$this->published('0001', 'planta v1');
 		$name = $this->cname('0001') . '.ifc';
 		$this->at("Obra/02_PUBLICADO/ARQ/$name")->putContent('planta v2');
+		// a cópia compartilhada, sem mexer, já é antiga (a aprovação foi há horas)
+		$this->at("Obra/01_COMPARTILHADO/ARQ/$name")->touch(time() - 7200);
 		$shared = $this->root()->get('Obra/01_COMPARTILHADO/ARQ');
 		self::assertInstanceOf(Folder::class, $shared);
 		$shared->newFile('recente.pdf', 'chegou agora');
