@@ -18,11 +18,20 @@ msgstr "\"%s\" existe, mas não é uma pasta."
 msgid "\"%s\" exists in the service account and is not a folder."
 msgstr "\"%s\" existe na conta de serviço e não é uma pasta."
 
+msgid "%1$d records written to %2$s. Keep a copy outside this server."
+msgstr "%1$d registros gravados em %2$s. Guarde uma cópia fora deste servidor."
+
 msgid "%1$s · %2$s"
 msgstr "%1$s · %2$s"
 
 msgid "%1$s · %2$s · %3$s"
 msgstr "%1$s · %2$s · %3$s"
+
+msgid "%1$s: %2$d records, %3$d problem(s)."
+msgstr "%1$s: %2$d registros, %3$d problema(s)."
+
+msgid "%1$s: %2$d records, chain intact."
+msgstr "%1$s: %2$d registros, cadeia íntegra."
 
 msgid "%n archived container is past its retention period."
 msgid_plural "%n archived containers are past their retention period."
@@ -78,6 +87,18 @@ msgstr[0] "%n membro além de você"
 msgstr[1] "%n membros além de você"
 msgstr[2] "%n membros além de você"
 
+msgid "%n record has no seal (it was inserted outside the app)."
+msgid_plural "%n records have no seal (they were inserted outside the app)."
+msgstr[0] "%n registro não tem selo (foi inserido fora do app)."
+msgstr[1] "%n registros não têm selo (foram inseridos fora do app)."
+msgstr[2] "%n registros não têm selo (foram inseridos fora do app)."
+
+msgid "%n record has no seal."
+msgid_plural "%n records have no seal."
+msgstr[0] "%n registro não tem selo."
+msgstr[1] "%n registros não têm selo."
+msgstr[2] "%n registros não têm selo."
+
 msgid "%n review request is still open"
 msgid_plural "%n review requests are still open"
 msgstr[0] "%n pedido de revisão ainda em aberto"
@@ -95,6 +116,12 @@ msgstr "%s: obra legada, nada a reparar."
 
 msgid "%s: OK"
 msgstr "%s: OK"
+
+msgid "(record %d)"
+msgstr "(registro %d)"
+
+msgid "(record %s)"
+msgstr "(registro %s)"
 
 msgid "(the user is in the group)"
 msgstr "(o usuário está no grupo)"
@@ -140,6 +167,9 @@ msgstr "Uma obra pode ter até %d critérios de revisão próprios."
 
 msgid "A project with the code \"%s\" already exists."
 msgstr "Já existe uma obra com o código \"%s\"."
+
+msgid "A record is missing before this one; the sequence has a gap."
+msgstr "Falta um registro antes deste; a sequência tem uma lacuna."
 
 msgid "A required column is missing from the file: %s."
 msgstr "Falta no arquivo uma coluna obrigatória: %s."
@@ -333,6 +363,12 @@ msgstr "Atributos"
 msgid "Audit trail"
 msgstr "Auditoria"
 
+msgid "Audit trail intact."
+msgstr "Trilha de auditoria íntegra."
+
+msgid "Audit trail NOT intact."
+msgstr "Trilha de auditoria NÃO íntegra."
+
 msgid "Authorize"
 msgstr "Autorizar"
 
@@ -462,8 +498,14 @@ msgstr "Conferir"
 msgid "Check a file name"
 msgstr "Conferir um nome de arquivo"
 
+msgid "Check a signed export file (and compare it with the database) instead of only the database"
+msgstr "Conferir um arquivo de exportação assinado (e compará-lo com o banco) em vez de só o banco"
+
 msgid "Check and repair folders, groups, shares and group members of the projects"
 msgstr "Verifica e repara pastas, grupos, compartilhamentos e membros dos grupos das obras"
+
+msgid "Check the integrity of the audit trail (hash chain)"
+msgstr "Conferir a integridade da trilha de auditoria (cadeia de hashes)"
 
 msgid "Choose a .bcfzip file to import."
 msgstr "Escolha um arquivo .bcfzip para importar."
@@ -636,6 +678,9 @@ msgstr "Não foi possível carregar as informações do CDE."
 msgid "Could not prepare the export file."
 msgstr "Não foi possível preparar o arquivo de exportação."
 
+msgid "Could not write the file: %s"
+msgstr "Não foi possível gravar o arquivo: %s"
+
 msgid "create"
 msgstr "criar"
 
@@ -786,6 +831,9 @@ msgstr "Baixar"
 msgid "Download report (PDF)"
 msgstr "Baixar relatório (PDF)"
 
+msgid "Download the participation report of {name}"
+msgstr "Baixar o relatório de participação de {name}"
+
 msgid "Downloading the model…"
 msgstr "Baixando o modelo…"
 
@@ -864,6 +912,9 @@ msgstr "Encerrada em"
 msgid "Ended on {date}: {reason}"
 msgstr "Encerrada em {date}: {reason}"
 
+msgid "Entries without a project"
+msgstr "Registros sem obra"
+
 msgid "Error"
 msgstr "Erro"
 
@@ -903,6 +954,18 @@ msgstr "Exportar BCF 3.0"
 msgid "Export CSV"
 msgstr "Exportar CSV"
 
+msgid "Export of project %1$s: %2$d records, seal and chain intact, and the database still has them."
+msgstr "Exportação da obra %1$s: %2$d registros, selo e cadeia íntegros, e o banco ainda os tem."
+
+msgid "Export of project %s is NOT intact:"
+msgstr "A exportação da obra %s NÃO está íntegra:"
+
+msgid "Export signed trail"
+msgstr "Exportar trilha assinada"
+
+msgid "Export the signed audit trail of a project (JSON)"
+msgstr "Exportar a trilha de auditoria assinada de uma obra (JSON)"
+
 msgid "Export XLSX"
 msgstr "Exportar XLSX"
 
@@ -936,11 +999,17 @@ msgstr "Convenção de nomes de arquivo"
 msgid "File names"
 msgstr "Nomes de arquivo"
 
+msgid "File not found or not readable: %s"
+msgstr "Arquivo não encontrado ou ilegível: %s"
+
 msgid "File not found."
 msgstr "Arquivo não encontrado."
 
 msgid "File sent for review"
 msgstr "Arquivo enviado para revisão"
+
+msgid "File to write (it must not exist)"
+msgstr "Arquivo a gravar (não pode existir)"
 
 msgid "File {id}"
 msgstr "Arquivo {id}"
@@ -1016,6 +1085,9 @@ msgstr "Frontal"
 
 msgid "Generated from the CDE records; the checksums identify the exact files that were decided."
 msgstr "Gerado a partir dos registros do CDE; os checksums identificam exatamente os arquivos que foram decididos."
+
+msgid "Give the file to write with --output."
+msgstr "Informe o arquivo a gravar com --output."
 
 msgid "Give the permissions or use --remove."
 msgstr "Informe as permissões ou use --remove."
@@ -1118,6 +1190,12 @@ msgstr "Em uso"
 
 msgid "Inform the reason with --reason."
 msgstr "Informe o motivo com --reason."
+
+msgid "Integrity verified: %n record, chain intact."
+msgid_plural "Integrity verified: %n records, chain intact."
+msgstr[0] "Integridade verificada: %n registro, cadeia íntegra."
+msgstr[1] "Integridade verificada: %n registros, cadeia íntegra."
+msgstr[2] "Integridade verificada: %n registros, cadeia íntegra."
 
 msgid "Invalid %s for this project."
 msgstr "%s inválido(a) para esta obra."
@@ -1713,6 +1791,9 @@ msgstr "Participação não encontrada."
 msgid "Participation of {name} ended."
 msgstr "Participação de {name} encerrada."
 
+msgid "Participation report"
+msgstr "Relatório de participação"
+
 msgid "Participations"
 msgstr "Participações"
 
@@ -1785,6 +1866,9 @@ msgstr "Imprime JSON em vez de tabela"
 msgid "Print JSON instead of text"
 msgstr "Imprime JSON em vez de texto"
 
+msgid "Print the result as JSON"
+msgstr "Mostrar o resultado em JSON"
+
 msgid "Priority"
 msgstr "Prioridade"
 
@@ -1799,6 +1883,9 @@ msgstr "A obra \"%s\" não é uma obra legada."
 
 msgid "Project \"%s\" not found."
 msgstr "Obra \"%s\" não encontrada."
+
+msgid "Project #%d"
+msgstr "Obra nº %d"
 
 msgid "Project %1$s created (id %2$d) in the folder %3$s of the service account."
 msgstr "Obra %1$s criada (id %2$d) na pasta %3$s da conta de serviço."
@@ -1817,6 +1904,9 @@ msgstr "Código da obra (2 a 16 letras maiúsculas, dígitos ou hífens)"
 
 msgid "Project code (default: all active ISO projects)"
 msgstr "Código da obra (padrão: todas as obras ISO ativas)"
+
+msgid "Project code (default: every chain)"
+msgstr "Código da obra (padrão: todas as cadeias)"
 
 msgid "Project created"
 msgstr "Obra criada"
@@ -1881,6 +1971,15 @@ msgstr "Dúvida"
 msgid "read"
 msgstr "ler"
 
+msgid "Read auditing is only available for sensitive projects."
+msgstr "A auditoria de leituras só existe em obras sensíveis."
+
+msgid "Read auditing of %s: disabled."
+msgstr "Auditoria de leituras de %s: desativada."
+
+msgid "Read auditing of %s: enabled."
+msgstr "Auditoria de leituras de %s: ativada."
+
 msgid "Reader"
 msgstr "Leitor"
 
@@ -1898,6 +1997,9 @@ msgstr "Motivo (obrigatório)"
 
 msgid "Reason: %s"
 msgstr "Motivo: %s"
+
+msgid "Record file reads of this project in the audit trail (sensitive projects only; costs one lookup per file read on the server)"
+msgstr "Registrar na trilha de auditoria as leituras de arquivos desta obra (só obras sensíveis; custa uma consulta a cada leitura de arquivo no servidor)"
 
 msgid "Record that a restoration of the backup was tested today"
 msgstr "Registra que uma restauração do backup foi testada hoje"
@@ -2277,6 +2379,9 @@ msgstr "Etapa 2 de 2: permite uma exclusão da conta protegida por 10 minutos"
 msgid "Steps"
 msgstr "Etapas"
 
+msgid "Stop recording file reads"
+msgstr "Parar de registrar leituras de arquivos"
+
 msgid "Storage mask disabled"
 msgstr "Máscara de storage desligada"
 
@@ -2448,6 +2553,15 @@ msgstr "O responsável \"%s\" não é participante desta obra e ficou em branco.
 msgid "The assignee must be a participant of this project."
 msgstr "O responsável precisa participar desta obra."
 
+msgid "The audit trail fails the integrity check."
+msgstr "A trilha de auditoria falha na conferência de integridade."
+
+msgid "The audit trail is too large to export here (%d records at most). Use \"occ bimcde:audit:export\"."
+msgstr "A trilha de auditoria é grande demais para exportar aqui (no máximo %d registros). Use \"occ bimcde:audit:export\"."
+
+msgid "The audit trail of this project failed the integrity check; it was not exported. Run \"occ bimcde:audit:verify\" for details."
+msgstr "A trilha de auditoria desta obra falhou na conferência de integridade; ela não foi exportada. Rode \"occ bimcde:audit:verify\" para ver os detalhes."
+
 msgid "The author of the submission cannot approve it in this project."
 msgstr "Nesta obra, quem enviou não pode aprovar o próprio envio."
 
@@ -2514,6 +2628,12 @@ msgstr "Os critérios que o líder da equipe confirma ao aprovar, agrupados pela
 msgid "The current published file of the container %s does not match its recorded checksum. Nothing was published."
 msgstr "O arquivo publicado atual do contêiner %s não confere com a soma de verificação registrada. Nada foi publicado."
 
+msgid "The database has a different record from the file."
+msgstr "O banco tem um registro diferente do arquivo."
+
+msgid "The database has fewer records than the file (records were deleted from the end)."
+msgstr "O banco tem menos registros que o arquivo (registros foram apagados do fim)."
+
 msgid "The date \"%s\" is not valid; use YYYY-MM-DD."
 msgstr "A data \"%s\" não é válida; use AAAA-MM-DD."
 
@@ -2538,8 +2658,14 @@ msgstr "A descrição deve ter no máximo %d caracteres."
 msgid "The document register lists every container you can see, with its state, revision, suitability, classification, checksum and path, in a spreadsheet that other CDEs and tools can read. State and revision codes use the language of the project documents."
 msgstr "O registro de documentos lista todos os contêineres que você pode ver, com estado, revisão, adequação, classificação, checksum e caminho, em uma planilha que outros CDEs e ferramentas conseguem ler. Os códigos de estado e revisão usam o idioma dos documentos da obra."
 
+msgid "The end of the chain does not match the last record (records were deleted from the end)."
+msgstr "O fim da cadeia não confere com o último registro (registros foram apagados do fim)."
+
 msgid "The export is too large. Narrow the filter."
 msgstr "A exportação ficou grande demais. Restrinja o filtro."
+
+msgid "The file already exists: %s"
+msgstr "O arquivo já existe: %s"
 
 msgid "The file changed since it was read. Reload it."
 msgstr "O arquivo mudou depois de lido. Recarregue-o."
@@ -2579,6 +2705,9 @@ msgstr "O arquivo tem linhas demais (até 5000)."
 
 msgid "The file is in the agreed format and schema version"
 msgstr "O arquivo está no formato e na versão de esquema combinados"
+
+msgid "The file is not a valid audit export."
+msgstr "O arquivo não é uma exportação de auditoria válida."
 
 msgid "The file is too large (4 MB at most)."
 msgstr "O arquivo é grande demais (até 4 MB)."
@@ -2648,6 +2777,9 @@ msgstr "O grupo \"%s\" já existe. Execute o comando de reparo."
 
 msgid "The group for team \"%s\" already exists. Run the repair command."
 msgstr "O grupo da equipe \"%s\" já existe. Execute o comando de reparo."
+
+msgid "The head of the chain written in the file does not match its records."
+msgstr "A ponta da cadeia gravada no arquivo não confere com os registros dele."
 
 msgid "The header of the IFC file could not be read, so its schema cannot be checked (accepted: %s)."
 msgstr "Não foi possível ler o cabeçalho do arquivo IFC, então o esquema não pode ser conferido (aceitos: %s)."
@@ -2790,6 +2922,15 @@ msgstr "A pasta de publicados já tem outro arquivo com o nome do contêiner %s.
 msgid "The reason for the rejection is required."
 msgstr "O motivo da rejeição é obrigatório."
 
+msgid "The record belongs to another project than its chain."
+msgstr "O registro pertence a outra obra que não a da sua cadeia."
+
+msgid "The record does not continue the previous one (moved or inserted)."
+msgstr "O registro não continua o anterior (foi movido ou inserido)."
+
+msgid "The record was changed after it was written (its seal does not match)."
+msgstr "O registro foi alterado depois de gravado (o selo não confere)."
+
 msgid "The request cannot be approved yet: %s"
 msgstr "O pedido ainda não pode ser aprovado: %s"
 
@@ -2813,6 +2954,9 @@ msgstr "O fluxo de revisão não está disponível em obras legadas. Migre a obr
 
 msgid "The saved cache could not be used, so the model was converted again."
 msgstr "Não foi possível usar o cache guardado, então o modelo foi convertido de novo."
+
+msgid "The seal of the file does not match: it was edited, or it was made on another instance."
+msgstr "O selo do arquivo não confere: ele foi editado ou foi feito em outra instância."
 
 msgid "The server could not be reached. Try again."
 msgstr "Não foi possível falar com o servidor. Tente de novo."
@@ -3120,6 +3264,9 @@ msgstr "Erro inesperado: %s"
 msgid "Unknown file format."
 msgstr "Formato de arquivo desconhecido."
 
+msgid "Unknown problem."
+msgstr "Problema desconhecido."
+
 msgid "Unknown project template \"%s\"."
 msgstr "Template de obra desconhecido: \"%s\"."
 
@@ -3141,6 +3288,9 @@ msgstr "Atualizado em"
 msgid "uppercase letters and digits"
 msgstr "letras maiúsculas e dígitos"
 
+msgid "Use either --audit-reads or --no-audit-reads."
+msgstr "Use --audit-reads ou --no-audit-reads, não os dois."
+
 msgid "Use either --enable or --disable."
 msgstr "Use --enable ou --disable, não os dois."
 
@@ -3155,6 +3305,9 @@ msgstr "Usuário não encontrado."
 
 msgid "User that owns the folder"
 msgstr "Usuário dono da pasta"
+
+msgid "Verify integrity"
+msgstr "Verificar integridade"
 
 msgid "Vertical cut (X)"
 msgstr "Corte vertical (X)"

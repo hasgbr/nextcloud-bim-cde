@@ -43,6 +43,7 @@
 					<td v-if="isAdmin">
 						<NcButton
 							v-if="m.principalType === 'user'"
+							data-cy="member-report"
 							variant="tertiary"
 							:aria-label="t('bimcde', 'Download the participation report of {name}', { name: m.displayName })"
 							@click="report(m)">

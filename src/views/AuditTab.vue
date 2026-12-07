@@ -14,18 +14,18 @@
 				<NcButton :disabled="exporting || total === 0" @click="exportCsv">
 					{{ t('bimcde', 'Export CSV') }}
 				</NcButton>
-				<NcButton :disabled="verifying" @click="verify">
+				<NcButton data-cy="audit-verify" :disabled="verifying" @click="verify">
 					{{ t('bimcde', 'Verify integrity') }}
 				</NcButton>
-				<NcButton :disabled="exporting || total === 0" @click="exportSigned">
+				<NcButton data-cy="audit-export-signed" :disabled="exporting || total === 0" @click="exportSigned">
 					{{ t('bimcde', 'Export signed trail') }}
 				</NcButton>
 			</div>
 		</div>
-		<NcNoteCard v-if="verification && verification.ok" type="success" data-test="audit-verify-ok">
+		<NcNoteCard v-if="verification && verification.ok" type="success" data-cy="audit-verify-ok">
 			{{ n('bimcde', 'Integrity verified: %n record, chain intact.', 'Integrity verified: %n records, chain intact.', verification.entries) }}
 		</NcNoteCard>
-		<NcNoteCard v-else-if="verification" type="error" data-test="audit-verify-fail">
+		<NcNoteCard v-else-if="verification" type="error" data-cy="audit-verify-fail">
 			<p>{{ t('bimcde', 'The audit trail fails the integrity check.') }}</p>
 			<ul>
 				<li v-for="p in verification.problems" :key="`${p.seq}-${p.code}`">
