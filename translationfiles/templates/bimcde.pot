@@ -36,10 +36,6 @@ msgstr ""
 msgid "%1$s · %2$s · %3$s"
 msgstr ""
 
-#: lib/Command/IntegrityVerify.php:87
-msgid "%1$s: %2$d problem(s)"
-msgstr ""
-
 #: lib/Command/AuditVerify.php:72
 msgid "%1$s: %2$d records, %3$d problem(s)."
 msgstr ""
@@ -47,6 +43,12 @@ msgstr ""
 #: lib/Command/AuditVerify.php:69
 msgid "%1$s: %2$d records, chain intact."
 msgstr ""
+
+#: lib/Command/IntegrityVerify.php:87
+msgid "%1$s: %n problem"
+msgid_plural "%1$s: %n problems"
+msgstr[0] ""
+msgstr[1] ""
 
 #: lib/Command/IntegrityVerify.php:84
 msgid "%1$s: OK (%2$d files, %3$d read)"
@@ -76,7 +78,7 @@ msgid_plural "%n delivery packages are still open"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/AuditTab.vue:11
+#: src/views/AuditTab.vue:12
 msgid "%n entry"
 msgid_plural "%n entries"
 msgstr[0] ""
@@ -118,7 +120,7 @@ msgid_plural "%n records have no seal (they were inserted outside the app)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/AuditTab.vue:39
+#: src/views/AuditTab.vue:40
 msgid "%n record has no seal."
 msgid_plural "%n records have no seal."
 msgstr[0] ""
@@ -130,7 +132,7 @@ msgid_plural "%n records are outside their chain (invalid chain or sequence numb
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/AuditTab.vue:36
+#: src/views/AuditTab.vue:37
 msgid "%n record is outside its chain."
 msgid_plural "%n records are outside their chain."
 msgstr[0] ""
@@ -1183,7 +1185,7 @@ msgstr ""
 msgid "Description (optional)"
 msgstr ""
 
-#: src/views/AuditTab.vue:63
+#: src/views/AuditTab.vue:67
 msgid "Details"
 msgstr ""
 
@@ -1392,7 +1394,7 @@ msgstr ""
 msgid "Export BCF 3.0"
 msgstr ""
 
-#: src/views/AuditTab.vue:15
+#: src/views/AuditTab.vue:16
 #: src/views/DeliverablesTab.vue:58
 #: src/views/MetadataTab.vue:14
 msgid "Export CSV"
@@ -1406,7 +1408,7 @@ msgstr ""
 msgid "Export of project %s is NOT intact:"
 msgstr ""
 
-#: src/views/AuditTab.vue:21
+#: src/views/AuditTab.vue:22
 msgid "Export signed trail"
 msgstr ""
 
@@ -1449,7 +1451,7 @@ msgstr ""
 msgid "Field \"%s\" is missing."
 msgstr ""
 
-#: src/views/AuditTab.vue:42
+#: src/views/AuditTab.vue:43
 msgid "File integrity"
 msgstr ""
 
@@ -1748,7 +1750,7 @@ msgid_plural "Integrity check of project %s: %n problems found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/AuditTab.vue:26
+#: src/views/AuditTab.vue:27
 msgid "Integrity verified: %n record, chain intact."
 msgid_plural "Integrity verified: %n records, chain intact."
 msgstr[0] ""
@@ -1960,13 +1962,13 @@ msgstr ""
 msgid "Label (pt_BR)"
 msgstr ""
 
-#: src/views/AuditTab.vue:50
+#: src/views/AuditTab.vue:51
 msgid "Last check: {date}. %n problem found."
 msgid_plural "Last check: {date}. %n problems found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/AuditTab.vue:47
+#: src/views/AuditTab.vue:48
 msgid "Last check: {date}. {files} files match the recorded checksums and sizes."
 msgstr ""
 
@@ -2311,7 +2313,7 @@ msgstr ""
 msgid "New team"
 msgstr ""
 
-#: src/views/AuditTab.vue:79
+#: src/views/AuditTab.vue:83
 #: src/views/TrashTab.vue:49
 msgid "Newer"
 msgstr ""
@@ -2458,7 +2460,7 @@ msgstr ""
 msgid "Number"
 msgstr ""
 
-#: src/views/AuditTab.vue:83
+#: src/views/AuditTab.vue:87
 #: src/views/TrashTab.vue:53
 msgid "Older"
 msgstr ""
@@ -2592,12 +2594,12 @@ msgstr ""
 msgid "Page {page}"
 msgstr ""
 
-#: src/views/AuditTab.vue:81
+#: src/views/AuditTab.vue:85
 #: src/views/TrashTab.vue:51
 msgid "Page {page} of {pages}"
 msgstr ""
 
-#: src/views/AuditTab.vue:77
+#: src/views/AuditTab.vue:81
 #: src/views/TrashTab.vue:47
 msgid "Pages"
 msgstr ""
@@ -3795,7 +3797,7 @@ msgstr ""
 msgid "The assignee must be a participant of this project."
 msgstr ""
 
-#: src/views/AuditTab.vue:29
+#: src/views/AuditTab.vue:30
 msgid "The audit trail fails the integrity check."
 msgstr ""
 
@@ -4066,6 +4068,10 @@ msgstr ""
 msgid "The file name is too long."
 msgstr ""
 
+#: lib/Service/IntegrityProblemText.php:31
+msgid "The file of the container %1$s is not where it should be: \"%2$s\"."
+msgstr ""
+
 #: lib/Service/ArchiveService.php:207
 msgid "The file of the container %s does not match its recorded checksum. Nothing was archived."
 msgstr ""
@@ -4090,7 +4096,7 @@ msgstr ""
 msgid "The file was rejected because it is not safe to import."
 msgstr ""
 
-#: src/views/AuditTab.vue:44
+#: src/views/AuditTab.vue:45
 msgid "The files have not been checked yet. The check runs daily; an administrator can run it now with the occ command."
 msgstr ""
 
@@ -4110,7 +4116,7 @@ msgstr ""
 msgid "The folder of project \"%s\" was not found."
 msgstr ""
 
-#: lib/Service/IntegrityProblemText.php:31
+#: lib/Service/IntegrityProblemText.php:32
 msgid "The folder of the project was not found."
 msgstr ""
 
@@ -4400,10 +4406,14 @@ msgstr ""
 msgid "The seal of the file does not match: it was edited, or it was made on another instance."
 msgstr ""
 
+#: src/views/AuditTab.vue:59
+msgid "The search for unregistered files stopped at its limit in this project; the teams checked rotate every day."
+msgstr ""
+
 #: src/services/api.ts:53
 #: src/services/archive.ts:71
 #: src/services/audit.ts:44
-#: src/services/audit.ts:77
+#: src/services/audit.ts:79
 #: src/services/bcf.ts:167
 #: src/services/bcf.ts:186
 #: src/services/bcf.ts:233
@@ -4845,7 +4855,7 @@ msgstr ""
 #: lib/Controller/FileApiController.php:68
 #: lib/Controller/FragmentController.php:80
 #: lib/Controller/FragmentController.php:169
-#: lib/Controller/IntegrityController.php:86
+#: lib/Controller/IntegrityController.php:87
 #: lib/Controller/MetadataController.php:152
 #: lib/Controller/ModelApiController.php:85
 #: lib/Controller/NamingController.php:172
@@ -4870,7 +4880,7 @@ msgstr ""
 
 #: lib/Service/AuditProblemText.php:34
 #: lib/Service/AuditProblemText.php:52
-#: lib/Service/IntegrityProblemText.php:32
+#: lib/Service/IntegrityProblemText.php:33
 msgid "Unknown problem."
 msgstr ""
 
@@ -4932,7 +4942,7 @@ msgstr ""
 msgid "User that owns the folder"
 msgstr ""
 
-#: src/views/AuditTab.vue:18
+#: src/views/AuditTab.vue:19
 msgid "Verify integrity"
 msgstr ""
 
@@ -5012,12 +5022,12 @@ msgstr ""
 msgid "Warnings"
 msgstr ""
 
-#: src/views/AuditTab.vue:62
+#: src/views/AuditTab.vue:66
 msgid "What"
 msgstr ""
 
 #: lib/Service/PackageService.php:979
-#: src/views/AuditTab.vue:60
+#: src/views/AuditTab.vue:64
 msgid "When"
 msgstr ""
 
@@ -5026,7 +5036,7 @@ msgid "Where the person sees it"
 msgstr ""
 
 #: lib/Service/PackageService.php:979
-#: src/views/AuditTab.vue:61
+#: src/views/AuditTab.vue:65
 #: src/views/PermissionsTab.vue:58
 #: src/views/PermissionsTab.vue:91
 msgid "Who"
@@ -5106,7 +5116,7 @@ msgstr ""
 #: lib/Controller/BcfController.php:309
 #: lib/Controller/BcfController.php:314
 #: lib/Controller/DeliverableController.php:190
-#: lib/Controller/IntegrityController.php:83
+#: lib/Controller/IntegrityController.php:84
 #: lib/Controller/MetadataController.php:139
 #: lib/Controller/ModelApiController.php:80
 #: lib/Controller/NamingController.php:161

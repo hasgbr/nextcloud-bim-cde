@@ -14,6 +14,8 @@
 - O tamanho vem do **armazenamento** (`Storage::filesize`), nunca do cache de arquivos (que já mostrou valor defasado em teste).
 - O resultado da última verificação fica na **configuração do app** (`integrity_<id>`, lazy, JSON limitado a 100 problemas), sem migration: é estado derivado e regenerável, e a sidebar/aba Auditoria só o leem. A auditoria e a notificação só disparam quando o estado muda (ok → falha, ou conjunto de problemas diferente); a volta ao normal audita `integrity.recovered`.
 - Órfãos: só em `01_COMPARTILHADO/<EQ>`, `02_PUBLICADO/<EQ>` e pastas de ID em `03_ARQUIVADO/<EQ>`; o WIP não é conferido.
+- O que a execução anterior **adiou** (graça) ou achou com **problema** é sempre relido na seguinte (`watch` no resultado guardado); o adiamento vale por no máximo duas execuções seguidas. Contêineres com aprovação ou publicação em andamento ficam para depois.
+- A cópia vigente precisa estar na pasta esperada (`misplaced` se não estiver) e o `mtime` vem do armazenamento.
 - Nada é consertado automaticamente: restaurar é decisão de quem opera (runbook).
 
 ## Consequências

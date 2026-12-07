@@ -18,7 +18,8 @@ O registro (`bimcde_container_revisions`, só inserção) guarda o `sha256` e o 
 | `size_mismatch` | o tamanho difere do registrado |
 | `hash_mismatch` | o conteúdo difere do SHA-256 registrado |
 | `no_record` | a cópia vigente não tem SHA-256 registrado para comparar |
-| `orphan` | arquivo em `01_COMPARTILHADO/<EQ>` ou `02_PUBLICADO/<EQ>` que nenhum contêiner referencia, ou pasta de ID em `03_ARQUIVADO/<EQ>` sem contêiner |
+| `misplaced` | a cópia vigente existe, mas foi movida para fora da sua pasta (`<área>/<EQ>`, ou `03_ARQUIVADO/<EQ>/<ID>` se arquivada), por exemplo para o WIP ou para a área de outra equipe |
+| `orphan` | arquivo (inclusive oculto) em `01_COMPARTILHADO/<EQ>` ou `02_PUBLICADO/<EQ>` que nenhum contêiner referencia, pasta de ID em `03_ARQUIVADO/<EQ>` sem contêiner, ou arquivo solto direto em `03_ARQUIVADO/<EQ>`; só os temporários da aprovação (`.<ID>.review<n>`) são ignorados |
 | `folder_missing` | a pasta da obra não foi encontrada |
 
 Como o arquivamento é por **renomeação** (o mesmo arquivo muda de pasta), a cópia vigente continua sendo conferida depois de arquivada.
@@ -26,13 +27,16 @@ Como o arquivamento é por **renomeação** (o mesmo arquivo muda de pasta), a c
 ## Quanto custo: amostra diária
 Ler o SHA-256 de tudo todo dia é caro. O job diário lê o conteúdo de:
 
-- **tudo o que mudou** desde a última execução (`mtime` maior que o instante da execução anterior);
+- **tudo o que mudou** desde a última execução (`mtime` do armazenamento maior que o instante da execução anterior);
+- **tudo o que a execução anterior adiou ou achou com problema**: um problema não some no dia seguinte só por o arquivo não cair na amostra;
 - **uma amostra de 10%**, determinística por arquivo e dia (a mesma execução repetida no dia lê os mesmos; amanhã, outros). Em média todo arquivo é relido a cada ~10 dias.
+
+A **primeira execução** de uma obra (sem resultado anterior) lê tudo, como um `--full`; o job lê as obras da verificação mais antiga primeiro e para depois de 30 minutos, deixando o resto para a próxima execução.
 
 Existência e tamanho são conferidos em **todos**. `occ bimcde:integrity:verify --full` lê tudo.
 
 ### Janela de graça
-Uma aprovação troca arquivos e registros em passos. Arquivos alterados há **menos de 30 minutos** (`--grace=<segundos>`) ficam para a próxima execução e aparecem como `deferred`; assim a verificação não acusa uma aprovação em andamento como adulteração.
+Uma aprovação troca arquivos e registros em passos. Arquivos alterados há **menos de 30 minutos** (`--grace=<segundos>`) ficam para a próxima execução e aparecem como `deferred`; os contêineres cuja aprovação (`approving`) ou publicação (`accepting`) está em andamento, ou que mudaram há menos que a graça, também ficam para depois. Assim a verificação não acusa uma aprovação em andamento como adulteração. O adiamento vale por no máximo **duas execuções seguidas** por arquivo: quem mexe no arquivo todo dia não escapa para sempre (na terceira ele é lido mesmo assim).
 
 ## Quando divergir
 Na primeira execução que acha problema (ou quando o conjunto de problemas muda):
@@ -44,6 +48,10 @@ Na primeira execução que acha problema (ou quando o conjunto de problemas muda
 Quando tudo volta ao normal: auditoria `integrity.recovered`. Repetir a verificação sem mudança não repete aviso nem auditoria.
 
 ## Limites conhecidos
+- A data de modificação (`mtime`) vem do armazenamento, mas quem tem acesso ao disco ou envia com `X-OC-MTime` pode ajustá-la: uma alteração com `mtime` antigo só é pega pela amostra (~10 dias em média) ou por `--full`. Rode `--full` periodicamente (por exemplo, semanalmente) em obras sensíveis.
+- Se o limite de nós da procura de órfãos for atingido, o resultado marca `incomplete` (a interface avisa) e a ordem das equipes gira a cada dia. O resultado guarda no máximo 100 problemas (a contagem é exata).
+- Não há trava entre o job e `occ bimcde:integrity:verify` rodando ao mesmo tempo: a auditoria e o aviso podem sair em dobro.
+- Depois de uma falha no meio de uma retentativa de **arquivamento** (`archive`), o id da cópia vigente pode apontar para um arquivo já removido e aparecer como `missing`; `occ bimcde:repair` e a conferência do histórico do contêiner ajudam a diagnosticar.
 - As cópias **arquivadas de revisões antigas** (feitas na aprovação seguinte) não têm SHA-256 no registro de decisões, só na auditoria (`review.revision_archived`); a verificação só confere que o contêiner delas existe.
 - Quem altera arquivo **e** banco (registro de revisão) consegue esconder a adulteração: use a [trilha de auditoria assinada](audit-chain.md) e backups.
 - Arquivos do WIP não são conferidos: são de trabalho e mudam o tempo todo.

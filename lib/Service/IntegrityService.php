@@ -13,7 +13,10 @@ use OCA\BimCde\Db\Container;
 use OCA\BimCde\Db\ContainerMapper;
 use OCA\BimCde\Db\ContainerRevision;
 use OCA\BimCde\Db\ContainerRevisionMapper;
+use OCA\BimCde\Db\PackageItemMapper;
+use OCA\BimCde\Db\PackageMapper;
 use OCA\BimCde\Db\Project;
+use OCA\BimCde\Db\ReviewMapper;
 use OCA\BimCde\Db\Team;
 use OCA\BimCde\Db\TeamMapper;
 use OCA\BimCde\Exception\ProjectException;
@@ -23,6 +26,7 @@ use OCA\BimCde\Model\Role;
 use OCA\BimCde\Notification\NotificationSender;
 use OCA\BimCde\Notification\Recipients;
 use OCA\BimCde\Workflow\FileCopier;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -57,6 +61,7 @@ class IntegrityService {
 	public const ORPHAN = 'orphan';
 	public const NO_RECORD = 'no_record';
 	public const FOLDER_MISSING = 'folder_missing';
+	public const MISPLACED = 'misplaced';
 
 	/** Percentual diário de arquivos cujo SHA-256 é relido além dos alterados. */
 	public const SAMPLE_PERCENT = 10;
@@ -66,10 +71,17 @@ class IntegrityService {
 	public const MAX_CONTAINERS = 1000;
 	/** Limite de nós visitados na procura de órfãos (um diretório gigante não trava a execução). */
 	public const MAX_NODES = 20000;
+	/** Vezes seguidas que um arquivo pode ficar adiado pela graça; depois disso é lido mesmo assim. */
+	public const MAX_DEFERRALS = 2;
+	/** Quantos arquivos a execução seguinte relê por terem sido adiados ou terem dado problema. */
+	public const MAX_WATCH = 2000;
 
 	public function __construct(
 		private readonly ContainerMapper $containers,
 		private readonly ContainerRevisionMapper $revisions,
+		private readonly ReviewMapper $reviews,
+		private readonly PackageMapper $packages,
+		private readonly PackageItemMapper $packageItems,
 		private readonly TeamMapper $teams,
 		private readonly StructureBuilder $builder,
 		private readonly ProjectService $projectService,
@@ -100,7 +112,7 @@ class IntegrityService {
 	public function run(Project $project, bool $full, ?string $actor, int $grace = self::GRACE): array {
 		$previous = $this->store->get($project->getId());
 		$now = $this->time->getTime();
-		$result = $this->verify($project, $full, $previous['at'] ?? 0, $now, $grace);
+		$result = $this->verify($project, $full, $previous['at'] ?? 0, $now, $grace, true, $previous['watch'] ?? []);
 		$this->store->save($project->getId(), $result);
 		$wasOk = $previous === null || $previous['ok'];
 		if (!$result['ok'] && ($wasOk || $previous['signature'] !== $result['signature'])) {
@@ -112,6 +124,7 @@ class IntegrityService {
 			$this->notifyAdmins($project, $result['problemCount']);
 		} elseif ($result['ok'] && !$wasOk) {
 			$this->audit->log($project->getId(), $actor, 'integrity.recovered', 'project', (string)$project->getId(), []);
+			$this->sender->dismiss('integrity', (string)$project->getId());
 		}
 		return $result;
 	}
@@ -120,10 +133,11 @@ class IntegrityService {
 	 * Só verifica (sem guardar nem avisar).
 	 *
 	 * @param int $since instante da execução anterior: arquivos com `mtime` maior têm o SHA relido
-	 * @param bool $hash false: não lê conteúdo nenhum (só existência e tamanho do cache), para checagens rápidas
-	 * @return array{at: int, full: bool, ok: bool, files: int, hashed: int, deferred: int, problemCount: int, problems: list<array<string, mixed>>, containers: list<int>, signature: string}
+	 * @param bool $hash false: não lê conteúdo nenhum (só existência, caminho e tamanho), para checagens rápidas
+	 * @param array<int, int> $watch arquivos que a execução anterior adiou ou achou com problema (id => vezes seguidas): são sempre relidos
+	 * @return array{at: int, full: bool, ok: bool, files: int, hashed: int, deferred: int, problemCount: int, problems: list<array<string, mixed>>, containers: list<int>, signature: string, watch: array<int, int>, incomplete: bool}
 	 */
-	public function verify(Project $project, bool $full, int $since, int $now, int $grace = self::GRACE, bool $hash = true): array {
+	public function verify(Project $project, bool $full, int $since, int $now, int $grace = self::GRACE, bool $hash = true, array $watch = []): array {
 		$problems = [];
 		$count = 0;
 		$affected = [];
@@ -140,12 +154,14 @@ class IntegrityService {
 		$files = 0;
 		$hashed = 0;
 		$deferred = 0;
+		$nextWatch = [];
+		$incomplete = false;
 
 		try {
 			$root = $this->builder->projectRoot($project);
 		} catch (ProjectException) {
 			$note(self::FOLDER_MISSING, []);
-			return $this->result($now, $full, $files, $hashed, $deferred, $count, $problems, $affected);
+			return $this->result($now, $full, $files, $hashed, $deferred, $count, $problems, $affected, $nextWatch, $incomplete);
 		}
 		$template = $this->projectService->templateOf($project);
 		$teams = [];
@@ -158,27 +174,42 @@ class IntegrityService {
 		foreach ($containers as $c) {
 			$idsByTeam[$c->getTeamId()][$c->getContainerId()] = true;
 			$history = $this->revisions->findByContainer($c->getId());
+			$team = $teams[$c->getTeamId()] ?? null;
 			$specs = [
 				['shared', $c->getFileidShared(), $c->getSharedRev(), 'approved', ContainerState::Shared->value],
 				['published', $c->getFileidPublished(), $c->getPublishedRev(), 'accepted', ContainerState::Published->value],
 			];
+			// uma aprovação ou publicação em andamento troca arquivo e registro em passos: não se confere agora
+			$busy = $this->inFlight($c) || ($grace > 0 && $c->getUpdatedAt() > $now - $grace);
 			foreach ($specs as [$kind, $fileid, $rev, $decision, $state]) {
 				if ($fileid === null || $rev < 1) {
 					continue;
 				}
 				$known[$fileid] = true;
 				$files++;
-				$this->checkFile($root, $c, $kind, $fileid, $this->recorded($history, $decision, $state, $rev), $full, $since, $now, $grace, $hash, $hashed, $deferred, $note);
+				if ($busy) {
+					$deferred++;
+					$nextWatch[$fileid] = ($watch[$fileid] ?? 0) + 1;
+					continue;
+				}
+				$allowed = $team === null ? null : [
+					$template->root . '/' . $template->areas[$kind] . '/' . $team->getCode() . '/',
+					$template->root . '/' . $template->areas['archived'] . '/' . $team->getCode() . '/' . $c->getContainerId() . '/',
+				];
+				$this->checkFile($root, $c, $kind, $fileid, $this->recorded($history, $decision, $state, $rev), $allowed, $full, $since, $now, $grace, $hash, $watch, $nextWatch, $hashed, $deferred, $note);
 			}
 		}
-		$this->scanOrphans($root, $template, $teams, $known, $idsByTeam, $now, $grace, $note);
-		return $this->result($now, $full, $files, $hashed, $deferred, $count, $problems, $affected);
+		$this->scanOrphans($root, $template, $teams, $known, $idsByTeam, $now, $grace, $incomplete, $note);
+		return $this->result($now, $full, $files, $hashed, $deferred, $count, $problems, $affected, $nextWatch, $incomplete);
 	}
 
 	/**
+	 * @param ?list<string> $allowed prefixos de caminho (relativos à obra) onde a cópia pode estar; nulo = não conferir
+	 * @param array<int, int> $watch
+	 * @param array<int, int> $nextWatch
 	 * @param callable(string, array<string, mixed>): void $note
 	 */
-	private function checkFile(Folder $root, Container $c, string $kind, int $fileid, ?ContainerRevision $recorded, bool $full, int $since, int $now, int $grace, bool $hash, int &$hashed, int &$deferred, callable $note): void {
+	private function checkFile(Folder $root, Container $c, string $kind, int $fileid, ?ContainerRevision $recorded, ?array $allowed, bool $full, int $since, int $now, int $grace, bool $hash, array $watch, array &$nextWatch, int &$hashed, int &$deferred, callable $note): void {
 		$base = ['container' => $c->getContainerId(), 'containerRow' => $c->getId(), 'kind' => $kind, 'fileid' => $fileid];
 		$node = $root->getFirstNodeById($fileid);
 		if (!$node instanceof File) {
@@ -186,20 +217,32 @@ class IntegrityService {
 			return;
 		}
 		$base['path'] = $this->relative($root, $node);
+		if ($allowed !== null && !$this->under($base['path'], $allowed)) {
+			// movida para outra pasta (do WIP, de outra equipe...): continua existindo, mas fora do lugar
+			$note(self::MISPLACED, $base);
+			$nextWatch[$fileid] = max(1, $watch[$fileid] ?? 0);
+			return;
+		}
 		if ($recorded === null || $recorded->getSha256() === null) {
 			$note(self::NO_RECORD, $base);
 			return;
 		}
-		$mtime = $node->getMTime();
-		if ($grace > 0 && $mtime > $now - $grace) {
+		$runs = $watch[$fileid] ?? 0;
+		$mtime = $this->storedMTime($node);
+		// a graça vale só por MAX_DEFERRALS execuções seguidas: quem mexe no arquivo todo dia não escapa para sempre
+		if ($grace > 0 && $mtime > $now - $grace && $runs < self::MAX_DEFERRALS) {
 			$deferred++;
+			$nextWatch[$fileid] = $runs + 1;
 			return;
 		}
-		$deep = $hash && ($full || $mtime > $since || self::sampled($fileid, $now));
+		// lê o conteúdo: tudo no `--full`, o que mudou, a amostra do dia e, sempre, o que a execução anterior adiou
+		// ou achou com problema (sem isso um problema "sumiria" no dia seguinte só por não cair na amostra)
+		$deep = $hash && ($full || $mtime > $since || $runs > 0 || self::sampled($fileid, $now));
 		if (!$deep) {
 			// o tamanho vem do armazenamento (stat), não do cache de arquivos: o cache pode estar defasado
 			if ($recorded->getSize() !== null && $this->storedSize($node) !== $recorded->getSize()) {
 				$note(self::SIZE, $base);
+				$nextWatch[$fileid] = max(1, $runs);
 			}
 			return;
 		}
@@ -213,9 +256,37 @@ class IntegrityService {
 		$hashed++;
 		if ($recorded->getSize() !== null && $h['size'] !== $recorded->getSize()) {
 			$note(self::SIZE, $base);
+			$nextWatch[$fileid] = max(1, $runs);
 		} elseif (!hash_equals((string)$recorded->getSha256(), $h['sha256'])) {
 			$note(self::HASH, $base);
+			$nextWatch[$fileid] = max(1, $runs);
 		}
+	}
+
+	/** Há uma aprovação (`approving`) ou uma publicação (`accepting`) em andamento para este contêiner? */
+	private function inFlight(Container $c): bool {
+		if ($this->reviews->findOpenByContainer($c->getId())?->getStatus() === 'approving') {
+			return true;
+		}
+		$item = $this->packageItems->findOpenByContainer($c->getId());
+		if ($item === null) {
+			return false;
+		}
+		try {
+			return $this->packages->find($item->getPackageId())->getStatus() === 'accepting';
+		} catch (DoesNotExistException) {
+			return false;
+		}
+	}
+
+	/** @param list<string> $prefixes */
+	private function under(string $path, array $prefixes): bool {
+		foreach ($prefixes as $prefix) {
+			if (str_starts_with($path, $prefix)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -224,14 +295,20 @@ class IntegrityService {
 	 * @param array<int, array<string, true>> $idsByTeam contêineres da obra por equipe
 	 * @param callable(string, array<string, mixed>): void $note
 	 */
-	private function scanOrphans(Folder $root, ProjectTemplate $template, array $teams, array $known, array $idsByTeam, int $now, int $grace, callable $note): void {
+	private function scanOrphans(Folder $root, ProjectTemplate $template, array $teams, array $known, array $idsByTeam, int $now, int $grace, bool &$incomplete, callable $note): void {
 		$budget = self::MAX_NODES;
-		foreach ($teams as $team) {
+		// a ordem das equipes gira a cada dia: se o limite de nós cortar a varredura, não é sempre a mesma equipe que fica de fora
+		$ordered = array_values($teams);
+		if (count($ordered) > 1) {
+			$shift = crc32(gmdate('Y-m-d', $now)) % count($ordered);
+			$ordered = array_merge(array_slice($ordered, $shift), array_slice($ordered, 0, $shift));
+		}
+		foreach ($ordered as $team) {
 			foreach (['shared', 'published'] as $area) {
 				$dir = $this->folderAt($root, $template->root . '/' . $template->areas[$area] . '/' . $team->getCode());
 				if ($dir !== null) {
 					$this->walk($dir, $budget, function (File $f) use ($root, $known, $now, $grace, $note): void {
-						if (!isset($known[$f->getId()]) && ($grace <= 0 || $f->getMTime() <= $now - $grace)) {
+						if (!isset($known[$f->getId()]) && ($grace <= 0 || $this->storedMTime($f) <= $now - $grace)) {
 							$note(self::ORPHAN, ['path' => $this->relative($root, $f), 'fileid' => $f->getId()]);
 						}
 					});
@@ -242,10 +319,20 @@ class IntegrityService {
 				continue;
 			}
 			foreach ($archive->getDirectoryListing() as $child) {
-				if ($child instanceof Folder && !isset($idsByTeam[$team->getId()][$child->getName()]) && ($grace <= 0 || $child->getMTime() <= $now - $grace)) {
+				if ($budget-- <= 0) {
+					break;
+				}
+				if ($grace > 0 && $child->getMTime() > $now - $grace) {
+					continue;
+				}
+				// pasta de ID sem contêiner, ou arquivo solto direto na pasta da equipe
+				if (($child instanceof Folder && !isset($idsByTeam[$team->getId()][$child->getName()])) || $child instanceof File) {
 					$note(self::ORPHAN, ['path' => $this->relative($root, $child), 'fileid' => $child->getId()]);
 				}
 			}
+		}
+		if ($budget <= 0) {
+			$incomplete = true;
 		}
 	}
 
@@ -255,7 +342,8 @@ class IntegrityService {
 			if ($budget-- <= 0) {
 				return;
 			}
-			if (str_starts_with($node->getName(), '.')) {
+			// só os temporários da aprovação (`.<ID>.review<n>`) são ignorados; outros arquivos ocultos contam
+			if (preg_match('/^\..+\.review\d+$/', $node->getName()) === 1) {
 				continue;
 			}
 			if ($node instanceof Folder) {
@@ -264,6 +352,16 @@ class IntegrityService {
 				$onFile($node);
 			}
 		}
+	}
+
+	/** Data de modificação no armazenamento (cai no cache de arquivos se o armazenamento não informa). */
+	private function storedMTime(File $node): int {
+		try {
+			$m = $node->getStorage()->filemtime($node->getInternalPath());
+		} catch (Throwable) {
+			$m = false;
+		}
+		return is_int($m) || is_float($m) ? (int)$m : $node->getMTime();
 	}
 
 	/** Tamanho real do arquivo no armazenamento (cai no do cache se o armazenamento não o informa). */
@@ -299,9 +397,10 @@ class IntegrityService {
 	/**
 	 * @param list<array<string, mixed>> $problems
 	 * @param array<int, true> $affected
-	 * @return array{at: int, full: bool, ok: bool, files: int, hashed: int, deferred: int, problemCount: int, problems: list<array<string, mixed>>, containers: list<int>, signature: string}
+	 * @param array<int, int> $watch
+	 * @return array{at: int, full: bool, ok: bool, files: int, hashed: int, deferred: int, problemCount: int, problems: list<array<string, mixed>>, containers: list<int>, signature: string, watch: array<int, int>, incomplete: bool}
 	 */
-	private function result(int $now, bool $full, int $files, int $hashed, int $deferred, int $count, array $problems, array $affected): array {
+	private function result(int $now, bool $full, int $files, int $hashed, int $deferred, int $count, array $problems, array $affected, array $watch, bool $incomplete): array {
 		$keys = array_map(static fn (array $p): string => $p['code'] . ':' . ($p['fileid'] ?? '') . ':' . ($p['container'] ?? ''), $problems);
 		sort($keys);
 		return [
@@ -315,6 +414,8 @@ class IntegrityService {
 			'problems' => $problems,
 			'containers' => array_slice(array_keys($affected), 0, self::MAX_CONTAINERS),
 			'signature' => $count === 0 ? '' : sha1(implode('|', $keys) . '#' . $count),
+			'watch' => array_slice($watch, 0, self::MAX_WATCH, true),
+			'incomplete' => $incomplete,
 		];
 	}
 

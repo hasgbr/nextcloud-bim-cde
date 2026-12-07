@@ -8,9 +8,13 @@
         "%1$d records written to %2$s. Keep a copy outside this server.": "%1$d registros gravados em %2$s. Guarde uma cópia fora deste servidor.",
         "%1$s · %2$s": "%1$s · %2$s",
         "%1$s · %2$s · %3$s": "%1$s · %2$s · %3$s",
-        "%1$s: %2$d problem(s)": "%1$s: %2$d problema(s)",
         "%1$s: %2$d records, %3$d problem(s).": "%1$s: %2$d registros, %3$d problema(s).",
         "%1$s: %2$d records, chain intact.": "%1$s: %2$d registros, cadeia íntegra.",
+        "_%1$s: %n problem_::_%1$s: %n problems_": [
+            "%1$s: %n problema",
+            "%1$s: %n problemas",
+            "%1$s: %n problemas"
+        ],
         "%1$s: OK (%2$d files, %3$d read)": "%1$s: OK (%2$d arquivos, %3$d lidos)",
         "_%n archived container is past its retention period._::_%n archived containers are past their retention period._": [
             "%n contêiner arquivado passou do prazo de retenção.",
@@ -998,6 +1002,7 @@
         "The file name follows the naming convention": "O nome do arquivo segue a convenção de nomenclatura",
         "The file name is empty.": "O nome do arquivo está vazio.",
         "The file name is too long.": "O nome do arquivo é longo demais.",
+        "The file of the container %1$s is not where it should be: \"%2$s\".": "O arquivo do contêiner %1$s não está onde deveria: \"%2$s\".",
         "The file of the container %s does not match its recorded checksum. Nothing was archived.": "O arquivo do contêiner %s não confere com a soma de verificação registrada. Nada foi arquivado.",
         "The file of the container %s is missing or cannot be read.": "O arquivo do contêiner %s não existe ou não pode ser lido.",
         "The file of the container %s no longer matches what was authorized. Nothing was published.": "O arquivo do contêiner %s não corresponde mais ao que foi autorizado. Nada foi publicado.",
@@ -1077,6 +1082,7 @@
         "The review workflow is not available in legacy projects. Migrate the project to the ISO structure first.": "O fluxo de revisão não está disponível em obras legadas. Migre a obra para a estrutura ISO primeiro.",
         "The saved cache could not be used, so the model was converted again.": "Não foi possível usar o cache guardado, então o modelo foi convertido de novo.",
         "The seal of the file does not match: it was edited, or it was made on another instance.": "O selo do arquivo não confere: ele foi editado ou foi feito em outra instância.",
+        "The search for unregistered files stopped at its limit in this project; the teams checked rotate every day.": "A procura por arquivos sem registro parou no limite nesta obra; as equipes verificadas se alternam a cada dia.",
         "The server could not be reached. Try again.": "Não foi possível falar com o servidor. Tente de novo.",
         "The service account \"%s\" belongs to a group excluded from sharing: the app cannot create the project shares.": "A conta de serviço \"%s\" pertence a um grupo excluído do compartilhamento: o app não consegue criar os compartilhamentos das obras.",
         "The service account \"%s\" does not exist. Create it before creating projects.": "A conta de serviço \"%s\" não existe. Crie-a antes de criar obras.",

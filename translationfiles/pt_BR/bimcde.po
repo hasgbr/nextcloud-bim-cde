@@ -30,14 +30,17 @@ msgstr "%1$s · %2$s"
 msgid "%1$s · %2$s · %3$s"
 msgstr "%1$s · %2$s · %3$s"
 
-msgid "%1$s: %2$d problem(s)"
-msgstr "%1$s: %2$d problema(s)"
-
 msgid "%1$s: %2$d records, %3$d problem(s)."
 msgstr "%1$s: %2$d registros, %3$d problema(s)."
 
 msgid "%1$s: %2$d records, chain intact."
 msgstr "%1$s: %2$d registros, cadeia íntegra."
+
+msgid "%1$s: %n problem"
+msgid_plural "%1$s: %n problems"
+msgstr[0] "%1$s: %n problema"
+msgstr[1] "%1$s: %n problemas"
+msgstr[2] "%1$s: %n problemas"
 
 msgid "%1$s: OK (%2$d files, %3$d read)"
 msgstr "%1$s: OK (%2$d arquivos, %3$d lidos)"
@@ -2811,6 +2814,9 @@ msgstr "O nome do arquivo está vazio."
 msgid "The file name is too long."
 msgstr "O nome do arquivo é longo demais."
 
+msgid "The file of the container %1$s is not where it should be: \"%2$s\"."
+msgstr "O arquivo do contêiner %1$s não está onde deveria: \"%2$s\"."
+
 msgid "The file of the container %s does not match its recorded checksum. Nothing was archived."
 msgstr "O arquivo do contêiner %s não confere com a soma de verificação registrada. Nada foi arquivado."
 
@@ -3047,6 +3053,9 @@ msgstr "Não foi possível usar o cache guardado, então o modelo foi convertido
 
 msgid "The seal of the file does not match: it was edited, or it was made on another instance."
 msgstr "O selo do arquivo não confere: ele foi editado ou foi feito em outra instância."
+
+msgid "The search for unregistered files stopped at its limit in this project; the teams checked rotate every day."
+msgstr "A procura por arquivos sem registro parou no limite nesta obra; as equipes verificadas se alternam a cada dia."
 
 msgid "The server could not be reached. Try again."
 msgstr "Não foi possível falar com o servidor. Tente de novo."

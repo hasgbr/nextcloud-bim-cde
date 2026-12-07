@@ -84,7 +84,7 @@ class IntegrityVerify extends Base {
 				$output->writeln($this->l->t('%1$s: OK (%2$d files, %3$d read)', [$p->getCode(), $r['files'], $r['hashed']]) . ($r['deferred'] > 0 ? ' ' . $this->l->n('%n file changed recently and was left for the next run.', '%n files changed recently and were left for the next run.', $r['deferred']) : ''));
 				continue;
 			}
-			$output->writeln('<error>' . $this->l->t('%1$s: %2$d problem(s)', [$p->getCode(), $r['problemCount']]) . '</error>');
+			$output->writeln('<error>' . $this->l->n('%1$s: %n problem', '%1$s: %n problems', $r['problemCount'], [$p->getCode()]) . '</error>');
 			foreach ($r['problems'] as $problem) {
 				$output->writeln('  - ' . $this->texts->describe($problem));
 			}

@@ -28,6 +28,7 @@ class IntegrityProblemText {
 			IntegrityService::HASH => $this->l->t('The content of the file of the container %s differs from its recorded checksum.', [$id]),
 			IntegrityService::NO_RECORD => $this->l->t('The container %s has no recorded checksum to check its file against.', [$id]),
 			IntegrityService::ORPHAN => $this->l->t('"%s" is in a controlled area but no container refers to it.', [$path]),
+			IntegrityService::MISPLACED => $this->l->t('The file of the container %1$s is not where it should be: "%2$s".', [$id, $path]),
 			IntegrityService::FOLDER_MISSING => $this->l->t('The folder of the project was not found.'),
 			default => $this->l->t('Unknown problem.'),
 		};

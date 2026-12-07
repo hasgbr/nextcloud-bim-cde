@@ -6,6 +6,7 @@
 	<section>
 		<h3>{{ t('bimcde', 'Audit trail') }}</h3>
 		<NcNoteCard v-if="error" type="error" :text="error" />
+		<NcNoteCard v-if="integrityError" type="error" :text="integrityError" />
 		<div class="bimcde-form">
 			<p class="bimcde-muted">
 				{{ n('bimcde', '%n entry', '%n entries', total) }}
@@ -54,6 +55,9 @@
 				</li>
 			</ul>
 		</NcNoteCard>
+		<p v-if="integrity && integrity.checked && integrity.incomplete" class="bimcde-muted" data-cy="integrity-incomplete">
+			{{ t('bimcde', 'The search for unregistered files stopped at its limit in this project; the teams checked rotate every day.') }}
+		</p>
 		<table class="bimcde-table">
 			<thead>
 				<tr>
@@ -116,6 +120,7 @@ const exporting = ref(false)
 const verifying = ref(false)
 const verification = ref<AuditVerification | null>(null)
 const integrity = ref<IntegrityResult | null>(null)
+const integrityError = ref('')
 
 const pages = computed(() => Math.max(1, Math.ceil(total.value / PAGE)))
 
@@ -203,7 +208,7 @@ async function loadIntegrity(): Promise<void> {
 	try {
 		integrity.value = await getIntegrity(props.project.id)
 	} catch (e: unknown) {
-		error.value = (e as Error).message
+		integrityError.value = (e as Error).message
 	}
 }
 

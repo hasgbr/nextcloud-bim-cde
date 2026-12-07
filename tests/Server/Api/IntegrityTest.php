@@ -115,6 +115,12 @@ class IntegrityTest extends BcfApiTestCase {
 		return $id;
 	}
 
+	/** Faz a última mexida do contêiner parecer antiga (fora da janela de graça). */
+	private function ageContainer(int $id): void {
+		$qb = Server::get(IDBConnection::class)->getQueryBuilder();
+		$qb->update('bimcde_containers')->set('updated_at', $qb->createNamedParameter(time() - 7200))->where($qb->expr()->eq('id', $qb->createNamedParameter($id, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)))->executeStatement();
+	}
+
 	/** @return array<string, mixed> */
 	private function check(bool $full = true, int $grace = 0): array {
 		return Server::get(IntegrityService::class)->run(Server::get(ProjectMapper::class)->find($this->p->getId()), $full, 'test', $grace);
@@ -176,6 +182,7 @@ class IntegrityTest extends BcfApiTestCase {
 		self::assertTrue($r['ok'], json_encode($r['problems']));
 		self::assertContains('integrity.recovered', $this->actions());
 		self::assertFalse(Server::get(IntegrityStore::class)->hasWarning($this->p->getId(), $id));
+		self::assertSame([], $this->bell('gestor1'), 'o aviso antigo sai do sino quando o problema some');
 	}
 
 	public function testADifferentSizeIsReportedAndTheQuickCheckDoesNotReadContents(): void {
@@ -218,7 +225,8 @@ class IntegrityTest extends BcfApiTestCase {
 	}
 
 	public function testRecentChangesAreLeftForTheNextRun(): void {
-		$this->published('0001', 'planta v1');
+		$id = $this->published('0001', 'planta v1');
+		$this->ageContainer($id);
 		$name = $this->cname('0001') . '.ifc';
 		$this->at("Obra/02_PUBLICADO/ARQ/$name")->putContent('planta v2');
 		// a cópia compartilhada, sem mexer, já é antiga (a aprovação foi há horas)
@@ -231,6 +239,89 @@ class IntegrityTest extends BcfApiTestCase {
 		self::assertTrue($r['ok'], json_encode($r['problems']));
 		self::assertSame(1, $r['deferred']);
 		self::assertSame(1, $r['hashed']);
+	}
+
+	public function testADeferredFileIsReadOnTheNextDailyRun(): void {
+		$id = $this->published('0001', 'planta v1');
+		$this->ageContainer($id);
+		$name = $this->cname('0001') . '.ifc';
+		$this->at("Obra/01_COMPARTILHADO/ARQ/$name")->touch(time() - 7200);
+		$this->at("Obra/02_PUBLICADO/ARQ/$name")->putContent('planta v2');
+		// hoje o arquivo mexido há pouco fica para depois (e não aparece como problema)...
+		$r = $this->check(false, IntegrityService::GRACE);
+		self::assertTrue($r['ok'], json_encode($r['problems']));
+		self::assertSame(1, $r['deferred']);
+		// ...e na execução seguinte, mesmo diária (sem `--full`, sem mtime novo, talvez fora da amostra), é relido
+		$r = $this->check(false, 0);
+		self::assertSame(['hash_mismatch'], $this->codes($r));
+	}
+
+	public function testAProblemDoesNotVanishOnTheNextDailyRun(): void {
+		$id = $this->published('0001', 'planta v1');
+		$this->ageContainer($id);
+		$name = $this->cname('0001') . '.ifc';
+		$this->at("Obra/02_PUBLICADO/ARQ/$name")->putContent('planta v2');
+		self::assertSame(['hash_mismatch'], $this->codes($this->check(true, 0)));
+		// execuções diárias seguintes (sem `--full`): o arquivo com problema é sempre relido, não some por sair da amostra
+		for ($i = 0; $i < 3; $i++) {
+			self::assertSame(['hash_mismatch'], $this->codes($this->check(false, 0)), "execução $i");
+		}
+		self::assertNotContains('integrity.recovered', $this->actions());
+	}
+
+	public function testAFileTouchedEveryDayDoesNotEscapeForever(): void {
+		$id = $this->published('0001', 'planta v1');
+		$this->ageContainer($id);
+		$name = $this->cname('0001') . '.ifc';
+		$f = $this->at("Obra/02_PUBLICADO/ARQ/$name");
+		$f->putContent('planta v2');
+		$seen = [];
+		for ($i = 0; $i < 4; $i++) {
+			$f->touch(time());
+			$seen[] = $this->codes($this->check(false, IntegrityService::GRACE));
+		}
+		// adiado nas duas primeiras execuções; a terceira lê mesmo assim
+		self::assertSame([[], [], ['hash_mismatch'], ['hash_mismatch']], $seen);
+	}
+
+	public function testACopyMovedOutOfItsAreaIsReported(): void {
+		$this->published('0001', 'planta v1');
+		$name = $this->cname('0001') . '.ifc';
+		$wip = $this->root()->get('WIP/ARQ');
+		self::assertInstanceOf(Folder::class, $wip);
+		$this->at("Obra/02_PUBLICADO/ARQ/$name")->move($wip->getPath() . '/publicado-fora.ifc');
+		$r = $this->check();
+		self::assertSame(['misplaced'], $this->codes($r));
+		self::assertSame('WIP/ARQ/publicado-fora.ifc', $r['problems'][0]['path']);
+	}
+
+	public function testAnApprovalInProgressIsNotReported(): void {
+		$id = $this->published('0001', 'planta v1');
+		$this->ageContainer($id);
+		$c = Server::get(ContainerMapper::class)->find($id);
+		$review = $this->ok($this->api('arq1', 'POST', 'reviews', ['fileId' => $c->getFileidWip(), 'suitability_code' => 'coordination', 'title' => 'Nova revisão']), 201);
+		// a aprovação trocou o arquivo compartilhado e ainda não gravou o registro
+		$qb = Server::get(IDBConnection::class)->getQueryBuilder();
+		$qb->update('bimcde_reviews')->set('status', $qb->createNamedParameter('approving'))->where($qb->expr()->eq('id', $qb->createNamedParameter($review['id'], \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)))->executeStatement();
+		$this->at('Obra/01_COMPARTILHADO/ARQ/' . $this->cname('0001') . '.ifc')->delete();
+		$r = $this->check(true, 0);
+		self::assertTrue($r['ok'], json_encode($r['problems']));
+		self::assertSame(2, $r['deferred']);
+	}
+
+	public function testHiddenAndLooseFilesAreOrphansButReviewTemporariesAreNot(): void {
+		$this->published('0001', 'planta v1');
+		$shared = $this->root()->get('Obra/01_COMPARTILHADO/ARQ');
+		self::assertInstanceOf(Folder::class, $shared);
+		$shared->newFile('.escondido.ifc', 'plantado');
+		$shared->newFile('.' . $this->cname('0002') . '.ifc.review77', 'temporário da aprovação');
+		$archive = $this->root()->get('Obra/03_ARQUIVADO/ARQ');
+		self::assertInstanceOf(Folder::class, $archive);
+		$archive->newFile('solto.ifc', 'direto na pasta da equipe');
+		$r = $this->check();
+		$paths = array_map(static fn (array $p) => $p['path'], $r['problems']);
+		sort($paths);
+		self::assertSame(['Obra/01_COMPARTILHADO/ARQ/.escondido.ifc', 'Obra/03_ARQUIVADO/ARQ/solto.ifc'], $paths);
 	}
 
 	public function testOnlyTheProjectAdminReadsTheResult(): void {

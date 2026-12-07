@@ -59,6 +59,8 @@ export type IntegrityResult = { checked: false } | {
 	files: number
 	hashed: number
 	deferred: number
+	/** A procura de arquivos órfãos parou no limite de nós (a ordem das equipes gira a cada dia). */
+	incomplete: boolean
 	problemCount: number
 	problems: IntegrityProblem[]
 }

@@ -76,6 +76,7 @@ class IntegrityController extends Controller {
 				'files' => $r['files'],
 				'hashed' => $r['hashed'],
 				'deferred' => $r['deferred'],
+				'incomplete' => $r['incomplete'],
 				'problemCount' => $r['problemCount'],
 				'problems' => array_map(fn (array $p): array => ['code' => $p['code'], 'message' => $this->texts->describe($p)], $r['problems']),
 			]);

@@ -25,7 +25,7 @@ class IntegrityStore {
 	}
 
 	/**
-	 * @return ?array{at: int, full: bool, ok: bool, files: int, hashed: int, deferred: int, problemCount: int, problems: list<array<string, mixed>>, containers: list<int>, signature: string}
+	 * @return ?array{at: int, full: bool, ok: bool, files: int, hashed: int, deferred: int, problemCount: int, problems: list<array<string, mixed>>, containers: list<int>, signature: string, watch: array<int, int>, incomplete: bool}
 	 */
 	public function get(int $projectId): ?array {
 		$raw = $this->config->getValueString(Application::APP_ID, $this->key($projectId), '', lazy: true);
@@ -47,6 +47,8 @@ class IntegrityStore {
 			'problems' => array_values(array_filter($data['problems'], 'is_array')),
 			'containers' => array_values(array_map('intval', $data['containers'])),
 			'signature' => (string)($data['signature'] ?? ''),
+			'watch' => is_array($data['watch'] ?? null) ? array_map('intval', array_combine(array_map('intval', array_keys($data['watch'])), array_values($data['watch']))) : [],
+			'incomplete' => (bool)($data['incomplete'] ?? false),
 		];
 	}
 

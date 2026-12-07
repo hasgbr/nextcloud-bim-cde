@@ -111,6 +111,7 @@ O job diário (ou `occ bimcde:integrity:verify <OBRA>`) acusa arquivos das área
 2. Por código:
    - `hash_mismatch` / `size_mismatch`: o conteúdo mudou fora do fluxo. Veja quem e quando: Atividade do arquivo, `data/nextcloud.log` e o `mtime`.
    - `missing`: o arquivo foi apagado, movido ou transferido (`occ files:transfer-ownership` da conta de serviço). Procure na lixeira da conta de serviço e em `03_ARQUIVADO`.
+   - `misplaced`: a cópia vigente foi movida para outra pasta (o caminho aparece na mensagem): devolva-a à pasta da equipe na área (compartilhada ou publicada) ou ao `03_ARQUIVADO/<EQ>/<ID>/`, conferindo o SHA-256.
    - `orphan`: alguém (ou algo) colocou um arquivo numa área controlada sem passar pelo fluxo, ou um registro foi apagado do banco.
    - `no_record`: a revisão vigente não tem SHA-256 registrado (registro antigo): não é adulteração, mas não há com o que comparar.
 3. Restaurar o arquivo original (a conta de serviço não faz login, então não há "Versões" pela interface):
