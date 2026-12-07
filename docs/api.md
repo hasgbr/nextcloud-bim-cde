@@ -469,3 +469,12 @@ Rotas internas, fora do OCS, com sessão e CSRF. Leitor ou não participante: **
 | `DELETE …/deliverables/{deliverableId}` | idem | `{deleted: true}` |
 | `GET …/deliverables/export?format=csv|xlsx&team=` | participante (menos leitor) | arquivo para download; `team` = código (TIDP), vazio = o que o usuário vê (MIDP); 404 para equipe fora do alcance |
 | `POST …/deliverables/import` | quem edita alguma equipe | corpo `{format: csv|xlsx, content, dryRun}` (`content` em base64 para XLSX); devolve `{dryRun, applied, created, updated, unchanged, errors, rows: [{line, action, containerId, targetState, messages[]}]}`; tudo ou nada |
+
+## Troca de metadados (etapa 5.9)
+
+Rotas internas, fora do OCS, com sessão e CSRF. Não participante: **403**; importação por quem não é administrador: **403**; obra encerrada: **409**; formato desconhecido, arquivo ilegível, sem a coluna do ID ou sem coluna editável: **400**; corpo da importação maior que 6 MB: **413**. Ver `docs/metadata-exchange.md`.
+
+| Rota | Papel | Observação |
+|---|---|---|
+| `GET …/metadata/export?format=csv|xlsx` | participante | arquivo para download (`<OBRA>-registry.csv|xlsx`) com os contêineres que o usuário vê; códigos e cabeçalhos no idioma dos documentos da obra |
+| `POST …/metadata/import` | `admin` | corpo `{format: csv|xlsx, content, dryRun}` (`content` em base64 para XLSX; `dryRun` padrão `true`); devolve `{dryRun, applied, changed, unchanged, errors, rows: [{line, action: update|unchanged|error, containerId, changes: [{field, from, to}], messages[]}]}`; tudo ou nada |

@@ -165,6 +165,7 @@ msgid "A project with the code \"%s\" already exists."
 msgstr ""
 
 #: lib/Service/DeliverableService.php:226
+#: lib/Service/MetadataExchangeService.php:144
 msgid "A required column is missing from the file: %s."
 msgstr ""
 
@@ -352,6 +353,7 @@ msgid "An issue with this GUID already exists."
 msgstr ""
 
 #: src/views/DeliverablesTab.vue:148
+#: src/views/MetadataTab.vue:68
 msgid "Apply import"
 msgstr ""
 
@@ -380,7 +382,7 @@ msgstr ""
 
 #: src/views/ArchiveTab.vue:73
 #: src/views/ArchiveTab.vue:137
-#: src/views/ProjectView.vue:88
+#: src/views/ProjectView.vue:89
 msgid "Archive"
 msgstr ""
 
@@ -445,7 +447,7 @@ msgid "Attributes"
 msgstr ""
 
 #: src/views/AuditTab.vue:7
-#: src/views/ProjectView.vue:89
+#: src/views/ProjectView.vue:90
 msgid "Audit trail"
 msgstr ""
 
@@ -662,7 +664,9 @@ msgstr ""
 msgid "Clash"
 msgstr ""
 
+#: lib/Service/MetadataExchangeService.php:386
 #: src/files/SidebarTab.vue:46
+#: src/services/metadata.ts:76
 msgid "Classification"
 msgstr ""
 
@@ -837,6 +841,7 @@ msgid "Container archived"
 msgstr ""
 
 #: lib/Service/DeliverableService.php:614
+#: lib/Service/MetadataExchangeService.php:378
 #: lib/Service/PackageService.php:964
 #: lib/Service/ProjectClosureService.php:312
 #: src/views/DeliverablesTab.vue:69
@@ -938,6 +943,10 @@ msgstr ""
 
 #: src/components/IssueDetail.vue:14
 msgid "Created by {user} on {date}"
+msgstr ""
+
+#: lib/Service/MetadataExchangeService.php:387
+msgid "Created on"
 msgstr ""
 
 #: src/services/issueLabels.ts:63
@@ -1066,7 +1075,9 @@ msgstr ""
 msgid "Delivery plan"
 msgstr ""
 
+#: lib/Service/MetadataExchangeService.php:380
 #: src/components/IssueDetail.vue:57
+#: src/services/metadata.ts:74
 #: src/views/IssuesTab.vue:273
 msgid "Description"
 msgstr ""
@@ -1278,10 +1289,12 @@ msgstr ""
 
 #: src/views/AuditTab.vue:15
 #: src/views/DeliverablesTab.vue:58
+#: src/views/MetadataTab.vue:14
 msgid "Export CSV"
 msgstr ""
 
 #: src/views/DeliverablesTab.vue:61
+#: src/views/MetadataTab.vue:17
 msgid "Export XLSX"
 msgstr ""
 
@@ -1323,7 +1336,7 @@ msgstr ""
 msgid "File name convention"
 msgstr ""
 
-#: src/views/ProjectView.vue:86
+#: src/views/ProjectView.vue:87
 msgid "File names"
 msgstr ""
 
@@ -1534,6 +1547,10 @@ msgstr ""
 msgid "Import BCF"
 msgstr ""
 
+#: src/views/MetadataTab.vue:35
+msgid "Import done: {changed} containers changed, {unchanged} unchanged."
+msgstr ""
+
 #: src/views/DeliverablesTab.vue:126
 msgid "Import done: {created} created, {updated} updated, {unchanged} unchanged."
 msgstr ""
@@ -1548,6 +1565,10 @@ msgstr ""
 
 #: src/views/IssuesTab.vue:205
 msgid "Import it again as a new issue"
+msgstr ""
+
+#: src/views/MetadataTab.vue:22
+msgid "Import metadata"
 msgstr ""
 
 #: src/views/IssuesTab.vue:421
@@ -1866,6 +1887,7 @@ msgid "Line %d: the description has more than %d characters."
 msgstr ""
 
 #: src/views/DeliverablesTab.vue:135
+#: src/views/MetadataTab.vue:44
 msgid "Line {line}"
 msgstr ""
 
@@ -1991,6 +2013,18 @@ msgstr ""
 #: src/views/ProjectWizard.vue:131
 #: src/views/ProjectWizard.vue:182
 msgid "Members"
+msgstr ""
+
+#: src/views/ProjectView.vue:86
+msgid "Metadata"
+msgstr ""
+
+#: src/views/MetadataTab.vue:7
+msgid "Metadata exchange"
+msgstr ""
+
+#: src/views/MetadataTab.vue:152
+msgid "Metadata imported"
 msgstr ""
 
 #: lib/Service/DeliverableService.php:617
@@ -2156,6 +2190,7 @@ msgid "No cached fragments for this version of the file."
 msgstr ""
 
 #: src/services/deliverables.ts:175
+#: src/views/MetadataTab.vue:53
 msgid "No change"
 msgstr ""
 
@@ -2440,6 +2475,7 @@ msgid "Passed"
 msgstr ""
 
 #: lib/Command/AclList.php:59
+#: lib/Service/MetadataExchangeService.php:391
 msgid "Path"
 msgstr ""
 
@@ -2630,7 +2666,7 @@ msgstr ""
 msgid "Project sections"
 msgstr ""
 
-#: src/views/ProjectView.vue:87
+#: src/views/ProjectView.vue:88
 #: src/views/TrashTab.vue:7
 msgid "Project trash"
 msgstr ""
@@ -2803,6 +2839,7 @@ msgid "Removed user"
 msgstr ""
 
 #: lib/Service/DeliverableService.php:257
+#: lib/Service/MetadataExchangeService.php:170
 msgid "Repeated in line %d of the file."
 msgstr ""
 
@@ -2937,6 +2974,10 @@ msgstr ""
 msgid "Reviews"
 msgstr ""
 
+#: lib/Service/MetadataExchangeService.php:383
+msgid "Revision"
+msgstr ""
+
 #: src/viewer/ui/ViewerUi.ts:48
 msgid "Right"
 msgstr ""
@@ -3053,6 +3094,10 @@ msgstr ""
 msgid "Send a CSV or XLSX file exported from this plan. Existing items are matched by container ID and target state. Nothing is saved until you confirm, and a single error stops the whole import."
 msgstr ""
 
+#: src/views/MetadataTab.vue:24
+msgid "Send a spreadsheet exported from the register after editing the title, description, suitability code or classification. Containers are matched by ID; a column that is not in the file is left as it is, and an empty cell clears the field. State, revision and file never change here. Nothing is saved until you confirm, and a single error stops the whole import."
+msgstr ""
+
 #: src/files/SidebarTab.vue:81
 #: src/files/SidebarTab.vue:101
 msgid "Send for review"
@@ -3080,6 +3125,10 @@ msgstr ""
 
 #: lib/Command/AclSet.php:34
 msgid "Set or remove a storage mask rule of a legacy project"
+msgstr ""
+
+#: lib/Service/MetadataExchangeService.php:390
+msgid "SHA-256"
 msgstr ""
 
 #: src/services/labels.ts:87
@@ -3151,12 +3200,20 @@ msgstr ""
 msgid "Simulate"
 msgstr ""
 
+#: src/views/MetadataTab.vue:38
+msgid "Simulation: {changed} to change, {unchanged} unchanged, {errors} with errors."
+msgstr ""
+
 #: src/views/DeliverablesTab.vue:129
 msgid "Simulation: {created} to create, {updated} to update, {unchanged} unchanged, {errors} with errors."
 msgstr ""
 
 #: src/views/MembersTab.vue:23
 msgid "Since"
+msgstr ""
+
+#: lib/Service/MetadataExchangeService.php:389
+msgid "Size (bytes)"
 msgstr ""
 
 #: src/services/reviews.ts:278
@@ -3185,6 +3242,7 @@ msgid "Some characters of this report are outside the alphabet of the PDF and we
 msgstr ""
 
 #: src/views/DeliverablesTab.vue:121
+#: src/views/MetadataTab.vue:30
 msgid "Spreadsheet file (CSV or XLSX)"
 msgstr ""
 
@@ -3197,6 +3255,7 @@ msgstr ""
 msgid "Standard views"
 msgstr ""
 
+#: lib/Service/MetadataExchangeService.php:382
 #: src/files/SidebarTab.vue:37
 #: src/views/ReviewsTab.vue:77
 msgid "State"
@@ -3310,9 +3369,15 @@ msgstr ""
 msgid "Submitted"
 msgstr ""
 
+#: lib/Service/MetadataExchangeService.php:385
 #: src/files/SidebarTab.vue:42
 #: src/files/SidebarTab.vue:85
 msgid "Suitability"
+msgstr ""
+
+#: lib/Service/MetadataExchangeService.php:384
+#: src/services/metadata.ts:75
+msgid "Suitability code"
 msgstr ""
 
 #: lib/Service/SuitabilityService.php:68
@@ -3357,6 +3422,7 @@ msgstr ""
 
 #: lib/Command/MemberList.php:70
 #: lib/Service/DeliverableService.php:616
+#: lib/Service/MetadataExchangeService.php:381
 #: lib/Service/ProjectClosureService.php:312
 #: src/components/MemberForm.vue:19
 #: src/files/SidebarTab.vue:24
@@ -3512,6 +3578,7 @@ msgstr ""
 msgid "The author of the submission cannot approve it in this project."
 msgstr ""
 
+#: lib/Service/MetadataExchangeService.php:234
 #: lib/Service/ReviewService.php:925
 msgid "The classification code is not in the classification table of the project."
 msgstr ""
@@ -3615,12 +3682,20 @@ msgstr ""
 msgid "The delivery workflow is not available in legacy projects. Migrate the project to the ISO structure first."
 msgstr ""
 
+#: lib/Service/MetadataExchangeService.php:220
+msgid "The description can have %d characters at most."
+msgstr ""
+
 #: lib/Service/Bcf/TopicService.php:495
 msgid "The description is too long."
 msgstr ""
 
 #: lib/Service/ProjectService.php:255
 msgid "The description must have at most %d characters."
+msgstr ""
+
+#: src/views/MetadataTab.vue:9
+msgid "The document register lists every container you can see, with its state, revision, suitability, classification, checksum and path, in a spreadsheet that other CDEs and tools can read. State and revision codes use the language of the project documents."
 msgstr ""
 
 #: lib/Service/Bcf/BcfExportService.php:132
@@ -3652,7 +3727,13 @@ msgstr ""
 msgid "The file could not be read. Send a CSV or XLSX file exported from the plan."
 msgstr ""
 
+#: lib/Controller/MetadataController.php:98
+#: lib/Service/MetadataExchangeService.php:366
+msgid "The file could not be read. Send a CSV or XLSX file exported from the register."
+msgstr ""
+
 #: lib/Service/DeliverableService.php:221
+#: lib/Service/MetadataExchangeService.php:140
 msgid "The file has no data rows."
 msgstr ""
 
@@ -3660,11 +3741,17 @@ msgstr ""
 msgid "The file has no items."
 msgstr ""
 
+#: lib/Service/MetadataExchangeService.php:147
+msgid "The file has no metadata column to import (title, description, suitability or classification)."
+msgstr ""
+
 #: lib/Service/DeliverableService.php:601
+#: lib/Service/MetadataExchangeService.php:365
 msgid "The file has too many columns."
 msgstr ""
 
 #: lib/Service/DeliverableService.php:600
+#: lib/Service/MetadataExchangeService.php:364
 msgid "The file has too many rows (5000 at most)."
 msgstr ""
 
@@ -3673,7 +3760,9 @@ msgid "The file is in the agreed format and schema version"
 msgstr ""
 
 #: lib/Controller/DeliverableController.php:144
+#: lib/Controller/MetadataController.php:93
 #: lib/Service/DeliverableService.php:599
+#: lib/Service/MetadataExchangeService.php:363
 msgid "The file is too large (4 MB at most)."
 msgstr ""
 
@@ -3920,6 +4009,7 @@ msgid "The project is already closed."
 msgstr ""
 
 #: lib/Service/ArchiveService.php:355
+#: lib/Service/MetadataExchangeService.php:136
 #: lib/Service/PackageService.php:1148
 #: lib/Service/ReviewService.php:858
 msgid "The project is closed."
@@ -4007,6 +4097,7 @@ msgstr ""
 #: src/services/bcf.ts:186
 #: src/services/bcf.ts:233
 #: src/services/deliverables.ts:106
+#: src/services/metadata.ts:51
 #: src/services/naming.ts:74
 #: src/services/packages.ts:83
 #: src/services/reviews.ts:167
@@ -4082,6 +4173,10 @@ msgstr ""
 msgid "The storage mask is only available for legacy projects. ISO projects use native shares."
 msgstr ""
 
+#: lib/Service/MetadataExchangeService.php:227
+msgid "The suitability code \"%s\" does not exist or does not apply to this container."
+msgstr ""
+
 #: lib/Service/ClassificationService.php:146
 msgid "The table has more than %d items."
 msgstr ""
@@ -4120,6 +4215,10 @@ msgstr ""
 
 #: lib/Service/ProjectService.php:171
 msgid "The teams of a legacy project come from the folder map of the import."
+msgstr ""
+
+#: lib/Service/MetadataExchangeService.php:213
+msgid "The title can have %d characters at most."
 msgstr ""
 
 #: lib/Service/DeliverableService.php:351
@@ -4194,6 +4293,10 @@ msgstr ""
 
 #: lib/Command/MemberRemove.php:74
 msgid "There is more than one participation. Choose one with --role and --team: %s"
+msgstr ""
+
+#: lib/Service/MetadataExchangeService.php:167
+msgid "There is no container \"%s\" in this project."
 msgstr ""
 
 #: lib/Service/AclService.php:177
@@ -4354,8 +4457,10 @@ msgid "Thumbnails"
 msgstr ""
 
 #: lib/Service/DeliverableService.php:615
+#: lib/Service/MetadataExchangeService.php:379
 #: src/components/IssueDetail.vue:22
 #: src/files/SidebarTab.vue:50
+#: src/services/metadata.ts:73
 #: src/views/DeliverablesTab.vue:159
 #: src/views/IssuesTab.vue:90
 #: src/views/IssuesTab.vue:270
@@ -4424,6 +4529,7 @@ msgstr ""
 #: lib/Controller/FileApiController.php:68
 #: lib/Controller/FragmentController.php:80
 #: lib/Controller/FragmentController.php:169
+#: lib/Controller/MetadataController.php:152
 #: lib/Controller/ModelApiController.php:85
 #: lib/Controller/NamingController.php:172
 #: lib/Controller/PackageController.php:242
@@ -4439,6 +4545,8 @@ msgstr ""
 
 #: lib/Service/DeliverableService.php:167
 #: lib/Service/DeliverableService.php:595
+#: lib/Service/MetadataExchangeService.php:87
+#: lib/Service/MetadataExchangeService.php:359
 msgid "Unknown file format."
 msgstr ""
 
@@ -4460,6 +4568,10 @@ msgstr ""
 
 #: src/views/IssuesTab.vue:420
 msgid "updated"
+msgstr ""
+
+#: lib/Service/MetadataExchangeService.php:388
+msgid "Updated on"
 msgstr ""
 
 #: lib/Naming/NamingMessages.php:50
@@ -4661,6 +4773,7 @@ msgstr ""
 #: lib/Controller/BcfController.php:309
 #: lib/Controller/BcfController.php:314
 #: lib/Controller/DeliverableController.php:190
+#: lib/Controller/MetadataController.php:139
 #: lib/Controller/ModelApiController.php:80
 #: lib/Controller/NamingController.php:161
 #: lib/Controller/PackageController.php:229

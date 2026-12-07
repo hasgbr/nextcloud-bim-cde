@@ -663,6 +663,9 @@ msgstr "criado"
 msgid "Created by {user} on {date}"
 msgstr "Criado por {user} em {date}"
 
+msgid "Created on"
+msgstr "Criado em"
+
 msgid "created the issue"
 msgstr "criou o apontamento"
 
@@ -1077,6 +1080,9 @@ msgstr "Importar"
 msgid "Import BCF"
 msgstr "Importar BCF"
 
+msgid "Import done: {changed} containers changed, {unchanged} unchanged."
+msgstr "Importação concluída: {changed} contêineres alterados, {unchanged} sem mudança."
+
 msgid "Import done: {created} created, {updated} updated, {unchanged} unchanged."
 msgstr "Importação concluída: {created} criados, {updated} atualizados, {unchanged} sem mudança."
 
@@ -1088,6 +1094,9 @@ msgstr "Importar apontamentos de um arquivo BCF"
 
 msgid "Import it again as a new issue"
 msgstr "Importá-lo de novo como um novo apontamento"
+
+msgid "Import metadata"
+msgstr "Importar metadados"
 
 msgid "imported as a new issue"
 msgstr "importado como novo apontamento"
@@ -1388,6 +1397,15 @@ msgstr "Membro"
 
 msgid "Members"
 msgstr "Membros"
+
+msgid "Metadata"
+msgstr "Metadados"
+
+msgid "Metadata exchange"
+msgstr "Troca de metadados"
+
+msgid "Metadata imported"
+msgstr "Metadados importados"
 
 msgid "Milestone"
 msgstr "Marco"
@@ -2028,6 +2046,9 @@ msgstr "Etapa da revisão falhou"
 msgid "Reviews"
 msgstr "Revisões"
 
+msgid "Revision"
+msgstr "Revisão"
+
 msgid "Right"
 msgstr "Direita"
 
@@ -2109,6 +2130,9 @@ msgstr "Veja o que você pode fazer num caminho da obra, e por quê."
 msgid "Send a CSV or XLSX file exported from this plan. Existing items are matched by container ID and target state. Nothing is saved until you confirm, and a single error stops the whole import."
 msgstr "Envie um arquivo CSV ou XLSX exportado deste plano. Os itens existentes são identificados pelo ID do contêiner e pelo estado-alvo. Nada é salvo até você confirmar, e um único erro impede a importação inteira."
 
+msgid "Send a spreadsheet exported from the register after editing the title, description, suitability code or classification. Containers are matched by ID; a column that is not in the file is left as it is, and an empty cell clears the field. State, revision and file never change here. Nothing is saved until you confirm, and a single error stops the whole import."
+msgstr "Envie uma planilha exportada do registro depois de editar o título, a descrição, o código de adequação ou a classificação. Os contêineres são identificados pelo ID; uma coluna que não está no arquivo fica como está, e uma célula vazia limpa o campo. Estado, revisão e arquivo nunca mudam por aqui. Nada é salvo até você confirmar, e um único erro interrompe a importação inteira."
+
 msgid "Send for review"
 msgstr "Enviar para revisão"
 
@@ -2129,6 +2153,9 @@ msgstr "Enviado para revisão. O líder da equipe foi avisado."
 
 msgid "Set or remove a storage mask rule of a legacy project"
 msgstr "Define ou remove uma regra da máscara de storage de uma obra legada"
+
+msgid "SHA-256"
+msgstr "SHA-256"
 
 msgid "share"
 msgstr "compartilhar"
@@ -2178,11 +2205,17 @@ msgstr "Mostra, liga ou desliga a máscara de storage de uma obra legada"
 msgid "Simulate"
 msgstr "Simular"
 
+msgid "Simulation: {changed} to change, {unchanged} unchanged, {errors} with errors."
+msgstr "Simulação: {changed} a alterar, {unchanged} sem mudança, {errors} com erro."
+
 msgid "Simulation: {created} to create, {updated} to update, {unchanged} unchanged, {errors} with errors."
 msgstr "Simulação: {created} a criar, {updated} a atualizar, {unchanged} sem mudança, {errors} com erro."
 
 msgid "Since"
 msgstr "Desde"
+
+msgid "Size (bytes)"
+msgstr "Tamanho (bytes)"
 
 msgid "Size and checksum recorded"
 msgstr "Tamanho e soma de verificação registrados"
@@ -2285,6 +2318,9 @@ msgstr "Enviado"
 
 msgid "Suitability"
 msgstr "Adequação"
+
+msgid "Suitability code"
+msgstr "Código de adequação"
 
 msgid "Suitability only applies to shared and published containers."
 msgstr "A adequação só vale para contêineres compartilhados e publicados."
@@ -2490,11 +2526,17 @@ msgstr "O plano de entregas está cheio (até %d itens)."
 msgid "The delivery workflow is not available in legacy projects. Migrate the project to the ISO structure first."
 msgstr "O fluxo de entrega não está disponível em obras legadas. Migre a obra para a estrutura ISO antes."
 
+msgid "The description can have %d characters at most."
+msgstr "A descrição pode ter no máximo %d caracteres."
+
 msgid "The description is too long."
 msgstr "A descrição é longa demais."
 
 msgid "The description must have at most %d characters."
 msgstr "A descrição deve ter no máximo %d caracteres."
+
+msgid "The document register lists every container you can see, with its state, revision, suitability, classification, checksum and path, in a spreadsheet that other CDEs and tools can read. State and revision codes use the language of the project documents."
+msgstr "O registro de documentos lista todos os contêineres que você pode ver, com estado, revisão, adequação, classificação, checksum e caminho, em uma planilha que outros CDEs e ferramentas conseguem ler. Os códigos de estado e revisão usam o idioma dos documentos da obra."
 
 msgid "The export is too large. Narrow the filter."
 msgstr "A exportação ficou grande demais. Restrinja o filtro."
@@ -2517,11 +2559,17 @@ msgstr "Não foi possível abrir o arquivo."
 msgid "The file could not be read. Send a CSV or XLSX file exported from the plan."
 msgstr "Não foi possível ler o arquivo. Envie um CSV ou XLSX exportado do plano."
 
+msgid "The file could not be read. Send a CSV or XLSX file exported from the register."
+msgstr "Não foi possível ler o arquivo. Envie um CSV ou XLSX exportado do registro."
+
 msgid "The file has no data rows."
 msgstr "O arquivo não tem linhas de dados."
 
 msgid "The file has no items."
 msgstr "O arquivo não tem itens."
+
+msgid "The file has no metadata column to import (title, description, suitability or classification)."
+msgstr "O arquivo não tem nenhuma coluna de metadados para importar (título, descrição, adequação ou classificação)."
 
 msgid "The file has too many columns."
 msgstr "O arquivo tem colunas demais."
@@ -2820,6 +2868,9 @@ msgstr "A máscara de storage está ligada: dentro da pasta compartilhada, só e
 msgid "The storage mask is only available for legacy projects. ISO projects use native shares."
 msgstr "A máscara de storage só existe para obras legadas. Obras ISO usam compartilhamentos nativos."
 
+msgid "The suitability code \"%s\" does not exist or does not apply to this container."
+msgstr "O código de adequação \"%s\" não existe ou não vale para este contêiner."
+
 msgid "The table has more than %d items."
 msgstr "A tabela tem mais de %d itens."
 
@@ -2849,6 +2900,9 @@ msgstr "As equipes de uma obra legada vêm do mapa de pastas e não podem ser ad
 
 msgid "The teams of a legacy project come from the folder map of the import."
 msgstr "As equipes de uma obra legada vêm do mapa de pastas da importação."
+
+msgid "The title can have %d characters at most."
+msgstr "O título pode ter no máximo %d caracteres."
 
 msgid "The title is required (255 characters at most)."
 msgstr "O título é obrigatório (até 255 caracteres)."
@@ -2903,6 +2957,9 @@ msgstr "Já existe um entregável para \"%s\" com este estado-alvo."
 
 msgid "There is more than one participation. Choose one with --role and --team: %s"
 msgstr "Há mais de uma participação. Escolha uma com --role e --team: %s"
+
+msgid "There is no container \"%s\" in this project."
+msgstr "Não há contêiner \"%s\" nesta obra."
 
 msgid "There is no rule for \"%1$s\" on \"%2$s\"."
 msgstr "Não há regra para \"%1$s\" em \"%2$s\"."
@@ -3077,6 +3134,9 @@ msgstr "Atualizar os campos e acrescentar os comentários e pontos de vista que 
 
 msgid "updated"
 msgstr "atualizado"
+
+msgid "Updated on"
+msgstr "Atualizado em"
 
 msgid "uppercase letters and digits"
 msgstr "letras maiúsculas e dígitos"
