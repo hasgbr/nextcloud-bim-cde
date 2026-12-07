@@ -27,6 +27,7 @@ export const router = createRouter({
 				{ path: 'reviews', name: 'reviews', component: () => import('./views/ReviewsTab.vue') },
 				{ path: 'packages', name: 'packages', component: () => import('./views/PackagesTab.vue') },
 				{ path: 'naming', name: 'naming', component: () => import('./views/NamingTab.vue') },
+				{ path: 'deliverables', name: 'deliverables', component: () => import('./views/DeliverablesTab.vue') },
 				{ path: 'archive', name: 'archive', component: () => import('./views/ArchiveTab.vue') },
 				{ path: 'trash', name: 'trash', component: () => import('./views/TrashTab.vue') },
 				{ path: 'audit', name: 'audit', component: () => import('./views/AuditTab.vue') },

@@ -164,6 +164,10 @@ msgstr ""
 msgid "A project with the code \"%s\" already exists."
 msgstr ""
 
+#: lib/Service/DeliverableService.php:226
+msgid "A required column is missing from the file: %s."
+msgstr ""
+
 #: lib/Service/ReviewChecklistService.php:151
 msgid "A review criterion needs a category and a text of up to %d characters."
 msgstr ""
@@ -272,6 +276,11 @@ msgstr ""
 msgid "Add current view"
 msgstr ""
 
+#: src/views/DeliverablesTab.vue:55
+#: src/views/DeliverablesTab.vue:155
+msgid "Add deliverable"
+msgstr ""
+
 #: src/views/NamingTab.vue:123
 msgid "Add field"
 msgstr ""
@@ -309,6 +318,10 @@ msgstr ""
 msgid "All projects"
 msgstr ""
 
+#: src/views/DeliverablesTab.vue:46
+msgid "All teams"
+msgstr ""
+
 #: src/views/ReviewsTab.vue:66
 msgid "Allow the author of a submission to approve it (recorded in the audit trail)"
 msgstr ""
@@ -338,6 +351,10 @@ msgstr ""
 msgid "An issue with this GUID already exists."
 msgstr ""
 
+#: src/views/DeliverablesTab.vue:148
+msgid "Apply import"
+msgstr ""
+
 #: lib/Notification/MessageBuilder.php:187
 #: src/services/labels.ts:22
 msgid "Appointing party"
@@ -363,7 +380,7 @@ msgstr ""
 
 #: src/views/ArchiveTab.vue:73
 #: src/views/ArchiveTab.vue:137
-#: src/views/ProjectView.vue:87
+#: src/views/ProjectView.vue:88
 msgid "Archive"
 msgstr ""
 
@@ -428,7 +445,7 @@ msgid "Attributes"
 msgstr ""
 
 #: src/views/AuditTab.vue:7
-#: src/views/ProjectView.vue:88
+#: src/views/ProjectView.vue:89
 msgid "Audit trail"
 msgstr ""
 
@@ -515,6 +532,7 @@ msgstr ""
 #: src/components/IssueDetail.vue:114
 #: src/components/IssueDetail.vue:295
 #: src/views/ArchiveTab.vue:151
+#: src/views/DeliverablesTab.vue:182
 #: src/views/MembersTab.vue:106
 msgid "Cancel"
 msgstr ""
@@ -818,8 +836,11 @@ msgstr ""
 msgid "Container archived"
 msgstr ""
 
+#: lib/Service/DeliverableService.php:614
 #: lib/Service/PackageService.php:964
 #: lib/Service/ProjectClosureService.php:312
+#: src/views/DeliverablesTab.vue:69
+#: src/views/DeliverablesTab.vue:158
 msgid "Container ID"
 msgstr ""
 
@@ -994,6 +1015,37 @@ msgstr ""
 msgid "Delimiter"
 msgstr ""
 
+#: lib/Service/DeliverableService.php:550
+msgid "Deliverable not found."
+msgstr ""
+
+#: src/views/DeliverablesTab.vue:312
+msgid "Deliverable removed"
+msgstr ""
+
+#: src/views/DeliverablesTab.vue:294
+msgid "Deliverable saved"
+msgstr ""
+
+#: lib/Service/DeliverableService.php:659
+#: src/services/deliverables.ts:151
+#: src/views/DeliverablesTab.vue:16
+#: src/views/DeliverablesTab.vue:28
+msgid "Delivered"
+msgstr ""
+
+#: src/views/DeliverablesTab.vue:17
+msgid "Delivered late"
+msgstr ""
+
+#: lib/Service/DeliverableService.php:622
+msgid "Delivered on"
+msgstr ""
+
+#: src/views/ProjectView.vue:85
+msgid "Deliveries"
+msgstr ""
+
 #: lib/Service/PackageService.php:951
 #: lib/Service/PackageService.php:953
 msgid "Delivery package"
@@ -1008,6 +1060,10 @@ msgstr ""
 
 #: src/views/PackagesTab.vue:7
 msgid "Delivery packages"
+msgstr ""
+
+#: src/views/DeliverablesTab.vue:7
+msgid "Delivery plan"
 msgstr ""
 
 #: src/components/IssueDetail.vue:57
@@ -1073,7 +1129,10 @@ msgstr ""
 msgid "Dry run: nothing was changed."
 msgstr ""
 
+#: lib/Service/DeliverableService.php:618
 #: src/components/IssueDetail.vue:51
+#: src/views/DeliverablesTab.vue:72
+#: src/views/DeliverablesTab.vue:175
 #: src/views/IssuesTab.vue:95
 #: src/views/IssuesTab.vue:291
 msgid "Due date"
@@ -1102,8 +1161,13 @@ msgid "Each field needs a valid character set and a length between 1 and 64."
 msgstr ""
 
 #: src/components/IssueDetail.vue:121
+#: src/views/DeliverablesTab.vue:101
 #: src/views/PackagesTab.vue:73
 msgid "Edit"
+msgstr ""
+
+#: src/views/DeliverablesTab.vue:155
+msgid "Edit deliverable"
 msgstr ""
 
 #: src/views/PackagesTab.vue:107
@@ -1164,6 +1228,10 @@ msgstr ""
 msgid "Ended on {date}: {reason}"
 msgstr ""
 
+#: src/services/deliverables.ts:176
+msgid "Error"
+msgstr ""
+
 #: lib/Command/Repair.php:79
 msgid "error"
 msgstr ""
@@ -1209,7 +1277,12 @@ msgid "Export BCF 3.0"
 msgstr ""
 
 #: src/views/AuditTab.vue:15
+#: src/views/DeliverablesTab.vue:58
 msgid "Export CSV"
+msgstr ""
+
+#: src/views/DeliverablesTab.vue:61
+msgid "Export XLSX"
 msgstr ""
 
 #: src/views/IssuesTab.vue:30
@@ -1250,7 +1323,7 @@ msgstr ""
 msgid "File name convention"
 msgstr ""
 
-#: src/views/ProjectView.vue:85
+#: src/views/ProjectView.vue:86
 msgid "File names"
 msgstr ""
 
@@ -1459,6 +1532,14 @@ msgstr ""
 
 #: src/views/IssuesTab.vue:49
 msgid "Import BCF"
+msgstr ""
+
+#: src/views/DeliverablesTab.vue:126
+msgid "Import done: {created} created, {updated} updated, {unchanged} unchanged."
+msgstr ""
+
+#: src/views/DeliverablesTab.vue:113
+msgid "Import from a spreadsheet"
 msgstr ""
 
 #: src/views/IssuesTab.vue:167
@@ -1709,6 +1790,10 @@ msgstr ""
 msgid "Last restoration test of the backup: %s."
 msgstr ""
 
+#: src/views/DeliverablesTab.vue:95
+msgid "late"
+msgstr ""
+
 #: lib/Command/AccessCheck.php:60
 msgid "Layer 1 (native shares covering the path):"
 msgstr ""
@@ -1780,6 +1865,10 @@ msgstr ""
 msgid "Line %d: the description has more than %d characters."
 msgstr ""
 
+#: src/views/DeliverablesTab.vue:135
+msgid "Line {line}"
+msgstr ""
+
 #: src/views/IssuesTab.vue:15
 msgid "List"
 msgstr ""
@@ -1798,6 +1887,7 @@ msgstr ""
 
 #: src/views/ArchiveTab.vue:12
 #: src/views/ChecklistSettings.vue:12
+#: src/views/DeliverablesTab.vue:12
 #: src/views/NamingTab.vue:9
 #: src/views/PackagesTab.vue:17
 #: src/views/ReviewsTab.vue:12
@@ -1903,7 +1993,11 @@ msgstr ""
 msgid "Members"
 msgstr ""
 
+#: lib/Service/DeliverableService.php:617
 #: lib/Service/PackageService.php:957
+#: src/views/DeliverablesTab.vue:26
+#: src/views/DeliverablesTab.vue:71
+#: src/views/DeliverablesTab.vue:173
 msgid "Milestone"
 msgstr ""
 
@@ -2061,8 +2155,16 @@ msgstr ""
 msgid "No cached fragments for this version of the file."
 msgstr ""
 
+#: src/services/deliverables.ts:175
+msgid "No change"
+msgstr ""
+
 #: src/views/ReviewsTab.vue:72
 msgid "No containers yet"
+msgstr ""
+
+#: src/views/DeliverablesTab.vue:65
+msgid "No deliverables planned yet"
 msgstr ""
 
 #: src/views/PackagesTab.vue:18
@@ -2083,6 +2185,10 @@ msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:743
 msgid "No matches"
+msgstr ""
+
+#: src/views/DeliverablesTab.vue:34
+msgid "No milestone"
 msgstr ""
 
 #: src/viewer/ui/TreePanel.ts:71
@@ -2181,6 +2287,10 @@ msgstr ""
 msgid "Only show what would be recorded"
 msgstr ""
 
+#: lib/Service/DeliverableService.php:541
+msgid "Only the administrator, the lead appointed party and the team lead can change the delivery plan of a team."
+msgstr ""
+
 #: lib/Command/MemberRemove.php:47
 msgid "Only the participation in this team"
 msgstr ""
@@ -2249,6 +2359,13 @@ msgstr ""
 
 #: src/files/SidebarTab.vue:14
 msgid "Outside a CDE project"
+msgstr ""
+
+#: lib/Service/DeliverableService.php:660
+#: src/services/deliverables.ts:152
+#: src/views/DeliverablesTab.vue:18
+#: src/views/DeliverablesTab.vue:29
+msgid "Overdue"
 msgstr ""
 
 #: lib/Dashboard/IssuesWidget.php:136
@@ -2342,6 +2459,12 @@ msgstr ""
 msgid "PDF markup"
 msgstr ""
 
+#: lib/Service/DeliverableService.php:661
+#: src/services/deliverables.ts:153
+#: src/views/DeliverablesTab.vue:19
+msgid "Pending"
+msgstr ""
+
 #: lib/Command/AclList.php:59
 #: src/views/PermissionsTab.vue:59
 #: src/views/ProjectView.vue:82
@@ -2367,6 +2490,15 @@ msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:371
 msgid "Pin"
+msgstr ""
+
+#: src/views/DeliverablesTab.vue:15
+#: src/views/DeliverablesTab.vue:27
+msgid "Planned"
+msgstr ""
+
+#: src/views/DeliverablesTab.vue:23
+msgid "Planned versus delivered, by milestone"
 msgstr ""
 
 #: src/components/IssueDetail.vue:143
@@ -2498,7 +2630,7 @@ msgstr ""
 msgid "Project sections"
 msgstr ""
 
-#: src/views/ProjectView.vue:86
+#: src/views/ProjectView.vue:87
 #: src/views/TrashTab.vue:7
 msgid "Project trash"
 msgstr ""
@@ -2532,7 +2664,9 @@ msgstr ""
 msgid "Pub."
 msgstr ""
 
+#: lib/Service/DeliverableService.php:654
 #: lib/Workflow/StateFormatter.php:51
+#: src/services/deliverables.ts:163
 #: src/services/labels.ts:40
 #: src/services/stateFormatter.ts:52
 msgid "Published"
@@ -2622,6 +2756,7 @@ msgstr ""
 #: src/viewer/ui/ToolsPanels.ts:98
 #: src/viewer/ui/ToolsPanels.ts:141
 #: src/views/ChecklistSettings.vue:48
+#: src/views/DeliverablesTab.vue:104
 #: src/views/NamingTab.vue:115
 #: src/views/PermissionsTab.vue:75
 #: src/views/ProjectWizard.vue:71
@@ -2667,6 +2802,10 @@ msgstr ""
 msgid "Removed user"
 msgstr ""
 
+#: lib/Service/DeliverableService.php:257
+msgid "Repeated in line %d of the file."
+msgstr ""
+
 #: src/services/issueLabels.ts:35
 msgid "Request"
 msgstr ""
@@ -2693,6 +2832,11 @@ msgstr ""
 #: lib/Notification/MessageBuilder.php:178
 #: src/services/issueLabels.ts:21
 msgid "Resolved"
+msgstr ""
+
+#: lib/Service/DeliverableService.php:619
+#: src/views/DeliverablesTab.vue:178
+msgid "Responsible"
 msgstr ""
 
 #: src/views/TrashTab.vue:41
@@ -2843,6 +2987,7 @@ msgstr ""
 
 #: src/components/IssueDetail.vue:111
 #: src/views/ArchiveTab.vue:28
+#: src/views/DeliverablesTab.vue:189
 #: src/views/PackagesTab.vue:134
 msgid "Save"
 msgstr ""
@@ -2904,6 +3049,10 @@ msgstr ""
 msgid "See what you can do on a path of the project, and why."
 msgstr ""
 
+#: src/views/DeliverablesTab.vue:115
+msgid "Send a CSV or XLSX file exported from this plan. Existing items are matched by container ID and target state. Nothing is saved until you confirm, and a single error stops the whole import."
+msgstr ""
+
 #: src/files/SidebarTab.vue:81
 #: src/files/SidebarTab.vue:101
 msgid "Send for review"
@@ -2945,8 +3094,10 @@ msgstr ""
 msgid "Share \"%s\" points to another folder. Check it manually."
 msgstr ""
 
+#: lib/Service/DeliverableService.php:654
 #: lib/Service/PackageService.php:964
 #: lib/Workflow/StateFormatter.php:50
+#: src/services/deliverables.ts:163
 #: src/services/labels.ts:39
 #: src/services/stateFormatter.ts:51
 msgid "Shared"
@@ -3000,6 +3151,10 @@ msgstr ""
 msgid "Simulate"
 msgstr ""
 
+#: src/views/DeliverablesTab.vue:129
+msgid "Simulation: {created} to create, {updated} to update, {unchanged} unchanged, {errors} with errors."
+msgstr ""
+
 #: src/views/MembersTab.vue:23
 msgid "Since"
 msgstr ""
@@ -3027,6 +3182,10 @@ msgstr ""
 #: lib/Service/PackageService.php:994
 #: lib/Service/ProjectClosureService.php:319
 msgid "Some characters of this report are outside the alphabet of the PDF and were replaced by \"?\". The records in the CDE keep the original text."
+msgstr ""
+
+#: src/views/DeliverablesTab.vue:121
+msgid "Spreadsheet file (CSV or XLSX)"
 msgstr ""
 
 #: lib/Service/Bcf/BcfImportService.php:340
@@ -3064,10 +3223,12 @@ msgid "state-letter:wip"
 msgstr ""
 
 #: lib/Command/ProjectList.php:60
+#: lib/Service/DeliverableService.php:621
 #: lib/Service/PackageService.php:959
 #: lib/Service/ProjectClosureService.php:312
 #: src/components/IssueDetail.vue:28
 #: src/views/ArchiveTab.vue:42
+#: src/views/DeliverablesTab.vue:74
 #: src/views/IssuesTab.vue:66
 #: src/views/IssuesTab.vue:91
 #: src/views/ReviewsTab.vue:21
@@ -3174,6 +3335,12 @@ msgstr ""
 msgid "Taken back to work in progress"
 msgstr ""
 
+#: lib/Service/DeliverableService.php:620
+#: src/views/DeliverablesTab.vue:73
+#: src/views/DeliverablesTab.vue:167
+msgid "Target state"
+msgstr ""
+
 #: lib/Notification/MessageBuilder.php:189
 #: src/services/labels.ts:24
 msgid "Task team leader"
@@ -3189,10 +3356,14 @@ msgid "Task teams"
 msgstr ""
 
 #: lib/Command/MemberList.php:70
+#: lib/Service/DeliverableService.php:616
 #: lib/Service/ProjectClosureService.php:312
 #: src/components/MemberForm.vue:19
 #: src/files/SidebarTab.vue:24
 #: src/views/ArchiveTab.vue:39
+#: src/views/DeliverablesTab.vue:44
+#: src/views/DeliverablesTab.vue:70
+#: src/views/DeliverablesTab.vue:161
 #: src/views/MembersTab.vue:22
 #: src/views/PackagesTab.vue:37
 #: src/views/ReviewsTab.vue:18
@@ -3201,6 +3372,10 @@ msgstr ""
 
 #: lib/Service/AclService.php:239
 msgid "Team \"%1$s\" not found in project \"%2$s\"."
+msgstr ""
+
+#: lib/Service/DeliverableService.php:251
+msgid "Team \"%s\" does not exist in this project."
 msgstr ""
 
 #: lib/Command/TeamAdd.php:51
@@ -3237,6 +3412,8 @@ msgstr ""
 
 #: lib/Command/MemberAdd.php:55
 #: lib/Command/MemberRemove.php:61
+#: lib/Service/DeliverableService.php:181
+#: lib/Service/DeliverableService.php:571
 #: lib/Service/MemberService.php:71
 #: lib/Service/MemberService.php:74
 msgid "Team not found."
@@ -3384,6 +3561,14 @@ msgstr ""
 msgid "The container could not be archived. Nothing was changed; see the server log."
 msgstr ""
 
+#: lib/Service/DeliverableService.php:348
+msgid "The container ID does not follow the naming convention: %s"
+msgstr ""
+
+#: lib/Service/DeliverableService.php:343
+msgid "The container ID is required (255 characters at most)."
+msgstr ""
+
 #: lib/Service/ReviewChecklistService.php:298
 msgid "The container ID, title and metadata are correct"
 msgstr ""
@@ -3412,8 +3597,17 @@ msgstr ""
 msgid "The current published file of the container %s does not match its recorded checksum. Nothing was published."
 msgstr ""
 
+#: lib/Service/DeliverableService.php:402
+msgid "The date \"%s\" is not valid; use YYYY-MM-DD."
+msgstr ""
+
 #: lib/Service/NamingService.php:92
 msgid "The delimiter must be \"-\" or \"_\"."
+msgstr ""
+
+#: lib/Service/DeliverableService.php:103
+#: lib/Service/DeliverableService.php:283
+msgid "The delivery plan is full (%d items at most)."
 msgstr ""
 
 #: lib/Service/ArchiveService.php:352
@@ -3453,12 +3647,34 @@ msgstr ""
 msgid "The file could not be opened."
 msgstr ""
 
+#: lib/Controller/DeliverableController.php:149
+#: lib/Service/DeliverableService.php:602
+msgid "The file could not be read. Send a CSV or XLSX file exported from the plan."
+msgstr ""
+
+#: lib/Service/DeliverableService.php:221
+msgid "The file has no data rows."
+msgstr ""
+
 #: lib/Service/ClassificationService.php:153
 msgid "The file has no items."
 msgstr ""
 
+#: lib/Service/DeliverableService.php:601
+msgid "The file has too many columns."
+msgstr ""
+
+#: lib/Service/DeliverableService.php:600
+msgid "The file has too many rows (5000 at most)."
+msgstr ""
+
 #: lib/Service/ReviewChecklistService.php:299
 msgid "The file is in the agreed format and schema version"
+msgstr ""
+
+#: lib/Controller/DeliverableController.php:144
+#: lib/Service/DeliverableService.php:599
+msgid "The file is too large (4 MB at most)."
 msgstr ""
 
 #: lib/Service/ClassificationService.php:50
@@ -3619,6 +3835,14 @@ msgstr ""
 msgid "The mapped folders \"%1$s\" and \"%2$s\" overlap."
 msgstr ""
 
+#: src/views/DeliverablesTab.vue:9
+msgid "The master plan (MIDP) lists what every team has to deliver. An item becomes delivered by itself when the container with that ID reaches the target state."
+msgstr ""
+
+#: lib/Service/DeliverableService.php:354
+msgid "The milestone can have 120 characters at most."
+msgstr ""
+
 #: src/viewer/ui/StatusBar.ts:89
 msgid "The model could not be loaded. You may not have access to it, or the file is not a valid IFC."
 msgstr ""
@@ -3672,6 +3896,10 @@ msgstr ""
 
 #: src/components/AccessSimulator.vue:46
 msgid "the person is not in this share"
+msgstr ""
+
+#: lib/Service/DeliverableService.php:357
+msgid "The person responsible can have 64 characters at most."
 msgstr ""
 
 #: lib/Service/PackageService.php:641
@@ -3778,6 +4006,7 @@ msgstr ""
 #: src/services/bcf.ts:167
 #: src/services/bcf.ts:186
 #: src/services/bcf.ts:233
+#: src/services/deliverables.ts:106
 #: src/services/naming.ts:74
 #: src/services/packages.ts:83
 #: src/services/reviews.ts:167
@@ -3865,12 +4094,20 @@ msgstr ""
 msgid "The target project has no team(s) %s. Add them with bimcde:team:add first."
 msgstr ""
 
+#: lib/Service/DeliverableService.php:360
+msgid "The target state must be shared or published."
+msgstr ""
+
 #: lib/Service/ProjectService.php:333
 msgid "The team \"%s\" already exists in this project."
 msgstr ""
 
 #: lib/Service/LegacyService.php:189
 msgid "The team \"%s\" appears more than once in the map."
+msgstr ""
+
+#: lib/Service/DeliverableService.php:569
+msgid "The team is required."
 msgstr ""
 
 #: lib/Service/ProjectService.php:329
@@ -3883,6 +4120,10 @@ msgstr ""
 
 #: lib/Service/ProjectService.php:171
 msgid "The teams of a legacy project come from the folder map of the import."
+msgstr ""
+
+#: lib/Service/DeliverableService.php:351
+msgid "The title is required (255 characters at most)."
 msgstr ""
 
 #: lib/Service/Bcf/TopicService.php:465
@@ -3945,6 +4186,10 @@ msgstr ""
 
 #: src/viewer/ui/IssuesPanel.ts:204
 msgid "There are no issues in this project yet."
+msgstr ""
+
+#: lib/Service/DeliverableService.php:576
+msgid "There is already a deliverable for \"%s\" with this target state."
 msgstr ""
 
 #: lib/Command/MemberRemove.php:74
@@ -4108,8 +4353,10 @@ msgstr ""
 msgid "Thumbnails"
 msgstr ""
 
+#: lib/Service/DeliverableService.php:615
 #: src/components/IssueDetail.vue:22
 #: src/files/SidebarTab.vue:50
+#: src/views/DeliverablesTab.vue:159
 #: src/views/IssuesTab.vue:90
 #: src/views/IssuesTab.vue:270
 #: src/views/PackagesTab.vue:110
@@ -4173,6 +4420,7 @@ msgstr ""
 
 #: lib/Controller/ArchiveController.php:152
 #: lib/Controller/BcfController.php:325
+#: lib/Controller/DeliverableController.php:203
 #: lib/Controller/FileApiController.php:68
 #: lib/Controller/FragmentController.php:80
 #: lib/Controller/FragmentController.php:169
@@ -4187,6 +4435,11 @@ msgstr ""
 
 #: lib/Command/Base.php:37
 msgid "Unexpected error: %s"
+msgstr ""
+
+#: lib/Service/DeliverableService.php:167
+#: lib/Service/DeliverableService.php:595
+msgid "Unknown file format."
 msgstr ""
 
 #: lib/Service/TemplateService.php:39
@@ -4343,6 +4596,14 @@ msgstr ""
 msgid "Why the account must be deleted (goes to the audit trail)"
 msgstr ""
 
+#: src/services/deliverables.ts:173
+msgid "Will be created"
+msgstr ""
+
+#: src/services/deliverables.ts:174
+msgid "Will be updated"
+msgstr ""
+
 #: src/services/archive.ts:92
 msgid "Within the period"
 msgstr ""
@@ -4391,9 +4652,15 @@ msgstr ""
 msgid "You are not allowed to create projects."
 msgstr ""
 
+#: lib/Service/DeliverableService.php:269
+#: lib/Service/DeliverableService.php:274
+msgid "You cannot change items of another team."
+msgstr ""
+
 #: lib/Controller/ArchiveController.php:140
 #: lib/Controller/BcfController.php:309
 #: lib/Controller/BcfController.php:314
+#: lib/Controller/DeliverableController.php:190
 #: lib/Controller/ModelApiController.php:80
 #: lib/Controller/NamingController.php:161
 #: lib/Controller/PackageController.php:229
@@ -4425,6 +4692,10 @@ msgstr ""
 
 #: src/views/ProjectView.vue:25
 msgid "Your role: {roles}"
+msgstr ""
+
+#: src/views/DeliverablesTab.vue:9
+msgid "Your team plan (TIDP) lists what your team has to deliver. An item becomes delivered by itself when the container with that ID reaches the target state."
 msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:333

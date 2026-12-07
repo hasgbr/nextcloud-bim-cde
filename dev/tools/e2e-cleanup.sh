@@ -50,7 +50,7 @@ foreach (array_chunk($cids, 500) as $chunk) {
 	$q = $db->getQueryBuilder();
 	$q->delete('bimcde_container_revisions')->where($q->expr()->in('container_id', $q->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))->executeStatement();
 }
-foreach (['bimcde_reviews', 'bimcde_containers', 'bimcde_suitability_codes', 'bimcde_classifications'] as $t) {
+foreach (['bimcde_reviews', 'bimcde_containers', 'bimcde_suitability_codes', 'bimcde_classifications', 'bimcde_deliverables'] as $t) {
 	$q = $db->getQueryBuilder();
 	$q->delete($t)->where($q->expr()->eq('project_id', $q->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
 }

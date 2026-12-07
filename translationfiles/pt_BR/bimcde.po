@@ -141,6 +141,9 @@ msgstr "Uma obra pode ter até %d critérios de revisão próprios."
 msgid "A project with the code \"%s\" already exists."
 msgstr "Já existe uma obra com o código \"%s\"."
 
+msgid "A required column is missing from the file: %s."
+msgstr "Falta no arquivo uma coluna obrigatória: %s."
+
 msgid "A review criterion needs a category and a text of up to %d characters."
 msgstr "Um critério de revisão precisa de uma categoria e de um texto de até %d caracteres."
 
@@ -213,6 +216,9 @@ msgstr "Adicionar a marcação atual"
 msgid "Add current view"
 msgstr "Adicionar a vista atual"
 
+msgid "Add deliverable"
+msgstr "Adicionar entregável"
+
 msgid "Add field"
 msgstr "Adicionar campo"
 
@@ -240,6 +246,9 @@ msgstr "adicionou um ponto de vista"
 msgid "All projects"
 msgstr "Todas as obras"
 
+msgid "All teams"
+msgstr "Todas as equipes"
+
 msgid "Allow the author of a submission to approve it (recorded in the audit trail)"
 msgstr "Permitir que quem enviou também aprove o próprio envio (fica registrado na auditoria)"
 
@@ -260,6 +269,9 @@ msgstr "Um apontamento é <strong>atribuído</strong> a mim"
 
 msgid "An issue with this GUID already exists."
 msgstr "Já existe um apontamento com este GUID."
+
+msgid "Apply import"
+msgstr "Aplicar importação"
 
 msgid "Appointing party"
 msgstr "Parte requerente"
@@ -705,6 +717,27 @@ msgstr "A exclusão da conta protegida \"%s\" foi bloqueada"
 msgid "Delimiter"
 msgstr "Delimitador"
 
+msgid "Deliverable not found."
+msgstr "Entregável não encontrado."
+
+msgid "Deliverable removed"
+msgstr "Entregável removido"
+
+msgid "Deliverable saved"
+msgstr "Entregável salvo"
+
+msgid "Delivered"
+msgstr "Entregue"
+
+msgid "Delivered late"
+msgstr "Entregue com atraso"
+
+msgid "Delivered on"
+msgstr "Entregue em"
+
+msgid "Deliveries"
+msgstr "Entregas"
+
 msgid "Delivery package"
 msgstr "Pacote de entrega"
 
@@ -713,6 +746,9 @@ msgstr "Pacote de entrega não encontrado."
 
 msgid "Delivery packages"
 msgstr "Pacotes de entrega"
+
+msgid "Delivery plan"
+msgstr "Plano de entregas"
 
 msgid "Description"
 msgstr "Descrição"
@@ -780,6 +816,9 @@ msgstr "Cada campo precisa de um conjunto de caracteres válido e de um comprime
 msgid "Edit"
 msgstr "Editar"
 
+msgid "Edit deliverable"
+msgstr "Editar entregável"
+
 msgid "Edit package"
 msgstr "Editar pacote"
 
@@ -822,6 +861,9 @@ msgstr "Encerrada em"
 msgid "Ended on {date}: {reason}"
 msgstr "Encerrada em {date}: {reason}"
 
+msgid "Error"
+msgstr "Erro"
+
 msgid "error"
 msgstr "erro"
 
@@ -857,6 +899,9 @@ msgstr "Exportar BCF 3.0"
 
 msgid "Export CSV"
 msgstr "Exportar CSV"
+
+msgid "Export XLSX"
+msgstr "Exportar XLSX"
 
 msgid "Exports the issues in the filter (all, if none) as a .bcfzip file."
 msgstr "Exporta os apontamentos do filtro (todos, se não houver filtro) como arquivo .bcfzip."
@@ -1032,6 +1077,12 @@ msgstr "Importar"
 msgid "Import BCF"
 msgstr "Importar BCF"
 
+msgid "Import done: {created} created, {updated} updated, {unchanged} unchanged."
+msgstr "Importação concluída: {created} criados, {updated} atualizados, {unchanged} sem mudança."
+
+msgid "Import from a spreadsheet"
+msgstr "Importar de uma planilha"
+
 msgid "Import issues from a BCF file"
 msgstr "Importar apontamentos de um arquivo BCF"
 
@@ -1197,6 +1248,9 @@ msgstr "Rótulo (pt_BR)"
 msgid "Last restoration test of the backup: %s."
 msgstr "Último teste de restauração do backup: %s."
 
+msgid "late"
+msgstr "atraso"
+
 msgid "Layer 1 (native shares covering the path):"
 msgstr "Camada 1 (compartilhamentos nativos que cobrem o caminho):"
 
@@ -1244,6 +1298,9 @@ msgstr "Linha %d: o código tem mais de %d caracteres."
 
 msgid "Line %d: the description has more than %d characters."
 msgstr "Linha %d: a descrição tem mais de %d caracteres."
+
+msgid "Line {line}"
+msgstr "Linha {line}"
 
 msgid "List"
 msgstr "Lista"
@@ -1440,8 +1497,14 @@ msgstr "Nenhum contêiner arquivado ainda"
 msgid "No cached fragments for this version of the file."
 msgstr "Não há fragments em cache para esta versão do arquivo."
 
+msgid "No change"
+msgstr "Sem mudança"
+
 msgid "No containers yet"
 msgstr "Ainda não há contêineres"
+
+msgid "No deliverables planned yet"
+msgstr "Nenhum entregável planejado ainda"
 
 msgid "No delivery packages yet"
 msgstr "Ainda não há pacotes de entrega"
@@ -1457,6 +1520,9 @@ msgstr "Nenhum apontamento atribuído a você"
 
 msgid "No matches"
 msgstr "Nenhuma ocorrência"
+
+msgid "No milestone"
+msgstr "Sem marco"
 
 msgid "No model loaded."
 msgstr "Nenhum modelo carregado."
@@ -1527,6 +1593,9 @@ msgstr "Só mostra o que seria alterado"
 msgid "Only show what would be recorded"
 msgstr "Só mostra o que seria registrado"
 
+msgid "Only the administrator, the lead appointed party and the team lead can change the delivery plan of a team."
+msgstr "Só o administrador, a parte fornecedora líder e o líder da equipe podem alterar o plano de entregas de uma equipe."
+
 msgid "Only the participation in this team"
 msgstr "Só a participação nesta equipe"
 
@@ -1577,6 +1646,9 @@ msgstr "Saída em JSON"
 
 msgid "Outside a CDE project"
 msgstr "Fora de obra CDE"
+
+msgid "Overdue"
+msgstr "Atrasado"
 
 msgid "Overdue by %n day"
 msgid_plural "Overdue by %n days"
@@ -1644,6 +1716,9 @@ msgstr "Caminho: %s"
 msgid "PDF markup"
 msgstr "Marcação em PDF"
 
+msgid "Pending"
+msgstr "Pendente"
+
 msgid "Permissions"
 msgstr "Permissões"
 
@@ -1661,6 +1736,12 @@ msgstr "Escolha uma ferramenta de medição na barra."
 
 msgid "Pin"
 msgstr "Pino"
+
+msgid "Planned"
+msgstr "Previsto"
+
+msgid "Planned versus delivered, by milestone"
+msgstr "Previsto × entregue, por marco"
 
 msgid "Post comment"
 msgstr "Publicar comentário"
@@ -1854,6 +1935,9 @@ msgstr "Remover {name}"
 msgid "Removed user"
 msgstr "Usuário removido"
 
+msgid "Repeated in line %d of the file."
+msgstr "Repetido na linha %d do arquivo."
+
 msgid "Request"
 msgstr "Solicitação"
 
@@ -1871,6 +1955,9 @@ msgstr "obrigatório"
 
 msgid "Resolved"
 msgstr "Resolvido"
+
+msgid "Responsible"
+msgstr "Responsável"
 
 msgid "Restore"
 msgstr "Restaurar"
@@ -2019,6 +2106,9 @@ msgstr "Veja o que uma pessoa pode fazer num caminho da obra, e por quê."
 msgid "See what you can do on a path of the project, and why."
 msgstr "Veja o que você pode fazer num caminho da obra, e por quê."
 
+msgid "Send a CSV or XLSX file exported from this plan. Existing items are matched by container ID and target state. Nothing is saved until you confirm, and a single error stops the whole import."
+msgstr "Envie um arquivo CSV ou XLSX exportado deste plano. Os itens existentes são identificados pelo ID do contêiner e pelo estado-alvo. Nada é salvo até você confirmar, e um único erro impede a importação inteira."
+
 msgid "Send for review"
 msgstr "Enviar para revisão"
 
@@ -2088,6 +2178,9 @@ msgstr "Mostra, liga ou desliga a máscara de storage de uma obra legada"
 msgid "Simulate"
 msgstr "Simular"
 
+msgid "Simulation: {created} to create, {updated} to update, {unchanged} unchanged, {errors} with errors."
+msgstr "Simulação: {created} a criar, {updated} a atualizar, {unchanged} sem mudança, {errors} com erro."
+
 msgid "Since"
 msgstr "Desde"
 
@@ -2108,6 +2201,9 @@ msgstr "Imagem do ponto de vista de {user}"
 
 msgid "Some characters of this report are outside the alphabet of the PDF and were replaced by \"?\". The records in the CDE keep the original text."
 msgstr "Alguns caracteres deste relatório não existem no alfabeto do PDF e foram trocados por \"?\". Os registros no CDE mantêm o texto original."
+
+msgid "Spreadsheet file (CSV or XLSX)"
+msgstr "Arquivo de planilha (CSV ou XLSX)"
 
 msgid "stage"
 msgstr "etapa"
@@ -2205,6 +2301,9 @@ msgstr "Devolver ao trabalho em andamento"
 msgid "Taken back to work in progress"
 msgstr "Devolvido ao trabalho em andamento"
 
+msgid "Target state"
+msgstr "Estado-alvo"
+
 msgid "Task team leader"
 msgstr "Líder da equipe de tarefa"
 
@@ -2219,6 +2318,9 @@ msgstr "Equipe"
 
 msgid "Team \"%1$s\" not found in project \"%2$s\"."
 msgstr "Equipe \"%1$s\" não encontrada na obra \"%2$s\"."
+
+msgid "Team \"%s\" does not exist in this project."
+msgstr "A equipe \"%s\" não existe nesta obra."
 
 msgid "Team %1$s added to project %2$s."
 msgstr "Equipe %1$s adicionada à obra %2$s."
@@ -2349,6 +2451,12 @@ msgstr "O contêiner mudou enquanto era arquivado. Nada foi arquivado."
 msgid "The container could not be archived. Nothing was changed; see the server log."
 msgstr "Não foi possível arquivar o contêiner. Nada foi alterado; veja o log do servidor."
 
+msgid "The container ID does not follow the naming convention: %s"
+msgstr "O ID do contêiner não segue a convenção de nomenclatura: %s"
+
+msgid "The container ID is required (255 characters at most)."
+msgstr "O ID do contêiner é obrigatório (até 255 caracteres)."
+
 msgid "The container ID, title and metadata are correct"
 msgstr "O ID, o título e os metadados do contêiner estão corretos"
 
@@ -2370,8 +2478,14 @@ msgstr "Os critérios que o líder da equipe confirma ao aprovar, agrupados pela
 msgid "The current published file of the container %s does not match its recorded checksum. Nothing was published."
 msgstr "O arquivo publicado atual do contêiner %s não confere com a soma de verificação registrada. Nada foi publicado."
 
+msgid "The date \"%s\" is not valid; use YYYY-MM-DD."
+msgstr "A data \"%s\" não é válida; use AAAA-MM-DD."
+
 msgid "The delimiter must be \"-\" or \"_\"."
 msgstr "O delimitador deve ser \"-\" ou \"_\"."
+
+msgid "The delivery plan is full (%d items at most)."
+msgstr "O plano de entregas está cheio (até %d itens)."
 
 msgid "The delivery workflow is not available in legacy projects. Migrate the project to the ISO structure first."
 msgstr "O fluxo de entrega não está disponível em obras legadas. Migre a obra para a estrutura ISO antes."
@@ -2400,11 +2514,26 @@ msgstr "Não foi possível congelar o arquivo para revisão. Nada foi alterado; 
 msgid "The file could not be opened."
 msgstr "Não foi possível abrir o arquivo."
 
+msgid "The file could not be read. Send a CSV or XLSX file exported from the plan."
+msgstr "Não foi possível ler o arquivo. Envie um CSV ou XLSX exportado do plano."
+
+msgid "The file has no data rows."
+msgstr "O arquivo não tem linhas de dados."
+
 msgid "The file has no items."
 msgstr "O arquivo não tem itens."
 
+msgid "The file has too many columns."
+msgstr "O arquivo tem colunas demais."
+
+msgid "The file has too many rows (5000 at most)."
+msgstr "O arquivo tem linhas demais (até 5000)."
+
 msgid "The file is in the agreed format and schema version"
 msgstr "O arquivo está no formato e na versão de esquema combinados"
+
+msgid "The file is too large (4 MB at most)."
+msgstr "O arquivo é grande demais (até 4 MB)."
 
 msgid "The file is too large (limit: %d MB)."
 msgstr "O arquivo é grande demais (limite: %d MB)."
@@ -2523,6 +2652,12 @@ msgstr "O login da conta de serviço \"%s\" não está bloqueado. Execute: occ b
 msgid "The mapped folders \"%1$s\" and \"%2$s\" overlap."
 msgstr "As pastas mapeadas \"%1$s\" e \"%2$s\" se sobrepõem."
 
+msgid "The master plan (MIDP) lists what every team has to deliver. An item becomes delivered by itself when the container with that ID reaches the target state."
+msgstr "O plano mestre (MIDP) lista o que cada equipe precisa entregar. Um item passa a entregue sozinho quando o contêiner com aquele ID chega ao estado-alvo."
+
+msgid "The milestone can have 120 characters at most."
+msgstr "O marco pode ter no máximo 120 caracteres."
+
 msgid "The model could not be loaded. You may not have access to it, or the file is not a valid IFC."
 msgstr "Não foi possível carregar o modelo. Talvez você não tenha acesso a ele, ou o arquivo não é um IFC válido."
 
@@ -2561,6 +2696,9 @@ msgstr "a pessoa está neste compartilhamento"
 
 msgid "the person is not in this share"
 msgstr "a pessoa não está neste compartilhamento"
+
+msgid "The person responsible can have 64 characters at most."
+msgstr "O responsável pode ter no máximo 64 caracteres."
 
 msgid "The person who accepted this package is no longer the appointing party. Accept it again."
 msgstr "Quem aceitou este pacote não é mais a parte requerente. Aceite-o de novo."
@@ -2691,11 +2829,17 @@ msgstr "A obra de destino \"%s\" precisa usar a estrutura ISO."
 msgid "The target project has no team(s) %s. Add them with bimcde:team:add first."
 msgstr "A obra de destino não tem a(s) equipe(s) %s. Adicione-as antes com bimcde:team:add."
 
+msgid "The target state must be shared or published."
+msgstr "O estado-alvo deve ser compartilhado ou publicado."
+
 msgid "The team \"%s\" already exists in this project."
 msgstr "A equipe \"%s\" já existe nesta obra."
 
 msgid "The team \"%s\" appears more than once in the map."
 msgstr "A equipe \"%s\" aparece mais de uma vez no mapa."
+
+msgid "The team is required."
+msgstr "A equipe é obrigatória."
 
 msgid "The team name must have between 1 and 255 characters."
 msgstr "O nome da equipe deve ter entre 1 e 255 caracteres."
@@ -2705,6 +2849,9 @@ msgstr "As equipes de uma obra legada vêm do mapa de pastas e não podem ser ad
 
 msgid "The teams of a legacy project come from the folder map of the import."
 msgstr "As equipes de uma obra legada vêm do mapa de pastas da importação."
+
+msgid "The title is required (255 characters at most)."
+msgstr "O título é obrigatório (até 255 caracteres)."
 
 msgid "The title is required and has at most %d characters."
 msgstr "O título é obrigatório e tem no máximo %d caracteres."
@@ -2750,6 +2897,9 @@ msgstr "Não há modelos IFC que você possa abrir nesta obra."
 
 msgid "There are no issues in this project yet."
 msgstr "Ainda não há apontamentos nesta obra."
+
+msgid "There is already a deliverable for \"%s\" with this target state."
+msgstr "Já existe um entregável para \"%s\" com este estado-alvo."
 
 msgid "There is more than one participation. Choose one with --role and --team: %s"
 msgstr "Há mais de uma participação. Escolha uma com --role e --team: %s"
@@ -2910,6 +3060,9 @@ msgstr "Erro inesperado. Consulte o log do servidor."
 msgid "Unexpected error: %s"
 msgstr "Erro inesperado: %s"
 
+msgid "Unknown file format."
+msgstr "Formato de arquivo desconhecido."
+
 msgid "Unknown project template \"%s\"."
 msgstr "Template de obra desconhecido: \"%s\"."
 
@@ -3015,6 +3168,12 @@ msgstr "Quem: team:<EQUIPE>, role:<papel> ou role:<papel>@team:<EQUIPE>"
 msgid "Why the account must be deleted (goes to the audit trail)"
 msgstr "Por que a conta deve ser excluída (vai para a trilha de auditoria)"
 
+msgid "Will be created"
+msgstr "Será criado"
+
+msgid "Will be updated"
+msgstr "Será atualizado"
+
 msgid "Within the period"
 msgstr "Dentro do prazo"
 
@@ -3048,6 +3207,9 @@ msgstr "Você não tem permissão para alterar este apontamento."
 msgid "You are not allowed to create projects."
 msgstr "Você não tem permissão para criar obras."
 
+msgid "You cannot change items of another team."
+msgstr "Você não pode alterar itens de outra equipe."
+
 msgid "You do not have access to this project or action."
 msgstr "Você não tem acesso a esta obra ou ação."
 
@@ -3068,6 +3230,9 @@ msgstr "Seu papel"
 
 msgid "Your role: {roles}"
 msgstr "Seu papel: {roles}"
+
+msgid "Your team plan (TIDP) lists what your team has to deliver. An item becomes delivered by itself when the container with that ID reaches the target state."
+msgstr "O plano da sua equipe (TIDP) lista o que a sua equipe precisa entregar. Um item passa a entregue sozinho quando o contêiner com aquele ID chega ao estado-alvo."
 
 msgid "Zoom in"
 msgstr "Aproximar"

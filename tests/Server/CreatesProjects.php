@@ -99,7 +99,7 @@ trait CreatesProjects {
 			}
 			$qb = $db->getQueryBuilder();
 			$qb->delete('bimcde_packages')->where($qb->expr()->eq('project_id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
-			foreach (['bimcde_reviews', 'bimcde_containers', 'bimcde_suitability_codes', 'bimcde_classifications'] as $t) {
+			foreach (['bimcde_reviews', 'bimcde_containers', 'bimcde_suitability_codes', 'bimcde_classifications', 'bimcde_deliverables'] as $t) {
 				$qb = $db->getQueryBuilder();
 				$qb->delete($t)->where($qb->expr()->eq('project_id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
 			}

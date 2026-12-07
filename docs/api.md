@@ -456,3 +456,16 @@ Rotas internas, fora do OCS, com sessão e CSRF. Não participante: **403**; con
 | `PUT …/retention` | `admin` | corpo `{years}` (0–100); devolve o mesmo formato do GET |
 | `GET …/closure` | `admin` | `{canClose, closed, blockers[], counts, closure}`; `closure` = `{closed_at, closed_by, reason, shares, wip, report}` ou nulo |
 | `POST …/close` | `admin` | corpo `{reason?}`; encerra e executa as etapas (retomável); devolve `{warnings[], complete}` + o formato do GET `closure`; 409 com pendências ou se já está encerrada e completa |
+
+## Plano de entregas (etapa 5.8)
+
+Rotas internas, fora do OCS, com sessão e CSRF. Leitor ou não participante: **403**; papel sem permissão de edição: **403**; item inexistente: **404**; ID fora da convenção, data inválida, estado-alvo desconhecido, arquivo ilegível: **400**; mesmo ID e estado-alvo já previstos: **409**; corpo da importação maior que 6 MB: **413**. Ver `docs/deliverables.md`.
+
+| Rota | Papel | Observação |
+|---|---|---|
+| `GET …/deliverables` | participante (menos leitor) | `{items, indicators, teams, canEdit, canSeeAll, today}`; cada item traz `containerId`, `teamCode`, `status` (`delivered`/`overdue`/`pending`), `deliveredAt`, `late`; `teams[].canEdit`; `indicators` = `{total, byMilestone[], byTeam[]}` com `total`, `delivered`, `late`, `overdue`, `pending` |
+| `POST …/deliverables` | `admin`, `lead`; `team_lead` na sua equipe | corpo `{containerId, title, teamId, milestone?, dueDate?, responsible?, targetState}`; 201 |
+| `PUT …/deliverables/{deliverableId}` | idem (e na equipe de destino) | os mesmos campos |
+| `DELETE …/deliverables/{deliverableId}` | idem | `{deleted: true}` |
+| `GET …/deliverables/export?format=csv|xlsx&team=` | participante (menos leitor) | arquivo para download; `team` = código (TIDP), vazio = o que o usuário vê (MIDP); 404 para equipe fora do alcance |
+| `POST …/deliverables/import` | quem edita alguma equipe | corpo `{format: csv|xlsx, content, dryRun}` (`content` em base64 para XLSX); devolve `{dryRun, applied, created, updated, unchanged, errors, rows: [{line, action, containerId, targetState, messages[]}]}`; tudo ou nada |
