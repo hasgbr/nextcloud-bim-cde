@@ -66,5 +66,5 @@ Letras e nomes de estado seguem o idioma de quem lê. O **caminho de arquivament
 - A pasta de arquivamento usa o idioma dos documentos da obra **no momento do arquivamento**; mudar `document_language` depois cria pastas com outras letras para as revisões seguintes.
 - A lista de pedidos é limitada a 200 e a de contêineres não tem paginação.
 - Checklist de revisão completo e verificações automáticas: 5.7. Nesta etapa o resultado guardado em `checklist_result` é o que existe (nome válido, tamanho e `sha256`).
-- Coluna de estado e revisão na lista do Files: não feita (exigiria consulta em lote); o estado aparece na aba CDE e nas tags de sistema. A tag "Publicado" é aplicada na aceitação do pacote (5.5); a de "Arquivado" também nas cópias arquivadas, e o arquivamento explícito é a 5.6.
+- Coluna de estado e revisão na lista do Files: não feita (exigiria consulta em lote); o estado aparece na aba CDE e nas tags de sistema. A tag "Publicado" é aplicada na aceitação do pacote (5.5); a de "Arquivado" também nas cópias arquivadas, e o arquivamento explícito (administrador, com o encerramento da obra) está em `docs/archive.md` (5.6).
 - Os nomes das tags de sistema são criados no idioma padrão da instância e não mudam com o idioma de quem vê.

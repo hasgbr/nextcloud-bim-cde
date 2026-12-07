@@ -84,6 +84,7 @@ const tabs = computed(() => [
 	...(project.value?.mode === 'iso' && project.value.roles.some((r) => r !== 'reader') ? [{ name: 'packages', label: t('bimcde', 'Packages') }] : []),
 	{ name: 'naming', label: t('bimcde', 'File names') },
 	...(canRestore.value && project.value?.mode === 'iso' ? [{ name: 'trash', label: t('bimcde', 'Project trash') }] : []),
+	...(canRestore.value && project.value?.mode === 'iso' ? [{ name: 'archive', label: t('bimcde', 'Archive') }] : []),
 	...(isAdmin.value ? [{ name: 'audit', label: t('bimcde', 'Audit trail') }] : []),
 ])
 

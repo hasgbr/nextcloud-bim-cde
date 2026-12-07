@@ -24,11 +24,29 @@ msgstr "%1$s · %2$s"
 msgid "%1$s · %2$s · %3$s"
 msgstr "%1$s · %2$s · %3$s"
 
+msgid "%n archived container is past its retention period."
+msgid_plural "%n archived containers are past their retention period."
+msgstr[0] "%n contêiner arquivado passou do prazo de retenção."
+msgstr[1] "%n contêineres arquivados passaram do prazo de retenção."
+msgstr[2] "%n contêineres arquivados passaram do prazo de retenção."
+
+msgid "%n archived container reaches the end of its retention period within {days} days."
+msgid_plural "%n archived containers reach the end of their retention period within {days} days."
+msgstr[0] "%n contêiner arquivado chega ao fim da retenção em até {days} dias."
+msgstr[1] "%n contêineres arquivados chegam ao fim da retenção em até {days} dias."
+msgstr[2] "%n contêineres arquivados chegam ao fim da retenção em até {days} dias."
+
 msgid "%n comment"
 msgid_plural "%n comments"
 msgstr[0] "%n comentário"
 msgstr[1] "%n comentários"
 msgstr[2] "%n comentários"
+
+msgid "%n delivery package is still open"
+msgid_plural "%n delivery packages are still open"
+msgstr[0] "%n pacote de entrega ainda em aberto"
+msgstr[1] "%n pacotes de entrega ainda em aberto"
+msgstr[2] "%n pacotes de entrega ainda em aberto"
 
 msgid "%n entry"
 msgid_plural "%n entries"
@@ -59,6 +77,12 @@ msgid_plural "%n members besides you"
 msgstr[0] "%n membro além de você"
 msgstr[1] "%n membros além de você"
 msgstr[2] "%n membros além de você"
+
+msgid "%n review request is still open"
+msgid_plural "%n review requests are still open"
+msgstr[0] "%n pedido de revisão ainda em aberto"
+msgstr[1] "%n pedidos de revisão ainda em aberto"
+msgstr[2] "%n pedidos de revisão ainda em aberto"
 
 msgid "%n team"
 msgid_plural "%n teams"
@@ -240,8 +264,26 @@ msgstr "Aprovado"
 msgid "Approved for sharing"
 msgstr "Aprovado para compartilhamento"
 
+msgid "Archive"
+msgstr "Arquivar"
+
+msgid "Archive a container"
+msgstr "Arquivar um contêiner"
+
+msgid "Archive and retention"
+msgstr "Arquivo e retenção"
+
+msgid "Archive {id}?"
+msgstr "Arquivar {id}?"
+
 msgid "Archived"
 msgstr "Arquivado"
+
+msgid "Archived on"
+msgstr "Arquivado em"
+
+msgid "Archiving moves the current shared and published copies of a container to the archive area, checked against their checksums, and keeps the full history. The retention period is only informative: the app warns before it ends and never deletes anything by itself."
+msgstr "Arquivar move as cópias compartilhada e publicada atuais de um contêiner para a área de arquivo, conferidas pela soma de verificação, e mantém o histórico completo. O prazo de retenção é apenas informativo: o app avisa antes do fim e nunca apaga nada sozinho."
 
 msgid "Area"
 msgstr "Área"
@@ -438,8 +480,26 @@ msgstr "Clique no segundo ponto."
 msgid "Close"
 msgstr "Fechar"
 
+msgid "Close project"
+msgstr "Encerrar obra"
+
+msgid "Close the project"
+msgstr "Encerrar a obra"
+
+msgid "Close this project?"
+msgstr "Encerrar esta obra?"
+
 msgid "Closed"
 msgstr "Encerrada"
+
+msgid "Closed by"
+msgstr "Encerrada por"
+
+msgid "Closed on {date}."
+msgstr "Encerrada em {date}."
+
+msgid "Closing makes every share read-only, copies the work in progress to the archive area and writes a final report. It needs no review request or delivery package in progress."
+msgstr "Encerrar deixa todos os compartilhamentos somente leitura, copia o trabalho em andamento para a área de arquivo e gera um relatório final. Não pode haver pedido de revisão nem pacote de entrega em andamento."
 
 msgid "Cloud"
 msgstr "Nuvem"
@@ -488,6 +548,9 @@ msgstr "Confirme em até 10 minutos com: occ bimcde:protection:confirm <código>
 
 msgid "Container"
 msgstr "Contêiner"
+
+msgid "Container archived"
+msgstr "Contêiner arquivado"
 
 msgid "Container ID"
 msgstr "ID do contêiner"
@@ -729,11 +792,20 @@ msgstr "erro"
 msgid "Every container has a unique name made of fields separated by a delimiter. Each field uses a list of agreed codes or a rule of characters and length. The name is checked when a file is sent for review."
 msgstr "Cada contêiner tem um nome único formado por campos separados por um delimitador. Cada campo usa uma lista de códigos combinados ou uma regra de caracteres e comprimento. O nome é conferido quando um arquivo é enviado para revisão."
 
+msgid "Every share becomes read-only for everyone, including the project administrators. This cannot be undone from the app."
+msgstr "Todos os compartilhamentos ficam somente leitura para todos, inclusive para os administradores da obra. Isso não pode ser desfeito pelo app."
+
 msgid "Example:"
 msgstr "Exemplo:"
 
 msgid "Expand or collapse"
 msgstr "Expandir ou recolher"
+
+msgid "Expired"
+msgstr "Vencido"
+
+msgid "Expires soon"
+msgstr "Vence em breve"
 
 msgid "Explain the permissions of a user on a path of a project"
 msgstr "Explica as permissões de um usuário num caminho de uma obra"
@@ -792,8 +864,14 @@ msgstr "Arquivo {id}"
 msgid "Files and folders that members deleted from the work-in-progress folders. Restoring runs in the background and can take a few minutes; the notification bell tells you when it is done."
 msgstr "Arquivos e pastas que membros excluíram das pastas de trabalho em andamento. A restauração roda em segundo plano e pode levar alguns minutos; o sino de notificações avisa quando terminar."
 
+msgid "Final report"
+msgstr "Relatório final"
+
 msgid "Finish area"
 msgstr "Concluir área"
+
+msgid "Finish closing"
+msgstr "Concluir o encerramento"
 
 msgid "Fit to view"
 msgstr "Enquadrar tudo"
@@ -1305,6 +1383,9 @@ msgstr "Ainda não há pontos de vista 3D."
 msgid "no access"
 msgstr "sem acesso"
 
+msgid "No archived containers yet"
+msgstr "Nenhum contêiner arquivado ainda"
+
 msgid "No cached fragments for this version of the file."
 msgstr "Não há fragments em cache para esta versão do arquivo."
 
@@ -1343,6 +1424,9 @@ msgstr "Nenhuma obra."
 
 msgid "No restoration test of the backup was recorded. Test restoring the database, the data folder and config.php together, then run: occ bimcde:backup:mark-verified"
 msgstr "Nenhum teste de restauração do backup foi registrado. Teste restaurar o banco, a pasta de dados e o config.php juntos e depois execute: occ bimcde:backup:mark-verified"
+
+msgid "No retention period defined."
+msgstr "Nenhum prazo de retenção definido."
 
 msgid "No shared container is available for a package."
 msgstr "Não há contêiner compartilhado disponível para um pacote."
@@ -1569,6 +1653,9 @@ msgstr "Obra %1$s criada (id %2$d) na pasta %3$s da conta de serviço."
 msgid "Project changed"
 msgstr "Obra alterada"
 
+msgid "Project closed"
+msgstr "Obra encerrada"
+
 msgid "Project code"
 msgstr "Código da obra"
 
@@ -1644,8 +1731,14 @@ msgstr "ler"
 msgid "Reader"
 msgstr "Leitor"
 
+msgid "Reason"
+msgstr "Motivo"
+
 msgid "Reason (kept in the record and in the audit trail)"
 msgstr "Motivo (fica no registro e na trilha de auditoria)"
+
+msgid "Reason (optional)"
+msgstr "Motivo (opcional)"
 
 msgid "Reason (required)"
 msgstr "Motivo (obrigatório)"
@@ -1742,6 +1835,21 @@ msgstr "Restaurado da lixeira"
 
 msgid "Restoring from the project trash only runs in the background job (cron)."
 msgstr "A restauração da lixeira da obra só roda na tarefa em segundo plano (cron)."
+
+msgid "Retention ends"
+msgstr "Fim da retenção"
+
+msgid "Retention period"
+msgstr "Prazo de retenção"
+
+msgid "Retention period (years, 0 for none)"
+msgstr "Prazo de retenção (anos, 0 para nenhum)"
+
+msgid "Retention period saved"
+msgstr "Prazo de retenção salvo"
+
+msgid "Retention period: {years} years"
+msgstr "Prazo de retenção: {years} anos"
 
 msgid "Review"
 msgstr "Revisão"
@@ -2013,6 +2121,9 @@ msgstr "Adequação"
 msgid "Suitability only applies to shared and published containers."
 msgstr "A adequação só vale para contêineres compartilhados e publicados."
 
+msgid "Summary"
+msgstr "Resumo"
+
 msgid "Summary: %s"
 msgstr "Resumo: %s"
 
@@ -2118,6 +2229,9 @@ msgstr "A aprovação ainda não pôde ser concluída. O sistema vai tentar de n
 msgid "The approval could not be completed. Nothing was changed; try again or see the audit."
 msgstr "A aprovação não pôde ser concluída. Nada foi alterado; tente de novo ou veja a auditoria."
 
+msgid "The archive already holds a different file for this revision. Nothing was archived."
+msgstr "O arquivo já tem outro arquivo para esta revisão. Nada foi arquivado."
+
 msgid "The assignee \"%s\" is not a participant of this project and was left empty."
 msgstr "O responsável \"%s\" não é participante desta obra e ficou em branco."
 
@@ -2154,6 +2268,15 @@ msgstr "O contêiner %s deixou de estar compartilhado e não pode ser entregue."
 msgid "The container %s is not shared, so it cannot be delivered."
 msgstr "O contêiner %s não está compartilhado e não pode ser entregue."
 
+msgid "The container becomes archived and read-only. This cannot be undone."
+msgstr "O contêiner passa a arquivado e somente leitura. Isso não pode ser desfeito."
+
+msgid "The container changed while it was being archived. Nothing was archived."
+msgstr "O contêiner mudou enquanto era arquivado. Nada foi arquivado."
+
+msgid "The container could not be archived. Nothing was changed; see the server log."
+msgstr "Não foi possível arquivar o contêiner. Nada foi alterado; veja o log do servidor."
+
 msgid "The convention needs between 1 and %d fields."
 msgstr "A convenção precisa de 1 a %d campos."
 
@@ -2177,6 +2300,9 @@ msgstr "A exportação ficou grande demais. Restrinja o filtro."
 
 msgid "The file changed since it was read. Reload it."
 msgstr "O arquivo mudou depois de lido. Recarregue-o."
+
+msgid "The file changed while it was being archived. Nothing was archived."
+msgstr "O arquivo mudou enquanto era arquivado. Nada foi arquivado."
 
 msgid "The file could not be downloaded."
 msgstr "Não foi possível baixar o arquivo."
@@ -2208,6 +2334,9 @@ msgstr "O nome do arquivo está vazio."
 msgid "The file name is too long."
 msgstr "O nome do arquivo é longo demais."
 
+msgid "The file of the container %s does not match its recorded checksum. Nothing was archived."
+msgstr "O arquivo do contêiner %s não confere com a soma de verificação registrada. Nada foi arquivado."
+
 msgid "The file of the container %s no longer matches what was authorized. Nothing was published."
 msgstr "O arquivo do contêiner %s não corresponde mais ao que foi autorizado. Nada foi publicado."
 
@@ -2216,6 +2345,9 @@ msgstr "O tipo de arquivo deve ser o mesmo da revisão anterior deste contêiner
 
 msgid "The file was rejected because it is not safe to import."
 msgstr "O arquivo foi recusado porque não é seguro importá-lo."
+
+msgid "The final report could not be created. Run the close action again."
+msgstr "Não foi possível criar o relatório final. Execute o encerramento de novo."
 
 msgid "The folder \"%s\" already exists in the service account. Choose another code or move the folder away."
 msgstr "A pasta \"%s\" já existe na conta de serviço. Escolha outro código ou mova a pasta."
@@ -2331,6 +2463,12 @@ msgstr "Quem aceitou este pacote não é mais a parte requerente. Aceite-o de no
 msgid "The project \"%s\" is closed."
 msgstr "A obra \"%s\" está encerrada."
 
+msgid "The project cannot be closed yet: %s"
+msgstr "A obra ainda não pode ser encerrada: %s"
+
+msgid "The project is already closed."
+msgstr "A obra já está encerrada."
+
 msgid "The project is closed."
 msgstr "A obra está encerrada."
 
@@ -2366,6 +2504,9 @@ msgstr "A requisição é grande demais."
 
 msgid "The restored item was not found."
 msgstr "O item restaurado não foi encontrado."
+
+msgid "The retention period must be between 0 and %d years."
+msgstr "O prazo de retenção deve estar entre 0 e %d anos."
 
 msgid "The review workflow is not available in legacy projects. Migrate the project to the ISO structure first."
 msgstr "O fluxo de revisão não está disponível em obras legadas. Migre a obra para a estrutura ISO primeiro."
@@ -2411,6 +2552,9 @@ msgstr "O arquivo compartilhado do contêiner %s não foi encontrado."
 
 msgid "The shared file of the container %s does not match its recorded checksum. Nothing was sent."
 msgstr "O arquivo compartilhado do contêiner %s não confere com o checksum registrado. Nada foi enviado."
+
+msgid "The shares could not be switched to read-only. Run the close action again or use occ bimcde:repair."
+msgstr "Não foi possível deixar os compartilhamentos somente leitura. Execute o encerramento de novo ou use occ bimcde:repair."
 
 msgid "The storage mask is disabled: the existing shares apply and everyone they reach can write. A server administrator enables it with occ (see the administrator guide)."
 msgstr "A máscara de storage está desligada: valem os compartilhamentos existentes, e todos que eles alcançam podem escrever. Um administrador do servidor a liga com o occ (veja o guia do administrador)."
@@ -2481,6 +2625,12 @@ msgstr "O visualizador não abre este tipo de arquivo."
 msgid "The viewer could not be started. Reload the page or contact the administrator."
 msgstr "Não foi possível iniciar o visualizador. Recarregue a página ou fale com o administrador."
 
+msgid "The work in progress could not be archived completely. Run the close action again."
+msgstr "Não foi possível arquivar todo o trabalho em andamento. Execute o encerramento de novo."
+
+msgid "There are no containers to archive."
+msgstr "Não há contêineres para arquivar."
+
 msgid "There are no IFC models you can open in this project."
 msgstr "Não há modelos IFC que você possa abrir nesta obra."
 
@@ -2504,6 +2654,12 @@ msgstr "Esta conta guarda os arquivos das obras do CDE e está protegida contra 
 
 msgid "This code already exists."
 msgstr "Este código já existe."
+
+msgid "This container has a review request in progress. Decide it first."
+msgstr "Este contêiner tem um pedido de revisão em andamento. Decida-o primeiro."
+
+msgid "This container is already archived."
+msgstr "Este contêiner já está arquivado."
 
 msgid "This container is already in review."
 msgstr "Este contêiner já está em revisão."
@@ -2744,6 +2900,9 @@ msgstr "Quem: team:<EQUIPE>, role:<papel> ou role:<papel>@team:<EQUIPE>"
 
 msgid "Why the account must be deleted (goes to the audit trail)"
 msgstr "Por que a conta deve ser excluída (vai para a trilha de auditoria)"
+
+msgid "Within the period"
+msgstr "Dentro do prazo"
 
 msgid "Without a matching rule, a path is read-only."
 msgstr "Sem regra correspondente, o caminho é somente leitura."

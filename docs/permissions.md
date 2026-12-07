@@ -103,3 +103,6 @@ Links públicos, compartilhamentos por e-mail, federados e reshares feitos **ant
 ## Pastas acima de regras restritivas (obras legadas)
 
 Uma regra que não concede todos os bits de alterar, criar e excluir (por exemplo, somente leitura em `ELE/referencia`) faz com que **todas as pastas acima dela** (`ELE`, e assim por diante até a raiz) sejam tratadas como **estruturais**: não podem ser renomeadas, movidas nem excluídas por quem recebe a máscara. Sem isso, renomear a pasta acima faria o caminho novo deixar de casar com a regra e a restrição seria contornada (achado M2 da revisão N3 da fase 1, corrigido em `PathRuleResolver`). Cobertura: `PathRuleResolverTest::testFoldersAboveARestrictiveRuleAreStructural` e `MaskTest::testRestrictiveRuleCannotBeEscapedByRenamingTheParent` (MOVE e DELETE de `ELE/Projeto` retornam 403).
+
+## Obra encerrada (etapa 5.6)
+Ao encerrar a obra (`status = closed`), todos os shares nativos e as linhas de `bimcde_shares` passam a `READ`, inclusive para administradores e para a equipe dona do WIP; o `occ bimcde:repair` e a reconciliação respeitam isso (`RepairService::expectedShares` mapeia toda permissão para `READ` enquanto a obra não está ativa). Nenhuma operação do app grava numa obra encerrada (409). Escrita via WebDAV em qualquer área devolve 403 para todos os membros. Ver `docs/archive.md`.

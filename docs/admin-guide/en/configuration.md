@@ -87,3 +87,7 @@ See `docs/packages.md`.
 
 Project administrators can allow the author to approve their own submission (off by default; every use is audited) in the project's
 **Reviews** tab. See `docs/workflow.md` for the design and the failure behaviour.
+
+## Archive, retention and closing a project
+
+Only a project administrator archives containers and closes a project (**Archive** tab). The retention period (0–100 years, 0 = none) is set there too; it is **informative**: the application warns about archived containers that are expired or expire within 90 days and **never deletes** anything. Closing a project switches every share to read-only for everyone (including administrators), copies the work in progress to `03_ARQUIVADO/_WIP/<TEAM>/` (up to 20 000 files per team; this duplicates their disk space) and writes `<CODE>-final-report.pdf` in the management folder. If a step fails the project stays closed and the page asks to finish closing; `occ bimcde:repair` keeps the shares read-only. Reopening a closed project is not available in the application. See `docs/archive.md`.

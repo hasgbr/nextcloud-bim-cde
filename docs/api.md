@@ -443,3 +443,14 @@ Num ponto de vista de PDF cujo arquivo o usuário não enxerga, a imagem (`snaps
 - **Texto**: título, descrição, rótulos e comentários perdem caracteres de controle (exceto quebra de linha e tabulação) e espaços nas pontas.
 - **Histórico**: excluir comentário ou ponto de vista de outra pessoa grava o evento `comment_deleted` / `viewpoint_deleted` (autor e texto no histórico) e a auditoria `bcf.comment_deleted` / `bcf.viewpoint_deleted`; editar comentário guarda o texto anterior (`previous`).
 - **Exportação**: no máximo 5000 apontamentos por arquivo e 512 MB gravados (acima disso → 413 com orientação para filtrar); o XML vai para arquivos temporários e o zip é montado em fluxo. Título vazio sai como `(untitled)`; BCF 2.1 marca `isExternal="true"` nas referências por URL.
+
+## Arquivamento, retenção e encerramento (etapa 5.6)
+Rotas internas, fora do OCS, com sessão e CSRF. Não participante: **403**; contêiner invisível: **404**; estado que impede a ação (já arquivado, revisão ou pacote em andamento, arquivo que não confere, obra encerrada, pendências): **409**; prazo fora de 0–100: **400**. Ver `docs/archive.md`.
+
+| Rota | Quem | Resposta |
+|---|---|---|
+| `POST …/containers/{containerId}/archive` | `admin` | corpo `{reason?}`; devolve o contêiner (`state: archived`); 409 se há revisão ou pacote aberto, se já está arquivado ou se um arquivo não confere com o `sha256` registrado (nada é movido) |
+| `GET …/retention` | `admin`, `lead` | `{years, warnDays, expiring, expired, items: [{id, containerId, title, teamCode, archivedAt, expiresAt, status}]}`; `status` = `ok`, `expiring` (≤ 90 dias) ou `expired`; `expiresAt` nulo sem prazo |
+| `PUT …/retention` | `admin` | corpo `{years}` (0–100); devolve o mesmo formato do GET |
+| `GET …/closure` | `admin` | `{canClose, closed, blockers[], counts, closure}`; `closure` = `{closed_at, closed_by, reason, shares, wip, report}` ou nulo |
+| `POST …/close` | `admin` | corpo `{reason?}`; encerra e executa as etapas (retomável); devolve `{warnings[], complete}` + o formato do GET `closure`; 409 com pendências ou se já está encerrada e completa |

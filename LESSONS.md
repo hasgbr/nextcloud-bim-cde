@@ -346,3 +346,12 @@ Contexto: o envio do pacote congela um contêiner enquanto a aprovação da revi
 
 ## [5.5] Índice único composto com coluna anulável não serve no Oracle — 2026-12-07
 Contexto: "um pacote aberto por contêiner" usava `(container_id, open_slot)` com `open_slot` nulo ao fechar. | Problema: no Oracle, chaves compostas com parte nula contam como duplicadas. | Solução: uma coluna única anulável (`open_container` = id do contêiner enquanto aberto) com índice único simples. | Como evitar: para "único enquanto ativo", use uma coluna só que vira `NULL` ao encerrar. | Arquivos: `lib/Migration/Version000504Date20261218000000.php`.
+
+## [5.6] Operações de vários passos que não cabem numa transação precisam ser retomáveis, não "tudo ou nada" — 2026-12-07
+Contexto: encerrar a obra (shares, cópia do WIP, relatório PDF) mexe em storage e banco que não se desfazem juntos. | Problema: desfazer um encerramento parcial reabriria a escrita numa obra que o administrador mandou fechar. | Causa raiz: tratar o encerramento como transação. | Solução: a obra vira `closed` primeiro (fecha a escrita), cada etapa é idempotente e registra o que já fez em `settings.closure`; falha vira aviso e repetir a ação conclui só o que falta. | Como evitar: separar "o que precisa ser atômico" (decisão e estado) do "que pode ser repetido" (cópias e relatório). | Arquivos: `lib/Service/ProjectClosureService.php`.
+
+## [5.6] Arquivar movendo arquivos precisa de plano sem efeito antes e compensação depois — 2026-12-07
+Contexto: arquivamento de contêiner move arquivos compartilhados/publicados. | Problema: conferir o `sha256` durante a movimentação deixaria uma pasta pela metade quando o terceiro arquivo não conferisse. | Solução: `plan()` verifica tudo sem tocar em nada; só então move por renomeação (o `fileid` não muda), com `Compensation` que desfaz o já movido, e um único commit condicional no banco (`claimState`). | Arquivos: `lib/Service/ArchiveService.php`.
+
+## [5.6] Um serviço que lê o estado de um objeto precisa do objeto recarregado depois de outro serviço mudá-lo — 2026-12-07
+Contexto: o teste do `occ bimcde:repair` numa obra encerrada. | Problema: o reparo ainda via a obra como ativa e devolvia as permissões de escrita. | Causa raiz: o objeto `Project` do teste era anterior ao encerramento (entidades não se atualizam sozinhas). | Solução: recarregar com `ProjectMapper::find` antes de chamar o serviço; em código de produção, ler o projeto no início de cada operação. | Arquivos: `tests/Server/Api/ArchiveApiTest.php`.

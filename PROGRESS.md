@@ -71,7 +71,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 5.3 — Decisão A: verificar → revisar → aprovar para compartilhamento
 - [x] 5.4 — Histórico, auditoria e visualização de metadados
 - [x] 5.5 — Decisão B: pacotes de entrega, autorização e aceitação
-- [ ] 5.6 — Arquivamento e retenção
+- [x] 5.6 — Arquivamento e retenção
 - [ ] 5.7 — Critérios de revisão (19650-4 §7) e verificações automáticas
 - [ ] 5.8 — Plano de entregas (TIDP/MIDP)
 - [ ] 5.9 — Troca de metadados (PR 1015 §7)
