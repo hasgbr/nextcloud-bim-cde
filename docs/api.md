@@ -478,3 +478,13 @@ Rotas internas, fora do OCS, com sessão e CSRF. Não participante: **403**; imp
 |---|---|---|
 | `GET …/metadata/export?format=csv|xlsx` | participante | arquivo para download (`<OBRA>-registry.csv|xlsx`) com os contêineres que o usuário vê; códigos e cabeçalhos no idioma dos documentos da obra |
 | `POST …/metadata/import` | `admin` | corpo `{format: csv|xlsx, content, dryRun}` (`content` em base64 para XLSX; `dryRun` padrão `true`); devolve `{dryRun, applied, changed, unchanged, errors, rows: [{line, action: update|unchanged|error, containerId, changes: [{field, from, to}], messages[]}]}`; tudo ou nada |
+
+## Auditoria encadeada (etapa 5.10)
+
+Rotas internas, fora do OCS, com sessão e CSRF. Todas **só para o administrador da obra** (outros papéis e não participantes: **403**; obra inexistente: **404**). Ver `docs/audit-chain.md`.
+
+| Rota | Limite | Observação |
+|---|---|---|
+| `GET …/audit/verify` | 30/h | `{ok, entries, unsealed, head, problemCount, problems: [{seq, code, message}]}` (no máximo 20 problemas) |
+| `GET …/audit/export` | 10/h | JSON `bimcde-audit-trail` para download (`<OBRA>-audit-trail.json`); **409** se a trilha já falha na conferência, **413** acima de 50 000 registros; grava `audit.exported` |
+| `GET …/members/{memberId}/report?format=json\|csv` | 60/h | relatório de participação (`member`, `activityAvailable`, `activity`, `readsRecorded`, `reads`, `received`, `entries`); **400** formato desconhecido, **404** participação de outra obra; grava `member.report_exported` |

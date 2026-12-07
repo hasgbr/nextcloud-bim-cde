@@ -107,6 +107,9 @@ Numa obra sensível, não há links públicos, compartilhamento por e-mail, fede
 | `bimcde:project:sensitive <CÓDIGO>` | Mostra se o modo sensível está ligado. |
 | `bimcde:project:sensitive <CÓDIGO> --enable` | Liga o modo. Lista os compartilhamentos externos que já existem, sem removê-los. |
 | `bimcde:project:sensitive <CÓDIGO> --disable` | Desliga o modo. |
+| `bimcde:project:sensitive <CÓDIGO> --audit-reads` / `--no-audit-reads` | Registra (ou deixa de registrar) as leituras de arquivos da obra na trilha de auditoria. Só em obra sensível; custa uma consulta a cada leitura de arquivo no servidor. |
+| `bimcde:audit:verify [<CÓDIGO>] [--file=<caminho>] [--json]` | Confere a cadeia de hashes da trilha de auditoria (todas as cadeias ou uma obra). Com `--file`, confere uma exportação assinada e a compara com o banco. Código de saída `1` se algo falhar. |
+| `bimcde:audit:export <CÓDIGO> --output=<caminho>` | Grava a trilha de auditoria assinada de uma obra (JSON, permissão 0600, nunca sobrescreve). Guarde uma cópia fora do servidor. Fica registrado como `audit.exported`. |
 
 ## Trava de exclusão e backup
 

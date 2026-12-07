@@ -75,7 +75,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 5.7 — Critérios de revisão (19650-4 §7) e verificações automáticas
 - [x] 5.8 — Plano de entregas (TIDP/MIDP)
 - [x] 5.9 — Troca de metadados (PR 1015 §7)
-- [ ] 5.10 — Segurança (19650-5) e encerramento de participação
+- [x] 5.10 — Segurança (19650-5) e encerramento de participação
 - [ ] 5.11 — Verificação de integridade e consistência `[N2→N3]`
 
 ## FASE 6 — (ADIADA, fora do escopo da v1) Integrações externas via API

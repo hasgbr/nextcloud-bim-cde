@@ -91,6 +91,17 @@ O setup check "CDE BIM: conta de serviço e retenção de dados" (Administraçã
 4. Conta desativada: `occ user:enable cde` e depois o `harden`.
 5. Confira com `occ setupchecks` e `occ user:auth-tokens:list cde` (deve estar vazia).
 
+## A verificação da auditoria falha
+
+`occ bimcde:audit:verify` (ou o botão "Verificar integridade") acusa registros. Ele mostra a obra, o número de ordem (`seq`) e o motivo.
+
+1. **Não apague nem edite nada.** Rode `occ bimcde:audit:verify <OBRA> --json` e guarde a saída: ela é a evidência.
+2. Motivos: `hash_mismatch` (registro alterado), `gap` (registro apagado antes deste), `prev_mismatch` (movido ou inserido), `wrong_chain`, `head_mismatch` (fim da cadeia apagado ou ponta mexida) e registros sem selo (inseridos por SQL).
+3. Compare com a **última exportação guardada fora do servidor**: `occ bimcde:audit:verify <OBRA> --file=<exportação>` diz se o banco tem menos registros ou registros diferentes.
+4. Para recuperar os dados originais, restaure o banco do backup anterior à alteração (restaure sempre banco e arquivos juntos) e reconfira. O app **não** conserta a cadeia nem reassina registros; isso seria apagar a evidência.
+5. Depois de uma troca do `secret` do Nextcloud, todos os selos falham (`hash_mismatch` desde o primeiro): restaure o segredo anterior.
+6. Se a causa foi uma alteração legítima feita por SQL, registre o motivo fora do app; a cadeia continuará acusando o ponto, que fica como marco conhecido.
+
 ## Obra sensível
 
 - Ver se a obra está marcada: `occ bimcde:project:sensitive <CÓDIGO>`.

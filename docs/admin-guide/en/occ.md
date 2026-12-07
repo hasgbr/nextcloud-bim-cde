@@ -107,6 +107,9 @@ In a sensitive project, there are no public links, and no e-mail, federated, Tea
 | `bimcde:project:sensitive <CODE>` | Shows whether the sensitive mode is enabled. |
 | `bimcde:project:sensitive <CODE> --enable` | Enables the mode. Lists the external shares that already exist, without removing them. |
 | `bimcde:project:sensitive <CODE> --disable` | Disables the mode. |
+| `bimcde:project:sensitive <CODE> --audit-reads` / `--no-audit-reads` | Records (or stops recording) file reads of the project in the audit trail. Only for sensitive projects; costs one lookup per file read on the server. |
+| `bimcde:audit:verify [<CODE>] [--file=<path>] [--json]` | Checks the hash chain of the audit trail (all chains, or one project). With `--file`, checks a signed export and compares it with the database. Exit code `1` if anything fails. |
+| `bimcde:audit:export <CODE> --output=<path>` | Writes the signed audit trail of a project (JSON, mode 0600, never overwrites). Keep a copy off the server. Recorded as `audit.exported`. |
 
 ## Deletion lock and backup
 

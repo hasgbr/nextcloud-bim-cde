@@ -383,3 +383,15 @@ Contexto: importar título/descrição/adequação/classificação direto em `bi
 
 ## [5.9] Testes de servidor que comparam texto traduzido dependem do `l10n/*.json` compilado — 2026-12-07
 Contexto: `MetadataApiTest` confere cabeçalhos do CSV no idioma dos documentos (pt_BR). | Problema: antes de `npm run l10n:compile` o teste lê o inglês e falha de um jeito que parece bug da exportação. | Solução: preencher e compilar o pt_BR antes de rodar o teste. | Como evitar: nesse tipo de teste, rode `l10n:extract/merge/compile` primeiro. | Arquivos: `tests/Server/Api/MetadataApiTest.php`, `l10n/pt_BR.json`.
+
+## [5.10] Auditar dentro de transações alheias: abrir transação só se o chamador não tem uma — 2026-12-07
+Contexto: `AuditService::log()` passou a travar a ponta da cadeia e gravar numa transação, mas é chamado de dentro de transações de domínio (criação de obra, aprovação). | Problema: transação aninhada falha ou comita cedo demais. | Solução: `if (!$db->inTransaction()) beginTransaction()`; dentro de uma transação do chamador o registro entra e some junto se ela for desfeita (testado). | Como evitar: serviços transversais (auditoria, notificação) nunca assumem que são a transação raiz. | Arquivos: `lib/Service/AuditService.php`, `tests/Server/Api/AuditChainTest.php`.
+
+## [5.10] A exportação grava um registro depois do documento: o banco sempre tem um a mais — 2026-12-07
+Contexto: teste de ancoragem comparou `count` do documento exportado com as linhas do banco. | Problema: falha de um registro (a ação `audit.exported` entra depois de montar o documento). | Solução: o teste conta as linhas do banco e espera `count + 1`; a conferência do arquivo contra o banco aceita um banco maior. | Como evitar: ao auditar a própria exportação, lembrar que o registro de auditoria nasce depois do snapshot. | Arquivos: `tests/Server/Api/AuditChainTest.php`.
+
+## [5.10] Mocks de `IDBConnection` não funcionam em teste unitário — 2026-12-07
+Contexto: teste unitário de `AuditService` com `IDBConnection` simulado. | Problema: `Doctrine\DBAL\ParameterType not found` ao simular a conexão fora do servidor. | Solução: remover o teste unitário e cobrir a gravação no teste de servidor (`AuditChainTest`). | Como evitar: serviço que fala com o banco → teste de servidor; só a lógica pura (`AuditHasher`) fica em unit. | Arquivos: `tests/Unit/Audit/AuditHasherTest.php`, `tests/Server/Api/AuditChainTest.php`.
+
+## [5.10] Limpeza de teste precisa apagar também a linha da ponta da cadeia — 2026-12-07
+Contexto: tabela nova `bimcde_audit_head` (uma linha por cadeia). | Problema: apagar os registros da obra e deixar a ponta faz a próxima conferência acusar `head_mismatch`. | Solução: `CreatesProjects`, `AccessServicesTest` e `dev/tools/e2e-cleanup.sh` apagam a ponta por `chain_id`. | Como evitar: tabela nova de estado auxiliar entra em todos os caminhos de limpeza no mesmo commit. | Arquivos: `tests/Server/CreatesProjects.php`, `dev/tools/e2e-cleanup.sh`.
