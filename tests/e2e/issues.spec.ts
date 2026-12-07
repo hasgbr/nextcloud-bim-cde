@@ -70,7 +70,9 @@ test('arq1 (en) cria um apontamento atribuído a ele1 e vê na lista e no quadro
 	await expect(page.getByRole('heading', { name: TITLE })).toBeVisible()
 	await expect(page.getByText(`${CODE}-0001`).first()).toBeVisible()
 	await shot(page, 'en-detail')
-	await page.keyboard.press('Escape')
+	// fecha pelo botão do diálogo: o Escape depende de o foco já estar dentro dele (falhou no CI)
+	await page.getByRole('dialog').getByRole('button', { name: 'Close' }).first().click()
+	await expect(page.getByRole('dialog')).toHaveCount(0)
 	await expect(page.locator('[data-cy="issue-list"]').getByRole('link', { name: TITLE })).toBeVisible()
 	expect(await serious(page)).toEqual([])
 

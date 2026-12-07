@@ -355,3 +355,12 @@ Contexto: arquivamento de contêiner move arquivos compartilhados/publicados. | 
 
 ## [5.6] Um serviço que lê o estado de um objeto precisa do objeto recarregado depois de outro serviço mudá-lo — 2026-12-07
 Contexto: o teste do `occ bimcde:repair` numa obra encerrada. | Problema: o reparo ainda via a obra como ativa e devolvia as permissões de escrita. | Causa raiz: o objeto `Project` do teste era anterior ao encerramento (entidades não se atualizam sozinhas). | Solução: recarregar com `ProjectMapper::find` antes de chamar o serviço; em código de produção, ler o projeto no início de cada operação. | Arquivos: `tests/Server/Api/ArchiveApiTest.php`.
+
+## [5.7] Uma regra que bloqueia deve ser reavaliada na hora de agir, não só quando foi calculada — 2026-12-07
+Contexto: o esquema IFC aceito pela obra pode mudar depois que o arquivo foi enviado e congelado. | Problema: guardar `ok: true/false` no envio deixaria aprovar (ou bloquear) com uma regra velha. | Solução: o resultado guarda o **fato** (`found`, `readable`) e `blockers()` aplica a configuração de agora; só o fato vai para o histórico imutável. | Como evitar: registrar dados observados, derivar o veredito na decisão. | Arquivos: `lib/Service/ReviewChecklistService.php`.
+
+## [5.7] Validar antes de reservar o pedido — 2026-12-07
+Contexto: `approve` reserva o pedido (`pending` → `approving`) antes de copiar. | Problema: recusar por checklist depois da reserva deixaria o pedido preso em `approving`. | Solução: checar bloqueios e critérios obrigatórios **antes** do `claim`; a recusa devolve 400 e o pedido segue `pending`. | Arquivos: `lib/Service/ReviewService.php` (`approve`).
+
+## [CI] A etapa de e2e do CI estava escondendo falhas porque a etapa anterior falhava primeiro — 2026-12-07
+Contexto: depois de consertar os testes de servidor, o Integration da `main` passou a chegar ao e2e. | Problema: dois testes antigos falharam só lá: `Escape` não fechou o diálogo (foco ainda fora dele) e o console do visualizador recebeu um 404 de prévia de "arquivo recomendado" do núcleo (arquivos recentes de outros testes já apagados). | Solução: fechar pelo botão do diálogo e ignorar erros de console originados em `core/preview`/"recommendation preview". | Como evitar: depois de um CI consertar uma etapa, esperar o resultado da seguinte antes de dar o problema por resolvido. | Arquivos: `tests/e2e/issues.spec.ts`, `tests/e2e/viewer.spec.ts`.

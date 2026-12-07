@@ -35,3 +35,6 @@ Abra a aba **CDE** de um arquivo de contêiner no Files. Ela mostra o ID, o esta
 - *"Já existe um contêiner com este ID, de outra equipe."* O nome já é usado por outra equipe: escolha outro número.
 - *"Este contêiner já está em revisão."* Já existe um pedido aberto para este nome: aguarde a decisão ou cancele-o.
 - *"A aprovação não pôde ser concluída. Nada foi alterado; tente de novo ou veja a auditoria."* O pedido volta a "Aguardando a decisão"; tente de novo ou peça ao administrador para ver a auditoria.
+
+## O checklist de revisão
+Ao clicar em **Aprovar**, a janela mostra as **verificações automáticas** (nome do arquivo, metadados, tamanho e soma de verificação e, nos arquivos IFC, o esquema lido do cabeçalho) e os **critérios de revisão**, agrupados por categoria (CDE, conformidade, continuidade, comunicação, consistência e completude). Marque os critérios que você conferiu; os marcados como *obrigatório* precisam estar marcados para o botão funcionar. Se a obra só aceita alguns esquemas IFC e o arquivo usa outro, a janela explica e a aprovação fica bloqueada: rejeite o pedido e peça uma nova exportação. O administrador da obra escolhe os esquemas aceitos e os critérios na mesma aba.

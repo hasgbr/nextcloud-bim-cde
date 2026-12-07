@@ -17,6 +17,7 @@ use OCA\BimCde\Exception\ProjectException;
 use OCA\BimCde\Model\Role;
 use OCA\BimCde\Service\ContainerHistoryService;
 use OCA\BimCde\Service\ProjectAccessService;
+use OCA\BimCde\Service\ReviewChecklistService;
 use OCA\BimCde\Service\ReviewService;
 use OCA\BimCde\Service\SuitabilityService;
 use OCP\AppFramework\Controller;
@@ -51,6 +52,7 @@ class ReviewController extends Controller {
 		private readonly ProjectMapper $projects,
 		private readonly ReviewService $reviews,
 		private readonly SuitabilityService $suitability,
+		private readonly ReviewChecklistService $checklist,
 		private readonly ContainerHistoryService $history,
 		private readonly IFactory $l10nFactory,
 		private readonly IL10N $l,
@@ -123,15 +125,19 @@ class ReviewController extends Controller {
 		});
 	}
 
-	/** Aprova para compartilhamento (líder da equipe). */
+	/**
+	 * Aprova para compartilhamento (líder da equipe).
+	 *
+	 * @param list<mixed> $checked chaves dos critérios do checklist que o líder confirmou
+	 */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 120, period: 3600)]
 	#[FrontpageRoute(verb: 'POST', url: '/api/v1/projects/{id}/reviews/{reviewId}/approve')]
-	public function approve(int $id, int $reviewId, string $comment = ''): DataResponse {
-		return $this->guard(function () use ($id, $reviewId, $comment): DataResponse {
+	public function approve(int $id, int $reviewId, string $comment = '', array $checked = []): DataResponse {
+		return $this->guard(function () use ($id, $reviewId, $comment, $checked): DataResponse {
 			$p = $this->memberProject($id);
 			$uid = $this->uid();
-			return new DataResponse($this->reviews->present($p, $this->reviews->approve($p, $uid, $reviewId, $comment), $uid));
+			return new DataResponse($this->reviews->present($p, $this->reviews->approve($p, $uid, $reviewId, $comment, $checked), $uid));
 		});
 	}
 
@@ -250,6 +256,33 @@ class ReviewController extends Controller {
 			$this->access->assertRole($this->uid(), $id, Role::Admin);
 			$this->reviews->setSelfApproval($p, $allow_self_approval, $this->uid());
 			return new DataResponse(['allow_self_approval' => $allow_self_approval]);
+		});
+	}
+
+	/** O checklist de revisão da obra (critérios, esquemas IFC aceitos) com os rótulos no idioma de quem lê. */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/api/v1/projects/{id}/review-checklist')]
+	public function checklist(int $id): DataResponse {
+		return $this->guard(function () use ($id): DataResponse {
+			$p = $this->memberProject($id);
+			return new DataResponse($this->checklist->present($p));
+		});
+	}
+
+	/**
+	 * Grava o checklist de revisão (administrador da obra).
+	 *
+	 * @param list<mixed> $ifc_schemas famílias de esquema IFC aceitas (vazio = qualquer)
+	 * @param list<mixed> $items critérios: `key`, `category`, `required`, `enabled` e `text` (só dos próprios)
+	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'PUT', url: '/api/v1/projects/{id}/review-checklist')]
+	public function saveChecklist(int $id, array $ifc_schemas = [], array $items = []): DataResponse {
+		return $this->guard(function () use ($id, $ifc_schemas, $items): DataResponse {
+			$p = $this->memberProject($id);
+			$this->access->assertRole($this->uid(), $id, Role::Admin);
+			$this->checklist->save($p, ['ifc_schemas' => $ifc_schemas, 'items' => $items], $this->uid());
+			return new DataResponse($this->checklist->present($p));
 		});
 	}
 

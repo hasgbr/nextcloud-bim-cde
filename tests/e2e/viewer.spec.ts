@@ -10,6 +10,11 @@ test.describe('visualizador (etapa 2.1)', () => {
 		const problems: string[] = []
 		const external: string[] = []
 		page.on('console', (msg) => {
+			// ruído do núcleo do Nextcloud, que não é do app: a prévia de um arquivo "recomendado" (recente) que
+			// outro teste já apagou devolve 404 (aparece só quando a instância já tem histórico de arquivos)
+			if (/core\/preview/.test(msg.location().url) || /recommendation preview/i.test(msg.text())) {
+				return
+			}
 			if (msg.type() === 'error' || /content security policy|refused to/i.test(msg.text())) {
 				problems.push(msg.text())
 			}

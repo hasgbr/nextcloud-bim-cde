@@ -32,6 +32,14 @@ Como um arquivo do trabalho em andamento (WIP) vira **Compartilhado** (ISO 19650
 | Lista de contêineres | `admin`, `lead` e `appointing` veem todos; os demais veem os da própria equipe e os já compartilhados | |
 | Ligar/desligar a autoaprovação | `admin` | auditado (`workflow.settings_changed`) |
 
+## Checklist de revisão e verificações automáticas (etapa 5.7)
+Atende o ISO-13 (critérios do 19650-4 §7). Configuração em `settings.review_checklist`, editada só pelo `admin` (aba "Revisões").
+
+- **Automáticas**, feitas ao congelar e guardadas em `checklist_result.automatic` (chaves neutras de idioma): `name`, `metadata`, `integrity` (`sha256` e tamanho) e, só para `.ifc`, `ifc_schema`. A verificação do esquema lê o cabeçalho STEP do **arquivo congelado** (`lib/Ifc/StepHeader.php`: primeiros 64 KiB, `FILE_SCHEMA`, `FILE_DESCRIPTION`, sistema de origem de `FILE_NAME`; o autor e a organização do cabeçalho **não** são guardados). Famílias: `IFC2X3`, `IFC4`, `IFC4X3` (`IFC4X3_ADD2` etc. contam como `IFC4X3`). A obra pode restringir os esquemas aceitos; só então a verificação **bloqueia** a aprovação (cabeçalho ilegível também bloqueia). Sem restrição, só registra. A regra é **reavaliada com a configuração de agora** na hora de aprovar.
+- **Manuais**: seis critérios padrão, um por categoria (CDE, conformidade, continuidade, comunicação, consistência, completude) e até 20 critérios próprios da obra. Cada um pode ser desligado ou obrigatório; por padrão nenhum é obrigatório (a 5.3 continua igual). Ao aprovar, o líder envia `checked`; faltando um obrigatório, o servidor recusa (400) **antes** de reservar o pedido, que continua `pending`. O resultado vai em `checklist_result.manual` e, com a parte automática, para a linha imutável `approved` do histórico.
+- Rejeitar nunca é bloqueado pelo checklist.
+- **Não feito** (adiado): comparação com a revisão anterior (contagem de elementos por tipo, no cliente) e validação IDS com um `.ids` em `04_REFERENCIA`.
+
 ## Garantias
 - **Conteúdo aprovado = conteúdo enviado.** Editar o WIP depois do envio não muda o que está em revisão: o congelamento confere mtime, tamanho e etag antes e depois da cópia, e a aprovação compara o `sha256` do staging e o do destino (R-04). Não há trava de arquivo (`ILockingProvider`): uma gravação no mesmo instante é detectada pelo etag e recusada; o autor envia de novo.
 - **Uma revisão aberta por contêiner.** Índice único (`container_id`, `open_slot`): `open_slot` é 1 enquanto o pedido está aberto e `NULL` depois. Dois envios simultâneos: um vence, o outro recebe 409.
@@ -65,6 +73,6 @@ Letras e nomes de estado seguem o idioma de quem lê. O **caminho de arquivament
 - Se `approving` não avança depois de várias retomadas (por exemplo, o staging foi apagado à mão), é preciso intervenção do administrador: ver o erro no pedido e na auditoria (`review.failed`). Não há ainda um comando `occ` para abortar um pedido preso.
 - A pasta de arquivamento usa o idioma dos documentos da obra **no momento do arquivamento**; mudar `document_language` depois cria pastas com outras letras para as revisões seguintes.
 - A lista de pedidos é limitada a 200 e a de contêineres não tem paginação.
-- Checklist de revisão completo e verificações automáticas: 5.7. Nesta etapa o resultado guardado em `checklist_result` é o que existe (nome válido, tamanho e `sha256`).
+- Comparação com a revisão anterior e validação IDS: adiadas (ver o checklist, 5.7).
 - Coluna de estado e revisão na lista do Files: não feita (exigiria consulta em lote); o estado aparece na aba CDE e nas tags de sistema. A tag "Publicado" é aplicada na aceitação do pacote (5.5); a de "Arquivado" também nas cópias arquivadas, e o arquivamento explícito (administrador, com o encerramento da obra) está em `docs/archive.md` (5.6).
 - Os nomes das tags de sistema são criados no idioma padrão da instância e não mudam com o idioma de quem vê.

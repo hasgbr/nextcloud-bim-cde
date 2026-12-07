@@ -101,6 +101,7 @@ class ReviewService {
 		private readonly LoggerInterface $logger,
 		private readonly ContainerTagger $tagger,
 		private readonly PackageItemMapper $packageItems,
+		private readonly ReviewChecklistService $checklist,
 	) {
 	}
 
@@ -205,10 +206,12 @@ class ReviewService {
 	 * Aprova para compartilhamento (líder da equipe). A cópia para Compartilhado roda na hora ou, acima do
 	 * limite de tamanho, no job em segundo plano (o pedido fica em `approving`).
 	 *
+	 * @param list<mixed> $checked chaves dos critérios do checklist que o líder confirmou (os obrigatórios precisam estar)
 	 * @throws AccessDeniedException se não é líder da equipe do pedido
-	 * @throws ProjectException FORBIDDEN (autoaprovação), CONFLICT (outro já decidiu), FAILED
+	 * @throws ProjectException FORBIDDEN (autoaprovação), CONFLICT (outro já decidiu), INVALID (verificação automática
+	 *                          que bloqueia ou critério obrigatório sem confirmação), FAILED
 	 */
-	public function approve(Project $project, string $uid, int $reviewId, string $comment = ''): Review {
+	public function approve(Project $project, string $uid, int $reviewId, string $comment = '', array $checked = []): Review {
 		$this->assertWorkflow($project);
 		$review = $this->review($project, $reviewId);
 		$this->assertLead($project, $uid, $review);
@@ -221,12 +224,22 @@ class ReviewService {
 			// a revisão compartilhada que um pacote está decidindo não pode mudar por baixo dele
 			throw new ProjectException($this->l->t('This container is in a delivery package that has not been decided yet. Wait for the decision or reject the package first.'), ProjectException::CONFLICT);
 		}
-		if (Machine::next($review->getStatus(), Machine::ACTION_APPROVE) === null || !$this->reviews->claim($review->getId(), [Machine::PENDING], Machine::APPROVING)) {
+		if (Machine::next($review->getStatus(), Machine::ACTION_APPROVE) === null) {
+			throw new ProjectException($this->l->t('This request is no longer waiting for a decision.'), ProjectException::CONFLICT);
+		}
+		// checklist (5.7): antes de reservar o pedido, para uma recusa não deixá-lo em `approving`
+		$blockers = $this->checklist->blockers($project, $review->getChecklistResult());
+		if ($blockers !== []) {
+			throw new ProjectException($this->l->t('The request cannot be approved yet: %s', [implode(' ', $blockers)]), ProjectException::INVALID);
+		}
+		$manual = $this->checklist->manual($project, $checked);
+		if (!$this->reviews->claim($review->getId(), [Machine::PENDING], Machine::APPROVING)) {
 			throw new ProjectException($this->l->t('This request is no longer waiting for a decision.'), ProjectException::CONFLICT);
 		}
 		$review = $this->reviews->find($reviewId);
 		$review->setDecidedBy($uid);
 		$review->setComment($comment === '' ? null : $comment);
+		$review->setChecklistResult(array_merge($review->getChecklistResult() ?? [], ['manual' => $manual]));
 		$review = $this->reviews->update($review);
 		if ($selfApproved) {
 			$this->audit->log($project->getId(), $uid, 'review.self_approved', 'review', (string)$reviewId, ['container' => $review->getContainerId()]);
@@ -402,11 +415,7 @@ class ReviewService {
 
 			$review->setSha256($copy['sha256']);
 			$review->setSize($copy['size']);
-			$review->setChecklistResult(['automatic' => [
-				['key' => 'name', 'ok' => true],
-				['key' => 'metadata', 'ok' => true],
-				['key' => 'integrity', 'ok' => true, 'sha256' => $copy['sha256'], 'size' => $copy['size']],
-			]]);
+			$review->setChecklistResult(['automatic' => $this->checklist->automatic($project, $copy['file'], (string)$review->getExt(), $copy['sha256'], $copy['size'])]);
 			$this->db->beginTransaction();
 			try {
 				if (!$this->reviews->claim($review->getId(), [Machine::FREEZING], Machine::PENDING)) {
@@ -788,6 +797,8 @@ class ReviewService {
 			'canReject' => $pending && $leads,
 			'canCancel' => $pending && ($leads || ($self && $mine)),
 			'canView' => $mine && Machine::hasStagedContent($r->getStatus()),
+			// o que impede a aprovação agora (esquema IFC fora do aceito pela obra), no idioma de quem lê
+			'blockers' => $pending && $leads ? $this->checklist->blockers($project, $r->getChecklistResult()) : [],
 		];
 	}
 
