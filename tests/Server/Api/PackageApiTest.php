@@ -393,11 +393,12 @@ class PackageApiTest extends BcfApiTestCase {
 		$a = $this->shared('ARQ', '0001', 'planta v1');
 		$e = $this->shared('ELE', '0002', 'eletrica v1');
 		$pkg = $this->authorized([$a, $e]);
+		// direto pelo serviço (a configuração do app fica em cache no Apache por alguns segundos)
 		$config = Server::get(IAppConfig::class);
 		$config->setValueInt('bimcde', 'review_async_bytes', 1);
 		try {
-			$queued = $this->ok($this->api('contratante1', 'POST', 'packages/' . $pkg['id'] . '/accept'));
-			self::assertSame('accepting', $queued['status']);
+			$queued = Server::get(PackageService::class)->accept($this->p, 'contratante1', $pkg['id']);
+			self::assertSame('accepting', $queued->getStatus());
 		} finally {
 			$config->deleteKey('bimcde', 'review_async_bytes');
 		}

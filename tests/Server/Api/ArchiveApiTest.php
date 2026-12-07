@@ -286,7 +286,9 @@ class ArchiveApiTest extends BcfApiTestCase {
 		$config->setValueInt('bimcde', 'review_async_bytes', 1);
 		try {
 			$file = $this->root()->get('WIP/ARQ')->newFile($this->cname('ARQ', '0020') . '.ifc', 'dados para congelar');
-			$review = $this->ok($this->api('arq1', 'POST', 'reviews', ['fileId' => $file->getId(), 'suitability_code' => 'coordination']), 201);
+			// direto pelo serviço: a configuração do app fica em cache no Apache por alguns segundos
+			$submitted = Server::get(\OCA\BimCde\Service\ReviewService::class)->submit($this->p, 'arq1', $file->getId(), ['suitability_code' => 'coordination']);
+			$review = ['id' => $submitted->getId(), 'status' => $submitted->getStatus()];
 		} finally {
 			$config->deleteKey('bimcde', 'review_async_bytes');
 		}
@@ -299,7 +301,11 @@ class ArchiveApiTest extends BcfApiTestCase {
 		$db = Server::get(IDBConnection::class);
 		$u = $db->getQueryBuilder();
 		$u->update('bimcde_projects')->set('status', $u->createNamedParameter('closed'))->where($u->expr()->eq('id', $u->createNamedParameter($this->p->getId())))->executeStatement();
-		Server::get(\OCA\BimCde\Service\ReviewService::class)->process((int)$review['id']);
+		try {
+			Server::get(\OCA\BimCde\Service\ReviewService::class)->process((int)$review['id']);
+		} catch (\OCA\BimCde\Exception\ProjectException) {
+			// o congelamento falha e avisa; o que importa é o estado do pedido
+		}
 		self::assertSame('failed', Server::get(\OCA\BimCde\Db\ReviewMapper::class)->find((int)$review['id'])->getStatus());
 	}
 
