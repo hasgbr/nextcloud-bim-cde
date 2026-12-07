@@ -80,5 +80,11 @@ Se um processo morre no meio de uma cópia, o `ReviewRecoveryJob` (a cada 10 min
 esperada. Um pedido parado em "Compartilhando…" ou "Congelando o arquivo…" por muito tempo, com um erro na auditoria da obra
 (`review.failed`), precisa da atenção do administrador.
 
+Os pacotes de entrega (autorização pela parte fornecedora líder, aceitação pela parte requerente) usam as mesmas configurações: aceitar um pacote
+com mais de 5 contêineres, ou cujos arquivos somam mais que `review_async_bytes`, é publicado por um job em segundo plano (`PackageJob`), e um
+pacote parado em "Sendo publicado" é retomado pelo `ReviewRecoveryJob` depois de `review_stuck_minutes`. Um pacote que continua nesse estado com
+erro exige a atenção do administrador (auditoria: `package.integrity_mismatch` indica que um arquivo compartilhado foi alterado fora do
+aplicativo). Ver `docs/packages.md`.
+
 O administrador da obra pode permitir que o autor aprove o próprio envio (desligado por padrão; todo uso fica na auditoria) na aba
 **Revisões** da obra. Veja `docs/workflow.md` para o desenho e o comportamento em falhas.

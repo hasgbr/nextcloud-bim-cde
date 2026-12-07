@@ -320,7 +320,10 @@ class ReviewApiTest extends BcfApiTestCase {
 		$pending = $this->ok($this->api('arq_lider', 'GET', 'reviews/' . $r['id']));
 		self::assertSame('pending', $pending['status']);
 		self::assertSame(hash('sha256', str_repeat('ABC', 100)), $pending['sha256']);
-		self::assertSame(1, count($dir->getDirectoryListing()));
+		// o job apagou a pasta com a sobra e criou outra: relê (o nó antigo pode estar defasado)
+		$fresh = $this->root()->get('_STAGING/' . $r['id']);
+		self::assertInstanceOf(Folder::class, $fresh);
+		self::assertCount(1, $fresh->getDirectoryListing());
 
 		$approving = $this->ok($this->api('arq_lider', 'POST', 'reviews/' . $r['id'] . '/approve'));
 		self::assertSame('approving', $approving['status']);

@@ -37,7 +37,9 @@
 						<br><span v-if="r.error" class="bimcde-muted">{{ r.error }}</span>
 					</td>
 					<td>
-						<a v-if="r.canView" :href="reviewsApi.contentUrl(project.id, r.id)" download>{{ t('bimcde', 'Download') }}</a>
+						<NcButton v-if="r.canView" data-cy="review-download" @click="download(r)">
+							{{ t('bimcde', 'Download') }}
+						</NcButton>
 						<NcButton
 							v-if="r.canApprove"
 							variant="primary"
@@ -144,6 +146,7 @@ import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import { downloadFile } from '../services/api.ts'
 import { parseChanges, reviewsApi, reviewStatusLabel } from '../services/reviews.ts'
 
 const props = defineProps<{ project: Project, isAdmin: boolean }>()
@@ -221,6 +224,19 @@ async function confirm(): Promise<void> {
 		await load()
 	} finally {
 		busy.value = false
+	}
+}
+
+/**
+ * Baixa o arquivo congelado (a rota exige o token CSRF: não dá para usar um link direto).
+ *
+ * @param r pedido
+ */
+async function download(r: Review): Promise<void> {
+	try {
+		await downloadFile(reviewsApi.contentUrl(props.project.id, r.id), r.containerCode)
+	} catch (e: unknown) {
+		error.value = (e as Error).message
 	}
 }
 

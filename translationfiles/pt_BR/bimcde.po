@@ -96,8 +96,17 @@ msgstr "Já existe um contêiner com este ID, de outra equipe."
 msgid "A document reference needs either a file or a URL."
 msgstr "Uma referência a documento precisa de um arquivo ou de uma URL."
 
+msgid "A draft package has no report yet."
+msgstr "Um pacote em rascunho ainda não tem relatório."
+
 msgid "A file sent for review is frozen: the team leader reviews exactly the content that was sent, even if the file is edited afterwards. Approving shares it (a new revision); rejecting sends it back to work in progress with the reason."
 msgstr "O arquivo enviado para revisão fica congelado: o líder da equipe revisa exatamente o conteúdo enviado, mesmo que o arquivo seja editado depois. Aprovar compartilha o contêiner (uma nova revisão); rejeitar o devolve ao trabalho em andamento, com o motivo."
+
+msgid "A package can have at most %d containers."
+msgstr "Um pacote pode ter no máximo %d contêineres."
+
+msgid "A package groups shared containers for one delivery. The lead supplier authorizes the whole package and the appointing party accepts it: accepting publishes every item (a new published revision), rejecting sends the package back and nothing is published."
+msgstr "Um pacote reúne contêineres compartilhados de uma entrega. A parte fornecedora líder autoriza o pacote inteiro e a parte requerente o aceita: aceitar publica todos os itens (uma nova revisão publicada); rejeitar devolve o pacote e nada é publicado."
 
 msgid "A PDF markup could not be linked to a file you can see; only its image was imported."
 msgstr "Uma marcação de PDF não pôde ser ligada a um arquivo que você enxerga; só a imagem dela foi importada."
@@ -117,8 +126,17 @@ msgstr "Um ponto de vista foi importado sem parte dos seus dados 3D (%s)."
 msgid "A viewpoint with this GUID already exists."
 msgstr "Já existe um ponto de vista com este GUID."
 
+msgid "Accept and publish"
+msgstr "Aceitar e publicar"
+
 msgid "Accepted"
 msgstr "Aceito"
+
+msgid "Accepted and published"
+msgstr "Aceito e publicado"
+
+msgid "Accepted by {name}"
+msgstr "Aceito por {name}"
 
 msgid "Accepted codes (one per line; empty = use the character rule)"
 msgstr "Códigos aceitos (um por linha; vazio = vale a regra de caracteres)"
@@ -152,6 +170,9 @@ msgstr "Adiciona uma equipe de tarefa a uma obra"
 
 msgid "Add a user or a group to a project with a role"
 msgstr "Adiciona um usuário ou grupo a uma obra, com um papel"
+
+msgid "Add at least one container to the package."
+msgstr "Inclua ao menos um contêiner no pacote."
 
 msgid "Add current markup"
 msgstr "Adicionar a marcação atual"
@@ -246,8 +267,17 @@ msgstr "Atributos"
 msgid "Audit trail"
 msgstr "Auditoria"
 
+msgid "Authorize"
+msgstr "Autorizar"
+
 msgid "Authorized"
 msgstr "Autorizado"
+
+msgid "Authorized by {name}"
+msgstr "Autorizado por {name}"
+
+msgid "Authorized, waiting for acceptance"
+msgstr "Autorizado, aguardando aceitação"
 
 msgid "Authors are matched to project participants by e-mail only when you manage the project or the e-mail is yours; otherwise the name from the file is kept as text."
 msgstr "Os autores só são associados aos participantes da obra pelo e-mail quando você gerencia a obra ou o e-mail é o seu; nos demais casos o nome do arquivo é mantido como texto."
@@ -266,6 +296,9 @@ msgstr "BCF {version}: {topics} apontamento(s) lido(s); {created} criado(s), {up
 
 msgid "Becomes"
 msgstr "Vira"
+
+msgid "Being published"
+msgstr "Sendo publicado"
 
 msgid "Besides reading"
 msgstr "Além de ler"
@@ -429,6 +462,9 @@ msgstr "Código mostrado por bimcde:protection:unlock"
 msgid "Code: %s"
 msgstr "Código: %s"
 
+msgid "Codes and dates in the language of the project documents"
+msgstr "Códigos e datas no idioma dos documentos da obra"
+
 msgid "Codes must be letters and digits only (no delimiter), at most 64 characters, at most %d per field."
 msgstr "Os códigos devem ter só letras e dígitos (sem o delimitador), até 64 caracteres, no máximo %d por campo."
 
@@ -453,6 +489,9 @@ msgstr "Confirme em até 10 minutos com: occ bimcde:protection:confirm <código>
 msgid "Container"
 msgstr "Contêiner"
 
+msgid "Container ID"
+msgstr "ID do contêiner"
+
 msgid "Container not found."
 msgstr "Contêiner não encontrado."
 
@@ -461,6 +500,9 @@ msgstr "Contêiner devolvido ao trabalho em andamento"
 
 msgid "Containers"
 msgstr "Contêineres"
+
+msgid "Containers in the package"
+msgstr "Contêineres no pacote"
 
 msgid "Convention saved."
 msgstr "Convenção salva."
@@ -504,6 +546,9 @@ msgstr "Criar equipe"
 msgid "Create the first project with the button on the left."
 msgstr "Crie a primeira obra com o botão à esquerda."
 
+msgid "Created"
+msgstr "Criado"
+
 msgid "created"
 msgstr "criado"
 
@@ -525,11 +570,17 @@ msgstr "Arquivo CSV"
 msgid "Data"
 msgstr "Dados"
 
+msgid "Decisions"
+msgstr "Decisões"
+
 msgid "Delete"
 msgstr "Excluir"
 
 msgid "delete"
 msgstr "excluir"
+
+msgid "Delete draft"
+msgstr "Excluir rascunho"
 
 msgid "Delete issue"
 msgstr "Excluir apontamento"
@@ -554,6 +605,15 @@ msgstr "A exclusão da conta protegida \"%s\" foi bloqueada"
 
 msgid "Delimiter"
 msgstr "Delimitador"
+
+msgid "Delivery package"
+msgstr "Pacote de entrega"
+
+msgid "Delivery package not found."
+msgstr "Pacote de entrega não encontrado."
+
+msgid "Delivery packages"
+msgstr "Pacotes de entrega"
 
 msgid "Description"
 msgstr "Descrição"
@@ -585,8 +645,14 @@ msgstr "não existe"
 msgid "Download"
 msgstr "Baixar"
 
+msgid "Download report (PDF)"
+msgstr "Baixar relatório (PDF)"
+
 msgid "Downloading the model…"
 msgstr "Baixando o modelo…"
+
+msgid "Draft"
+msgstr "Rascunho"
 
 msgid "Dry run: nothing was changed."
 msgstr "Simulação: nada foi alterado."
@@ -614,6 +680,9 @@ msgstr "Cada campo precisa de um conjunto de caracteres válido e de um comprime
 
 msgid "Edit"
 msgstr "Editar"
+
+msgid "Edit package"
+msgstr "Editar pacote"
 
 msgid "edited"
 msgstr "editado"
@@ -783,6 +852,9 @@ msgstr "do template"
 msgid "Front"
 msgstr "Frontal"
 
+msgid "Generated from the CDE records; the checksums identify the exact files that were decided."
+msgstr "Gerado a partir dos registros do CDE; os checksums identificam exatamente os arquivos que foram decididos."
+
 msgid "Give the permissions or use --remove."
 msgstr "Informe as permissões ou use --remove."
 
@@ -885,6 +957,9 @@ msgstr "Rótulos inválidos."
 msgid "Invalid list \"%s\"."
 msgstr "Lista \"%s\" inválida."
 
+msgid "Invalid list of containers."
+msgstr "Lista de contêineres inválida."
+
 msgid "Invalid list of document references."
 msgstr "Lista de referências a documentos inválida."
 
@@ -974,6 +1049,9 @@ msgstr "Os apontamentos estão disponíveis para arquivos que pertencem a uma ob
 
 msgid "Issues created in this project appear here."
 msgstr "Os apontamentos criados nesta obra aparecem aqui."
+
+msgid "Items"
+msgstr "Itens"
 
 msgid "Keep clicking corners, or finish the area."
 msgstr "Continue clicando nos cantos ou conclua a área."
@@ -1128,6 +1206,12 @@ msgstr "Membro"
 msgid "Members"
 msgstr "Membros"
 
+msgid "Milestone"
+msgstr "Marco"
+
+msgid "Milestone (optional)"
+msgstr "Marco (opcional)"
+
 msgid "Minimum length"
 msgstr "Comprimento mínimo"
 
@@ -1188,6 +1272,9 @@ msgstr "Novo apontamento desta marcação"
 msgid "New issue from this view"
 msgstr "Novo apontamento desta vista"
 
+msgid "New package"
+msgstr "Novo pacote"
+
 msgid "New project"
 msgstr "Nova obra"
 
@@ -1224,6 +1311,9 @@ msgstr "Não há fragments em cache para esta versão do arquivo."
 msgid "No containers yet"
 msgstr "Ainda não há contêineres"
 
+msgid "No delivery packages yet"
+msgstr "Ainda não há pacotes de entrega"
+
 msgid "No issue matches the filters."
 msgstr "Nenhum apontamento atende aos filtros."
 
@@ -1253,6 +1343,9 @@ msgstr "Nenhuma obra."
 
 msgid "No restoration test of the backup was recorded. Test restoring the database, the data folder and config.php together, then run: occ bimcde:backup:mark-verified"
 msgstr "Nenhum teste de restauração do backup foi registrado. Teste restaurar o banco, a pasta de dados e o config.php juntos e depois execute: occ bimcde:backup:mark-verified"
+
+msgid "No shared container is available for a package."
+msgstr "Não há contêiner compartilhado disponível para um pacote."
 
 msgid "No team folders found. Map them with --map FOLDER=TEAM."
 msgstr "Nenhuma pasta de equipe encontrada. Indique-as com --map PASTA=EQUIPE."
@@ -1358,6 +1451,12 @@ msgstr[2] "Vencido há %n dias"
 
 msgid "Overlay"
 msgstr "Sobreposição"
+
+msgid "Package"
+msgstr "Pacote"
+
+msgid "Packages"
+msgstr "Pacotes"
 
 msgid "Page"
 msgstr "Página"
@@ -1527,8 +1626,14 @@ msgstr "Pasta protegida"
 msgid "Protected folders (cannot be renamed or deleted): {list}"
 msgstr "Pastas protegidas (não podem ser renomeadas nem excluídas): {list}"
 
+msgid "Pub."
+msgstr "Publ."
+
 msgid "Published"
 msgstr "Publicado"
+
+msgid "Published revision"
+msgstr "Revisão publicada"
 
 msgid "Question"
 msgstr "Dúvida"
@@ -1565,6 +1670,9 @@ msgstr "Rejeitar"
 
 msgid "Rejected"
 msgstr "Rejeitado"
+
+msgid "Rejected by {name}"
+msgstr "Rejeitado por {name}"
 
 msgid "Reload from the original IFC"
 msgstr "Recarregar do IFC original"
@@ -1770,6 +1878,9 @@ msgstr "Compartilhado"
 msgid "Shared file does not match its recorded checksum"
 msgstr "O arquivo compartilhado não confere com o checksum registrado"
 
+msgid "Shared revision"
+msgstr "Revisão compartilhada"
+
 msgid "Shares that already exist are not removed and can no longer be edited, only deleted. Review them:"
 msgstr "Os compartilhamentos que já existem não são removidos e não podem mais ser editados, só excluídos. Revise-os:"
 
@@ -1815,6 +1926,9 @@ msgstr "Imagem não encontrada."
 msgid "Snapshot of the viewpoint by {user}"
 msgstr "Imagem do ponto de vista de {user}"
 
+msgid "Some characters of this report are outside the alphabet of the PDF and were replaced by \"?\". The records in the CDE keep the original text."
+msgstr "Alguns caracteres deste relatório não existem no alfabeto do PDF e foram trocados por \"?\". Os registros no CDE mantêm o texto original."
+
 msgid "stage"
 msgstr "etapa"
 
@@ -1841,6 +1955,9 @@ msgstr "Situação"
 
 msgid "status"
 msgstr "status"
+
+msgid "Step"
+msgstr "Etapa"
 
 msgid "Step 1 of 2 to allow deleting a protected account: prints a one-time code"
 msgstr "Etapa 1 de 2 para permitir excluir uma conta protegida: mostra um código de uso único"
@@ -1883,6 +2000,12 @@ msgstr "Sujeito"
 
 msgid "Submission approved by its own author"
 msgstr "Envio aprovado pelo próprio autor"
+
+msgid "Submit for authorization"
+msgstr "Enviar para autorização"
+
+msgid "Submitted"
+msgstr "Enviado"
 
 msgid "Suitability"
 msgstr "Adequação"
@@ -2013,11 +2136,35 @@ msgstr "O código deve ter de 2 a 32 caracteres: letras minúsculas, dígitos e 
 msgid "The comment is required and has at most %d characters."
 msgstr "O comentário é obrigatório e tem no máximo %d caracteres."
 
+msgid "The container %s changed after the package was authorized, so it cannot be published. Reject the package and build a new one."
+msgstr "O contêiner %s mudou depois que o pacote foi autorizado e, por isso, não pode ser publicado. Rejeite o pacote e monte um novo."
+
+msgid "The container %s changed while the package was being sent. Try again."
+msgstr "O contêiner %s mudou enquanto o pacote era enviado. Tente de novo."
+
+msgid "The container %s is already in another delivery package that has not been decided yet."
+msgstr "O contêiner %s já está em outro pacote de entrega que ainda não foi decidido."
+
+msgid "The container %s is being approved right now. Try again in a moment."
+msgstr "O contêiner %s está sendo aprovado agora. Tente de novo em instantes."
+
+msgid "The container %s is no longer shared, so it cannot be delivered."
+msgstr "O contêiner %s deixou de estar compartilhado e não pode ser entregue."
+
+msgid "The container %s is not shared, so it cannot be delivered."
+msgstr "O contêiner %s não está compartilhado e não pode ser entregue."
+
 msgid "The convention needs between 1 and %d fields."
 msgstr "A convenção precisa de 1 a %d campos."
 
+msgid "The current published file of the container %s does not match its recorded checksum. Nothing was published."
+msgstr "O arquivo publicado atual do contêiner %s não confere com a soma de verificação registrada. Nada foi publicado."
+
 msgid "The delimiter must be \"-\" or \"_\"."
 msgstr "O delimitador deve ser \"-\" ou \"_\"."
+
+msgid "The delivery workflow is not available in legacy projects. Migrate the project to the ISO structure first."
+msgstr "O fluxo de entrega não está disponível em obras legadas. Migre a obra para a estrutura ISO antes."
 
 msgid "The description is too long."
 msgstr "A descrição é longa demais."
@@ -2030,6 +2177,9 @@ msgstr "A exportação ficou grande demais. Restrinja o filtro."
 
 msgid "The file changed since it was read. Reload it."
 msgstr "O arquivo mudou depois de lido. Recarregue-o."
+
+msgid "The file could not be downloaded."
+msgstr "Não foi possível baixar o arquivo."
 
 msgid "The file could not be frozen for review. Nothing was changed; try again."
 msgstr "Não foi possível congelar o arquivo para revisão. Nada foi alterado; tente de novo."
@@ -2057,6 +2207,9 @@ msgstr "O nome do arquivo está vazio."
 
 msgid "The file name is too long."
 msgstr "O nome do arquivo é longo demais."
+
+msgid "The file of the container %s no longer matches what was authorized. Nothing was published."
+msgstr "O arquivo do contêiner %s não corresponde mais ao que foi autorizado. Nada foi publicado."
 
 msgid "The file type must be the same as in the previous revision of this container."
 msgstr "O tipo de arquivo deve ser o mesmo da revisão anterior deste contêiner."
@@ -2151,6 +2304,12 @@ msgstr "A operação falhou e algumas alterações não puderam ser desfeitas. E
 msgid "The owner of this share does not allow downloading the file."
 msgstr "Quem compartilhou este item não permite baixar o arquivo."
 
+msgid "The package could not be checked for publication. See the server log; nothing was published."
+msgstr "Não foi possível verificar o pacote para a publicação. Veja o log do servidor; nada foi publicado."
+
+msgid "The package needs a title."
+msgstr "O pacote precisa de um título."
+
 msgid "The password of \"%s\" could not be replaced."
 msgstr "Não foi possível trocar a senha de \"%s\"."
 
@@ -2165,6 +2324,9 @@ msgstr "a pessoa está neste compartilhamento"
 
 msgid "the person is not in this share"
 msgstr "a pessoa não está neste compartilhamento"
+
+msgid "The person who accepted this package is no longer the appointing party. Accept it again."
+msgstr "Quem aceitou este pacote não é mais a parte requerente. Aceite-o de novo."
 
 msgid "The project \"%s\" is closed."
 msgstr "A obra \"%s\" está encerrada."
@@ -2189,6 +2351,12 @@ msgstr "A obra foi criada, mas nem tudo foi configurado: {error}"
 
 msgid "The project's own classification table (for example, the Brazilian construction classification), imported from a CSV file with the columns \"code;description\". Importing replaces the whole table."
 msgstr "A tabela de classificação da própria obra (por exemplo, a classificação brasileira da construção), importada de um arquivo CSV com as colunas \"código;descrição\". Importar substitui a tabela inteira."
+
+msgid "The publication could not be completed yet. The system will try again; see the audit if it persists."
+msgstr "A publicação ainda não pôde ser concluída. O sistema tentará de novo; consulte a auditoria se persistir."
+
+msgid "The published folder already holds a different file named like the container %s. Nothing was published."
+msgstr "A pasta de publicados já tem outro arquivo com o nome do contêiner %s. Nada foi publicado."
 
 msgid "The reason for the rejection is required."
 msgstr "O motivo da rejeição é obrigatório."
@@ -2237,6 +2405,12 @@ msgstr "A conta de serviço \"%s\", que guarda os arquivos das obras, não exist
 
 msgid "The service account cannot be a project member."
 msgstr "A conta de serviço não pode ser membro de uma obra."
+
+msgid "The shared file of the container %s could not be found."
+msgstr "O arquivo compartilhado do contêiner %s não foi encontrado."
+
+msgid "The shared file of the container %s does not match its recorded checksum. Nothing was sent."
+msgstr "O arquivo compartilhado do contêiner %s não confere com o checksum registrado. Nada foi enviado."
 
 msgid "The storage mask is disabled: the existing shares apply and everyone they reach can write. A server administrator enables it with occ (see the administrator guide)."
 msgstr "A máscara de storage está desligada: valem os compartilhamentos existentes, e todos que eles alcançam podem escrever. Um administrador do servidor a liga com o occ (veja o guia do administrador)."
@@ -2337,6 +2511,9 @@ msgstr "Este contêiner já está em revisão."
 msgid "This container is archived and cannot be changed."
 msgstr "Este contêiner está arquivado e não pode ser alterado."
 
+msgid "This container is in a delivery package that has not been decided yet. Wait for the decision or reject the package first."
+msgstr "Este contêiner está em um pacote de entrega ainda não decidido. Aguarde a decisão ou rejeite o pacote antes."
+
 msgid "This element has no property sets."
 msgstr "Este elemento não tem conjuntos de propriedades."
 
@@ -2369,6 +2546,18 @@ msgstr "Este item é somente leitura pelas regras da obra."
 
 msgid "This markup belongs to another file."
 msgstr "Esta marcação pertence a outro arquivo."
+
+msgid "This package is no longer waiting for a decision."
+msgstr "Este pacote não aguarda mais uma decisão."
+
+msgid "This package is no longer waiting for acceptance."
+msgstr "Este pacote não aguarda mais a aceitação."
+
+msgid "This package is no longer waiting for authorization."
+msgstr "Este pacote não aguarda mais a autorização."
+
+msgid "This package was already submitted."
+msgstr "Este pacote já foi enviado."
 
 msgid "This participation already exists."
 msgstr "Esta participação já existe."
@@ -2525,6 +2714,9 @@ msgstr "Vistas"
 
 msgid "Volume"
 msgstr "Volume"
+
+msgid "Waiting for authorization"
+msgstr "Aguardando autorização"
 
 msgid "Waiting for the decision"
 msgstr "Aguardando a decisão"

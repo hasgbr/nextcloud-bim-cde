@@ -15,6 +15,7 @@ use OCA\BimCde\Db\Container;
 use OCA\BimCde\Db\ContainerMapper;
 use OCA\BimCde\Db\ContainerRevision;
 use OCA\BimCde\Db\ContainerRevisionMapper;
+use OCA\BimCde\Db\PackageItemMapper;
 use OCA\BimCde\Db\Project;
 use OCA\BimCde\Db\ProjectMapper;
 use OCA\BimCde\Db\Review;
@@ -99,6 +100,7 @@ class ReviewService {
 		private readonly IL10N $l,
 		private readonly LoggerInterface $logger,
 		private readonly ContainerTagger $tagger,
+		private readonly PackageItemMapper $packageItems,
 	) {
 	}
 
@@ -215,6 +217,10 @@ class ReviewService {
 		if ($selfApproved && !$this->allowSelfApproval($project)) {
 			throw new ProjectException($this->l->t('The author of the submission cannot approve it in this project.'), ProjectException::FORBIDDEN);
 		}
+		if ($this->packageItems->findOpenByContainer($review->getContainerId()) !== null) {
+			// a revisão compartilhada que um pacote está decidindo não pode mudar por baixo dele
+			throw new ProjectException($this->l->t('This container is in a delivery package that has not been decided yet. Wait for the decision or reject the package first.'), ProjectException::CONFLICT);
+		}
 		if (Machine::next($review->getStatus(), Machine::ACTION_APPROVE) === null || !$this->reviews->claim($review->getId(), [Machine::PENDING], Machine::APPROVING)) {
 			throw new ProjectException($this->l->t('This request is no longer waiting for a decision.'), ProjectException::CONFLICT);
 		}
@@ -282,6 +288,9 @@ class ReviewService {
 		if ($container->getState() !== ContainerState::Shared->value || $this->reviews->findOpenByContainer($container->getId()) !== null) {
 			throw new ProjectException($this->l->t('Only a shared container without a request in progress can be taken back to work in progress.'), ProjectException::CONFLICT);
 		}
+		if ($this->packageItems->findOpenByContainer($container->getId()) !== null) {
+			throw new ProjectException($this->l->t('This container is in a delivery package that has not been decided yet. Wait for the decision or reject the package first.'), ProjectException::CONFLICT);
+		}
 		$next = $this->calculator->newWipVersion($this->stateOf($container));
 		$now = $this->time->getTime();
 		$this->db->beginTransaction();
@@ -290,6 +299,12 @@ class ReviewService {
 			if (!$this->containers->claimState($container->getId(), ContainerState::Shared->value, $next->state->value)) {
 				$this->db->rollBack();
 				throw new ProjectException($this->l->t('Only a shared container without a request in progress can be taken back to work in progress.'), ProjectException::CONFLICT);
+			}
+			// a troca de estado acima tomou o bloqueio da linha: um envio de pacote que já gravou o lugar do
+			// contêiner aparece aqui, e um que ainda vai gravar encontra o contêiner fora de Compartilhado
+			if ($this->packageItems->findOpenByContainer($container->getId()) !== null) {
+				$this->db->rollBack();
+				throw new ProjectException($this->l->t('This container is in a delivery package that has not been decided yet. Wait for the decision or reject the package first.'), ProjectException::CONFLICT);
 			}
 			$container->setState($next->state->value);
 			$container->setWipVersion($next->wipVersion);
@@ -437,6 +452,9 @@ class ReviewService {
 			if ($container->getState() === ContainerState::Archived->value) {
 				throw new \RuntimeException('The container was archived');
 			}
+			if ($this->packageItems->findOpenByContainer($container->getId()) !== null) {
+				throw new \RuntimeException('The container is in a delivery package that has not been decided yet');
+			}
 			$destDir = $this->teamFolder($root, $template, 'shared', $team);
 			$name = $container->getContainerId() . ($review->getExt() === '' ? '' : '.' . $review->getExt());
 			$tmpName = '.' . $name . '.review' . $review->getId(); // não usar .part: o Nextcloud ignora esse sufixo
@@ -570,7 +588,13 @@ class ReviewService {
 				throw new \RuntimeException('The archive already holds a different file for this revision');
 			}
 		} else {
-			$archived = $this->copier->copy($previous, $dir, $previous->getName())['file'];
+			$copy = $this->copier->copy($previous, $dir, $previous->getName());
+			if ($copy['sha256'] !== $actual) {
+				// o arquivo mudou entre a conferência e a cópia: o arquivo não guarda o que foi registrado
+				$copy['file']->delete();
+				throw new \RuntimeException('The archived copy does not match the checksum that was verified');
+			}
+			$archived = $copy['file'];
 		}
 		$this->tagger->tag($archived->getId(), ContainerState::Archived);
 		$this->audit->log($project->getId(), null, 'review.revision_archived', 'container', (string)$container->getId(), ['revision' => $rev, 'sha256' => $actual]);

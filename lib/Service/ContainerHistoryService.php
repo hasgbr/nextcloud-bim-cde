@@ -40,6 +40,7 @@ class ContainerHistoryService {
 		private readonly TeamMapper $teams,
 		private readonly FileContextService $context,
 		private readonly ReviewService $reviews,
+		private readonly PackageService $packages,
 		private readonly SuitabilityService $suitability,
 		private readonly StateFormatter $formatter,
 		private readonly IUserManager $users,
@@ -129,6 +130,12 @@ class ContainerHistoryService {
 			$fileId = $r->getRevNumber() === $c->getSharedRev()
 				? $this->openable($uid, $c->getFileidShared())
 				: $this->openable($uid, $this->reviews->archivedFile($project, $c, $r->getRevNumber())?->getId());
+		}
+		if ($r->getDecision() === 'accepted' && $state === ContainerState::Published) {
+			// a publicação vigente ou, depois de substituída, a cópia arquivada dela
+			$fileId = $r->getRevNumber() === $c->getPublishedRev()
+				? $this->openable($uid, $c->getFileidPublished())
+				: $this->openable($uid, $this->packages->archivedPublishedFile($project, $c, $r->getRevNumber())?->getId());
 		}
 		$checklist = $r->getChecklistResult();
 		$changes = is_array($checklist) && is_array($checklist['changes'] ?? null) ? array_values(array_filter($checklist['changes'], 'is_string')) : [];

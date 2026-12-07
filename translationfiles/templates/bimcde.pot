@@ -102,7 +102,7 @@ msgstr ""
 msgid "A comment with this GUID already exists."
 msgstr ""
 
-#: lib/Service/ReviewService.php:152
+#: lib/Service/ReviewService.php:154
 msgid "A container with this ID already belongs to another team."
 msgstr ""
 
@@ -110,8 +110,20 @@ msgstr ""
 msgid "A document reference needs either a file or a URL."
 msgstr ""
 
+#: lib/Service/PackageService.php:946
+msgid "A draft package has no report yet."
+msgstr ""
+
 #: src/views/ReviewsTab.vue:9
 msgid "A file sent for review is frozen: the team leader reviews exactly the content that was sent, even if the file is edited afterwards. Approving shares it (a new revision); rejecting sends it back to work in progress with the reason."
+msgstr ""
+
+#: lib/Service/PackageService.php:1328
+msgid "A package can have at most %d containers."
+msgstr ""
+
+#: src/views/PackagesTab.vue:9
+msgid "A package groups shared containers for one delivery. The lead supplier authorizes the whole package and the appointing party accepts it: accepting publishes every item (a new published revision), rejecting sends the package back and nothing is published."
 msgstr ""
 
 #: lib/Service/Bcf/BcfImportService.php:531
@@ -128,8 +140,10 @@ msgstr ""
 msgid "A section hides everything on one side of a plane. Add as many as you need."
 msgstr ""
 
-#: lib/Service/ReviewService.php:901
-#: lib/Service/ReviewService.php:911
+#: lib/Service/PackageService.php:1295
+#: lib/Service/PackageService.php:1304
+#: lib/Service/ReviewService.php:925
+#: lib/Service/ReviewService.php:935
 msgid "A text is longer than the allowed limit."
 msgstr ""
 
@@ -142,8 +156,23 @@ msgstr ""
 msgid "A viewpoint with this GUID already exists."
 msgstr ""
 
+#: src/views/PackagesTab.vue:94
+#: src/views/PackagesTab.vue:206
+msgid "Accept and publish"
+msgstr ""
+
+#: lib/Service/PackageService.php:989
 #: src/services/reviews.ts:174
 msgid "Accepted"
+msgstr ""
+
+#: lib/Service/PackageService.php:1269
+#: src/services/packages.ts:116
+msgid "Accepted and published"
+msgstr ""
+
+#: src/views/PackagesTab.vue:65
+msgid "Accepted by {name}"
 msgstr ""
 
 #: src/views/NamingTab.vue:74
@@ -193,6 +222,10 @@ msgstr ""
 msgid "Add a user or a group to a project with a role"
 msgstr ""
 
+#: lib/Service/PackageService.php:360
+msgid "Add at least one container to the package."
+msgstr ""
+
 #: src/viewer/ui/IssuesPanel.ts:239
 msgid "Add current markup"
 msgstr ""
@@ -238,7 +271,7 @@ msgstr ""
 msgid "All projects"
 msgstr ""
 
-#: src/views/ReviewsTab.vue:64
+#: src/views/ReviewsTab.vue:66
 msgid "Allow the author of a submission to approve it (recorded in the audit trail)"
 msgstr ""
 
@@ -268,17 +301,17 @@ msgstr ""
 msgid "Appointing party"
 msgstr ""
 
-#: src/views/ReviewsTab.vue:46
-#: src/views/ReviewsTab.vue:121
+#: src/views/ReviewsTab.vue:48
+#: src/views/ReviewsTab.vue:123
 msgid "Approve"
 msgstr ""
 
-#: src/views/ReviewsTab.vue:96
+#: src/views/ReviewsTab.vue:98
 msgid "Approve for sharing"
 msgstr ""
 
 #: src/services/reviews.ts:206
-#: src/views/ReviewsTab.vue:211
+#: src/views/ReviewsTab.vue:214
 msgid "Approved"
 msgstr ""
 
@@ -327,12 +360,27 @@ msgid "Attributes"
 msgstr ""
 
 #: src/views/AuditTab.vue:7
-#: src/views/ProjectView.vue:86
+#: src/views/ProjectView.vue:87
 msgid "Audit trail"
 msgstr ""
 
+#: src/views/PackagesTab.vue:87
+#: src/views/PackagesTab.vue:205
+msgid "Authorize"
+msgstr ""
+
+#: lib/Service/PackageService.php:986
 #: src/services/reviews.ts:173
 msgid "Authorized"
+msgstr ""
+
+#: src/views/PackagesTab.vue:55
+msgid "Authorized by {name}"
+msgstr ""
+
+#: lib/Service/PackageService.php:1267
+#: src/services/packages.ts:114
+msgid "Authorized, waiting for acceptance"
 msgstr ""
 
 #: src/views/IssuesTab.vue:208
@@ -361,6 +409,11 @@ msgstr ""
 
 #: src/views/ReviewsTab.vue:19
 msgid "Becomes"
+msgstr ""
+
+#: lib/Service/PackageService.php:1268
+#: src/services/packages.ts:115
+msgid "Being published"
 msgstr ""
 
 #: src/views/PermissionsTab.vue:95
@@ -393,7 +446,7 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: src/views/ReviewsTab.vue:52
+#: src/views/ReviewsTab.vue:54
 msgid "Cancel request"
 msgstr ""
 
@@ -503,7 +556,7 @@ msgstr ""
 msgid "Choose a .bcfzip file to import."
 msgstr ""
 
-#: lib/Service/ReviewService.php:884
+#: lib/Service/ReviewService.php:908
 msgid "Choose a suitability code that applies to the shared state."
 msgstr ""
 
@@ -552,7 +605,9 @@ msgid "Click the second point."
 msgstr ""
 
 #: src/views/IssuesTab.vue:254
-#: src/views/ReviewsTab.vue:114
+#: src/views/PackagesTab.vue:127
+#: src/views/PackagesTab.vue:151
+#: src/views/ReviewsTab.vue:116
 msgid "Close"
 msgstr ""
 
@@ -593,16 +648,22 @@ msgstr ""
 msgid "Code: %s"
 msgstr ""
 
+#: lib/Service/PackageService.php:960
+msgid "Codes and dates in the language of the project documents"
+msgstr ""
+
 #: lib/Service/NamingService.php:96
 msgid "Codes must be letters and digits only (no delimiter), at most 64 characters, at most %d per field."
 msgstr ""
 
+#: lib/Service/PackageService.php:979
 #: src/components/IssueDetail.vue:108
 #: src/services/issueLabels.ts:36
 msgid "Comment"
 msgstr ""
 
-#: src/views/ReviewsTab.vue:103
+#: src/views/PackagesTab.vue:147
+#: src/views/ReviewsTab.vue:105
 msgid "Comment (optional)"
 msgstr ""
 
@@ -623,14 +684,21 @@ msgid "Confirm within 10 minutes with: occ bimcde:protection:confirm <code>. The
 msgstr ""
 
 #: src/files/SidebarTab.vue:33
+#: src/views/PackagesTab.vue:36
 #: src/views/ReviewsTab.vue:17
-#: src/views/ReviewsTab.vue:73
+#: src/views/ReviewsTab.vue:75
 msgid "Container"
 msgstr ""
 
+#: lib/Service/PackageService.php:964
+msgid "Container ID"
+msgstr ""
+
 #: lib/Controller/ReviewController.php:220
-#: lib/Service/ReviewService.php:864
-#: lib/Service/ReviewService.php:867
+#: lib/Service/PackageService.php:1177
+#: lib/Service/PackageService.php:1180
+#: lib/Service/ReviewService.php:888
+#: lib/Service/ReviewService.php:891
 msgid "Container not found."
 msgstr ""
 
@@ -638,8 +706,12 @@ msgstr ""
 msgid "Container taken back to work in progress"
 msgstr ""
 
-#: src/views/ReviewsTab.vue:68
+#: src/views/ReviewsTab.vue:70
 msgid "Containers"
+msgstr ""
+
+#: src/views/PackagesTab.vue:112
+msgid "Containers in the package"
 msgstr ""
 
 #: src/views/NamingTab.vue:295
@@ -699,6 +771,10 @@ msgstr ""
 msgid "Create the first project with the button on the left."
 msgstr ""
 
+#: lib/Service/PackageService.php:981
+msgid "Created"
+msgstr ""
+
 #: src/views/IssuesTab.vue:419
 msgid "created"
 msgstr ""
@@ -727,6 +803,10 @@ msgstr ""
 msgid "Data"
 msgstr ""
 
+#: lib/Service/PackageService.php:977
+msgid "Decisions"
+msgstr ""
+
 #: src/components/IssueDetail.vue:124
 msgid "Delete"
 msgstr ""
@@ -734,6 +814,10 @@ msgstr ""
 #: src/services/labels.ts:84
 #: src/views/PermissionsTab.vue:103
 msgid "delete"
+msgstr ""
+
+#: src/views/PackagesTab.vue:100
+msgid "Delete draft"
 msgstr ""
 
 #: src/components/IssueDetail.vue:72
@@ -768,6 +852,22 @@ msgstr ""
 
 #: src/views/NamingTab.vue:24
 msgid "Delimiter"
+msgstr ""
+
+#: lib/Service/PackageService.php:951
+#: lib/Service/PackageService.php:953
+msgid "Delivery package"
+msgstr ""
+
+#: lib/Service/PackageService.php:140
+#: lib/Service/PackageService.php:1071
+#: lib/Service/PackageService.php:1164
+#: lib/Service/PackageService.php:1167
+msgid "Delivery package not found."
+msgstr ""
+
+#: src/views/PackagesTab.vue:7
+msgid "Delivery packages"
 msgstr ""
 
 #: src/components/IssueDetail.vue:57
@@ -810,12 +910,21 @@ msgstr ""
 msgid "does not exist"
 msgstr ""
 
-#: src/views/ReviewsTab.vue:40
+#: src/views/ReviewsTab.vue:41
 msgid "Download"
+msgstr ""
+
+#: src/views/PackagesTab.vue:70
+msgid "Download report (PDF)"
 msgstr ""
 
 #: src/viewer/ui/StatusBar.ts:109
 msgid "Downloading the model…"
+msgstr ""
+
+#: lib/Service/PackageService.php:1271
+#: src/services/packages.ts:112
+msgid "Draft"
 msgstr ""
 
 #: lib/Command/ProjectImportLegacy.php:67
@@ -853,7 +962,12 @@ msgid "Each field needs a valid character set and a length between 1 and 64."
 msgstr ""
 
 #: src/components/IssueDetail.vue:121
+#: src/views/PackagesTab.vue:73
 msgid "Edit"
+msgstr ""
+
+#: src/views/PackagesTab.vue:107
+msgid "Edit package"
 msgstr ""
 
 #: src/components/IssueDetail.vue:104
@@ -983,7 +1097,7 @@ msgstr ""
 msgid "File name convention"
 msgstr ""
 
-#: src/views/ProjectView.vue:84
+#: src/views/ProjectView.vue:85
 msgid "File names"
 msgstr ""
 
@@ -995,8 +1109,8 @@ msgstr ""
 #: lib/Service/Bcf/TopicService.php:582
 #: lib/Service/Bcf/TopicService.php:612
 #: lib/Service/Bcf/ViewpointService.php:103
-#: lib/Service/ReviewService.php:121
-#: lib/Service/ReviewService.php:137
+#: lib/Service/ReviewService.php:123
+#: lib/Service/ReviewService.php:139
 msgid "File not found."
 msgstr ""
 
@@ -1092,6 +1206,10 @@ msgstr ""
 
 #: src/viewer/ui/ViewerUi.ts:45
 msgid "Front"
+msgstr ""
+
+#: lib/Service/PackageService.php:996
+msgid "Generated from the CDE records; the checksums identify the exact files that were decided."
 msgstr ""
 
 #: lib/Command/AclSet.php:54
@@ -1238,6 +1356,10 @@ msgstr ""
 msgid "Invalid list \"%s\"."
 msgstr ""
 
+#: lib/Service/PackageService.php:1323
+msgid "Invalid list of containers."
+msgstr ""
+
 #: lib/Service/Bcf/TopicService.php:599
 #: lib/Service/Bcf/TopicService.php:604
 msgid "Invalid list of document references."
@@ -1377,6 +1499,10 @@ msgstr ""
 msgid "Issues created in this project appear here."
 msgstr ""
 
+#: lib/Service/PackageService.php:962
+msgid "Items"
+msgstr ""
+
 #: src/viewer/ui/ToolsPanels.ts:123
 msgid "Keep clicking corners, or finish the area."
 msgstr ""
@@ -1491,6 +1617,7 @@ msgid "List the storage mask rules of a project"
 msgstr ""
 
 #: src/views/NamingTab.vue:9
+#: src/views/PackagesTab.vue:17
 #: src/views/ReviewsTab.vue:12
 msgid "Loading"
 msgstr ""
@@ -1594,6 +1721,14 @@ msgstr ""
 msgid "Members"
 msgstr ""
 
+#: lib/Service/PackageService.php:957
+msgid "Milestone"
+msgstr ""
+
+#: src/views/PackagesTab.vue:111
+msgid "Milestone (optional)"
+msgstr ""
+
 #: src/views/NamingTab.vue:99
 msgid "Minimum length"
 msgstr ""
@@ -1681,6 +1816,11 @@ msgstr ""
 msgid "New issue from this view"
 msgstr ""
 
+#: src/views/PackagesTab.vue:14
+#: src/views/PackagesTab.vue:107
+msgid "New package"
+msgstr ""
+
 #: src/App.vue:11
 #: src/views/ProjectWizard.vue:7
 msgid "New project"
@@ -1731,8 +1871,12 @@ msgstr ""
 msgid "No cached fragments for this version of the file."
 msgstr ""
 
-#: src/views/ReviewsTab.vue:69
+#: src/views/ReviewsTab.vue:71
 msgid "No containers yet"
+msgstr ""
+
+#: src/views/PackagesTab.vue:18
+msgid "No delivery packages yet"
 msgstr ""
 
 #: src/views/IssuesTab.vue:84
@@ -1773,6 +1917,10 @@ msgstr ""
 
 #: lib/SetupCheck/BackupCheck.php:46
 msgid "No restoration test of the backup was recorded. Test restoring the database, the data folder and config.php together, then run: occ bimcde:backup:mark-verified"
+msgstr ""
+
+#: src/views/PackagesTab.vue:114
+msgid "No shared container is available for a package."
 msgstr ""
 
 #: lib/Service/LegacyService.php:199
@@ -1821,13 +1969,13 @@ msgstr ""
 msgid "One deletion of \"%s\" is allowed until %s."
 msgstr ""
 
-#: lib/Service/ReviewService.php:283
-#: lib/Service/ReviewService.php:292
+#: lib/Service/ReviewService.php:289
+#: lib/Service/ReviewService.php:301
 msgid "Only a shared container without a request in progress can be taken back to work in progress."
 msgstr ""
 
-#: lib/Service/ReviewService.php:124
-#: lib/Service/ReviewService.php:129
+#: lib/Service/ReviewService.php:126
+#: lib/Service/ReviewService.php:131
 msgid "Only files in the work in progress folder of a team can be sent for review."
 msgstr ""
 
@@ -1917,6 +2065,14 @@ msgstr[1] ""
 
 #: src/viewer/pdf/PdfViewer.ts:317
 msgid "Overlay"
+msgstr ""
+
+#: lib/Service/PackageService.php:955
+msgid "Package"
+msgstr ""
+
+#: src/views/ProjectView.vue:84
+msgid "Packages"
 msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:294
@@ -2058,6 +2214,7 @@ msgstr ""
 msgid "priority"
 msgstr ""
 
+#: lib/Service/PackageService.php:954
 #: src/files/SidebarTab.vue:17
 #: src/views/ProjectWizard.vue:125
 msgid "Project"
@@ -2137,7 +2294,7 @@ msgstr ""
 msgid "Project sections"
 msgstr ""
 
-#: src/views/ProjectView.vue:85
+#: src/views/ProjectView.vue:86
 #: src/views/TrashTab.vue:7
 msgid "Project trash"
 msgstr ""
@@ -2167,10 +2324,18 @@ msgstr ""
 msgid "Protected folders (cannot be renamed or deleted): {list}"
 msgstr ""
 
+#: lib/Service/PackageService.php:964
+msgid "Pub."
+msgstr ""
+
 #: lib/Workflow/StateFormatter.php:51
 #: src/services/labels.ts:40
 #: src/services/stateFormatter.ts:52
 msgid "Published"
+msgstr ""
+
+#: src/views/PackagesTab.vue:39
+msgid "Published revision"
 msgstr ""
 
 #: src/services/issueLabels.ts:34
@@ -2191,7 +2356,8 @@ msgid "Reason (kept in the record and in the audit trail)"
 msgstr ""
 
 #: src/views/MembersTab.vue:70
-#: src/views/ReviewsTab.vue:106
+#: src/views/PackagesTab.vue:147
+#: src/views/ReviewsTab.vue:108
 msgid "Reason (required)"
 msgstr ""
 
@@ -2215,16 +2381,25 @@ msgstr ""
 msgid "Register an existing folder as a legacy project, without moving or sharing anything"
 msgstr ""
 
-#: src/views/ReviewsTab.vue:49
-#: src/views/ReviewsTab.vue:96
-#: src/views/ReviewsTab.vue:121
+#: src/views/PackagesTab.vue:97
+#: src/views/PackagesTab.vue:207
+#: src/views/ReviewsTab.vue:51
+#: src/views/ReviewsTab.vue:98
+#: src/views/ReviewsTab.vue:123
 msgid "Reject"
 msgstr ""
 
+#: lib/Service/PackageService.php:989
+#: lib/Service/PackageService.php:1270
+#: src/services/packages.ts:117
 #: src/services/reviews.ts:170
 #: src/services/reviews.ts:207
-#: src/views/ReviewsTab.vue:214
+#: src/views/ReviewsTab.vue:217
 msgid "Rejected"
+msgstr ""
+
+#: src/views/PackagesTab.vue:60
+msgid "Rejected by {name}"
 msgstr ""
 
 #: src/viewer/ui/StatusBar.ts:41
@@ -2272,6 +2447,7 @@ msgstr ""
 msgid "Remove {name}"
 msgstr ""
 
+#: lib/Service/PackageService.php:1280
 #: src/files/SidebarTab.vue:59
 msgid "Removed user"
 msgstr ""
@@ -2284,7 +2460,7 @@ msgstr ""
 msgid "Request for information"
 msgstr ""
 
-#: src/views/ReviewsTab.vue:108
+#: src/views/ReviewsTab.vue:110
 msgid "Requested changes (one per line, optional)"
 msgstr ""
 
@@ -2343,11 +2519,11 @@ msgid "Review request cancelled"
 msgstr ""
 
 #: lib/Controller/ReviewController.php:179
-#: lib/Service/ReviewService.php:642
-#: lib/Service/ReviewService.php:655
-#: lib/Service/ReviewService.php:663
-#: lib/Service/ReviewService.php:851
-#: lib/Service/ReviewService.php:854
+#: lib/Service/ReviewService.php:666
+#: lib/Service/ReviewService.php:679
+#: lib/Service/ReviewService.php:687
+#: lib/Service/ReviewService.php:875
+#: lib/Service/ReviewService.php:878
 msgid "Review request not found."
 msgstr ""
 
@@ -2413,6 +2589,7 @@ msgid "Rule saved: %1$s on \"%2$s\" = %3$s."
 msgstr ""
 
 #: src/components/IssueDetail.vue:111
+#: src/views/PackagesTab.vue:134
 msgid "Save"
 msgstr ""
 
@@ -2510,6 +2687,7 @@ msgstr ""
 msgid "Share \"%s\" points to another folder. Check it manually."
 msgstr ""
 
+#: lib/Service/PackageService.php:964
 #: lib/Workflow/StateFormatter.php:50
 #: src/services/labels.ts:39
 #: src/services/stateFormatter.ts:51
@@ -2518,6 +2696,10 @@ msgstr ""
 
 #: src/services/labels.ts:140
 msgid "Shared file does not match its recorded checksum"
+msgstr ""
+
+#: src/views/PackagesTab.vue:38
+msgid "Shared revision"
 msgstr ""
 
 #: lib/Command/ProjectSensitive.php:64
@@ -2580,6 +2762,10 @@ msgstr ""
 msgid "Snapshot of the viewpoint by {user}"
 msgstr ""
 
+#: lib/Service/PackageService.php:994
+msgid "Some characters of this report are outside the alphabet of the PDF and were replaced by \"?\". The records in the CDE keep the original text."
+msgstr ""
+
 #: lib/Service/Bcf/BcfImportService.php:340
 #: lib/Service/Bcf/TopicService.php:486
 msgid "stage"
@@ -2590,7 +2776,7 @@ msgid "Standard views"
 msgstr ""
 
 #: src/files/SidebarTab.vue:37
-#: src/views/ReviewsTab.vue:74
+#: src/views/ReviewsTab.vue:76
 msgid "State"
 msgstr ""
 
@@ -2615,6 +2801,7 @@ msgid "state-letter:wip"
 msgstr ""
 
 #: lib/Command/ProjectList.php:60
+#: lib/Service/PackageService.php:959
 #: src/components/IssueDetail.vue:28
 #: src/views/IssuesTab.vue:66
 #: src/views/IssuesTab.vue:91
@@ -2625,6 +2812,10 @@ msgstr ""
 #: lib/Service/Bcf/BcfImportService.php:336
 #: lib/Service/Bcf/TopicService.php:469
 msgid "status"
+msgstr ""
+
+#: lib/Service/PackageService.php:979
+msgid "Step"
 msgstr ""
 
 #: lib/Command/ProtectionUnlock.php:34
@@ -2685,6 +2876,14 @@ msgstr ""
 msgid "Submission approved by its own author"
 msgstr ""
 
+#: src/views/PackagesTab.vue:80
+msgid "Submit for authorization"
+msgstr ""
+
+#: lib/Service/PackageService.php:983
+msgid "Submitted"
+msgstr ""
+
 #: src/files/SidebarTab.vue:42
 #: src/files/SidebarTab.vue:85
 msgid "Suitability"
@@ -2698,7 +2897,7 @@ msgstr ""
 msgid "Summary: %s"
 msgstr ""
 
-#: src/views/ReviewsTab.vue:87
+#: src/views/ReviewsTab.vue:89
 msgid "Take back to work in progress"
 msgstr ""
 
@@ -2724,6 +2923,7 @@ msgstr ""
 #: src/components/MemberForm.vue:19
 #: src/files/SidebarTab.vue:24
 #: src/views/MembersTab.vue:22
+#: src/views/PackagesTab.vue:37
 #: src/views/ReviewsTab.vue:18
 msgid "Team"
 msgstr ""
@@ -2840,11 +3040,11 @@ msgstr ""
 msgid "The app record of share \"%s\" is out of date."
 msgstr ""
 
-#: lib/Service/ReviewService.php:1040
+#: lib/Service/ReviewService.php:1064
 msgid "The approval could not be completed yet. The system will try again; see the audit if it persists."
 msgstr ""
 
-#: lib/Service/ReviewService.php:1041
+#: lib/Service/ReviewService.php:1065
 msgid "The approval could not be completed. Nothing was changed; try again or see the audit."
 msgstr ""
 
@@ -2856,11 +3056,11 @@ msgstr ""
 msgid "The assignee must be a participant of this project."
 msgstr ""
 
-#: lib/Service/ReviewService.php:216
+#: lib/Service/ReviewService.php:218
 msgid "The author of the submission cannot approve it in this project."
 msgstr ""
 
-#: lib/Service/ReviewService.php:890
+#: lib/Service/ReviewService.php:914
 msgid "The classification code is not in the classification table of the project."
 msgstr ""
 
@@ -2872,12 +3072,45 @@ msgstr ""
 msgid "The comment is required and has at most %d characters."
 msgstr ""
 
+#: lib/Service/PackageService.php:650
+msgid "The container %s changed after the package was authorized, so it cannot be published. Reject the package and build a new one."
+msgstr ""
+
+#: lib/Service/PackageService.php:401
+msgid "The container %s changed while the package was being sent. Try again."
+msgstr ""
+
+#: lib/Service/PackageService.php:418
+msgid "The container %s is already in another delivery package that has not been decided yet."
+msgstr ""
+
+#: lib/Service/PackageService.php:376
+#: lib/Service/PackageService.php:406
+msgid "The container %s is being approved right now. Try again in a moment."
+msgstr ""
+
+#: lib/Service/PackageService.php:370
+msgid "The container %s is no longer shared, so it cannot be delivered."
+msgstr ""
+
+#: lib/Service/PackageService.php:1117
+msgid "The container %s is not shared, so it cannot be delivered."
+msgstr ""
+
 #: lib/Service/NamingService.php:93
 msgid "The convention needs between 1 and %d fields."
 msgstr ""
 
+#: lib/Service/PackageService.php:684
+msgid "The current published file of the container %s does not match its recorded checksum. Nothing was published."
+msgstr ""
+
 #: lib/Service/NamingService.php:92
 msgid "The delimiter must be \"-\" or \"_\"."
+msgstr ""
+
+#: lib/Service/PackageService.php:1145
+msgid "The delivery workflow is not available in legacy projects. Migrate the project to the ISO structure first."
 msgstr ""
 
 #: lib/Service/Bcf/TopicService.php:495
@@ -2896,7 +3129,11 @@ msgstr ""
 msgid "The file changed since it was read. Reload it."
 msgstr ""
 
-#: lib/Service/ReviewService.php:1039
+#: src/services/api.ts:119
+msgid "The file could not be downloaded."
+msgstr ""
+
+#: lib/Service/ReviewService.php:1063
 msgid "The file could not be frozen for review. Nothing was changed; try again."
 msgstr ""
 
@@ -2921,7 +3158,7 @@ msgstr ""
 msgid "The file must be UTF-8 text."
 msgstr ""
 
-#: lib/Service/ReviewService.php:146
+#: lib/Service/ReviewService.php:148
 msgid "The file name does not follow the naming convention of the project. %s"
 msgstr ""
 
@@ -2933,7 +3170,11 @@ msgstr ""
 msgid "The file name is too long."
 msgstr ""
 
-#: lib/Service/ReviewService.php:813
+#: lib/Service/PackageService.php:676
+msgid "The file of the container %s no longer matches what was authorized. Nothing was published."
+msgstr ""
+
+#: lib/Service/ReviewService.php:837
 msgid "The file type must be the same as in the previous revision of this container."
 msgstr ""
 
@@ -3060,6 +3301,15 @@ msgstr ""
 msgid "The owner of this share does not allow downloading the file."
 msgstr ""
 
+#: lib/Service/PackageService.php:834
+msgid "The package could not be checked for publication. See the server log; nothing was published."
+msgstr ""
+
+#: lib/Service/PackageService.php:259
+#: lib/Service/PackageService.php:297
+msgid "The package needs a title."
+msgstr ""
+
 #: lib/Service/ServiceAccountHardening.php:83
 msgid "The password of \"%s\" could not be replaced."
 msgstr ""
@@ -3080,12 +3330,17 @@ msgstr ""
 msgid "the person is not in this share"
 msgstr ""
 
+#: lib/Service/PackageService.php:641
+msgid "The person who accepted this package is no longer the appointing party. Accept it again."
+msgstr ""
+
 #: lib/Service/AclService.php:283
 #: lib/Service/ProjectService.php:214
 msgid "The project \"%s\" is closed."
 msgstr ""
 
-#: lib/Service/ReviewService.php:823
+#: lib/Service/PackageService.php:1148
+#: lib/Service/ReviewService.php:847
 msgid "The project is closed."
 msgstr ""
 
@@ -3115,7 +3370,17 @@ msgstr ""
 msgid "The project's own classification table (for example, the Brazilian construction classification), imported from a CSV file with the columns \"code;description\". Importing replaces the whole table."
 msgstr ""
 
-#: lib/Service/ReviewService.php:248
+#: lib/Service/PackageService.php:859
+msgid "The publication could not be completed yet. The system will try again; see the audit if it persists."
+msgstr ""
+
+#: lib/Service/PackageService.php:659
+#: lib/Service/PackageService.php:671
+msgid "The published folder already holds a different file named like the container %s. Nothing was published."
+msgstr ""
+
+#: lib/Service/PackageService.php:497
+#: lib/Service/ReviewService.php:254
 msgid "The reason for the rejection is required."
 msgstr ""
 
@@ -3128,7 +3393,7 @@ msgstr ""
 msgid "The restored item was not found."
 msgstr ""
 
-#: lib/Service/ReviewService.php:820
+#: lib/Service/ReviewService.php:844
 msgid "The review workflow is not available in legacy projects. Migrate the project to the ISO structure first."
 msgstr ""
 
@@ -3141,6 +3406,7 @@ msgstr ""
 #: src/services/bcf.ts:186
 #: src/services/bcf.ts:233
 #: src/services/naming.ts:74
+#: src/services/packages.ts:83
 #: src/services/reviews.ts:122
 #: src/services/reviews.ts:157
 msgid "The server could not be reached. Try again."
@@ -3184,6 +3450,14 @@ msgstr ""
 
 #: lib/Service/MemberService.php:147
 msgid "The service account cannot be a project member."
+msgstr ""
+
+#: lib/Service/PackageService.php:381
+msgid "The shared file of the container %s could not be found."
+msgstr ""
+
+#: lib/Service/PackageService.php:386
+msgid "The shared file of the container %s does not match its recorded checksum. Nothing was sent."
 msgstr ""
 
 #: src/views/PermissionsTab.vue:51
@@ -3313,12 +3587,18 @@ msgstr ""
 msgid "This code already exists."
 msgstr ""
 
-#: lib/Service/ReviewService.php:180
+#: lib/Service/ReviewService.php:182
 msgid "This container is already in review."
 msgstr ""
 
-#: lib/Service/ReviewService.php:155
+#: lib/Service/ReviewService.php:157
 msgid "This container is archived and cannot be changed."
+msgstr ""
+
+#: lib/Service/ReviewService.php:222
+#: lib/Service/ReviewService.php:292
+#: lib/Service/ReviewService.php:307
+msgid "This container is in a delivery package that has not been decided yet. Wait for the decision or reject the package first."
 msgstr ""
 
 #: src/viewer/ui/PropertiesPanel.ts:45
@@ -3365,6 +3645,26 @@ msgstr ""
 msgid "This markup belongs to another file."
 msgstr ""
 
+#: lib/Service/PackageService.php:493
+#: lib/Service/PackageService.php:503
+msgid "This package is no longer waiting for a decision."
+msgstr ""
+
+#: lib/Service/PackageService.php:545
+msgid "This package is no longer waiting for acceptance."
+msgstr ""
+
+#: lib/Service/PackageService.php:452
+msgid "This package is no longer waiting for authorization."
+msgstr ""
+
+#: lib/Service/PackageService.php:304
+#: lib/Service/PackageService.php:331
+#: lib/Service/PackageService.php:394
+#: lib/Service/PackageService.php:1155
+msgid "This package was already submitted."
+msgstr ""
+
 #: lib/Service/MemberService.php:80
 msgid "This participation already exists."
 msgstr ""
@@ -3390,9 +3690,9 @@ msgstr ""
 msgid "This project uses the default convention."
 msgstr ""
 
-#: lib/Service/ReviewService.php:219
-#: lib/Service/ReviewService.php:583
-#: lib/Service/ReviewService.php:591
+#: lib/Service/ReviewService.php:225
+#: lib/Service/ReviewService.php:607
+#: lib/Service/ReviewService.php:615
 msgid "This request is no longer waiting for a decision."
 msgstr ""
 
@@ -3417,6 +3717,7 @@ msgstr ""
 #: src/files/SidebarTab.vue:50
 #: src/views/IssuesTab.vue:90
 #: src/views/IssuesTab.vue:270
+#: src/views/PackagesTab.vue:110
 msgid "Title"
 msgstr ""
 
@@ -3440,7 +3741,7 @@ msgstr ""
 msgid "Too many issues to export at once (limit %d). Narrow the filter."
 msgstr ""
 
-#: lib/Service/ReviewService.php:928
+#: lib/Service/ReviewService.php:952
 msgid "Too many or too long requested changes."
 msgstr ""
 
@@ -3481,6 +3782,7 @@ msgstr ""
 #: lib/Controller/FragmentController.php:169
 #: lib/Controller/ModelApiController.php:85
 #: lib/Controller/NamingController.php:172
+#: lib/Controller/PackageController.php:242
 #: lib/Controller/ProjectApiController.php:550
 #: lib/Controller/ReviewController.php:303
 #: lib/Controller/TrashApiController.php:139
@@ -3600,6 +3902,11 @@ msgstr ""
 msgid "Volume"
 msgstr ""
 
+#: lib/Service/PackageService.php:1266
+#: src/services/packages.ts:113
+msgid "Waiting for authorization"
+msgstr ""
+
 #: src/services/reviews.ts:204
 msgid "Waiting for the decision"
 msgstr ""
@@ -3616,6 +3923,7 @@ msgstr ""
 msgid "What"
 msgstr ""
 
+#: lib/Service/PackageService.php:979
 #: src/views/AuditTab.vue:22
 msgid "When"
 msgstr ""
@@ -3624,6 +3932,7 @@ msgstr ""
 msgid "Where the person sees it"
 msgstr ""
 
+#: lib/Service/PackageService.php:979
 #: src/views/AuditTab.vue:23
 #: src/views/PermissionsTab.vue:58
 #: src/views/PermissionsTab.vue:91
@@ -3686,6 +3995,7 @@ msgstr ""
 #: lib/Controller/BcfController.php:314
 #: lib/Controller/ModelApiController.php:80
 #: lib/Controller/NamingController.php:161
+#: lib/Controller/PackageController.php:229
 #: lib/Controller/ProjectApiController.php:540
 #: lib/Controller/ReviewController.php:290
 #: lib/Controller/TrashApiController.php:129
@@ -3696,7 +4006,7 @@ msgstr ""
 msgid "You do not take part in any project. Ask a CDE administrator to add you."
 msgstr ""
 
-#: src/views/ReviewsTab.vue:55
+#: src/views/ReviewsTab.vue:57
 msgid "You sent this file: another leader has to approve it."
 msgstr ""
 

@@ -16,7 +16,7 @@ A letra é a string traduzível `state-letter:<estado>` (nos `.po`). **Idioma qu
 
 ## Tabelas (`Version000500`)
 - `bimcde_containers`: ID padronizado do contêiner (único por obra), equipe dona, file ids das cópias WIP/compartilhada/publicada, `state`, `shared_rev`, `published_rev`, `wip_version`, `archived_rev`, adequação, classificação, título, descrição, autoria e datas.
-- `bimcde_container_revisions`: **somente inserção** (o mapper recusa `update`, `delete` e `insertOrUpdate`). Cada decisão grava estado, `rev_number`, `version_number`, file id, versão nativa do Nextcloud, `sha256`, tamanho, quem, quando, decisão (`approved`/`rejected`/`authorized`/`accepted`/`archived`), comentário e o resultado do checklist.
+- `bimcde_container_revisions`: **somente inserção** (o mapper recusa `update`, `delete` e `insertOrUpdate`). Cada decisão grava estado, `rev_number`, `version_number`, file id, versão nativa do Nextcloud, `sha256`, tamanho, quem, quando, decisão (`approved`/`rejected`/`authorized`/`accepted`/`archived`; `authorized`, `rejected` e `accepted` vêm dos pacotes, ver `packages.md`), comentário e o resultado do checklist.
 - `bimcde_suitability_codes`: códigos de adequação **próprios da obra** (código neutro, estado a que se aplica, rótulo em pt_BR e em inglês). Os códigos padrão vivem em `SuitabilityCatalog` e são traduzidos na exibição, sem linhas no banco.
 
 ## Como os números andam (`RevisionCalculator`)
