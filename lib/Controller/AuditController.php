@@ -76,6 +76,7 @@ class AuditController extends Controller {
 				'ok' => $r['ok'],
 				'entries' => $chain['entries'],
 				'unsealed' => $r['unsealed'],
+				'strays' => $r['strays'],
 				'head' => $chain['head'],
 				'problemCount' => $chain['problemCount'],
 				'problems' => array_map(fn (array $x): array => ['seq' => $x['seq'], 'code' => $x['code'], 'message' => $this->texts->problem($x['code'], $x['seq'])], $chain['problems']),
@@ -95,7 +96,7 @@ class AuditController extends Controller {
 			$doc = $this->export->build($p, $uid, $this->time->getTime());
 			$this->audit->log($p->getId(), $uid, 'audit.exported', 'project', (string)$p->getId(), ['records' => $doc['count'], 'via' => 'api']);
 			$name = preg_replace('/[^A-Za-z0-9_-]+/', '_', $p->getCode() . '-audit-trail') ?? 'audit-trail';
-			$response = new DataDownloadResponse(json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR), $name . '.json', 'application/json');
+			$response = new DataDownloadResponse(json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR), $name . '.json', 'application/json');
 			$response->addHeader('X-Content-Type-Options', 'nosniff');
 			return $response;
 		} catch (Throwable $e) {

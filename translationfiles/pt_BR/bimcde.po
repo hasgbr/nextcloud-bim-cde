@@ -99,6 +99,18 @@ msgstr[0] "%n registro não tem selo."
 msgstr[1] "%n registros não têm selo."
 msgstr[2] "%n registros não têm selo."
 
+msgid "%n record is outside its chain (invalid chain or sequence number)."
+msgid_plural "%n records are outside their chain (invalid chain or sequence number)."
+msgstr[0] "%n registro está fora da sua cadeia (cadeia ou número de ordem inválido)."
+msgstr[1] "%n registros estão fora da sua cadeia (cadeia ou número de ordem inválido)."
+msgstr[2] "%n registros estão fora da sua cadeia (cadeia ou número de ordem inválido)."
+
+msgid "%n record is outside its chain."
+msgid_plural "%n records are outside their chain."
+msgstr[0] "%n registro está fora da sua cadeia."
+msgstr[1] "%n registros estão fora da sua cadeia."
+msgstr[2] "%n registros estão fora da sua cadeia."
+
 msgid "%n review request is still open"
 msgid_plural "%n review requests are still open"
 msgstr[0] "%n pedido de revisão ainda em aberto"
@@ -2556,11 +2568,17 @@ msgstr "O responsável precisa participar desta obra."
 msgid "The audit trail fails the integrity check."
 msgstr "A trilha de auditoria falha na conferência de integridade."
 
+msgid "The audit trail in the database itself fails the integrity check."
+msgstr "A trilha de auditoria do próprio banco falha na conferência de integridade."
+
 msgid "The audit trail is too large to export here (%d records at most). Use \"occ bimcde:audit:export\"."
 msgstr "A trilha de auditoria é grande demais para exportar aqui (no máximo %d registros). Use \"occ bimcde:audit:export\"."
 
 msgid "The audit trail of this project failed the integrity check; it was not exported. Run \"occ bimcde:audit:verify\" for details."
 msgstr "A trilha de auditoria desta obra falhou na conferência de integridade; ela não foi exportada. Rode \"occ bimcde:audit:verify\" para ver os detalhes."
+
+msgid "The audit trail of this project has no records (they were deleted)."
+msgstr "A trilha de auditoria desta obra não tem registros (eles foram apagados)."
 
 msgid "The author of the submission cannot approve it in this project."
 msgstr "Nesta obra, quem enviou não pode aprovar o próprio envio."

@@ -87,64 +87,78 @@ class Version000510Date20261220000000 extends SimpleMigrationStep {
 		}
 	}
 
+	/**
+	 * Sela os registros sem selo de uma cadeia, em lotes. Cada lote é uma transação que trava a ponta da cadeia
+	 * (a mesma trava de `AuditService::log()`), sela, e move a ponta junto: uma queda no meio deixa a cadeia
+	 * consistente (a nova execução recomeça da ponta) e gravações novas durante a atualização, feitas pelo código
+	 * novo, entram na fila da trava em vez de repetir números de ordem.
+	 */
 	private function sealChain(int $chain): int {
-		$head = $this->head($chain);
-		$seq = $head['seq'];
-		$prev = $head['hash'];
 		$sealed = 0;
-		$after = 0;
 		while (true) {
-			$q = $this->db->getQueryBuilder();
-			$q->select('*')->from('bimcde_audit')
-				->where($q->expr()->isNull('entry_hash'))
-				->andWhere($q->expr()->gt('id', $q->createNamedParameter($after, IQueryBuilder::PARAM_INT)))
-				->andWhere($chain === 0 ? $q->expr()->isNull('project_id') : $q->expr()->eq('project_id', $q->createNamedParameter($chain, IQueryBuilder::PARAM_INT)))
-				->orderBy('id', 'ASC')->setMaxResults(self::BATCH);
-			$res = $q->executeQuery();
-			$rows = $res->fetchAll();
-			$res->closeCursor();
-			if ($rows === []) {
-				break;
+			$this->db->beginTransaction();
+			try {
+				$n = $this->sealBatch($chain);
+				$this->db->commit();
+			} catch (\Throwable $e) {
+				$this->db->rollBack();
+				throw $e;
 			}
-			foreach ($rows as $r) {
-				$after = (int)$r['id'];
-				$seq++;
-				$data = $r['data'] === null ? null : json_decode((string)$r['data'], true);
-				$hash = $this->hasher->seal(
-					$prev, $chain, $seq,
-					$r['project_id'] === null ? null : (int)$r['project_id'],
-					$r['actor_uid'], (string)$r['action'], $r['object_type'], $r['object_id'],
-					is_array($data) ? $data : null, (int)$r['created_at'],
-				);
-				$u = $this->db->getQueryBuilder();
-				$u->update('bimcde_audit')
-					->set('chain_id', $u->createNamedParameter($chain, IQueryBuilder::PARAM_INT))
-					->set('seq', $u->createNamedParameter($seq, IQueryBuilder::PARAM_INT))
-					->set('prev_hash', $u->createNamedParameter($prev))
-					->set('entry_hash', $u->createNamedParameter($hash))
-					->where($u->expr()->eq('id', $u->createNamedParameter($after, IQueryBuilder::PARAM_INT)))
-					->executeStatement();
-				$prev = $hash;
-				$sealed++;
+			$sealed += $n;
+			if ($n < self::BATCH) {
+				return $sealed;
 			}
 		}
-		$this->db->insertIgnoreConflict('bimcde_audit_head', ['chain_id' => $chain, 'seq' => 0, 'entry_hash' => null]);
-		$u = $this->db->getQueryBuilder();
-		$u->update('bimcde_audit_head')
-			->set('seq', $u->createNamedParameter($seq, IQueryBuilder::PARAM_INT))
-			->set('entry_hash', $u->createNamedParameter($prev))
-			->where($u->expr()->eq('chain_id', $u->createNamedParameter($chain, IQueryBuilder::PARAM_INT)))
-			->executeStatement();
-		return $sealed;
 	}
 
-	/** @return array{seq: int, hash: ?string} ponta atual da cadeia (vazia: 0 e null) */
-	private function head(int $chain): array {
+	/** Sela até BATCH registros sem selo da cadeia, dentro da transação em curso. Devolve quantos selou. */
+	private function sealBatch(int $chain): int {
+		$this->db->insertIgnoreConflict('bimcde_audit_head', ['chain_id' => $chain, 'seq' => 0, 'entry_hash' => null]);
 		$q = $this->db->getQueryBuilder();
-		$q->select('seq', 'entry_hash')->from('bimcde_audit_head')->where($q->expr()->eq('chain_id', $q->createNamedParameter($chain, IQueryBuilder::PARAM_INT)));
+		$q->select('seq', 'entry_hash')->from('bimcde_audit_head')
+			->where($q->expr()->eq('chain_id', $q->createNamedParameter($chain, IQueryBuilder::PARAM_INT)))
+			->forUpdate();
 		$res = $q->executeQuery();
-		$row = $res->fetch();
+		$h = $res->fetch();
 		$res->closeCursor();
-		return $row === false ? ['seq' => 0, 'hash' => null] : ['seq' => (int)$row['seq'], 'hash' => $row['entry_hash'] === null ? null : (string)$row['entry_hash']];
+		$seq = $h === false ? 0 : (int)$h['seq'];
+		$prev = $h === false || $h['entry_hash'] === null ? null : (string)$h['entry_hash'];
+
+		$q = $this->db->getQueryBuilder();
+		$q->select('*')->from('bimcde_audit')
+			->where($q->expr()->isNull('entry_hash'))
+			->andWhere($chain === 0 ? $q->expr()->isNull('project_id') : $q->expr()->eq('project_id', $q->createNamedParameter($chain, IQueryBuilder::PARAM_INT)))
+			->orderBy('id', 'ASC')->setMaxResults(self::BATCH);
+		$res = $q->executeQuery();
+		$rows = $res->fetchAll();
+		$res->closeCursor();
+		foreach ($rows as $r) {
+			$seq++;
+			$data = $r['data'] === null ? null : json_decode((string)$r['data'], true);
+			$hash = $this->hasher->seal(
+				$prev, $chain, $seq,
+				$r['project_id'] === null ? null : (int)$r['project_id'],
+				$r['actor_uid'], (string)$r['action'], $r['object_type'], $r['object_id'],
+				is_array($data) ? $data : null, (int)$r['created_at'],
+			);
+			$u = $this->db->getQueryBuilder();
+			$u->update('bimcde_audit')
+				->set('chain_id', $u->createNamedParameter($chain, IQueryBuilder::PARAM_INT))
+				->set('seq', $u->createNamedParameter($seq, IQueryBuilder::PARAM_INT))
+				->set('prev_hash', $u->createNamedParameter($prev))
+				->set('entry_hash', $u->createNamedParameter($hash))
+				->where($u->expr()->eq('id', $u->createNamedParameter((int)$r['id'], IQueryBuilder::PARAM_INT)))
+				->executeStatement();
+			$prev = $hash;
+		}
+		if ($rows !== []) {
+			$u = $this->db->getQueryBuilder();
+			$u->update('bimcde_audit_head')
+				->set('seq', $u->createNamedParameter($seq, IQueryBuilder::PARAM_INT))
+				->set('entry_hash', $u->createNamedParameter($prev))
+				->where($u->expr()->eq('chain_id', $u->createNamedParameter($chain, IQueryBuilder::PARAM_INT)))
+				->executeStatement();
+		}
+		return count($rows);
 	}
 }

@@ -29,6 +29,7 @@ class AuditProblemText {
 			AuditChainVerifier::PREV_MISMATCH => $this->l->t('The record does not continue the previous one (moved or inserted).') . $at,
 			AuditChainVerifier::HASH_MISMATCH => $this->l->t('The record was changed after it was written (its seal does not match).') . $at,
 			AuditChainVerifier::WRONG_CHAIN => $this->l->t('The record belongs to another project than its chain.') . $at,
+			AuditChainVerifier::EMPTY => $this->l->t('The audit trail of this project has no records (they were deleted).'),
 			AuditChainVerifier::HEAD_MISMATCH => $this->l->t('The end of the chain does not match the last record (records were deleted from the end).') . $at,
 			default => $this->l->t('Unknown problem.') . $at,
 		};
@@ -46,6 +47,7 @@ class AuditProblemText {
 			'head' => $this->l->t('The head of the chain written in the file does not match its records.'),
 			'seal' => $this->l->t('The seal of the file does not match: it was edited, or it was made on another instance.'),
 			'database_shorter' => $this->l->t('The database has fewer records than the file (records were deleted from the end).') . $at,
+			'database_chain' => $this->l->t('The audit trail in the database itself fails the integrity check.'),
 			'database_differs' => $this->l->t('The database has a different record from the file.') . $at,
 			default => $this->l->t('Unknown problem.'),
 		};

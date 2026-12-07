@@ -13,6 +13,7 @@ use OCA\BimCde\AppInfo\Application;
 use OCA\BimCde\Db\Project;
 use OCA\BimCde\Db\ProjectMapper;
 use OCA\BimCde\Exception\ProjectException;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -111,6 +112,9 @@ class SensitiveProjectService {
 				if ($this->isAuditingReads($project) && $this->resolveRoot($project)->getFirstNodeById($fileId) !== null) {
 					return $project;
 				}
+			} catch (DoesNotExistException) {
+				// obra apagada: tira da lista para não repetir a busca (e o erro) em toda leitura de arquivo
+				$this->dropAudited((int)$id);
 			} catch (Throwable $e) {
 				$this->logger->error('bimcde: a obra com auditoria de leituras ' . $id . ' não pôde ser resolvida', ['app' => Application::APP_ID, 'exception' => $e]);
 			}
@@ -121,6 +125,11 @@ class SensitiveProjectService {
 	/** Registra a leitura de um arquivo da obra (`file.read`). */
 	public function recordRead(Project $project, string $uid, File $file): void {
 		$this->audit->log($project->getId(), $uid, 'file.read', 'file', (string)$file->getId(), ['name' => $file->getName()]);
+	}
+
+	private function dropAudited(int $projectId): void {
+		$ids = array_map('intval', $this->appConfig->getValueArray(Application::APP_ID, self::AUDITED_KEY, []));
+		$this->appConfig->setValueArray(Application::APP_ID, self::AUDITED_KEY, array_values(array_diff($ids, [$projectId])));
 	}
 
 	/** Mantém a lista curta de obras com auditoria de leituras (lida em toda leitura de arquivo). */

@@ -53,6 +53,8 @@ class AuditExport {
 		if (!$check['ok']) {
 			throw new ProjectException($this->l->t('The audit trail of this project failed the integrity check; it was not exported. Run "occ bimcde:audit:verify" for details.'), ProjectException::CONFLICT);
 		}
+		// só o que a conferência acabou de ver: registros gravados entre a conferência e a leitura ficam para a próxima
+		$upTo = (int)($check['chains'][0]['head']['seq'] ?? 0);
 		$entries = [];
 		$after = 0;
 		while (true) {
@@ -62,6 +64,9 @@ class AuditExport {
 			}
 			foreach ($batch as $e) {
 				$after = (int)$e->getSeq();
+				if ($after > $upTo) {
+					break 2;
+				}
 				if ($max > 0 && count($entries) >= $max) {
 					throw new ProjectException($this->l->t('The audit trail is too large to export here (%d records at most). Use "occ bimcde:audit:export".', [$max]), ProjectException::TOO_LARGE);
 				}
@@ -118,6 +123,10 @@ class AuditExport {
 			if (!$this->hasher->equals($mac, $row['entry_hash'])) {
 				$problems[] = 'hash_mismatch@' . $row['seq'];
 			}
+			if (array_key_exists('time', $row) && $row['time'] !== $this->iso($row['created_at'])) {
+				// o campo legível `time` não entra no selo: tem de ser o mesmo instante de `created_at`
+				$problems[] = 'hash_mismatch@' . $row['seq'];
+			}
 			$prev = $row['entry_hash'];
 			$lastHash = $row['entry_hash'];
 			if (count($problems) >= AuditChainVerifier::MAX_PROBLEMS) {
@@ -135,6 +144,10 @@ class AuditExport {
 		}
 		if ($againstDatabase && $problems === []) {
 			$problems = array_merge($problems, $this->compareWithDatabase($chain, $entries));
+			// os selos do arquivo existem no banco, mas o banco em si também tem de estar íntegro
+			if ($problems === [] && !$this->verifier->verify($chain)['ok']) {
+				$problems[] = 'database_chain';
+			}
 		}
 		return ['ok' => $problems === [], 'problems' => $problems, 'project' => $project, 'count' => $count, 'head' => $head];
 	}

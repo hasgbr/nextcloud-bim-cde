@@ -23,6 +23,8 @@ export interface AuditVerification {
 	entries: number
 	/** Registros sem selo (inseridos fora do app). */
 	unsealed: number
+	/** Registros fora de qualquer cadeia conferível. */
+	strays: number
 	head: string | null
 	problemCount: number
 	problems: AuditProblem[]

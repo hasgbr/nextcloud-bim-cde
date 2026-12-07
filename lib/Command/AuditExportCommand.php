@@ -49,14 +49,17 @@ class AuditExportCommand extends Base {
 			if (!is_string($path) || $path === '') {
 				throw new ProjectException($this->l->t('Give the file to write with --output.'), ProjectException::INVALID);
 			}
-			if (file_exists($path)) {
-				throw new ProjectException($this->l->t('The file already exists: %s', [$path]), ProjectException::CONFLICT);
-			}
 			$p = $this->projects->getByCode((string)$input->getArgument('project'));
 			$doc = $this->export->build($p, self::ACTOR, $this->time->getTime(), 0);
 			$old = umask(0o077);
 			try {
-				$written = file_put_contents($path, json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR), LOCK_EX);
+				// 'x': cria só se não existir (sem corrida entre conferir e gravar, e sem seguir link simbólico)
+				$fh = @fopen($path, 'x');
+				if ($fh === false) {
+					throw new ProjectException(file_exists($path) ? $this->l->t('The file already exists: %s', [$path]) : $this->l->t('Could not write the file: %s', [$path]), file_exists($path) ? ProjectException::CONFLICT : ProjectException::INVALID);
+				}
+				$written = fwrite($fh, json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+				fclose($fh);
 			} finally {
 				umask($old);
 			}

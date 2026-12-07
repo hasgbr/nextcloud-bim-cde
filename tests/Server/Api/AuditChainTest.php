@@ -67,7 +67,7 @@ class AuditChainTest extends BcfApiTestCase {
 		return Server::get(AuditEntryMapper::class)->chainBatch($chain ?? $this->p->getId(), 0, 10000);
 	}
 
-	/** @return array{ok: bool, unsealed: int, chains: list<array<string, mixed>>} */
+	/** @return array{ok: bool, unsealed: int, strays: int, chains: list<array<string, mixed>>} */
 	private function verify(?int $chain = null): array {
 		return Server::get(AuditChainVerifier::class)->verify($chain ?? $this->p->getId());
 	}
@@ -200,6 +200,72 @@ class AuditChainTest extends BcfApiTestCase {
 		self::assertSame([AuditChainVerifier::HEAD_MISMATCH . '@' . Server::get(AuditEntryMapper::class)->head($this->p->getId())['seq']], $this->codes());
 	}
 
+	public function testAChainWhoseRecordsAndHeadWereBothDeletedIsEmptyAndDetected(): void {
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete('bimcde_audit')->where($qb->expr()->eq('project_id', $qb->createNamedParameter($this->p->getId(), IQueryBuilder::PARAM_INT)))->executeStatement();
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete('bimcde_audit_head')->where($qb->expr()->eq('chain_id', $qb->createNamedParameter($this->p->getId(), IQueryBuilder::PARAM_INT)))->executeStatement();
+		self::assertSame([AuditChainVerifier::EMPTY . '@'], $this->codes());
+		self::assertFalse($this->verify()['ok']);
+	}
+
+	public function testRecordsOutsideTheVerifiedChainAreFlaggedNotListedAsLegitimate(): void {
+		$mapper = Server::get(AuditEntryMapper::class);
+		$mk = function (int $chain, int $seq, ?int $project): void {
+			$e = new AuditEntry();
+			$e->setProjectId($project);
+			$e->setChainId($chain);
+			$e->setSeq($seq);
+			$e->setPrevHash(null);
+			$e->setEntryHash(str_repeat('b', 64));
+			$e->setActorUid('intruso');
+			$e->setAction('member.added');
+			$e->setCreatedAt(time());
+			Server::get(AuditEntryMapper::class)->insert($e);
+		};
+		self::assertSame(0, $mapper->countStrays($this->p->getId()));
+		// a) número de ordem 0 na própria cadeia (o filtro `seq > 0` do conferidor nunca o lê)
+		$mk($this->p->getId(), 0, $this->p->getId());
+		self::assertSame(1, $this->verify()['strays']);
+		self::assertFalse($this->verify()['ok']);
+		// b) linha da obra apontando para uma cadeia que não existe
+		$mk(999999, 1, $this->p->getId());
+		$r = $this->verify();
+		self::assertSame(2, $r['strays']);
+		self::assertTrue($r['chains'][0]['ok'], 'a cadeia da obra em si continua intacta');
+		self::assertSame(2, Server::get(AuditChainVerifier::class)->verify()['strays'], 'a conferência de todas as cadeias também acusa');
+		$api = $this->ok($this->api('gestor1', 'GET', 'audit/verify'));
+		self::assertFalse($api['ok']);
+		self::assertSame(2, $api['strays']);
+		self::assertSame(409, $this->api('gestor1', 'GET', 'audit/export')->getStatusCode(), 'não se assina uma trilha com registros fora da cadeia');
+	}
+
+	public function testTheSealingMigrationContinuesTheChainAndCanRunAgain(): void {
+		$before = count($this->rows());
+		$mapper = Server::get(AuditEntryMapper::class);
+		foreach (['antigo.1', 'antigo.2', 'antigo.3'] as $action) {
+			$e = new AuditEntry();
+			$e->setProjectId($this->p->getId());
+			$e->setActorUid('legado');
+			$e->setAction($action);
+			$e->setCreatedAt(time());
+			$mapper->insert($e);
+		}
+		self::assertSame(3, $this->verify()['unsealed']);
+		$migration = new \OCA\BimCde\Migration\Version000510Date20261220000000(Server::get(IDBConnection::class), Server::get(\OCA\BimCde\Audit\AuditHasher::class));
+		$out = $this->createMock(\OCP\Migration\IOutput::class);
+		$migration->postSchemaChange($out, static fn () => null, []);
+		$migration->postSchemaChange($out, static fn () => null, []);
+		$r = $this->verify();
+		self::assertTrue($r['ok'], json_encode($r));
+		self::assertSame(0, $r['unsealed']);
+		self::assertSame($before + 3, $r['chains'][0]['entries']);
+		self::assertSame(['seq' => $before + 3, 'hash' => $this->seqRow($before + 3)->getEntryHash()], $r['chains'][0]['head']);
+		// a cadeia continua aceitando gravações depois da selagem
+		Server::get(AuditService::class)->log($this->p->getId(), 'x', 'depois.da.selagem');
+		self::assertTrue($this->verify()['ok']);
+	}
+
 	public function testARecordInsertedOutsideTheServiceIsUnsealed(): void {
 		$e = new AuditEntry();
 		$e->setProjectId($this->p->getId());
@@ -276,6 +342,9 @@ class AuditChainTest extends BcfApiTestCase {
 			'quem gerou' => [static function (array &$d): void {
 				$d['generated_by'] = 'outro';
 			}, 'seal'],
+			'hora legível' => [static function (array &$d): void {
+				$d['entries'][1]['time'] = '1999-01-01T00:00:00Z';
+			}, 'hash_mismatch@2'],
 			'campo a mais' => [static function (array &$d): void {
 				$d['extra'] = 1;
 			}, 'seal'],

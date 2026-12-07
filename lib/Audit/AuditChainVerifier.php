@@ -36,6 +36,8 @@ class AuditChainVerifier {
 	public const HASH_MISMATCH = 'hash_mismatch';
 	public const WRONG_CHAIN = 'wrong_chain';
 	public const HEAD_MISMATCH = 'head_mismatch';
+	/** Obra sem nenhum registro na trilha (toda obra tem ao menos a criação): a cadeia e a ponta foram apagadas. */
+	public const EMPTY = 'empty';
 
 	public function __construct(
 		private readonly AuditEntryMapper $mapper,
@@ -45,24 +47,25 @@ class AuditChainVerifier {
 
 	/**
 	 * @param int|null $projectId só a cadeia desta obra; null = todas
-	 * @return array{ok: bool, unsealed: int, chains: list<array{chain: int, entries: int, ok: bool, head: array{seq: int, hash: ?string}|null, problems: list<array{seq: ?int, code: string}>, problemCount: int}>}
+	 * @return array{ok: bool, unsealed: int, strays: int, chains: list<array{chain: int, entries: int, ok: bool, head: array{seq: int, hash: ?string}|null, problems: list<array{seq: ?int, code: string}>, problemCount: int}>}
 	 */
 	public function verify(?int $projectId = null): array {
 		$chains = [];
 		$ok = true;
 		foreach ($this->mapper->chainIds($projectId) as $chain) {
-			$r = $this->verifyChain($chain);
+			$r = $this->verifyChain($chain, $projectId !== null && $projectId > 0);
 			$ok = $ok && $r['ok'];
 			$chains[] = $r;
 		}
 		$unsealed = $this->mapper->countUnsealed($projectId);
-		return ['ok' => $ok && $unsealed === 0, 'unsealed' => $unsealed, 'chains' => $chains];
+		$strays = $this->mapper->countStrays($projectId);
+		return ['ok' => $ok && $unsealed === 0 && $strays === 0, 'unsealed' => $unsealed, 'strays' => $strays, 'chains' => $chains];
 	}
 
 	/**
 	 * @return array{chain: int, entries: int, ok: bool, head: array{seq: int, hash: ?string}|null, problems: list<array{seq: ?int, code: string}>, problemCount: int}
 	 */
-	private function verifyChain(int $chain): array {
+	private function verifyChain(int $chain, bool $mustHaveRecords = false): array {
 		$problems = [];
 		$count = 0;
 		$bad = 0;
@@ -101,6 +104,9 @@ class AuditChainVerifier {
 				$prev = $e->getEntryHash();
 				$last = ['seq' => $seq, 'hash' => $e->getEntryHash()];
 			}
+		}
+		if ($count === 0 && $mustHaveRecords) {
+			$note(null, self::EMPTY);
 		}
 		$head = $this->mapper->head($chain);
 		if (($head['seq'] ?? 0) !== ($last['seq'] ?? 0) || ($head['hash'] ?? null) !== ($last['hash'] ?? null)) {

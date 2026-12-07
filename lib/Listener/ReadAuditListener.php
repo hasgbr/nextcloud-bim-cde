@@ -80,14 +80,15 @@ class ReadAuditListener implements IEventListener {
 				$this->cache()->set($key, 0, self::NEGATIVE_WINDOW);
 				return;
 			}
-			$this->cache()->set($key, 1, self::WINDOW);
 			$this->sensitive->recordRead($project, $uid, $node);
+			// só lembra depois de gravar: se a gravação falhar, a próxima leitura tenta de novo
+			$this->cache()->set($key, 1, self::WINDOW);
 		} catch (Throwable $e) {
 			$this->logger->error('bimcde: falha ao registrar a leitura na auditoria', ['app' => Application::APP_ID, 'exception' => $e]);
 		}
 	}
 
 	private function cache(): ICache {
-		return $this->cache ??= $this->cacheFactory->createLocal('bimcde-reads');
+		return $this->cache ??= $this->cacheFactory->createDistributed('bimcde-reads');
 	}
 }

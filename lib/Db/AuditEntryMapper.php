@@ -169,6 +169,33 @@ class AuditEntryMapper extends QBMapper {
 	}
 
 	/**
+	 * Registros com selo mas fora de qualquer cadeia conferível: `seq` menor que 1 ou `chain_id` diferente da obra do registro.
+	 * O conferidor só percorre `chain_id = X` e `seq >= 1`; sem esta contagem, uma linha plantada fora desse
+	 * filtro apareceria na lista e nos relatórios sem nunca ser verificada. Com `$projectId`, só os da obra
+	 * (por `project_id` ou por `chain_id`).
+	 */
+	public function countStrays(?int $projectId = null): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->func()->count('*', 'n'))->from($this->getTableName())
+			->where($qb->expr()->isNotNull('seq'))
+			->andWhere($qb->expr()->orX(
+				$qb->expr()->lt('seq', $qb->createNamedParameter(1, IQueryBuilder::PARAM_INT)),
+				$qb->expr()->andX($qb->expr()->isNotNull('project_id'), $qb->expr()->neq('chain_id', 'project_id')),
+				$qb->expr()->andX($qb->expr()->isNull('project_id'), $qb->expr()->neq('chain_id', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT))),
+			));
+		if ($projectId !== null) {
+			$qb->andWhere($qb->expr()->orX(
+				$qb->expr()->eq('project_id', $qb->createNamedParameter($projectId, IQueryBuilder::PARAM_INT)),
+				$qb->expr()->eq('chain_id', $qb->createNamedParameter($projectId, IQueryBuilder::PARAM_INT)),
+			));
+		}
+		$res = $qb->executeQuery();
+		$n = (int)$res->fetchOne();
+		$res->closeCursor();
+		return $n;
+	}
+
+	/**
 	 * Os registros mais recentes de um autor na obra, do mais novo para o mais antigo.
 	 *
 	 * @return list<AuditEntry>
@@ -193,7 +220,7 @@ class AuditEntryMapper extends QBMapper {
 			->where($qb->expr()->eq('project_id', $qb->createNamedParameter($projectId, IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->eq('object_type', $qb->createNamedParameter($objectType)))
 			->andWhere($qb->expr()->eq('object_id', $qb->createNamedParameter($objectId)))
-			->orderBy('id', 'ASC')->setMaxResults(200);
-		return $this->findEntities($qb);
+			->orderBy('id', 'DESC')->setMaxResults(200);
+		return array_reverse($this->findEntities($qb));
 	}
 }

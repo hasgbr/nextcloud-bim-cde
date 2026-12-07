@@ -20,7 +20,7 @@ msgstr ""
 msgid "\"%s\" exists in the service account and is not a folder."
 msgstr ""
 
-#: lib/Command/AuditExportCommand.php:67
+#: lib/Command/AuditExportCommand.php:70
 msgid "%1$d records written to %2$s. Keep a copy outside this server."
 msgstr ""
 
@@ -94,15 +94,27 @@ msgid_plural "%n members besides you"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/Command/AuditVerify.php:78
+#: lib/Command/AuditVerify.php:81
 msgid "%n record has no seal (it was inserted outside the app)."
 msgid_plural "%n records have no seal (they were inserted outside the app)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/AuditTab.vue:36
+#: src/views/AuditTab.vue:39
 msgid "%n record has no seal."
 msgid_plural "%n records have no seal."
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/Command/AuditVerify.php:78
+msgid "%n record is outside its chain (invalid chain or sequence number)."
+msgid_plural "%n records are outside their chain (invalid chain or sequence number)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/views/AuditTab.vue:36
+msgid "%n record is outside its chain."
+msgid_plural "%n records are outside their chain."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -130,7 +142,7 @@ msgstr ""
 msgid "(record %d)"
 msgstr ""
 
-#: lib/Service/AuditProblemText.php:40
+#: lib/Service/AuditProblemText.php:41
 msgid "(record %s)"
 msgstr ""
 
@@ -197,7 +209,7 @@ msgid "A project with the code \"%s\" already exists."
 msgstr ""
 
 #: lib/Service/AuditProblemText.php:28
-#: lib/Service/AuditProblemText.php:43
+#: lib/Service/AuditProblemText.php:44
 msgid "A record is missing before this one; the sequence has a gap."
 msgstr ""
 
@@ -324,7 +336,7 @@ msgid "Add field"
 msgstr ""
 
 #: src/components/MemberForm.vue:63
-#: src/views/MembersTab.vue:64
+#: src/views/MembersTab.vue:65
 msgid "Add member"
 msgstr ""
 
@@ -488,11 +500,11 @@ msgstr ""
 msgid "Audit trail"
 msgstr ""
 
-#: lib/Command/AuditVerify.php:80
+#: lib/Command/AuditVerify.php:83
 msgid "Audit trail intact."
 msgstr ""
 
-#: lib/Command/AuditVerify.php:80
+#: lib/Command/AuditVerify.php:83
 msgid "Audit trail NOT intact."
 msgstr ""
 
@@ -580,7 +592,7 @@ msgstr ""
 #: src/components/IssueDetail.vue:295
 #: src/views/ArchiveTab.vue:151
 #: src/views/DeliverablesTab.vue:182
-#: src/views/MembersTab.vue:114
+#: src/views/MembersTab.vue:115
 msgid "Cancel"
 msgstr ""
 
@@ -961,7 +973,8 @@ msgstr ""
 msgid "Could not prepare the export file."
 msgstr ""
 
-#: lib/Command/AuditExportCommand.php:64
+#: lib/Command/AuditExportCommand.php:59
+#: lib/Command/AuditExportCommand.php:67
 msgid "Could not write the file: %s"
 msgstr ""
 
@@ -1143,7 +1156,7 @@ msgstr ""
 msgid "Description (optional)"
 msgstr ""
 
-#: src/views/AuditTab.vue:45
+#: src/views/AuditTab.vue:48
 msgid "Details"
 msgstr ""
 
@@ -1182,7 +1195,7 @@ msgstr ""
 msgid "Download report (PDF)"
 msgstr ""
 
-#: src/views/MembersTab.vue:47
+#: src/views/MembersTab.vue:48
 msgid "Download the participation report of {name}"
 msgstr ""
 
@@ -1282,13 +1295,13 @@ msgstr ""
 msgid "End a participation in a project (the record is kept)"
 msgstr ""
 
-#: src/views/MembersTab.vue:56
-#: src/views/MembersTab.vue:71
-#: src/views/MembersTab.vue:116
+#: src/views/MembersTab.vue:57
+#: src/views/MembersTab.vue:72
+#: src/views/MembersTab.vue:117
 msgid "End participation"
 msgstr ""
 
-#: src/views/MembersTab.vue:54
+#: src/views/MembersTab.vue:55
 msgid "End the participation of {name}"
 msgstr ""
 
@@ -1358,11 +1371,11 @@ msgstr ""
 msgid "Export CSV"
 msgstr ""
 
-#: lib/Command/AuditVerify.php:102
+#: lib/Command/AuditVerify.php:105
 msgid "Export of project %1$s: %2$d records, seal and chain intact, and the database still has them."
 msgstr ""
 
-#: lib/Command/AuditVerify.php:105
+#: lib/Command/AuditVerify.php:108
 msgid "Export of project %s is NOT intact:"
 msgstr ""
 
@@ -1421,7 +1434,7 @@ msgstr ""
 msgid "File names"
 msgstr ""
 
-#: lib/Command/AuditVerify.php:86
+#: lib/Command/AuditVerify.php:89
 msgid "File not found or not readable: %s"
 msgstr ""
 
@@ -2247,7 +2260,7 @@ msgstr ""
 msgid "New team"
 msgstr ""
 
-#: src/views/AuditTab.vue:61
+#: src/views/AuditTab.vue:64
 #: src/views/TrashTab.vue:49
 msgid "Newer"
 msgstr ""
@@ -2394,7 +2407,7 @@ msgstr ""
 msgid "Number"
 msgstr ""
 
-#: src/views/AuditTab.vue:65
+#: src/views/AuditTab.vue:68
 #: src/views/TrashTab.vue:53
 msgid "Older"
 msgstr ""
@@ -2528,12 +2541,12 @@ msgstr ""
 msgid "Page {page}"
 msgstr ""
 
-#: src/views/AuditTab.vue:63
+#: src/views/AuditTab.vue:66
 #: src/views/TrashTab.vue:51
 msgid "Page {page} of {pages}"
 msgstr ""
 
-#: src/views/AuditTab.vue:59
+#: src/views/AuditTab.vue:62
 #: src/views/TrashTab.vue:47
 msgid "Pages"
 msgstr ""
@@ -2555,19 +2568,19 @@ msgid "Participation ended"
 msgstr ""
 
 #: lib/Command/MemberRemove.php:71
-#: lib/Controller/AuditController.php:124
-#: lib/Controller/AuditController.php:127
+#: lib/Controller/AuditController.php:125
+#: lib/Controller/AuditController.php:128
 #: lib/Controller/ProjectApiController.php:276
 #: lib/Controller/ProjectApiController.php:279
 #: lib/Service/MemberService.php:116
 msgid "Participation not found."
 msgstr ""
 
-#: src/views/MembersTab.vue:187
+#: src/views/MembersTab.vue:188
 msgid "Participation of {name} ended."
 msgstr ""
 
-#: src/views/MembersTab.vue:49
+#: src/views/MembersTab.vue:50
 msgid "Participation report"
 msgstr ""
 
@@ -2838,7 +2851,7 @@ msgstr ""
 msgid "read"
 msgstr ""
 
-#: lib/Service/SensitiveProjectService.php:88
+#: lib/Service/SensitiveProjectService.php:89
 msgid "Read auditing is only available for sensitive projects."
 msgstr ""
 
@@ -2868,7 +2881,7 @@ msgstr ""
 msgid "Reason (optional)"
 msgstr ""
 
-#: src/views/MembersTab.vue:77
+#: src/views/MembersTab.vue:78
 #: src/views/PackagesTab.vue:147
 #: src/views/ReviewsTab.vue:141
 msgid "Reason (required)"
@@ -3716,12 +3729,20 @@ msgstr ""
 msgid "The audit trail fails the integrity check."
 msgstr ""
 
-#: lib/Audit/AuditExport.php:66
+#: lib/Service/AuditProblemText.php:50
+msgid "The audit trail in the database itself fails the integrity check."
+msgstr ""
+
+#: lib/Audit/AuditExport.php:71
 msgid "The audit trail is too large to export here (%d records at most). Use \"occ bimcde:audit:export\"."
 msgstr ""
 
 #: lib/Audit/AuditExport.php:54
 msgid "The audit trail of this project failed the integrity check; it was not exported. Run \"occ bimcde:audit:verify\" for details."
+msgstr ""
+
+#: lib/Service/AuditProblemText.php:32
+msgid "The audit trail of this project has no records (they were deleted)."
 msgstr ""
 
 #: lib/Service/ReviewService.php:221
@@ -3814,11 +3835,11 @@ msgstr ""
 msgid "The current published file of the container %s does not match its recorded checksum. Nothing was published."
 msgstr ""
 
-#: lib/Service/AuditProblemText.php:49
+#: lib/Service/AuditProblemText.php:51
 msgid "The database has a different record from the file."
 msgstr ""
 
-#: lib/Service/AuditProblemText.php:48
+#: lib/Service/AuditProblemText.php:49
 msgid "The database has fewer records than the file (records were deleted from the end)."
 msgstr ""
 
@@ -3856,7 +3877,7 @@ msgstr ""
 msgid "The document register lists every container you can see, with its state, revision, suitability, classification, checksum and path, in a spreadsheet that other CDEs and tools can read. State and revision codes use the language of the project documents."
 msgstr ""
 
-#: lib/Service/AuditProblemText.php:32
+#: lib/Service/AuditProblemText.php:33
 msgid "The end of the chain does not match the last record (records were deleted from the end)."
 msgstr ""
 
@@ -3864,7 +3885,7 @@ msgstr ""
 msgid "The export is too large. Narrow the filter."
 msgstr ""
 
-#: lib/Command/AuditExportCommand.php:53
+#: lib/Command/AuditExportCommand.php:59
 msgid "The file already exists: %s"
 msgstr ""
 
@@ -3925,9 +3946,9 @@ msgstr ""
 msgid "The file is in the agreed format and schema version"
 msgstr ""
 
-#: lib/Command/AuditVerify.php:91
 #: lib/Command/AuditVerify.php:94
-#: lib/Service/AuditProblemText.php:42
+#: lib/Command/AuditVerify.php:97
+#: lib/Service/AuditProblemText.php:43
 msgid "The file is not a valid audit export."
 msgstr ""
 
@@ -4028,7 +4049,7 @@ msgstr ""
 msgid "The group for team \"%s\" already exists. Run the repair command."
 msgstr ""
 
-#: lib/Service/AuditProblemText.php:46
+#: lib/Service/AuditProblemText.php:47
 msgid "The head of the chain written in the file does not match its records."
 msgstr ""
 
@@ -4236,12 +4257,12 @@ msgid "The record belongs to another project than its chain."
 msgstr ""
 
 #: lib/Service/AuditProblemText.php:29
-#: lib/Service/AuditProblemText.php:44
+#: lib/Service/AuditProblemText.php:45
 msgid "The record does not continue the previous one (moved or inserted)."
 msgstr ""
 
 #: lib/Service/AuditProblemText.php:30
-#: lib/Service/AuditProblemText.php:45
+#: lib/Service/AuditProblemText.php:46
 msgid "The record was changed after it was written (its seal does not match)."
 msgstr ""
 
@@ -4281,13 +4302,13 @@ msgstr ""
 msgid "The saved cache could not be used, so the model was converted again."
 msgstr ""
 
-#: lib/Service/AuditProblemText.php:47
+#: lib/Service/AuditProblemText.php:48
 msgid "The seal of the file does not match: it was edited, or it was made on another instance."
 msgstr ""
 
 #: src/services/api.ts:53
 #: src/services/archive.ts:71
-#: src/services/audit.ts:42
+#: src/services/audit.ts:44
 #: src/services/bcf.ts:167
 #: src/services/bcf.ts:186
 #: src/services/bcf.ts:233
@@ -4719,7 +4740,7 @@ msgid "Undo"
 msgstr ""
 
 #: lib/Controller/ArchiveController.php:152
-#: lib/Controller/AuditController.php:190
+#: lib/Controller/AuditController.php:191
 #: lib/Controller/BcfController.php:325
 #: lib/Controller/DeliverableController.php:203
 #: lib/Controller/FileApiController.php:68
@@ -4739,7 +4760,7 @@ msgstr ""
 msgid "Unexpected error: %s"
 msgstr ""
 
-#: lib/Controller/AuditController.php:119
+#: lib/Controller/AuditController.php:120
 #: lib/Service/DeliverableService.php:167
 #: lib/Service/DeliverableService.php:595
 #: lib/Service/MetadataExchangeService.php:87
@@ -4747,8 +4768,8 @@ msgstr ""
 msgid "Unknown file format."
 msgstr ""
 
-#: lib/Service/AuditProblemText.php:33
-#: lib/Service/AuditProblemText.php:50
+#: lib/Service/AuditProblemText.php:34
+#: lib/Service/AuditProblemText.php:52
 msgid "Unknown problem."
 msgstr ""
 
@@ -4890,12 +4911,12 @@ msgstr ""
 msgid "Warnings"
 msgstr ""
 
-#: src/views/AuditTab.vue:44
+#: src/views/AuditTab.vue:47
 msgid "What"
 msgstr ""
 
 #: lib/Service/PackageService.php:979
-#: src/views/AuditTab.vue:42
+#: src/views/AuditTab.vue:45
 msgid "When"
 msgstr ""
 
@@ -4904,7 +4925,7 @@ msgid "Where the person sees it"
 msgstr ""
 
 #: lib/Service/PackageService.php:979
-#: src/views/AuditTab.vue:43
+#: src/views/AuditTab.vue:46
 #: src/views/PermissionsTab.vue:58
 #: src/views/PermissionsTab.vue:91
 msgid "Who"
@@ -4980,7 +5001,7 @@ msgid "You cannot change items of another team."
 msgstr ""
 
 #: lib/Controller/ArchiveController.php:140
-#: lib/Controller/AuditController.php:177
+#: lib/Controller/AuditController.php:178
 #: lib/Controller/BcfController.php:309
 #: lib/Controller/BcfController.php:314
 #: lib/Controller/DeliverableController.php:190
@@ -5100,12 +5121,12 @@ msgstr ""
 msgid "{issue} was due on %s"
 msgstr ""
 
-#: src/views/MembersTab.vue:169
+#: src/views/MembersTab.vue:170
 #: src/views/ProjectWizard.vue:251
 msgid "{name} added."
 msgstr ""
 
-#: src/views/MembersTab.vue:75
+#: src/views/MembersTab.vue:76
 msgid "{name} will lose the access given by this participation. The record is kept in the audit trail."
 msgstr ""
 

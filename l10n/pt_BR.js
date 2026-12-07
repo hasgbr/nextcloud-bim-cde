@@ -65,6 +65,16 @@ OC.L10N.register(
             "%n registros não têm selo.",
             "%n registros não têm selo."
         ],
+        "_%n record is outside its chain (invalid chain or sequence number)._::_%n records are outside their chain (invalid chain or sequence number)._": [
+            "%n registro está fora da sua cadeia (cadeia ou número de ordem inválido).",
+            "%n registros estão fora da sua cadeia (cadeia ou número de ordem inválido).",
+            "%n registros estão fora da sua cadeia (cadeia ou número de ordem inválido)."
+        ],
+        "_%n record is outside its chain._::_%n records are outside their chain._": [
+            "%n registro está fora da sua cadeia.",
+            "%n registros estão fora da sua cadeia.",
+            "%n registros estão fora da sua cadeia."
+        ],
         "_%n review request is still open_::_%n review requests are still open_": [
             "%n pedido de revisão ainda em aberto",
             "%n pedidos de revisão ainda em aberto",
@@ -899,8 +909,10 @@ OC.L10N.register(
         "The assignee \"%s\" is not a participant of this project and was left empty.": "O responsável \"%s\" não é participante desta obra e ficou em branco.",
         "The assignee must be a participant of this project.": "O responsável precisa participar desta obra.",
         "The audit trail fails the integrity check.": "A trilha de auditoria falha na conferência de integridade.",
+        "The audit trail in the database itself fails the integrity check.": "A trilha de auditoria do próprio banco falha na conferência de integridade.",
         "The audit trail is too large to export here (%d records at most). Use \"occ bimcde:audit:export\".": "A trilha de auditoria é grande demais para exportar aqui (no máximo %d registros). Use \"occ bimcde:audit:export\".",
         "The audit trail of this project failed the integrity check; it was not exported. Run \"occ bimcde:audit:verify\" for details.": "A trilha de auditoria desta obra falhou na conferência de integridade; ela não foi exportada. Rode \"occ bimcde:audit:verify\" para ver os detalhes.",
+        "The audit trail of this project has no records (they were deleted).": "A trilha de auditoria desta obra não tem registros (eles foram apagados).",
         "The author of the submission cannot approve it in this project.": "Nesta obra, quem enviou não pode aprovar o próprio envio.",
         "The classification code is not in the classification table of the project.": "O código de classificação não está na tabela de classificação da obra.",
         "The code must have 2 to 32 characters: lowercase letters, digits and underscore, starting with a letter.": "O código deve ter de 2 a 32 caracteres: letras minúsculas, dígitos e sublinhado, começando por uma letra.",

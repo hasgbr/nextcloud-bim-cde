@@ -74,6 +74,9 @@ class AuditVerify extends Base {
 				$output->writeln('  - ' . $this->texts->problem($p['code'], $p['seq']));
 			}
 		}
+		if ($r['strays'] > 0) {
+			$output->writeln('<error>' . $this->l->n('%n record is outside its chain (invalid chain or sequence number).', '%n records are outside their chain (invalid chain or sequence number).', $r['strays']) . '</error>');
+		}
 		if ($r['unsealed'] > 0) {
 			$output->writeln('<error>' . $this->l->n('%n record has no seal (it was inserted outside the app).', '%n records have no seal (they were inserted outside the app).', $r['unsealed']) . '</error>');
 		}

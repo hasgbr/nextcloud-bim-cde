@@ -100,7 +100,8 @@ O setup check "CDE BIM: conta de serviço e retenção de dados" (Administraçã
 3. Compare com a **última exportação guardada fora do servidor**: `occ bimcde:audit:verify <OBRA> --file=<exportação>` diz se o banco tem menos registros ou registros diferentes.
 4. Para recuperar os dados originais, restaure o banco do backup anterior à alteração (restaure sempre banco e arquivos juntos) e reconfira. O app **não** conserta a cadeia nem reassina registros; isso seria apagar a evidência.
 5. Depois de uma troca do `secret` do Nextcloud, todos os selos falham (`hash_mismatch` desde o primeiro): restaure o segredo anterior.
-6. Se a causa foi uma alteração legítima feita por SQL, registre o motivo fora do app; a cadeia continuará acusando o ponto, que fica como marco conhecido.
+6. **Linhas fora da cadeia** (`seq` menor que 1 ou cadeia diferente da obra) e **registros sem selo** reprovam a conferência e impedem a exportação. Não há comando que os sele ou apague: é evidência. Investigue quem inseriu e, se a trilha precisa voltar a ser exportável, restaure o banco do backup anterior.
+7. Se a causa foi uma alteração legítima feita por SQL, registre o motivo fora do app; a cadeia continuará acusando o ponto, que fica como marco conhecido.
 
 ## Obra sensível
 

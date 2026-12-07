@@ -32,6 +32,9 @@
 					{{ p.message }}
 				</li>
 			</ul>
+			<p v-if="verification.strays > 0">
+				{{ n('bimcde', '%n record is outside its chain.', '%n records are outside their chain.', verification.strays) }}
+			</p>
 			<p v-if="verification.unsealed > 0">
 				{{ n('bimcde', '%n record has no seal.', '%n records have no seal.', verification.unsealed) }}
 			</p>
