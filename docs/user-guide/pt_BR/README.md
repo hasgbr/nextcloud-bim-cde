@@ -7,3 +7,4 @@
 - [Enviar arquivos para revisão](revisoes.md)
 - [Pacotes de entrega](pacotes.md)
 - [Arquivo, retenção e encerramento da obra](arquivo.md)
+- [Plano de entregas (TIDP e MIDP)](entregas.md)

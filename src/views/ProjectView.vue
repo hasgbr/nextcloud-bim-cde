@@ -82,6 +82,7 @@ const tabs = computed(() => [
 	{ name: 'permissions', label: t('bimcde', 'Permissions') },
 	...(project.value?.mode === 'iso' && project.value.roles.some((r) => r !== 'reader') ? [{ name: 'reviews', label: t('bimcde', 'Reviews') }] : []),
 	...(project.value?.mode === 'iso' && project.value.roles.some((r) => r !== 'reader') ? [{ name: 'packages', label: t('bimcde', 'Packages') }] : []),
+	...(project.value?.mode === 'iso' && project.value.roles.some((r) => r !== 'reader') ? [{ name: 'deliverables', label: t('bimcde', 'Deliveries') }] : []),
 	{ name: 'naming', label: t('bimcde', 'File names') },
 	...(canRestore.value && project.value?.mode === 'iso' ? [{ name: 'trash', label: t('bimcde', 'Project trash') }] : []),
 	...(canRestore.value && project.value?.mode === 'iso' ? [{ name: 'archive', label: t('bimcde', 'Archive') }] : []),
