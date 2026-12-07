@@ -87,6 +87,18 @@ trait CreatesProjects {
 				$qb = $db->getQueryBuilder();
 				$qb->delete('bimcde_container_revisions')->where($qb->expr()->in('container_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))->executeStatement();
 			}
+			// pacotes de entrega: itens pelo id do pacote, depois os pacotes da obra
+			$pkgs = $db->getQueryBuilder();
+			$pkgs->select('id')->from('bimcde_packages')->where($pkgs->expr()->eq('project_id', $pkgs->createNamedParameter($pid, IQueryBuilder::PARAM_INT)));
+			$res = $pkgs->executeQuery();
+			$packageIds = $res->fetchFirstColumn();
+			$res->closeCursor();
+			foreach (array_chunk($packageIds, 500) as $chunk) {
+				$qb = $db->getQueryBuilder();
+				$qb->delete('bimcde_pkg_items')->where($qb->expr()->in('package_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))->executeStatement();
+			}
+			$qb = $db->getQueryBuilder();
+			$qb->delete('bimcde_packages')->where($qb->expr()->eq('project_id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
 			foreach (['bimcde_reviews', 'bimcde_containers', 'bimcde_suitability_codes', 'bimcde_classifications'] as $t) {
 				$qb = $db->getQueryBuilder();
 				$qb->delete($t)->where($qb->expr()->eq('project_id', $qb->createNamedParameter($pid, IQueryBuilder::PARAM_INT)))->executeStatement();
