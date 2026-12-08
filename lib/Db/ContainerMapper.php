@@ -81,13 +81,22 @@ class ContainerMapper extends QBMapper {
 
 	/**
 	 * Troca o estado só se ainda é `$from` (troca atômica: de duas retiradas simultâneas só uma vence).
+	 * Com `$sharedRev`/`$publishedRev`, exige também que as revisões ainda sejam as que quem chama leu
+	 * antes de começar: uma operação longa (arquivar) que calculou o plano sobre a revisão N não pode
+	 * registrar o resultado se, no meio da cópia, uma aprovação já levou o contêiner à revisão N+1.
 	 */
-	public function claimState(int $id, string $from, string $to): bool {
+	public function claimState(int $id, string $from, string $to, ?int $sharedRev = null, ?int $publishedRev = null): bool {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
 			->set('state', $qb->createNamedParameter($to))
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->eq('state', $qb->createNamedParameter($from)));
+		if ($sharedRev !== null) {
+			$qb->andWhere($qb->expr()->eq('shared_rev', $qb->createNamedParameter($sharedRev, IQueryBuilder::PARAM_INT)));
+		}
+		if ($publishedRev !== null) {
+			$qb->andWhere($qb->expr()->eq('published_rev', $qb->createNamedParameter($publishedRev, IQueryBuilder::PARAM_INT)));
+		}
 		return $qb->executeStatement() === 1;
 	}
 }

@@ -77,6 +77,7 @@ class NamingController extends Controller {
 	 * @param array<mixed> $fields campos, na ordem do nome
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 300, period: 3600)]
 	#[FrontpageRoute(verb: 'PUT', url: '/api/v1/projects/{id}/naming')]
 	public function save(int $id, string $delimiter = '-', array $fields = []): DataResponse {
 		return $this->guard(function () use ($id, $delimiter, $fields): DataResponse {
@@ -88,6 +89,7 @@ class NamingController extends Controller {
 
 	/** Confere um nome de arquivo (a mensagem sai no idioma de quem pergunta). */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 600, period: 3600)]
 	#[FrontpageRoute(verb: 'POST', url: '/api/v1/projects/{id}/naming/validate')]
 	public function validate(int $id, string $filename = ''): DataResponse {
 		return $this->guard(function () use ($id, $filename): DataResponse {

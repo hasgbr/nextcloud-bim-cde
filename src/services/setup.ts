@@ -9,8 +9,11 @@
  */
 import axios from '@nextcloud/axios'
 import { t } from '@nextcloud/l10n'
+import { confirmPassword } from '@nextcloud/password-confirmation'
 import { generateUrl } from '@nextcloud/router'
 import { ApiError } from './api.ts'
+
+import '@nextcloud/password-confirmation/style.css'
 
 export type SetupState = 'ok' | 'todo' | 'attention' | 'info'
 
@@ -34,6 +37,14 @@ export interface GroupOption {
  * @param data corpo (ou parâmetros, em GET)
  */
 async function call<T>(method: 'GET' | 'POST' | 'PUT', path: string, data: Record<string, unknown> = {}): Promise<T> {
+	if (method !== 'GET') {
+		// as rotas que alteram a configuração exigem a senha do administrador (PasswordConfirmationRequired)
+		try {
+			await confirmPassword()
+		} catch {
+			throw new ApiError(t('bimcde', 'Password confirmation was cancelled. Nothing was changed.'), 0)
+		}
+	}
 	try {
 		const res = await axios.request({
 			method,

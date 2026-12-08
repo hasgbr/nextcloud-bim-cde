@@ -15,6 +15,11 @@ on:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      nc_version:
+        description: 'Versão do Nextcloud (padrão 35.0.3; aceita pré-lançamento, ex.: 35.0.4rc2) — compatibilidade, etapa 7.3'
+        required: false
+        default: '35.0.3'
 
 permissions:
   contents: read
@@ -30,6 +35,7 @@ jobs:
     env:
       CI: '1'
       CRED_FILE: ${{ github.workspace }}/../nc-dev-credentials
+      NC_VERSION: ${{ inputs.nc_version || '35.0.3' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -43,7 +49,7 @@ jobs:
         run: npm run build
 
       - name: Nextcloud 35 (dev/setup-nextcloud.sh, CI=1)
-        run: sudo --preserve-env=CI,CRED_FILE bash dev/setup-nextcloud.sh
+        run: sudo --preserve-env=CI,CRED_FILE,NC_VERSION bash dev/setup-nextcloud.sh
 
       - name: Credenciais geradas → ambiente do job (mascaradas)
         run: |

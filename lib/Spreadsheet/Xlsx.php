@@ -247,6 +247,17 @@ final class Xlsx {
 		if ($text === null) {
 			return null;
 		}
+		if (str_starts_with($text, "\xEF\xBB\xBF")) {
+			$text = substr($text, 3);
+		}
+		// UTF-16/32 escondem "<!DOCTYPE" da busca de bytes abaixo: só se aceitam codificações compatíveis com ASCII
+		// (mesma regra da importação BCF); o Excel e as bibliotecas comuns gravam as planilhas em UTF-8
+		if (str_starts_with($text, "\xFF\xFE") || str_starts_with($text, "\xFE\xFF") || str_starts_with($text, "\x00\x00\xFE\xFF") || str_contains(substr($text, 0, 4), "\0")) {
+			throw new InvalidArgumentException('hostile_xml');
+		}
+		if (preg_match('/^<\?xml[^>]{0,300}?encoding\s*=\s*["\']([^"\']+)["\']/i', $text, $m) === 1 && !in_array(strtolower($m[1]), ['utf-8', 'us-ascii', 'ascii', 'iso-8859-1', 'latin1', 'windows-1252'], true)) {
+			throw new InvalidArgumentException('hostile_xml');
+		}
 		if (preg_match('/<!(DOCTYPE|ENTITY)/i', $text) === 1) {
 			throw new InvalidArgumentException('hostile_xml');
 		}

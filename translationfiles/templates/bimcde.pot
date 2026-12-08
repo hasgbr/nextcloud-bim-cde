@@ -755,7 +755,7 @@ msgstr ""
 msgid "Check the integrity of the audit trail (hash chain)"
 msgstr ""
 
-#: lib/Controller/BcfController.php:287
+#: lib/Controller/BcfController.php:289
 msgid "Choose a .bcfzip file to import."
 msgstr ""
 
@@ -960,7 +960,7 @@ msgstr ""
 msgid "Container ID"
 msgstr ""
 
-#: lib/Controller/ReviewController.php:226
+#: lib/Controller/ReviewController.php:229
 #: lib/Service/ArchiveService.php:364
 #: lib/Service/ArchiveService.php:367
 #: lib/Service/PackageService.php:1212
@@ -1497,10 +1497,10 @@ msgid "File not found or not readable: %s"
 msgstr ""
 
 #: lib/Controller/FileApiController.php:63
-#: lib/Controller/FragmentController.php:69
-#: lib/Controller/FragmentController.php:104
-#: lib/Controller/FragmentController.php:141
-#: lib/Controller/ReviewController.php:241
+#: lib/Controller/FragmentController.php:70
+#: lib/Controller/FragmentController.php:105
+#: lib/Controller/FragmentController.php:142
+#: lib/Controller/ReviewController.php:244
 #: lib/Service/Bcf/TopicService.php:582
 #: lib/Service/Bcf/TopicService.php:612
 #: lib/Service/Bcf/ViewpointService.php:103
@@ -1875,13 +1875,13 @@ msgstr ""
 msgid "Invalid query: %s"
 msgstr ""
 
-#: lib/Controller/FragmentController.php:148
-#: lib/Controller/FragmentController.php:157
+#: lib/Controller/FragmentController.php:149
+#: lib/Controller/FragmentController.php:158
 msgid "Invalid request body."
 msgstr ""
 
 #: lib/Command/Base.php:61
-#: lib/Controller/ProjectApiController.php:246
+#: lib/Controller/ProjectApiController.php:250
 msgid "Invalid role \"%1$s\". Use one of: %2$s."
 msgstr ""
 
@@ -2388,7 +2388,7 @@ msgstr ""
 msgid "No archived containers yet"
 msgstr ""
 
-#: lib/Controller/FragmentController.php:111
+#: lib/Controller/FragmentController.php:112
 msgid "No cached fragments for this version of the file."
 msgstr ""
 
@@ -2669,8 +2669,8 @@ msgstr ""
 #: lib/Command/MemberRemove.php:71
 #: lib/Controller/AuditController.php:125
 #: lib/Controller/AuditController.php:128
-#: lib/Controller/ProjectApiController.php:276
-#: lib/Controller/ProjectApiController.php:279
+#: lib/Controller/ProjectApiController.php:281
+#: lib/Controller/ProjectApiController.php:284
 #: lib/Service/MemberService.php:116
 msgid "Participation not found."
 msgstr ""
@@ -2689,6 +2689,10 @@ msgstr ""
 
 #: src/views/ReviewsTab.vue:110
 msgid "Passed"
+msgstr ""
+
+#: src/services/setup.ts:45
+msgid "Password confirmation was cancelled. Nothing was changed."
 msgstr ""
 
 #: lib/Command/AclList.php:59
@@ -3237,7 +3241,7 @@ msgstr ""
 msgid "Review request cancelled"
 msgstr ""
 
-#: lib/Controller/ReviewController.php:185
+#: lib/Controller/ReviewController.php:187
 #: lib/Service/ReviewService.php:701
 #: lib/Service/ReviewService.php:714
 #: lib/Service/ReviewService.php:722
@@ -4124,7 +4128,7 @@ msgstr ""
 msgid "The file already exists: %s"
 msgstr ""
 
-#: lib/Controller/FragmentController.php:155
+#: lib/Controller/FragmentController.php:156
 msgid "The file changed since it was read. Reload it."
 msgstr ""
 
@@ -4198,7 +4202,7 @@ msgstr ""
 msgid "The file is too large (limit: %d MB)."
 msgstr ""
 
-#: lib/Controller/BcfController.php:284
+#: lib/Controller/BcfController.php:286
 #: lib/Service/Bcf/BcfImportService.php:129
 msgid "The file is too large to import."
 msgstr ""
@@ -4219,7 +4223,7 @@ msgstr ""
 msgid "The file name is empty."
 msgstr ""
 
-#: lib/Controller/NamingController.php:96
+#: lib/Controller/NamingController.php:98
 msgid "The file name is too long."
 msgstr ""
 
@@ -4288,7 +4292,7 @@ msgstr ""
 msgid "The folder structure of project \"%s\" is incomplete. Run the repair command."
 msgstr ""
 
-#: lib/Controller/FragmentController.php:156
+#: lib/Controller/FragmentController.php:157
 msgid "The fragments are larger than the configured limit."
 msgstr ""
 
@@ -4376,7 +4380,7 @@ msgstr ""
 msgid "The list \"%s\" cannot be empty."
 msgstr ""
 
-#: lib/Controller/SetupController.php:64
+#: lib/Controller/SetupController.php:70
 msgid "The list of groups must contain only group ids."
 msgstr ""
 
@@ -4424,9 +4428,9 @@ msgstr ""
 msgid "The operation failed and some changes could not be undone. Run the repair command and see the server log."
 msgstr ""
 
-#: lib/Controller/FragmentController.php:72
-#: lib/Controller/FragmentController.php:107
-#: lib/Controller/FragmentController.php:144
+#: lib/Controller/FragmentController.php:73
+#: lib/Controller/FragmentController.php:108
+#: lib/Controller/FragmentController.php:145
 msgid "The owner of this share does not allow downloading the file."
 msgstr ""
 
@@ -4550,7 +4554,7 @@ msgstr ""
 msgid "The request cannot be approved yet: %s"
 msgstr ""
 
-#: lib/Controller/BcfController.php:340
+#: lib/Controller/BcfController.php:342
 msgid "The request is too large."
 msgstr ""
 
@@ -4607,7 +4611,7 @@ msgstr ""
 #: src/services/packages.ts:83
 #: src/services/reviews.ts:169
 #: src/services/reviews.ts:206
-#: src/services/setup.ts:48
+#: src/services/setup.ts:59
 msgid "The server could not be reached. Try again."
 msgstr ""
 
@@ -4804,7 +4808,7 @@ msgstr ""
 msgid "The versions retention (%s) removes old versions in less than %d days."
 msgstr ""
 
-#: lib/Controller/FragmentController.php:76
+#: lib/Controller/FragmentController.php:77
 msgid "The viewer cannot open this type of file."
 msgstr ""
 
@@ -5077,24 +5081,24 @@ msgstr ""
 msgid "Undo"
 msgstr ""
 
-#: lib/Controller/SetupController.php:110
+#: lib/Controller/SetupController.php:118
 msgid "Unexpected error. See the Nextcloud log."
 msgstr ""
 
 #: lib/Controller/ArchiveController.php:152
 #: lib/Controller/AuditController.php:191
-#: lib/Controller/BcfController.php:325
+#: lib/Controller/BcfController.php:327
 #: lib/Controller/DeliverableController.php:203
 #: lib/Controller/FileApiController.php:68
-#: lib/Controller/FragmentController.php:80
-#: lib/Controller/FragmentController.php:169
+#: lib/Controller/FragmentController.php:81
+#: lib/Controller/FragmentController.php:170
 #: lib/Controller/IntegrityController.php:87
 #: lib/Controller/MetadataController.php:152
 #: lib/Controller/ModelApiController.php:85
-#: lib/Controller/NamingController.php:172
-#: lib/Controller/PackageController.php:242
-#: lib/Controller/ProjectApiController.php:550
-#: lib/Controller/ReviewController.php:336
+#: lib/Controller/NamingController.php:174
+#: lib/Controller/PackageController.php:243
+#: lib/Controller/ProjectApiController.php:558
+#: lib/Controller/ReviewController.php:341
 #: lib/Controller/TrashApiController.php:139
 msgid "Unexpected error. See the server log."
 msgstr ""
@@ -5342,7 +5346,7 @@ msgstr ""
 msgid "You are not allowed to change this issue."
 msgstr ""
 
-#: lib/Controller/ProjectApiController.php:138
+#: lib/Controller/ProjectApiController.php:140
 #: src/views/ProjectWizard.vue:8
 msgid "You are not allowed to create projects."
 msgstr ""
@@ -5354,16 +5358,16 @@ msgstr ""
 
 #: lib/Controller/ArchiveController.php:140
 #: lib/Controller/AuditController.php:178
-#: lib/Controller/BcfController.php:309
-#: lib/Controller/BcfController.php:314
+#: lib/Controller/BcfController.php:311
+#: lib/Controller/BcfController.php:316
 #: lib/Controller/DeliverableController.php:190
 #: lib/Controller/IntegrityController.php:84
 #: lib/Controller/MetadataController.php:139
 #: lib/Controller/ModelApiController.php:80
-#: lib/Controller/NamingController.php:161
-#: lib/Controller/PackageController.php:229
-#: lib/Controller/ProjectApiController.php:540
-#: lib/Controller/ReviewController.php:323
+#: lib/Controller/NamingController.php:163
+#: lib/Controller/PackageController.php:230
+#: lib/Controller/ProjectApiController.php:548
+#: lib/Controller/ReviewController.php:328
 #: lib/Controller/TrashApiController.php:129
 msgid "You do not have access to this project or action."
 msgstr ""

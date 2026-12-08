@@ -695,6 +695,7 @@ OC.L10N.register(
         "Participation report": "Relatório de participação",
         "Participations": "Participações",
         "Passed": "Passou",
+        "Password confirmation was cancelled. Nothing was changed.": "A confirmação da senha foi cancelada. Nada foi alterado.",
         "Path": "Caminho",
         "Path (relative to the project folder)": "Caminho (relativo à pasta da obra)",
         "Path inside the project folder (e.g. Obra/01_COMPARTILHADO/ELE)": "Caminho dentro da pasta da obra (ex.: Obra/01_COMPARTILHADO/ELE)",

@@ -232,7 +232,7 @@ class ArchiveService {
 		$now = $this->time->getTime();
 		$this->db->beginTransaction();
 		try {
-			if (!$this->containers->claimState($c->getId(), $from, ContainerState::Archived->value)) {
+			if (!$this->containers->claimState($c->getId(), $from, ContainerState::Archived->value, $c->getSharedRev(), $c->getPublishedRev())) {
 				throw new ProjectException($this->l->t('The container changed while it was being archived. Nothing was archived.'), ProjectException::CONFLICT);
 			}
 			$fresh = $this->containers->find($c->getId());

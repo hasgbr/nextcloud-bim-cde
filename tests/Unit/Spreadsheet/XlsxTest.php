@@ -76,6 +76,22 @@ final class XlsxTest extends TestCase {
 		Xlsx::read($bin);
 	}
 
+	public function testDoctypeInUtf16IsRejected(): void {
+		// em UTF-16 a busca de bytes por "<!DOCTYPE" não acharia nada: a codificação em si é recusada
+		$xml = '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE x [<!ENTITY a "boom">]><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>';
+		$bin = $this->build(['xl/worksheets/sheet1.xml' => "\xFF\xFE" . mb_convert_encoding($xml, 'UTF-16LE', 'UTF-8')]);
+		$this->expectException(InvalidArgumentException::class);
+		Xlsx::read($bin);
+	}
+
+	public function testUnknownEncodingDeclarationIsRejected(): void {
+		$bin = $this->build([
+			'xl/worksheets/sheet1.xml' => '<?xml version="1.0" encoding="UTF-7"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>',
+		]);
+		$this->expectException(InvalidArgumentException::class);
+		Xlsx::read($bin);
+	}
+
 	public function testNotAZipIsRejected(): void {
 		$this->expectException(InvalidArgumentException::class);
 		Xlsx::read('hello');

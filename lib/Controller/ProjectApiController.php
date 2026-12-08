@@ -32,6 +32,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
 use OCP\IGroupManager;
@@ -131,6 +132,7 @@ class ProjectApiController extends OCSController {
 	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 120, period: 3600)]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/projects')]
 	public function create(string $code, string $name, string $template = 'iso-ptbr', ?string $description = null): DataResponse {
 		$uid = $this->uid();
@@ -182,6 +184,7 @@ class ProjectApiController extends OCSController {
 	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 300, period: 3600)]
 	#[ApiRoute(verb: 'PATCH', url: '/api/v1/projects/{id}')]
 	public function update(int $id, ?string $name = null, ?string $description = null): DataResponse {
 		return $this->guard(function () use ($id, $name, $description): DataResponse {
@@ -237,6 +240,7 @@ class ProjectApiController extends OCSController {
 	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 600, period: 3600)]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/projects/{id}/members')]
 	public function addMember(int $id, string $principalType, string $principalId, string $role, ?int $teamId = null): DataResponse {
 		return $this->guard(function () use ($id, $principalType, $principalId, $role, $teamId): DataResponse {
@@ -266,6 +270,7 @@ class ProjectApiController extends OCSController {
 	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 600, period: 3600)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/v1/projects/{id}/members/{memberId}')]
 	public function endMember(int $id, int $memberId, ?string $reason = null): DataResponse {
 		return $this->guard(function () use ($id, $memberId, $reason): DataResponse {
@@ -322,6 +327,7 @@ class ProjectApiController extends OCSController {
 	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 120, period: 3600)]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/projects/{id}/teams')]
 	public function addTeam(int $id, string $code, string $name, ?string $organization = null): DataResponse {
 		return $this->guard(function () use ($id, $code, $name, $organization): DataResponse {
@@ -436,6 +442,7 @@ class ProjectApiController extends OCSController {
 	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 600, period: 3600)]
 	#[ApiRoute(verb: 'PUT', url: '/api/v1/projects/{id}/rules')]
 	public function setRule(int $id, string $subject, string $path, string $permissions): DataResponse {
 		return $this->guard(function () use ($id, $subject, $path, $permissions): DataResponse {
@@ -461,6 +468,7 @@ class ProjectApiController extends OCSController {
 	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 600, period: 3600)]
 	#[ApiRoute(verb: 'DELETE', url: '/api/v1/projects/{id}/rules')]
 	public function removeRule(int $id, string $subject, string $path): DataResponse {
 		return $this->guard(function () use ($id, $subject, $path): DataResponse {

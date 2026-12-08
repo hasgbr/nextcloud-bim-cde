@@ -16,6 +16,8 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
+use OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IGroupManager;
 use OCP\IL10N;
@@ -47,6 +49,8 @@ class SetupController extends Controller {
 	}
 
 	/** Cria (se não existir) e protege a conta de serviço. `adopt` protege uma conta que já existe. */
+	#[PasswordConfirmationRequired]
+	#[UserRateLimit(limit: 60, period: 3600)]
 	#[FrontpageRoute(verb: 'POST', url: '/api/v1/setup/service-account')]
 	public function serviceAccount(bool $adopt = false): DataResponse {
 		return $this->run(function () use ($adopt): array {
@@ -56,6 +60,8 @@ class SetupController extends Controller {
 	}
 
 	/** @param array<mixed> $groups ids de grupo (lista vazia: só administradores criam obras) */
+	#[PasswordConfirmationRequired]
+	#[UserRateLimit(limit: 60, period: 3600)]
 	#[FrontpageRoute(verb: 'PUT', url: '/api/v1/setup/creators')]
 	public function creators(array $groups = []): DataResponse {
 		return $this->run(function () use ($groups): array {
@@ -69,6 +75,8 @@ class SetupController extends Controller {
 		});
 	}
 
+	#[PasswordConfirmationRequired]
+	#[UserRateLimit(limit: 60, period: 3600)]
 	#[FrontpageRoute(verb: 'POST', url: '/api/v1/setup/retention')]
 	public function retention(): DataResponse {
 		return $this->run(function (): array {

@@ -1890,6 +1890,9 @@ msgstr "Participações"
 msgid "Passed"
 msgstr "Passou"
 
+msgid "Password confirmation was cancelled. Nothing was changed."
+msgstr "A confirmação da senha foi cancelada. Nada foi alterado."
+
 msgid "Path"
 msgstr "Caminho"
 
