@@ -25,6 +25,14 @@ class AppSetupTest extends TestCase {
 			'faixa recomendada' => [AppSetup::RECOMMENDED_RETENTION, false],
 			'faixa longa' => ['60, 400', false],
 			'expiração desligada' => ['disabled', false],
+			'um número só, longo (o Nextcloud usa o mesmo como máximo)' => ['365', false],
+			'um número só, curto' => ['7', true],
+			'mínimo maior que o máximo (o Nextcloud iguala)' => ['400, 60', false],
+			'texto inválido (lido como 0 dia)' => ['abc', true],
+			'parte inválida' => ['90, xyz', true],
+			'vazio' => ['', true],
+			'três partes' => ['90, 365, 400', true],
+			'número negativo' => ['-5, 365', true],
 		];
 	}
 

@@ -390,6 +390,9 @@ msgstr "Atribuídos a mim"
 msgid "Assignee"
 msgstr "Responsável"
 
+msgid "At most %d groups are allowed."
+msgstr "São permitidos no máximo %d grupos."
+
 msgid "Attempt by \"%s\". The account holds the files of the CDE projects and must never be deleted or transferred."
 msgstr "Tentativa de \"%s\". A conta guarda os arquivos das obras do CDE e nunca deve ser excluída nem transferida."
 
@@ -2691,6 +2694,9 @@ msgstr "A conta \"{uid}\" fez login depois de protegida. Investigue e proteja-a 
 msgid "The account \"{uid}\" that stores the project files does not exist yet."
 msgstr "A conta \"{uid}\" que guarda os arquivos das obras ainda não existe."
 
+msgid "The account \"{uid}\" was created by the app, but it could not be protected. Try again."
+msgstr "A conta \"{uid}\" foi criada pelo app, mas não pôde ser protegida. Tente de novo."
+
 msgid "The app \"%s\" is disabled: deleted and overwritten files of the projects cannot be recovered."
 msgstr "O app \"%s\" está desativado: os arquivos excluídos ou sobrescritos das obras não podem ser recuperados."
 
@@ -2970,6 +2976,9 @@ msgstr "O grupo \"%s\" já existe. Execute o comando de reparo."
 msgid "The group \"%s\" does not exist."
 msgstr "O grupo \"%s\" não existe."
 
+msgid "The group \"%s\" is managed by the app and cannot be used here."
+msgstr "O grupo \"%s\" é gerenciado pelo app e não pode ser usado aqui."
+
 msgid "The group for team \"%s\" already exists. Run the repair command."
 msgstr "O grupo da equipe \"%s\" já existe. Execute o comando de reparo."
 
@@ -3023,6 +3032,9 @@ msgstr "A pasta legada não pode ser a raiz dos arquivos do usuário."
 
 msgid "The list \"%s\" cannot be empty."
 msgstr "A lista \"%s\" não pode ficar vazia."
+
+msgid "The list of groups must contain only group ids."
+msgstr "A lista de grupos deve conter apenas ids de grupo."
 
 msgid "The login of the service account \"%s\" is not blocked. Run: occ bimcde:service-account:harden"
 msgstr "O login da conta de serviço \"%s\" não está bloqueado. Execute: occ bimcde:service-account:harden"
@@ -3213,11 +3225,17 @@ msgstr "A conta de serviço \"%s\" fez login depois da proteção. Investigue e 
 msgid "The service account \"%s\" that stores the project files does not exist. Create it before creating projects."
 msgstr "A conta de serviço \"%s\", que guarda os arquivos das obras, não existe. Crie-a antes de criar obras."
 
+msgid "The service account \"%s\" was created, but it could not be protected: %s. Run the setup again."
+msgstr "A conta de serviço \"%s\" foi criada, mas não pôde ser protegida: %s. Rode a configuração de novo."
+
 msgid "The service account and the retention are set up. You can create projects."
 msgstr "A conta de serviço e a retenção estão configuradas. Você já pode criar obras."
 
 msgid "The service account cannot be a project member."
 msgstr "A conta de serviço não pode ser membro de uma obra."
+
+msgid "The service account could not be set up automatically: %s. Open Administration › CDE BIM or run: occ bimcde:setup"
+msgstr "Não foi possível configurar a conta de serviço automaticamente: %s. Abra Administração › CDE BIM ou rode: occ bimcde:setup"
 
 msgid "The shared file of the container %s could not be found."
 msgstr "O arquivo compartilhado do contêiner %s não foi encontrado."
@@ -3302,6 +3320,9 @@ msgstr "A retenção da lixeira (%s) remove os arquivos excluídos em menos de %
 
 msgid "The trash is empty"
 msgstr "A lixeira está vazia"
+
+msgid "The value of \"%s\" is defined somewhere else (another configuration file or an environment variable) and was not changed. Change it there."
+msgstr "O valor de \"%s\" é definido em outro lugar (outro arquivo de configuração ou variável de ambiente) e não foi alterado. Altere-o lá."
 
 msgid "The versions retention (%s) lets Nextcloud delete old versions of any age when the disk is short on space. Set a fixed range, for example: occ config:system:set versions_retention_obligation --value=\"90, 365\""
 msgstr "A retenção das versões (%s) deixa o Nextcloud apagar versões antigas de qualquer idade quando falta espaço em disco. Defina uma faixa fixa, por exemplo: occ config:system:set versions_retention_obligation --value=\"90, 365\""

@@ -55,11 +55,16 @@ class SetupController extends Controller {
 		});
 	}
 
-	/** @param list<string> $groups ids de grupo (lista vazia: só administradores criam obras) */
+	/** @param array<mixed> $groups ids de grupo (lista vazia: só administradores criam obras) */
 	#[FrontpageRoute(verb: 'PUT', url: '/api/v1/setup/creators')]
 	public function creators(array $groups = []): DataResponse {
 		return $this->run(function () use ($groups): array {
-			$this->setup->setCreators(array_map('strval', $groups), $this->actor());
+			foreach ($groups as $group) {
+				if (!is_string($group)) {
+					throw new ProjectException($this->l->t('The list of groups must contain only group ids.'), ProjectException::INVALID);
+				}
+			}
+			$this->setup->setCreators($groups, $this->actor());
 			return $this->setup->status();
 		});
 	}
@@ -85,7 +90,7 @@ class SetupController extends Controller {
 	}
 
 	private function actor(): string {
-		return $this->session->getUser()?->getUID() ?? 'admin';
+		return $this->session->getUser()?->getUID() ?? 'system';
 	}
 
 	/** @param callable(): array<string, mixed> $fn */

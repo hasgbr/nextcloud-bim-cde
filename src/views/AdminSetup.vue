@@ -123,6 +123,7 @@ const accountText = computed(() => {
 	switch (a.detail) {
 		case 'ok': return t('bimcde', 'The account "{uid}" exists and is protected: no password, login blocked.', { uid: a.uid })
 		case 'missing': return t('bimcde', 'The account "{uid}" that stores the project files does not exist yet.', { uid: a.uid })
+		case 'unprotected_created': return t('bimcde', 'The account "{uid}" was created by the app, but it could not be protected. Try again.', { uid: a.uid })
 		case 'not_local': return t('bimcde', 'The account "{uid}" is not a local account. The service account must be local.', { uid: a.uid })
 		case 'password_changed': return t('bimcde', 'The password of "{uid}" was changed after it was protected, so someone may know it. Protect it again.', { uid: a.uid })
 		case 'login_after': return t('bimcde', 'The account "{uid}" signed in after it was protected. Investigate, then protect it again.', { uid: a.uid })

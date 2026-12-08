@@ -32,6 +32,9 @@ class ProvisionServiceAccount implements IRepairStep {
 	}
 
 	public function run(IOutput $output): void {
-		$this->setup->provisionOnInstall();
+		$warning = $this->setup->provisionOnInstall();
+		if ($warning !== null) {
+			$output->warning($warning);
+		}
 	}
 }

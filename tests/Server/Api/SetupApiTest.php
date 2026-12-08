@@ -167,6 +167,39 @@ class SetupApiTest extends BcfApiTestCase {
 		self::assertSame('info', $this->svc()->status()['creators']['state']);
 	}
 
+	public function testManagedGroupsAreRefusedAndADeletedGroupLeavesTheList(): void {
+		foreach (['bimcde-12-gestao', ServiceAccountHardening::PROTECTED_GROUP] as $id) {
+			try {
+				$this->svc()->setCreators([$id], 'test');
+				self::fail($id);
+			} catch (ProjectException $e) {
+				self::assertSame(ProjectException::INVALID, $e->getCode());
+			}
+		}
+		try {
+			$this->svc()->setCreators(array_map(static fn (int $i): string => 'g' . $i, range(1, AppSetup::MAX_CREATOR_GROUPS + 1)), 'test');
+			self::fail('limite de grupos');
+		} catch (ProjectException $e) {
+			self::assertSame(ProjectException::INVALID, $e->getCode());
+		}
+		// grupo que foi excluído mas ainda consta na lista não trava o "Salvar"
+		Server::get(IAppConfig::class)->setValueArray(Application::APP_ID, ProjectCreators::CONFIG_KEY, ['admin', 'grupo-ja-excluido']);
+		self::assertSame(['admin'], $this->svc()->setCreators(['admin', 'grupo-ja-excluido'], 'test'));
+	}
+
+	public function testAnAccountTheAppCreatedAndNobodyUsedIsProtectedWithoutTheAdoptConfirmation(): void {
+		$uid = $this->useAccount();
+		$users = Server::get(IUserManager::class);
+		self::assertNotFalse($users->createUser($uid, bin2hex(random_bytes(16)) . 'Aa1!'));
+		// a proteção falhou no meio da criação: o app lembra que a conta é dele
+		Server::get(IAppConfig::class)->setValueString(Application::APP_ID, AppSetup::KEY_PROVISIONED, $uid);
+		$status = $this->svc()->status()['serviceAccount'];
+		self::assertTrue($status['canCreate']);
+		self::assertFalse($status['canAdopt']);
+		self::assertSame('protected', $this->svc()->provisionAccount('test'));
+		self::assertSame('ok', $this->svc()->status()['serviceAccount']['state']);
+	}
+
 	public function testUnsafeRetentionIsReplacedAndSafeRetentionIsLeftAlone(): void {
 		$sys = Server::get(IConfig::class);
 		$sys->setSystemValue('trashbin_retention_obligation', 'auto');
@@ -199,6 +232,13 @@ class SetupApiTest extends BcfApiTestCase {
 		self::assertArrayHasKey('serviceAccount', $data);
 		self::assertArrayHasKey('retention', $data);
 		self::assertArrayHasKey('ready', $data);
+
+		// corpo inválido: 400, não 404 com um grupo "Array"; sem o token CSRF: recusado
+		self::assertSame(400, $this->setupCall('admin', 'PUT', '/creators', ['groups' => [['x']]])->getStatusCode());
+		self::assertSame(400, $this->setupCall('admin', 'PUT', '/creators', ['groups' => ['bimcde-1-gestao']])->getStatusCode());
+		[$client] = $this->session('admin');
+		$noToken = $client->request('PUT', 'index.php/apps/bimcde/api/v1/setup/creators', ['json' => ['groups' => []], 'headers' => ['Accept' => 'application/json']]);
+		self::assertSame(412, $noToken->getStatusCode());
 
 		$groups = $this->json($this->setupCall('admin', 'GET', '/groups', ['search' => 'adm']));
 		self::assertContains('admin', array_column($groups['groups'], 'id'));
