@@ -159,6 +159,7 @@ class ReviewController extends Controller {
 
 	/** Cancela o pedido (quem enviou ou o líder da equipe). */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 300, period: 3600)]
 	#[FrontpageRoute(verb: 'POST', url: '/api/v1/projects/{id}/reviews/{reviewId}/cancel')]
 	public function cancel(int $id, int $reviewId): DataResponse {
 		return $this->guard(function () use ($id, $reviewId): DataResponse {
@@ -174,6 +175,7 @@ class ReviewController extends Controller {
 	 * @return StreamResponse<Http::STATUS_OK, array<string, mixed>>|DataResponse<Http::STATUS_*, mixed, array<never, never>>
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 600, period: 3600)]
 	#[FrontpageRoute(verb: 'GET', url: '/api/v1/projects/{id}/reviews/{reviewId}/content')]
 	public function content(int $id, int $reviewId): StreamResponse|DataResponse {
 		try {
@@ -197,6 +199,7 @@ class ReviewController extends Controller {
 
 	/** Devolve ao WIP um contêiner compartilhado (líder da equipe). */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 300, period: 3600)]
 	#[FrontpageRoute(verb: 'POST', url: '/api/v1/projects/{id}/containers/{containerId}/withdraw')]
 	public function withdraw(int $id, int $containerId): DataResponse {
 		return $this->guard(function () use ($id, $containerId): DataResponse {
@@ -249,6 +252,7 @@ class ReviewController extends Controller {
 	 * @param bool $allow_self_approval se quem enviou pode aprovar o próprio envio
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 120, period: 3600)]
 	#[FrontpageRoute(verb: 'PUT', url: '/api/v1/projects/{id}/workflow')]
 	public function workflow(int $id, bool $allow_self_approval = false): DataResponse {
 		return $this->guard(function () use ($id, $allow_self_approval): DataResponse {
@@ -276,6 +280,7 @@ class ReviewController extends Controller {
 	 * @param list<mixed> $items critérios: `key`, `category`, `required`, `enabled` e `text` (só dos próprios)
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 120, period: 3600)]
 	#[FrontpageRoute(verb: 'PUT', url: '/api/v1/projects/{id}/review-checklist')]
 	public function saveChecklist(int $id, array $ifc_schemas = [], array $items = []): DataResponse {
 		return $this->guard(function () use ($id, $ifc_schemas, $items): DataResponse {

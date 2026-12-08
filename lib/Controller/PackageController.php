@@ -115,6 +115,7 @@ class PackageController extends Controller {
 
 	/** Exclui um rascunho. */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 120, period: 3600)]
 	#[FrontpageRoute(verb: 'DELETE', url: '/api/v1/projects/{id}/packages/{packageId}', requirements: ['packageId' => '\d+'])]
 	public function destroy(int $id, int $packageId): DataResponse {
 		return $this->guard(function () use ($id, $packageId): DataResponse {

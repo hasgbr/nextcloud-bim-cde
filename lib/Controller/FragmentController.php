@@ -61,6 +61,7 @@ class FragmentController extends Controller {
 	 * 200: o arquivo (binário); 404: inexistente ou invisível; 415: tipo que o visualizador não abre
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 600, period: 3600)]
 	#[FrontpageRoute(verb: 'GET', url: '/api/v1/files/{fileId}/content')]
 	public function content(int $fileId): Response {
 		$uid = $this->userSession->getUser()?->getUID();
