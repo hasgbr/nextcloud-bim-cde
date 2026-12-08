@@ -6,7 +6,7 @@
 # Idempotente: pode ser executado várias vezes. Requer root.
 #
 # Variáveis opcionais:
-#   NC_VERSION   (padrão 35.0.3)
+#   NC_VERSION   (padrão 35.0.3; aceita pré-lançamentos, ex.: 35.0.4rc2)
 #   NC_PORT      (padrão 8080)
 #   CI=1         pula componentes opcionais (Mailpit, cliente de sync)
 #
@@ -76,14 +76,16 @@ fi
 # --- 5. Download e verificação -----------------------------------------------
 mkdir -p "$CACHE_DIR"
 TARBALL="$CACHE_DIR/nextcloud-${NC_VERSION}.tar.bz2"
+# versões de pré-lançamento (35.0.4rc2, 36.0.0beta1…) ficam em /prereleases/ (etapa 7.3: compatibilidade)
+if [[ "$NC_VERSION" =~ (rc|beta|alpha)[0-9]*$ ]]; then NC_DL="https://download.nextcloud.com/server/prereleases"; else NC_DL="https://download.nextcloud.com/server/releases"; fi
 if [[ ! -f "$NC_DIR/version.php" ]] || ! grep -q "'${NC_VERSION}'" "$NC_DIR/version.php"; then
   if [[ ! -f "$TARBALL" ]]; then
     log "Baixando Nextcloud ${NC_VERSION}"
-    curl -sfL -o "$TARBALL.part" "https://download.nextcloud.com/server/releases/nextcloud-${NC_VERSION}.tar.bz2"
+    curl -sfL -o "$TARBALL.part" "$NC_DL/nextcloud-${NC_VERSION}.tar.bz2"
     mv "$TARBALL.part" "$TARBALL"
   fi
   log "Verificando SHA-256"
-  curl -sfL -o "$TARBALL.sha256" "https://download.nextcloud.com/server/releases/nextcloud-${NC_VERSION}.tar.bz2.sha256"
+  curl -sfL -o "$TARBALL.sha256" "$NC_DL/nextcloud-${NC_VERSION}.tar.bz2.sha256"
   (cd "$CACHE_DIR" && sha256sum --ignore-missing -c "$(basename "$TARBALL").sha256" | grep -q ": OK")
   log "Extraindo em $NC_DIR"
   rm -rf "$NC_DIR"
