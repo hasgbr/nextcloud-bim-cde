@@ -9,6 +9,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 - Etapa 7.2 (`docs/security.md`, `docs/test-reports/7.2.md`, revisão N3 em `docs/research/review-7.2.md`): sem falhas altas ou médias. Corrigidos: a importação `.bcfzip` checava o arquivo antes do acesso (agora 403 primeiro); a leitura de XLSX recusa UTF-16/32 e codificações desconhecidas (a barreira de DOCTYPE não cobria UTF-16); arquivar um contêiner não registra mais a revisão errada se uma aprovação ocorre durante a cópia; as rotas de configuração inicial pedem a confirmação da senha do administrador; todas as rotas que alteram dados têm limite de taxa.
 - Novos testes automáticos: `RouteSecurityTest` (nenhuma rota pública, CORS ou sem CSRF fora da lista revisada; limites de taxa) e `CrossProjectAccessTest` (IDOR entre obras em todas as rotas, sem revelar se uma obra existe).
 
+### Added
+- Preparação para a App Store (etapa 7.5, [`docs/appstore.md`](docs/appstore.md)): `appinfo/info.xml` validado no esquema oficial e completado (`website`, `documentation`, três `screenshot`, descrição de status atualizada para beta); `SECURITY.md` (contato para falhas, exigido pela loja); `dev/tools/sign-package.sh` (assina o pacote com `occ integrity:sign-app`, valida o CN do certificado e a correspondência da chave; deve rodar na máquina de quem publica); guia de publicação com os passos de chave, certificado, registro e envio; o guia do administrador descreve o que sobra no servidor ao remover o app (nenhum dado é apagado, de propósito).
+
 ### Documentation
 - Etapa 7.4 (`docs/test-reports/7.4.md`): `docs/api.md` ganhou as rotas de `/setup`; `docs/architecture.md` ganhou a instalação assistida e a fase 7; o `README` (pt e en) reflete o estado atual e aponta para guias, segurança, compatibilidade e runbook; capturas de tela das telas de revisão, histórico, checklist e arquivo nos guias do usuário (pt e en).
 
