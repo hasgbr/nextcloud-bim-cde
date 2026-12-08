@@ -48,8 +48,12 @@ Roteiro para quem recebe o pacote `bimcde-<versão>.tar.gz` e quer **conferir à
 | A3 🔴 | `occ app:enable bimcde` | "bimcde enabled", sem erro nem aviso de migração | admin do servidor | [ ] | |
 | A4 | Abrir **Aplicativos › Seus aplicativos** | O CDE BIM aparece ativo, com nome e descrição traduzidos | `qa_admin` | [ ] | |
 | A5 | Abrir **Administração › Visão geral** | Os avisos do CDE BIM (conta de serviço, retenção, backup) aparecem **antes** da configuração, com texto claro | `qa_admin` | [ ] | |
-| A6 🔴 | Criar a conta de serviço (`cde`) e rodar `occ bimcde:service-account:harden` | Conta com login bloqueado; setup check da conta fica verde | admin do servidor | [ ] | |
-| A7 | Tentar entrar na interface web com a conta `cde` | Login recusado com mensagem; nenhuma sessão criada | — | [ ] | |
+| A6 🔴 | Após o `app:enable`, conferir a conta de serviço (`occ user:info cde`) e abrir **Administração › CDE BIM** | Conta `cde` criada sozinha, sem e-mail, no grupo `bimcde-protegidos`; a tela mostra "existe e está protegida" | admin do servidor | [ ] | |
+| A6b | Em instância com uma conta `cde` **já existente** (de pessoa de teste), ativar o app | A conta **não** é alterada (a senha dela continua valendo); a tela oferece "Proteger a conta" só depois de confirmar a caixa | admin do servidor | [ ] | |
+| A6c | Na tela, **Definir a retenção recomendada** e **Salvar** um grupo em "Quem pode criar obras" | Estados viram verdes; `occ config:system:get trashbin_retention_obligation` mostra `90, 365`; membros do grupo veem "Nova obra" | `qa_admin` | [ ] | |
+| A6d | `occ bimcde:setup --creators=<grupo> --retention` duas vezes | Segunda execução não altera nada ("já é segura") e termina em "Configuração concluída." | admin do servidor | [ ] | |
+| A6e | Usuário comum abre `/settings/admin/bimcde` e chama `GET /apps/bimcde/api/v1/setup` | 403; nenhuma informação da conta | `qa_arq` | [ ] | |
+| A7 | Tentar entrar na interface web com a conta `cde` (criada em A6) | Login recusado com mensagem; nenhuma sessão criada | — | [ ] | |
 | A8 | Configurar `project_creators` e a retenção `90, 365` (guia, seção 4) | Setup checks de retenção ficam verdes | admin do servidor | [ ] | |
 | A9 | Abrir `occ list \| grep bimcde` | Comandos `bimcde:*` listados e com `--help` em pt_BR e en conforme o locale | admin do servidor | [ ] | |
 | A10 | Modo de tarefas: confirmar "Cron" e rodar `occ background-job:list \| grep -i bimcde` | Jobs do app listados (prazos, integridade, retomada de revisão/pacote/encerramento) | admin do servidor | [ ] | |

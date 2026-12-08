@@ -90,6 +90,12 @@ Com a máscara ligada:
 
 > **Atenção (R-11):** a máscara depende do app. Com o app desabilitado (inclusive quando uma atualização do Nextcloud o desabilita), os compartilhamentos voltam a dar edição total. Atualize o app **antes** do Nextcloud e prefira migrar a obra para a estrutura ISO.
 
+## Configuração inicial
+
+| Comando | O que faz |
+|---|---|
+| `bimcde:setup [--creators=<grupo>[,<grupo>]] [--retention] [--adopt-account]` | Mostra a situação da configuração inicial e cria e protege a conta de serviço **se ela não existir**. `--creators` define os grupos que criam obras (substitui a lista), `--retention` troca a retenção insegura da lixeira e das versões por `90, 365` e `--adopt-account` protege uma conta de serviço que já existe (remove a senha e bloqueia o login). Pode ser repetido. A mesma tela existe em Administração › CDE BIM. |
+
 ## Conta de serviço protegida
 
 O procedimento e o que ele cobre estão em [`conta-dona.md`](conta-dona.md).

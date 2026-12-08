@@ -318,6 +318,9 @@ msgstr "Permitir que quem enviou também aprove o próprio envio (fica registrad
 msgid "Also move mounts that members moved or renamed back to the standard place"
 msgstr "Também devolve ao lugar padrão as montagens que os membros moveram ou renomearam"
 
+msgid "Also protect the service account when it already exists (removes its password and blocks its login)"
+msgstr "Protege também a conta de serviço quando ela já existe (remove a senha e bloqueia o login)"
+
 msgid "Also show ended participations"
 msgstr "Mostra também as participações encerradas"
 
@@ -386,6 +389,9 @@ msgstr "Atribuídos a mim"
 
 msgid "Assignee"
 msgstr "Responsável"
+
+msgid "At most %d groups are allowed."
+msgstr "São permitidos no máximo %d grupos."
 
 msgid "Attempt by \"%s\". The account holds the files of the CDE projects and must never be deleted or transferred."
 msgstr "Tentativa de \"%s\". A conta guarda os arquivos das obras do CDE e nunca deve ser excluída nem transferida."
@@ -491,6 +497,9 @@ msgstr "CDE BIM"
 
 msgid "CDE BIM: backup restoration test"
 msgstr "CDE BIM: teste de restauração do backup"
+
+msgid "CDE BIM: initial setup"
+msgstr "CDE BIM: configuração inicial"
 
 msgid "CDE BIM: service account and data retention"
 msgstr "CDE BIM: conta de serviço e retenção de dados"
@@ -633,6 +642,9 @@ msgstr "Códigos e datas no idioma dos documentos da obra"
 msgid "Codes must be letters and digits only (no delimiter), at most 64 characters, at most %d per field."
 msgstr "Os códigos devem ter só letras e dígitos (sem o delimitador), até 64 caracteres, no máximo %d por campo."
 
+msgid "Comma-separated group ids allowed to create projects (replaces the current list)"
+msgstr "Ids de grupos, separados por vírgula, que podem criar obras (substitui a lista atual)"
+
 msgid "Comment"
 msgstr "Comentário"
 
@@ -722,6 +734,12 @@ msgstr "criar"
 
 msgid "Create a project with the ISO 19650 folder structure, groups and shares"
 msgstr "Cria uma obra com a estrutura de pastas ISO 19650, os grupos e os compartilhamentos"
+
+msgid "Create and protect the CDE BIM service account"
+msgstr "Criar e proteger a conta de serviço do CDE BIM"
+
+msgid "Create and protect the service account"
+msgstr "Criar e proteger a conta de serviço"
 
 msgid "Create issue"
 msgstr "Criar apontamento"
@@ -1148,6 +1166,9 @@ msgstr "Grupo não encontrado."
 
 msgid "Groups managed by the CDE app cannot be added as members."
 msgstr "Grupos gerenciados pelo app CDE não podem ser adicionados como membros."
+
+msgid "Groups that can create projects"
+msgstr "Grupos que podem criar obras"
 
 msgid "Hide"
 msgstr "Ocultar"
@@ -1635,6 +1656,9 @@ msgstr "Próxima ocorrência"
 msgid "Next page"
 msgstr "Próxima página"
 
+msgid "Nextcloud administrators always can. Choose groups to allow more people."
+msgstr "Os administradores do Nextcloud sempre podem. Escolha grupos para permitir a mais pessoas."
+
 msgid "No"
 msgstr "Não"
 
@@ -1739,6 +1763,9 @@ msgstr "Só um contêiner compartilhado, sem pedido em andamento, pode voltar ao
 
 msgid "Only files in the work in progress folder of a team can be sent for review."
 msgstr "Só arquivos da pasta de trabalho em andamento de uma equipe podem ser enviados para revisão."
+
+msgid "Only Nextcloud administrators can create projects. Use --creators=<group>[,<group>] to allow a group."
+msgstr "Só os administradores do Nextcloud podem criar obras. Use --creators=<grupo>[,<grupo>] para permitir um grupo."
 
 msgid "Only show what would be changed"
 msgstr "Só mostra o que seria alterado"
@@ -1974,6 +2001,12 @@ msgstr "Obra criada"
 msgid "Project creation failed"
 msgstr "Falha ao criar a obra"
 
+msgid "Project creators: Nextcloud administrators and the groups %s."
+msgstr "Quem cria obras: administradores do Nextcloud e os grupos %s."
+
+msgid "Project creators: only Nextcloud administrators."
+msgstr "Quem cria obras: só os administradores do Nextcloud."
+
 msgid "Project description"
 msgstr "Descrição da obra"
 
@@ -2006,6 +2039,9 @@ msgstr "Obras"
 
 msgid "Properties"
 msgstr "Propriedades"
+
+msgid "Protect the account"
+msgstr "Proteger a conta"
 
 msgid "Protected account (user ID)"
 msgstr "Conta protegida (ID do usuário)"
@@ -2166,6 +2202,9 @@ msgstr "Restaurado da lixeira"
 msgid "Restoring from the project trash only runs in the background job (cron)."
 msgstr "A restauração da lixeira da obra só roda na tarefa em segundo plano (cron)."
 
+msgid "Retention already safe; nothing changed."
+msgstr "A retenção já é segura; nada foi alterado."
+
 msgid "Retention ends"
 msgstr "Fim da retenção"
 
@@ -2180,6 +2219,12 @@ msgstr "Prazo de retenção salvo"
 
 msgid "Retention period: {years} years"
 msgstr "Prazo de retenção: {years} anos"
+
+msgid "Retention set to \"%s\": %s."
+msgstr "Retenção ajustada para \"%s\": %s."
+
+msgid "Retention updated."
+msgstr "Retenção atualizada."
 
 msgid "Review"
 msgstr "Revisão"
@@ -2265,6 +2310,9 @@ msgstr "Salvar convenção"
 msgid "Save rule"
 msgstr "Salvar regra"
 
+msgid "Saved."
+msgstr "Salvo."
+
 msgid "Saving the optimized model for the next time…"
 msgstr "Guardando o modelo otimizado para a próxima vez…"
 
@@ -2322,8 +2370,38 @@ msgstr "Enviado para revisão"
 msgid "Sent for review. The team leader was notified."
 msgstr "Enviado para revisão. O líder da equipe foi avisado."
 
+msgid "Service account"
+msgstr "Conta de serviço"
+
+msgid "Service account \"%s\" created and protected."
+msgstr "Conta de serviço \"%s\" criada e protegida."
+
+msgid "Service account \"%s\" protected."
+msgstr "Conta de serviço \"%s\" protegida."
+
+msgid "Service account \"%s\": protected."
+msgstr "Conta de serviço \"%s\": protegida."
+
+msgid "Service account created and protected."
+msgstr "Conta de serviço criada e protegida."
+
+msgid "Service account protected."
+msgstr "Conta de serviço protegida."
+
 msgid "Set or remove a storage mask rule of a legacy project"
 msgstr "Define ou remove uma regra da máscara de storage de uma obra legada"
+
+msgid "Set the recommended retention ({value})"
+msgstr "Definir a retenção recomendada ({value})"
+
+msgid "Set the trash bin and versions retention to the recommended range when it is unsafe"
+msgstr "Define a retenção da lixeira e das versões na faixa recomendada quando ela é insegura"
+
+msgid "Setup complete."
+msgstr "Configuração concluída."
+
+msgid "Setup incomplete: see the notes above and Administration › Overview."
+msgstr "Configuração incompleta: veja as observações acima e Administração › Visão geral."
 
 msgid "SHA-256"
 msgstr "SHA-256"
@@ -2366,6 +2444,9 @@ msgstr "Mostrar participações encerradas"
 
 msgid "Show or hide"
 msgstr "Mostrar ou ocultar"
+
+msgid "Show the initial setup status and create the service account if it does not exist"
+msgstr "Mostra a situação da configuração inicial e cria a conta de serviço se ela não existir"
 
 msgid "Show, enable or disable the sensitive mode of a project (no public, e-mail or federated shares)"
 msgstr "Mostra, liga ou desliga o modo de obra sensível (sem links públicos, e-mail nem compartilhamento federado)"
@@ -2586,6 +2667,9 @@ msgstr "O <strong>prazo</strong> de um dos meus apontamentos está próximo ou v
 msgid "The <strong>status</strong> of an issue I created or follow changes"
 msgstr "A <strong>situação</strong> de um apontamento que criei ou acompanho muda"
 
+msgid "The account \"%s\" already exists and may belong to a person. Protecting it removes its password and blocks its login. Confirm that it is the service account to continue."
+msgstr "A conta \"%s\" já existe e pode ser de uma pessoa. Protegê-la remove a senha e bloqueia o login. Confirme que ela é a conta de serviço para continuar."
+
 msgid "The account \"%s\" does not exist."
 msgstr "A conta \"%s\" não existe."
 
@@ -2594,6 +2678,24 @@ msgstr "A conta \"%s\" não é protegida contra exclusão."
 
 msgid "The account \"%s\" must be a local account (backend \"Database\"), not %s."
 msgstr "A conta \"%s\" deve ser local (backend \"Database\"), e não %s."
+
+msgid "The account \"{uid}\" exists and is protected: no password, login blocked."
+msgstr "A conta \"{uid}\" existe e está protegida: sem senha, com o login bloqueado."
+
+msgid "The account \"{uid}\" exists but its login is not blocked. If it is the service account, protect it (this removes its password)."
+msgstr "A conta \"{uid}\" existe, mas o login dela não está bloqueado. Se for a conta de serviço, proteja-a (isso remove a senha dela)."
+
+msgid "The account \"{uid}\" is not a local account. The service account must be local."
+msgstr "A conta \"{uid}\" não é local. A conta de serviço precisa ser local."
+
+msgid "The account \"{uid}\" signed in after it was protected. Investigate, then protect it again."
+msgstr "A conta \"{uid}\" fez login depois de protegida. Investigue e proteja-a de novo."
+
+msgid "The account \"{uid}\" that stores the project files does not exist yet."
+msgstr "A conta \"{uid}\" que guarda os arquivos das obras ainda não existe."
+
+msgid "The account \"{uid}\" was created by the app, but it could not be protected. Try again."
+msgstr "A conta \"{uid}\" foi criada pelo app, mas não pôde ser protegida. Tente de novo."
 
 msgid "The app \"%s\" is disabled: deleted and overwritten files of the projects cannot be recovered."
 msgstr "O app \"%s\" está desativado: os arquivos excluídos ou sobrescritos das obras não podem ser recuperados."
@@ -2708,6 +2810,9 @@ msgstr "Os critérios que o líder da equipe confirma ao aprovar, agrupados pela
 
 msgid "The current published file of the container %s does not match its recorded checksum. Nothing was published."
 msgstr "O arquivo publicado atual do contêiner %s não confere com a soma de verificação registrada. Nada foi publicado."
+
+msgid "The current retention ({values}) lets Nextcloud delete trashed files and old versions of any age when the disk is short on space."
+msgstr "A retenção atual ({values}) deixa o Nextcloud apagar arquivos da lixeira e versões antigas de qualquer idade quando falta espaço em disco."
 
 msgid "The database has a different record from the file."
 msgstr "O banco tem um registro diferente do arquivo."
@@ -2868,6 +2973,12 @@ msgstr "Os fragments excedem o limite configurado."
 msgid "The group \"%s\" already exists. Run the repair command."
 msgstr "O grupo \"%s\" já existe. Execute o comando de reparo."
 
+msgid "The group \"%s\" does not exist."
+msgstr "O grupo \"%s\" não existe."
+
+msgid "The group \"%s\" is managed by the app and cannot be used here."
+msgstr "O grupo \"%s\" é gerenciado pelo app e não pode ser usado aqui."
+
 msgid "The group for team \"%s\" already exists. Run the repair command."
 msgstr "O grupo da equipe \"%s\" já existe. Execute o comando de reparo."
 
@@ -2922,6 +3033,9 @@ msgstr "A pasta legada não pode ser a raiz dos arquivos do usuário."
 msgid "The list \"%s\" cannot be empty."
 msgstr "A lista \"%s\" não pode ficar vazia."
 
+msgid "The list of groups must contain only group ids."
+msgstr "A lista de grupos deve conter apenas ids de grupo."
+
 msgid "The login of the service account \"%s\" is not blocked. Run: occ bimcde:service-account:harden"
 msgstr "O login da conta de serviço \"%s\" não está bloqueado. Execute: occ bimcde:service-account:harden"
 
@@ -2943,6 +3057,12 @@ msgstr "O nome segue a convenção."
 msgid "The name has extra parts after the last field: \"%s\"."
 msgstr "O nome tem partes a mais depois do último campo: \"%s\"."
 
+msgid "The Nextcloud configuration could not be written: %s"
+msgstr "Não foi possível gravar a configuração do Nextcloud: %s"
+
+msgid "The Nextcloud configuration is read-only: set these values in config.php."
+msgstr "A configuração do Nextcloud é somente leitura: defina estes valores no config.php."
+
 msgid "The operation failed and all changes were undone. See the server log for details."
 msgstr "A operação falhou e todas as alterações foram desfeitas. Veja o log do servidor para detalhes."
 
@@ -2963,6 +3083,9 @@ msgstr "Não foi possível trocar a senha de \"%s\"."
 
 msgid "The password of \"%s\" could not be replaced: %s"
 msgstr "Não foi possível trocar a senha de \"%s\": %s"
+
+msgid "The password of \"{uid}\" was changed after it was protected, so someone may know it. Protect it again."
+msgstr "A senha de \"{uid}\" foi trocada depois da proteção, então alguém pode conhecê-la. Proteja-a de novo."
 
 msgid "The password of the service account \"%s\" was changed after the protection, so someone may know it. Run again: occ bimcde:service-account:harden"
 msgstr "A senha da conta de serviço \"%s\" foi alterada depois da proteção, então alguém pode conhecê-la. Execute de novo: occ bimcde:service-account:harden"
@@ -3039,6 +3162,9 @@ msgstr "Os metadados obrigatórios estão presentes"
 msgid "The restored item was not found."
 msgstr "O item restaurado não foi encontrado."
 
+msgid "The retention is safe ({values})."
+msgstr "A retenção é segura ({values})."
+
 msgid "The retention period must be between 0 and %d years."
 msgstr "O prazo de retenção deve estar entre 0 e %d anos."
 
@@ -3060,8 +3186,17 @@ msgstr "A procura por arquivos sem registro parou no limite nesta obra; as equip
 msgid "The server could not be reached. Try again."
 msgstr "Não foi possível falar com o servidor. Tente de novo."
 
+msgid "The service account \"%s\" already exists. To protect it (removes its password and blocks its login) run again with --adopt-account."
+msgstr "A conta de serviço \"%s\" já existe. Para protegê-la (remove a senha e bloqueia o login), rode de novo com --adopt-account."
+
 msgid "The service account \"%s\" belongs to a group excluded from sharing: the app cannot create the project shares."
 msgstr "A conta de serviço \"%s\" pertence a um grupo excluído do compartilhamento: o app não consegue criar os compartilhamentos das obras."
+
+msgid "The service account \"%s\" could not be created."
+msgstr "Não foi possível criar a conta de serviço \"%s\"."
+
+msgid "The service account \"%s\" could not be created: %s"
+msgstr "Não foi possível criar a conta de serviço \"%s\": %s"
 
 msgid "The service account \"%s\" does not exist. Create it before creating projects."
 msgstr "A conta de serviço \"%s\" não existe. Crie-a antes de criar obras."
@@ -3081,14 +3216,26 @@ msgstr "A conta de serviço \"%s\" está configurada corretamente."
 msgid "The service account \"%s\" must be a local account (backend \"Database\"), not %s."
 msgstr "A conta de serviço \"%s\" deve ser local (backend \"Database\"), e não %s."
 
+msgid "The service account \"%s\" must be a local account."
+msgstr "A conta de serviço \"%s\" precisa ser uma conta local."
+
 msgid "The service account \"%s\" signed in after the protection. Investigate and run again: occ bimcde:service-account:harden"
 msgstr "A conta de serviço \"%s\" fez login depois da proteção. Investigue e execute de novo: occ bimcde:service-account:harden"
 
 msgid "The service account \"%s\" that stores the project files does not exist. Create it before creating projects."
 msgstr "A conta de serviço \"%s\", que guarda os arquivos das obras, não existe. Crie-a antes de criar obras."
 
+msgid "The service account \"%s\" was created, but it could not be protected: %s. Run the setup again."
+msgstr "A conta de serviço \"%s\" foi criada, mas não pôde ser protegida: %s. Rode a configuração de novo."
+
+msgid "The service account and the retention are set up. You can create projects."
+msgstr "A conta de serviço e a retenção estão configuradas. Você já pode criar obras."
+
 msgid "The service account cannot be a project member."
 msgstr "A conta de serviço não pode ser membro de uma obra."
+
+msgid "The service account could not be set up automatically: %s. Open Administration › CDE BIM or run: occ bimcde:setup"
+msgstr "Não foi possível configurar a conta de serviço automaticamente: %s. Abra Administração › CDE BIM ou rode: occ bimcde:setup"
 
 msgid "The shared file of the container %s could not be found."
 msgstr "O arquivo compartilhado do contêiner %s não foi encontrado."
@@ -3174,6 +3321,9 @@ msgstr "A retenção da lixeira (%s) remove os arquivos excluídos em menos de %
 msgid "The trash is empty"
 msgstr "A lixeira está vazia"
 
+msgid "The value of \"%s\" is defined somewhere else (another configuration file or an environment variable) and was not changed. Change it there."
+msgstr "O valor de \"%s\" é definido em outro lugar (outro arquivo de configuração ou variável de ambiente) e não foi alterado. Altere-o lá."
+
 msgid "The versions retention (%s) lets Nextcloud delete old versions of any age when the disk is short on space. Set a fixed range, for example: occ config:system:set versions_retention_obligation --value=\"90, 365\""
 msgstr "A retenção das versões (%s) deixa o Nextcloud apagar versões antigas de qualquer idade quando falta espaço em disco. Defina uma faixa fixa, por exemplo: occ config:system:set versions_retention_obligation --value=\"90, 365\""
 
@@ -3218,6 +3368,9 @@ msgstr "Esta conta não pode ser usada para entrar."
 
 msgid "This account holds the files of the CDE projects and is protected against deletion."
 msgstr "Esta conta guarda os arquivos das obras do CDE e está protegida contra exclusão."
+
+msgid "This account is the service account. Remove its password and block its login."
+msgstr "Esta conta é a conta de serviço. Remover a senha dela e bloquear o login."
 
 msgid "This code already exists."
 msgstr "Este código já existe."
@@ -3342,6 +3495,12 @@ msgstr "Há elementos selecionados demais: a seleção não foi gravada neste po
 msgid "Top"
 msgstr "Superior"
 
+msgid "Trash bin and versions retention"
+msgstr "Retenção da lixeira e das versões"
+
+msgid "Trash bin and versions retention are unsafe (%s). Run again with --retention to set \"%s\"."
+msgstr "A retenção da lixeira e das versões é insegura (%s). Rode de novo com --retention para definir \"%s\"."
+
 msgid "Tree"
 msgstr "Árvore"
 
@@ -3356,6 +3515,9 @@ msgstr "Em revisão (preparação)"
 
 msgid "Undo"
 msgstr "Desfazer"
+
+msgid "Unexpected error. See the Nextcloud log."
+msgstr "Erro inesperado. Veja o log do Nextcloud."
 
 msgid "Unexpected error. See the server log."
 msgstr "Erro inesperado. Consulte o log do servidor."
@@ -3468,6 +3630,9 @@ msgstr "Avisos"
 msgid "What"
 msgstr "O quê"
 
+msgid "What the app needs before the first project. Each item can be done here; the same steps exist as occ commands (occ bimcde:setup)."
+msgstr "O que o app precisa antes da primeira obra. Cada item pode ser feito aqui; os mesmos passos existem como comandos occ (occ bimcde:setup)."
+
 msgid "When"
 msgstr "Quando"
 
@@ -3476,6 +3641,9 @@ msgstr "Onde a pessoa vê"
 
 msgid "Who"
 msgstr "Quem"
+
+msgid "Who can create projects"
+msgstr "Quem pode criar obras"
 
 msgid "Who: team:<TEAM>, role:<role> or role:<role>@team:<TEAM>"
 msgstr "Quem: team:<EQUIPE>, role:<papel> ou role:<papel>@team:<EQUIPE>"

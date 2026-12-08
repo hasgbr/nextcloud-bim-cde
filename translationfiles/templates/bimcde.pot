@@ -158,7 +158,7 @@ msgstr ""
 msgid "%s: legacy project, nothing to verify."
 msgstr ""
 
-#: lib/Command/ConsistencyCheck.php:91
+#: lib/Command/ConsistencyCheck.php:92
 #: lib/Command/Repair.php:70
 msgid "%s: OK"
 msgstr ""
@@ -203,7 +203,7 @@ msgstr ""
 msgid "A document reference needs either a file or a URL."
 msgstr ""
 
-#: lib/Service/PackageService.php:946
+#: lib/Service/PackageService.php:981
 msgid "A draft package has no report yet."
 msgstr ""
 
@@ -211,7 +211,7 @@ msgstr ""
 msgid "A file sent for review is frozen: the team leader reviews exactly the content that was sent, even if the file is edited afterwards. Approving shares it (a new revision); rejecting sends it back to work in progress with the reason."
 msgstr ""
 
-#: lib/Service/PackageService.php:1328
+#: lib/Service/PackageService.php:1363
 msgid "A package can have at most %d containers."
 msgstr ""
 
@@ -238,7 +238,7 @@ msgstr ""
 msgid "A record is missing before this one; the sequence has a gap."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:226
+#: lib/Service/DeliverableService.php:234
 #: lib/Service/MetadataExchangeService.php:144
 msgid "A required column is missing from the file: %s."
 msgstr ""
@@ -252,11 +252,11 @@ msgid "A section hides everything on one side of a plane. Add as many as you nee
 msgstr ""
 
 #: lib/Service/ArchiveService.php:102
-#: lib/Service/PackageService.php:1295
-#: lib/Service/PackageService.php:1304
+#: lib/Service/PackageService.php:1330
+#: lib/Service/PackageService.php:1339
 #: lib/Service/ProjectClosureService.php:120
-#: lib/Service/ReviewService.php:936
-#: lib/Service/ReviewService.php:946
+#: lib/Service/ReviewService.php:962
+#: lib/Service/ReviewService.php:972
 msgid "A text is longer than the allowed limit."
 msgstr ""
 
@@ -274,12 +274,12 @@ msgstr ""
 msgid "Accept and publish"
 msgstr ""
 
-#: lib/Service/PackageService.php:989
+#: lib/Service/PackageService.php:1024
 #: src/services/reviews.ts:223
 msgid "Accepted"
 msgstr ""
 
-#: lib/Service/PackageService.php:1269
+#: lib/Service/PackageService.php:1304
 #: src/services/packages.ts:116
 msgid "Accepted and published"
 msgstr ""
@@ -405,6 +405,10 @@ msgstr ""
 msgid "Also move mounts that members moved or renamed back to the standard place"
 msgstr ""
 
+#: lib/Command/Setup.php:34
+msgid "Also protect the service account when it already exists (removes its password and blocks its login)"
+msgstr ""
+
 #: lib/Command/MemberList.php:38
 msgid "Also show ended participations"
 msgstr ""
@@ -512,6 +516,10 @@ msgstr ""
 msgid "Assignee"
 msgstr ""
 
+#: lib/Service/AppSetup.php:140
+msgid "At most %d groups are allowed."
+msgstr ""
+
 #: lib/Notification/Notifier.php:52
 msgid "Attempt by \"%s\". The account holds the files of the CDE projects and must never be deleted or transferred."
 msgstr ""
@@ -538,7 +546,7 @@ msgstr ""
 msgid "Authorize"
 msgstr ""
 
-#: lib/Service/PackageService.php:986
+#: lib/Service/PackageService.php:1021
 #: src/services/reviews.ts:222
 msgid "Authorized"
 msgstr ""
@@ -547,7 +555,7 @@ msgstr ""
 msgid "Authorized by {name}"
 msgstr ""
 
-#: lib/Service/PackageService.php:1267
+#: lib/Service/PackageService.php:1302
 #: src/services/packages.ts:114
 msgid "Authorized, waiting for acceptance"
 msgstr ""
@@ -584,7 +592,7 @@ msgstr ""
 msgid "Becomes"
 msgstr ""
 
-#: lib/Service/PackageService.php:1268
+#: lib/Service/PackageService.php:1303
 #: src/services/packages.ts:115
 msgid "Being published"
 msgstr ""
@@ -666,11 +674,16 @@ msgstr ""
 #: lib/Activity/Setting.php:31
 #: lib/Notification/MessageBuilder.php:151
 #: lib/Notification/Notifier.php:39
+#: lib/Settings/AdminSection.php:31
 msgid "CDE BIM"
 msgstr ""
 
 #: lib/SetupCheck/BackupCheck.php:40
 msgid "CDE BIM: backup restoration test"
+msgstr ""
+
+#: src/views/AdminSetup.vue:7
+msgid "CDE BIM: initial setup"
 msgstr ""
 
 #: lib/SetupCheck/ServiceAccountCheck.php:59
@@ -746,7 +759,7 @@ msgstr ""
 msgid "Choose a .bcfzip file to import."
 msgstr ""
 
-#: lib/Service/ReviewService.php:919
+#: lib/Service/ReviewService.php:945
 msgid "Choose a suitability code that applies to the shared state."
 msgstr ""
 
@@ -866,7 +879,7 @@ msgstr ""
 msgid "Code: %s"
 msgstr ""
 
-#: lib/Service/PackageService.php:960
+#: lib/Service/PackageService.php:995
 #: lib/Service/ProjectClosureService.php:294
 msgid "Codes and dates in the language of the project documents"
 msgstr ""
@@ -875,7 +888,11 @@ msgstr ""
 msgid "Codes must be letters and digits only (no delimiter), at most 64 characters, at most %d per field."
 msgstr ""
 
-#: lib/Service/PackageService.php:979
+#: lib/Command/Setup.php:35
+msgid "Comma-separated group ids allowed to create projects (replaces the current list)"
+msgstr ""
+
+#: lib/Service/PackageService.php:1014
 #: src/components/IssueDetail.vue:108
 #: src/services/issueLabels.ts:36
 msgid "Comment"
@@ -934,9 +951,9 @@ msgstr ""
 msgid "Container archived"
 msgstr ""
 
-#: lib/Service/DeliverableService.php:614
+#: lib/Service/DeliverableService.php:634
 #: lib/Service/MetadataExchangeService.php:378
-#: lib/Service/PackageService.php:964
+#: lib/Service/PackageService.php:999
 #: lib/Service/ProjectClosureService.php:312
 #: src/views/DeliverablesTab.vue:69
 #: src/views/DeliverablesTab.vue:158
@@ -946,10 +963,10 @@ msgstr ""
 #: lib/Controller/ReviewController.php:226
 #: lib/Service/ArchiveService.php:364
 #: lib/Service/ArchiveService.php:367
-#: lib/Service/PackageService.php:1177
-#: lib/Service/PackageService.php:1180
-#: lib/Service/ReviewService.php:899
-#: lib/Service/ReviewService.php:902
+#: lib/Service/PackageService.php:1212
+#: lib/Service/PackageService.php:1215
+#: lib/Service/ReviewService.php:925
+#: lib/Service/ReviewService.php:928
 msgid "Container not found."
 msgstr ""
 
@@ -1016,6 +1033,14 @@ msgstr ""
 msgid "Create a project with the ISO 19650 folder structure, groups and shares"
 msgstr ""
 
+#: lib/Migration/ProvisionServiceAccount.php:31
+msgid "Create and protect the CDE BIM service account"
+msgstr ""
+
+#: src/views/AdminSetup.vue:31
+msgid "Create and protect the service account"
+msgstr ""
+
 #: src/views/IssuesTab.vue:296
 msgid "Create issue"
 msgstr ""
@@ -1032,7 +1057,7 @@ msgstr ""
 msgid "Create the first project with the button on the left."
 msgstr ""
 
-#: lib/Service/PackageService.php:981
+#: lib/Service/PackageService.php:1016
 msgid "Created"
 msgstr ""
 
@@ -1072,7 +1097,7 @@ msgstr ""
 msgid "Data"
 msgstr ""
 
-#: lib/Service/PackageService.php:977
+#: lib/Service/PackageService.php:1012
 msgid "Decisions"
 msgstr ""
 
@@ -1123,7 +1148,7 @@ msgstr ""
 msgid "Delimiter"
 msgstr ""
 
-#: lib/Service/DeliverableService.php:550
+#: lib/Service/DeliverableService.php:570
 msgid "Deliverable not found."
 msgstr ""
 
@@ -1135,7 +1160,7 @@ msgstr ""
 msgid "Deliverable saved"
 msgstr ""
 
-#: lib/Service/DeliverableService.php:659
+#: lib/Service/DeliverableService.php:679
 #: src/services/deliverables.ts:151
 #: src/views/DeliverablesTab.vue:16
 #: src/views/DeliverablesTab.vue:28
@@ -1146,7 +1171,7 @@ msgstr ""
 msgid "Delivered late"
 msgstr ""
 
-#: lib/Service/DeliverableService.php:622
+#: lib/Service/DeliverableService.php:642
 msgid "Delivered on"
 msgstr ""
 
@@ -1154,15 +1179,15 @@ msgstr ""
 msgid "Deliveries"
 msgstr ""
 
-#: lib/Service/PackageService.php:951
-#: lib/Service/PackageService.php:953
+#: lib/Service/PackageService.php:986
+#: lib/Service/PackageService.php:988
 msgid "Delivery package"
 msgstr ""
 
 #: lib/Service/PackageService.php:140
-#: lib/Service/PackageService.php:1071
-#: lib/Service/PackageService.php:1164
-#: lib/Service/PackageService.php:1167
+#: lib/Service/PackageService.php:1106
+#: lib/Service/PackageService.php:1199
+#: lib/Service/PackageService.php:1202
 msgid "Delivery package not found."
 msgstr ""
 
@@ -1232,7 +1257,7 @@ msgstr ""
 msgid "Downloading the model…"
 msgstr ""
 
-#: lib/Service/PackageService.php:1271
+#: lib/Service/PackageService.php:1306
 #: src/services/packages.ts:112
 msgid "Draft"
 msgstr ""
@@ -1243,7 +1268,7 @@ msgstr ""
 msgid "Dry run: nothing was changed."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:618
+#: lib/Service/DeliverableService.php:638
 #: src/components/IssueDetail.vue:51
 #: src/views/DeliverablesTab.vue:72
 #: src/views/DeliverablesTab.vue:175
@@ -1595,7 +1620,7 @@ msgstr ""
 msgid "Front"
 msgstr ""
 
-#: lib/Service/PackageService.php:996
+#: lib/Service/PackageService.php:1031
 #: lib/Service/ProjectClosureService.php:321
 msgid "Generated from the CDE records; the checksums identify the exact files that were decided."
 msgstr ""
@@ -1627,6 +1652,10 @@ msgstr ""
 
 #: lib/Service/MemberService.php:153
 msgid "Groups managed by the CDE app cannot be added as members."
+msgstr ""
+
+#: src/views/AdminSetup.vue:58
+msgid "Groups that can create projects"
 msgstr ""
 
 #: src/viewer/ui/ViewerUi.ts:168
@@ -1793,7 +1822,7 @@ msgstr ""
 msgid "Invalid list \"%s\"."
 msgstr ""
 
-#: lib/Service/PackageService.php:1323
+#: lib/Service/PackageService.php:1358
 msgid "Invalid list of containers."
 msgstr ""
 
@@ -1936,7 +1965,7 @@ msgstr ""
 msgid "Issues created in this project appear here."
 msgstr ""
 
-#: lib/Service/PackageService.php:962
+#: lib/Service/PackageService.php:997
 msgid "Items"
 msgstr ""
 
@@ -2072,6 +2101,7 @@ msgstr ""
 msgid "List the storage mask rules of a project"
 msgstr ""
 
+#: src/views/AdminSetup.vue:15
 #: src/views/ArchiveTab.vue:12
 #: src/views/ChecklistSettings.vue:12
 #: src/views/DeliverablesTab.vue:12
@@ -2192,8 +2222,8 @@ msgstr ""
 msgid "Metadata imported"
 msgstr ""
 
-#: lib/Service/DeliverableService.php:617
-#: lib/Service/PackageService.php:957
+#: lib/Service/DeliverableService.php:637
+#: lib/Service/PackageService.php:992
 #: src/views/DeliverablesTab.vue:26
 #: src/views/DeliverablesTab.vue:71
 #: src/views/DeliverablesTab.vue:173
@@ -2331,6 +2361,10 @@ msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:329
 msgid "Next page"
+msgstr ""
+
+#: src/views/AdminSetup.vue:51
+msgid "Nextcloud administrators always can. Choose groups to allow more people."
 msgstr ""
 
 #: src/viewer/engine/IfcEngine.ts:414
@@ -2479,6 +2513,10 @@ msgstr ""
 msgid "Only files in the work in progress folder of a team can be sent for review."
 msgstr ""
 
+#: lib/Command/Setup.php:81
+msgid "Only Nextcloud administrators can create projects. Use --creators=<group>[,<group>] to allow a group."
+msgstr ""
+
 #: lib/Command/Repair.php:41
 msgid "Only show what would be changed"
 msgstr ""
@@ -2487,7 +2525,7 @@ msgstr ""
 msgid "Only show what would be recorded"
 msgstr ""
 
-#: lib/Service/DeliverableService.php:541
+#: lib/Service/DeliverableService.php:561
 msgid "Only the administrator, the lead appointed party and the team lead can change the delivery plan of a team."
 msgstr ""
 
@@ -2561,7 +2599,7 @@ msgstr ""
 msgid "Outside a CDE project"
 msgstr ""
 
-#: lib/Service/DeliverableService.php:660
+#: lib/Service/DeliverableService.php:680
 #: src/services/deliverables.ts:152
 #: src/views/DeliverablesTab.vue:18
 #: src/views/DeliverablesTab.vue:29
@@ -2578,7 +2616,7 @@ msgstr[1] ""
 msgid "Overlay"
 msgstr ""
 
-#: lib/Service/PackageService.php:955
+#: lib/Service/PackageService.php:990
 msgid "Package"
 msgstr ""
 
@@ -2666,7 +2704,7 @@ msgstr ""
 msgid "PDF markup"
 msgstr ""
 
-#: lib/Service/DeliverableService.php:661
+#: lib/Service/DeliverableService.php:681
 #: src/services/deliverables.ts:153
 #: src/views/DeliverablesTab.vue:19
 msgid "Pending"
@@ -2741,7 +2779,7 @@ msgid "Print JSON instead of text"
 msgstr ""
 
 #: lib/Command/AuditVerify.php:46
-#: lib/Command/ConsistencyCheck.php:49
+#: lib/Command/ConsistencyCheck.php:50
 #: lib/Command/IntegrityVerify.php:47
 msgid "Print the result as JSON"
 msgstr ""
@@ -2757,7 +2795,7 @@ msgstr ""
 msgid "priority"
 msgstr ""
 
-#: lib/Service/PackageService.php:954
+#: lib/Service/PackageService.php:989
 #: lib/Service/ProjectClosureService.php:288
 #: src/files/SidebarTab.vue:17
 #: src/views/ProjectWizard.vue:125
@@ -2816,7 +2854,7 @@ msgstr ""
 msgid "Project code (default: every chain)"
 msgstr ""
 
-#: lib/Command/ConsistencyCheck.php:48
+#: lib/Command/ConsistencyCheck.php:49
 #: lib/Command/IntegrityVerify.php:44
 msgid "Project code (default: every ISO project)"
 msgstr ""
@@ -2827,6 +2865,14 @@ msgstr ""
 
 #: src/services/labels.ts:145
 msgid "Project creation failed"
+msgstr ""
+
+#: lib/Command/Setup.php:66
+msgid "Project creators: Nextcloud administrators and the groups %s."
+msgstr ""
+
+#: lib/Command/Setup.php:65
+msgid "Project creators: only Nextcloud administrators."
 msgstr ""
 
 #: lib/Command/ProjectCreate.php:37
@@ -2875,6 +2921,10 @@ msgstr ""
 msgid "Properties"
 msgstr ""
 
+#: src/views/AdminSetup.vue:44
+msgid "Protect the account"
+msgstr ""
+
 #: lib/Command/ProtectionUnlock.php:35
 msgid "Protected account (user ID)"
 msgstr ""
@@ -2887,11 +2937,11 @@ msgstr ""
 msgid "Protected folders (cannot be renamed or deleted): {list}"
 msgstr ""
 
-#: lib/Service/PackageService.php:964
+#: lib/Service/PackageService.php:999
 msgid "Pub."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:654
+#: lib/Service/DeliverableService.php:674
 #: lib/Workflow/StateFormatter.php:51
 #: src/services/deliverables.ts:163
 #: src/services/labels.ts:40
@@ -2927,7 +2977,7 @@ msgstr ""
 msgid "Read auditing of %s: enabled."
 msgstr ""
 
-#: lib/Command/ConsistencyCheck.php:47
+#: lib/Command/ConsistencyCheck.php:48
 msgid "Read-only check of database, folders, shares, groups and files of the projects"
 msgstr ""
 
@@ -2987,8 +3037,8 @@ msgstr ""
 msgid "Reject"
 msgstr ""
 
-#: lib/Service/PackageService.php:989
-#: lib/Service/PackageService.php:1270
+#: lib/Service/PackageService.php:1024
+#: lib/Service/PackageService.php:1305
 #: src/services/packages.ts:117
 #: src/services/reviews.ts:219
 #: src/services/reviews.ts:256
@@ -3047,13 +3097,13 @@ msgstr ""
 msgid "Remove {name}"
 msgstr ""
 
-#: lib/Service/PackageService.php:1280
+#: lib/Service/PackageService.php:1315
 #: lib/Service/ProjectClosureService.php:289
 #: src/files/SidebarTab.vue:64
 msgid "Removed user"
 msgstr ""
 
-#: lib/Service/DeliverableService.php:257
+#: lib/Service/DeliverableService.php:265
 #: lib/Service/MetadataExchangeService.php:170
 msgid "Repeated in line %d of the file."
 msgstr ""
@@ -3086,7 +3136,7 @@ msgstr ""
 msgid "Resolved"
 msgstr ""
 
-#: lib/Service/DeliverableService.php:619
+#: lib/Service/DeliverableService.php:639
 #: src/views/DeliverablesTab.vue:178
 msgid "Responsible"
 msgstr ""
@@ -3119,6 +3169,10 @@ msgstr ""
 msgid "Restoring from the project trash only runs in the background job (cron)."
 msgstr ""
 
+#: lib/Command/Setup.php:72
+msgid "Retention already safe; nothing changed."
+msgstr ""
+
 #: src/views/ArchiveTab.vue:41
 msgid "Retention ends"
 msgstr ""
@@ -3137,6 +3191,14 @@ msgstr ""
 
 #: src/views/ArchiveTab.vue:32
 msgid "Retention period: {years} years"
+msgstr ""
+
+#: lib/Command/Setup.php:73
+msgid "Retention set to \"%s\": %s."
+msgstr ""
+
+#: src/views/AdminSetup.vue:178
+msgid "Retention updated."
 msgstr ""
 
 #: src/views/ProjectWizard.vue:182
@@ -3168,11 +3230,11 @@ msgid "Review request cancelled"
 msgstr ""
 
 #: lib/Controller/ReviewController.php:185
-#: lib/Service/ReviewService.php:675
-#: lib/Service/ReviewService.php:688
-#: lib/Service/ReviewService.php:696
-#: lib/Service/ReviewService.php:886
-#: lib/Service/ReviewService.php:889
+#: lib/Service/ReviewService.php:701
+#: lib/Service/ReviewService.php:714
+#: lib/Service/ReviewService.php:722
+#: lib/Service/ReviewService.php:912
+#: lib/Service/ReviewService.php:915
 msgid "Review request not found."
 msgstr ""
 
@@ -3242,6 +3304,7 @@ msgid "Rule saved: %1$s on \"%2$s\" = %3$s."
 msgstr ""
 
 #: src/components/IssueDetail.vue:111
+#: src/views/AdminSetup.vue:66
 #: src/views/ArchiveTab.vue:28
 #: src/views/DeliverablesTab.vue:189
 #: src/views/PackagesTab.vue:134
@@ -3262,6 +3325,10 @@ msgstr ""
 
 #: src/views/PermissionsTab.vue:108
 msgid "Save rule"
+msgstr ""
+
+#: src/views/AdminSetup.vue:177
+msgid "Saved."
 msgstr ""
 
 #: src/viewer/ui/StatusBar.ts:115
@@ -3342,8 +3409,48 @@ msgstr ""
 msgid "Sent for review. The team leader was notified."
 msgstr ""
 
+#: src/views/AdminSetup.vue:21
+msgid "Service account"
+msgstr ""
+
+#: lib/Command/Setup.php:52
+msgid "Service account \"%s\" created and protected."
+msgstr ""
+
+#: lib/Command/Setup.php:53
+msgid "Service account \"%s\" protected."
+msgstr ""
+
+#: lib/Command/Setup.php:58
+msgid "Service account \"%s\": protected."
+msgstr ""
+
+#: src/views/AdminSetup.vue:175
+msgid "Service account created and protected."
+msgstr ""
+
+#: src/views/AdminSetup.vue:176
+msgid "Service account protected."
+msgstr ""
+
 #: lib/Command/AclSet.php:34
 msgid "Set or remove a storage mask rule of a legacy project"
+msgstr ""
+
+#: src/views/AdminSetup.vue:80
+msgid "Set the recommended retention ({value})"
+msgstr ""
+
+#: lib/Command/Setup.php:36
+msgid "Set the trash bin and versions retention to the recommended range when it is unsafe"
+msgstr ""
+
+#: lib/Command/Setup.php:83
+msgid "Setup complete."
+msgstr ""
+
+#: lib/Command/Setup.php:83
+msgid "Setup incomplete: see the notes above and Administration › Overview."
 msgstr ""
 
 #: lib/Service/MetadataExchangeService.php:390
@@ -3362,8 +3469,8 @@ msgstr ""
 msgid "Share \"%s\" points to another folder. Check it manually."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:654
-#: lib/Service/PackageService.php:964
+#: lib/Service/DeliverableService.php:674
+#: lib/Service/PackageService.php:999
 #: lib/Workflow/StateFormatter.php:50
 #: src/services/deliverables.ts:163
 #: src/services/labels.ts:39
@@ -3405,6 +3512,10 @@ msgstr ""
 
 #: src/viewer/ui/TreePanel.ts:94
 msgid "Show or hide"
+msgstr ""
+
+#: lib/Command/Setup.php:33
+msgid "Show the initial setup status and create the service account if it does not exist"
 msgstr ""
 
 #: lib/Command/ProjectSensitive.php:40
@@ -3455,7 +3566,7 @@ msgstr ""
 msgid "Snapshot of the viewpoint by {user}"
 msgstr ""
 
-#: lib/Service/PackageService.php:994
+#: lib/Service/PackageService.php:1029
 #: lib/Service/ProjectClosureService.php:319
 msgid "Some characters of this report are outside the alphabet of the PDF and were replaced by \"?\". The records in the CDE keep the original text."
 msgstr ""
@@ -3501,8 +3612,8 @@ msgid "state-letter:wip"
 msgstr ""
 
 #: lib/Command/ProjectList.php:60
-#: lib/Service/DeliverableService.php:621
-#: lib/Service/PackageService.php:959
+#: lib/Service/DeliverableService.php:641
+#: lib/Service/PackageService.php:994
 #: lib/Service/ProjectClosureService.php:312
 #: src/components/IssueDetail.vue:28
 #: src/views/ArchiveTab.vue:42
@@ -3518,7 +3629,7 @@ msgstr ""
 msgid "status"
 msgstr ""
 
-#: lib/Service/PackageService.php:979
+#: lib/Service/PackageService.php:1014
 msgid "Step"
 msgstr ""
 
@@ -3588,7 +3699,7 @@ msgstr ""
 msgid "Submit for authorization"
 msgstr ""
 
-#: lib/Service/PackageService.php:983
+#: lib/Service/PackageService.php:1018
 msgid "Submitted"
 msgstr ""
 
@@ -3623,7 +3734,7 @@ msgstr ""
 msgid "Taken back to work in progress"
 msgstr ""
 
-#: lib/Service/DeliverableService.php:620
+#: lib/Service/DeliverableService.php:640
 #: src/views/DeliverablesTab.vue:73
 #: src/views/DeliverablesTab.vue:167
 msgid "Target state"
@@ -3644,7 +3755,7 @@ msgid "Task teams"
 msgstr ""
 
 #: lib/Command/MemberList.php:70
-#: lib/Service/DeliverableService.php:616
+#: lib/Service/DeliverableService.php:636
 #: lib/Service/MetadataExchangeService.php:381
 #: lib/Service/ProjectClosureService.php:312
 #: src/components/MemberForm.vue:19
@@ -3663,7 +3774,7 @@ msgstr ""
 msgid "Team \"%1$s\" not found in project \"%2$s\"."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:251
+#: lib/Service/DeliverableService.php:259
 msgid "Team \"%s\" does not exist in this project."
 msgstr ""
 
@@ -3701,8 +3812,8 @@ msgstr ""
 
 #: lib/Command/MemberAdd.php:55
 #: lib/Command/MemberRemove.php:61
-#: lib/Service/DeliverableService.php:181
-#: lib/Service/DeliverableService.php:571
+#: lib/Service/DeliverableService.php:186
+#: lib/Service/DeliverableService.php:591
 #: lib/Service/MemberService.php:71
 #: lib/Service/MemberService.php:74
 msgid "Team not found."
@@ -3749,6 +3860,10 @@ msgstr ""
 msgid "The <strong>status</strong> of an issue I created or follow changes"
 msgstr ""
 
+#: lib/Service/AppSetup.php:124
+msgid "The account \"%s\" already exists and may belong to a person. Protecting it removes its password and blocks its login. Confirm that it is the service account to continue."
+msgstr ""
+
 #: lib/Service/ServiceAccountHardening.php:64
 msgid "The account \"%s\" does not exist."
 msgstr ""
@@ -3759,6 +3874,30 @@ msgstr ""
 
 #: lib/Service/ServiceAccountHardening.php:67
 msgid "The account \"%s\" must be a local account (backend \"Database\"), not %s."
+msgstr ""
+
+#: src/views/AdminSetup.vue:124
+msgid "The account \"{uid}\" exists and is protected: no password, login blocked."
+msgstr ""
+
+#: src/views/AdminSetup.vue:130
+msgid "The account \"{uid}\" exists but its login is not blocked. If it is the service account, protect it (this removes its password)."
+msgstr ""
+
+#: src/views/AdminSetup.vue:127
+msgid "The account \"{uid}\" is not a local account. The service account must be local."
+msgstr ""
+
+#: src/views/AdminSetup.vue:129
+msgid "The account \"{uid}\" signed in after it was protected. Investigate, then protect it again."
+msgstr ""
+
+#: src/views/AdminSetup.vue:125
+msgid "The account \"{uid}\" that stores the project files does not exist yet."
+msgstr ""
+
+#: src/views/AdminSetup.vue:126
+msgid "The account \"{uid}\" was created by the app, but it could not be protected. Try again."
 msgstr ""
 
 #: lib/SetupCheck/ServiceAccountCheck.php:103
@@ -3777,11 +3916,11 @@ msgstr ""
 msgid "The app record of share \"%s\" is out of date."
 msgstr ""
 
-#: lib/Service/ReviewService.php:1075
+#: lib/Service/ReviewService.php:1101
 msgid "The approval could not be completed yet. The system will try again; see the audit if it persists."
 msgstr ""
 
-#: lib/Service/ReviewService.php:1076
+#: lib/Service/ReviewService.php:1102
 msgid "The approval could not be completed. Nothing was changed; try again or see the audit."
 msgstr ""
 
@@ -3822,7 +3961,7 @@ msgid "The author of the submission cannot approve it in this project."
 msgstr ""
 
 #: lib/Service/MetadataExchangeService.php:234
-#: lib/Service/ReviewService.php:925
+#: lib/Service/ReviewService.php:951
 msgid "The classification code is not in the classification table of the project."
 msgstr ""
 
@@ -3834,7 +3973,7 @@ msgstr ""
 msgid "The comment is required and has at most %d characters."
 msgstr ""
 
-#: lib/Service/PackageService.php:650
+#: lib/Service/PackageService.php:685
 msgid "The container %s changed after the package was authorized, so it cannot be published. Reject the package and build a new one."
 msgstr ""
 
@@ -3859,7 +3998,7 @@ msgstr ""
 msgid "The container %s is no longer shared, so it cannot be delivered."
 msgstr ""
 
-#: lib/Service/PackageService.php:1117
+#: lib/Service/PackageService.php:1152
 msgid "The container %s is not shared, so it cannot be delivered."
 msgstr ""
 
@@ -3875,11 +4014,11 @@ msgstr ""
 msgid "The container could not be archived. Nothing was changed; see the server log."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:348
+#: lib/Service/DeliverableService.php:361
 msgid "The container ID does not follow the naming convention: %s"
 msgstr ""
 
-#: lib/Service/DeliverableService.php:343
+#: lib/Service/DeliverableService.php:356
 msgid "The container ID is required (255 characters at most)."
 msgstr ""
 
@@ -3911,8 +4050,12 @@ msgstr ""
 msgid "The criteria the team leader confirms when approving, grouped by the review categories. A required criterion has to be confirmed before a request can be approved."
 msgstr ""
 
-#: lib/Service/PackageService.php:684
+#: lib/Service/PackageService.php:719
 msgid "The current published file of the container %s does not match its recorded checksum. Nothing was published."
+msgstr ""
+
+#: src/views/AdminSetup.vue:142
+msgid "The current retention ({values}) lets Nextcloud delete trashed files and old versions of any age when the disk is short on space."
 msgstr ""
 
 #: lib/Service/AuditProblemText.php:51
@@ -3923,7 +4066,7 @@ msgstr ""
 msgid "The database has fewer records than the file (records were deleted from the end)."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:402
+#: lib/Service/DeliverableService.php:415
 msgid "The date \"%s\" is not valid; use YYYY-MM-DD."
 msgstr ""
 
@@ -3931,13 +4074,13 @@ msgstr ""
 msgid "The delimiter must be \"-\" or \"_\"."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:103
-#: lib/Service/DeliverableService.php:283
+#: lib/Service/DeliverableService.php:106
+#: lib/Service/DeliverableService.php:288
 msgid "The delivery plan is full (%d items at most)."
 msgstr ""
 
 #: lib/Service/ArchiveService.php:352
-#: lib/Service/PackageService.php:1145
+#: lib/Service/PackageService.php:1180
 msgid "The delivery workflow is not available in legacy projects. Migrate the project to the ISO structure first."
 msgstr ""
 
@@ -3981,7 +4124,7 @@ msgstr ""
 msgid "The file could not be downloaded."
 msgstr ""
 
-#: lib/Service/ReviewService.php:1074
+#: lib/Service/ReviewService.php:1100
 msgid "The file could not be frozen for review. Nothing was changed; try again."
 msgstr ""
 
@@ -3990,7 +4133,7 @@ msgid "The file could not be opened."
 msgstr ""
 
 #: lib/Controller/DeliverableController.php:149
-#: lib/Service/DeliverableService.php:602
+#: lib/Service/DeliverableService.php:622
 msgid "The file could not be read. Send a CSV or XLSX file exported from the plan."
 msgstr ""
 
@@ -3999,7 +4142,7 @@ msgstr ""
 msgid "The file could not be read. Send a CSV or XLSX file exported from the register."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:221
+#: lib/Service/DeliverableService.php:229
 #: lib/Service/MetadataExchangeService.php:140
 msgid "The file has no data rows."
 msgstr ""
@@ -4012,12 +4155,12 @@ msgstr ""
 msgid "The file has no metadata column to import (title, description, suitability or classification)."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:601
+#: lib/Service/DeliverableService.php:621
 #: lib/Service/MetadataExchangeService.php:365
 msgid "The file has too many columns."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:600
+#: lib/Service/DeliverableService.php:620
 #: lib/Service/MetadataExchangeService.php:364
 msgid "The file has too many rows (5000 at most)."
 msgstr ""
@@ -4034,7 +4177,7 @@ msgstr ""
 
 #: lib/Controller/DeliverableController.php:144
 #: lib/Controller/MetadataController.php:93
-#: lib/Service/DeliverableService.php:599
+#: lib/Service/DeliverableService.php:619
 #: lib/Service/MetadataExchangeService.php:363
 msgid "The file is too large (4 MB at most)."
 msgstr ""
@@ -4080,7 +4223,7 @@ msgstr ""
 msgid "The file of the container %s is missing or cannot be read."
 msgstr ""
 
-#: lib/Service/PackageService.php:676
+#: lib/Service/PackageService.php:711
 msgid "The file of the container %s no longer matches what was authorized. Nothing was published."
 msgstr ""
 
@@ -4088,7 +4231,7 @@ msgstr ""
 msgid "The file opens without errors and its size is reasonable for exchange"
 msgstr ""
 
-#: lib/Service/ReviewService.php:848
+#: lib/Service/ReviewService.php:874
 msgid "The file type must be the same as in the previous revision of this container."
 msgstr ""
 
@@ -4139,6 +4282,14 @@ msgstr ""
 
 #: lib/Service/StructureBuilder.php:74
 msgid "The group \"%s\" already exists. Run the repair command."
+msgstr ""
+
+#: lib/Service/AppSetup.php:162
+msgid "The group \"%s\" does not exist."
+msgstr ""
+
+#: lib/Service/AppSetup.php:156
+msgid "The group \"%s\" is managed by the app and cannot be used here."
 msgstr ""
 
 #: lib/Service/ProjectService.php:337
@@ -4213,6 +4364,10 @@ msgstr ""
 msgid "The list \"%s\" cannot be empty."
 msgstr ""
 
+#: lib/Controller/SetupController.php:64
+msgid "The list of groups must contain only group ids."
+msgstr ""
+
 #: lib/SetupCheck/ServiceAccountCheck.php:80
 msgid "The login of the service account \"%s\" is not blocked. Run: occ bimcde:service-account:harden"
 msgstr ""
@@ -4225,7 +4380,7 @@ msgstr ""
 msgid "The master plan (MIDP) lists what every team has to deliver. An item becomes delivered by itself when the container with that ID reaches the target state."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:354
+#: lib/Service/DeliverableService.php:367
 msgid "The milestone can have 120 characters at most."
 msgstr ""
 
@@ -4239,6 +4394,14 @@ msgstr ""
 
 #: lib/Naming/NamingMessages.php:33
 msgid "The name has extra parts after the last field: \"%s\"."
+msgstr ""
+
+#: lib/Service/AppSetup.php:189
+msgid "The Nextcloud configuration could not be written: %s"
+msgstr ""
+
+#: src/views/AdminSetup.vue:83
+msgid "The Nextcloud configuration is read-only: set these values in config.php."
 msgstr ""
 
 #: lib/Service/ProjectService.php:402
@@ -4255,7 +4418,7 @@ msgstr ""
 msgid "The owner of this share does not allow downloading the file."
 msgstr ""
 
-#: lib/Service/PackageService.php:834
+#: lib/Service/PackageService.php:869
 msgid "The package could not be checked for publication. See the server log; nothing was published."
 msgstr ""
 
@@ -4272,6 +4435,10 @@ msgstr ""
 msgid "The password of \"%s\" could not be replaced: %s"
 msgstr ""
 
+#: src/views/AdminSetup.vue:128
+msgid "The password of \"{uid}\" was changed after it was protected, so someone may know it. Protect it again."
+msgstr ""
+
 #: lib/SetupCheck/ServiceAccountCheck.php:86
 msgid "The password of the service account \"%s\" was changed after the protection, so someone may know it. Run again: occ bimcde:service-account:harden"
 msgstr ""
@@ -4284,11 +4451,11 @@ msgstr ""
 msgid "the person is not in this share"
 msgstr ""
 
-#: lib/Service/DeliverableService.php:357
+#: lib/Service/DeliverableService.php:370
 msgid "The person responsible can have 64 characters at most."
 msgstr ""
 
-#: lib/Service/PackageService.php:641
+#: lib/Service/PackageService.php:676
 msgid "The person who accepted this package is no longer the appointing party. Accept it again."
 msgstr ""
 
@@ -4306,9 +4473,10 @@ msgid "The project is already closed."
 msgstr ""
 
 #: lib/Service/ArchiveService.php:355
+#: lib/Service/DeliverableService.php:554
 #: lib/Service/MetadataExchangeService.php:136
-#: lib/Service/PackageService.php:1148
-#: lib/Service/ReviewService.php:858
+#: lib/Service/PackageService.php:1183
+#: lib/Service/ReviewService.php:884
 msgid "The project is closed."
 msgstr ""
 
@@ -4338,12 +4506,12 @@ msgstr ""
 msgid "The project's own classification table (for example, the Brazilian construction classification), imported from a CSV file with the columns \"code;description\". Importing replaces the whole table."
 msgstr ""
 
-#: lib/Service/PackageService.php:859
+#: lib/Service/PackageService.php:894
 msgid "The publication could not be completed yet. The system will try again; see the audit if it persists."
 msgstr ""
 
-#: lib/Service/PackageService.php:659
-#: lib/Service/PackageService.php:671
+#: lib/Service/PackageService.php:694
+#: lib/Service/PackageService.php:706
 msgid "The published folder already holds a different file named like the container %s. Nothing was published."
 msgstr ""
 
@@ -4383,6 +4551,10 @@ msgstr ""
 msgid "The restored item was not found."
 msgstr ""
 
+#: src/views/AdminSetup.vue:141
+msgid "The retention is safe ({values})."
+msgstr ""
+
 #: lib/Service/ArchiveService.php:285
 msgid "The retention period must be between 0 and %d years."
 msgstr ""
@@ -4394,7 +4566,7 @@ msgstr ""
 msgid "The review checklist is not valid."
 msgstr ""
 
-#: lib/Service/ReviewService.php:855
+#: lib/Service/ReviewService.php:881
 msgid "The review workflow is not available in legacy projects. Migrate the project to the ISO structure first."
 msgstr ""
 
@@ -4423,11 +4595,24 @@ msgstr ""
 #: src/services/packages.ts:83
 #: src/services/reviews.ts:169
 #: src/services/reviews.ts:206
+#: src/services/setup.ts:48
 msgid "The server could not be reached. Try again."
+msgstr ""
+
+#: lib/Command/Setup.php:55
+msgid "The service account \"%s\" already exists. To protect it (removes its password and blocks its login) run again with --adopt-account."
 msgstr ""
 
 #: lib/SetupCheck/ServiceAccountCheck.php:99
 msgid "The service account \"%s\" belongs to a group excluded from sharing: the app cannot create the project shares."
+msgstr ""
+
+#: lib/Service/AppSetup.php:319
+msgid "The service account \"%s\" could not be created."
+msgstr ""
+
+#: lib/Service/AppSetup.php:325
+msgid "The service account \"%s\" could not be created: %s"
 msgstr ""
 
 #: lib/SetupCheck/ServiceAccountCheck.php:69
@@ -4454,6 +4639,10 @@ msgstr ""
 msgid "The service account \"%s\" must be a local account (backend \"Database\"), not %s."
 msgstr ""
 
+#: lib/Command/Setup.php:46
+msgid "The service account \"%s\" must be a local account."
+msgstr ""
+
 #: lib/SetupCheck/ServiceAccountCheck.php:89
 msgid "The service account \"%s\" signed in after the protection. Investigate and run again: occ bimcde:service-account:harden"
 msgstr ""
@@ -4462,8 +4651,20 @@ msgstr ""
 msgid "The service account \"%s\" that stores the project files does not exist. Create it before creating projects."
 msgstr ""
 
+#: lib/Service/AppSetup.php:114
+msgid "The service account \"%s\" was created, but it could not be protected: %s. Run the setup again."
+msgstr ""
+
+#: src/views/AdminSetup.vue:18
+msgid "The service account and the retention are set up. You can create projects."
+msgstr ""
+
 #: lib/Service/MemberService.php:147
 msgid "The service account cannot be a project member."
+msgstr ""
+
+#: lib/Service/AppSetup.php:243
+msgid "The service account could not be set up automatically: %s. Open Administration › CDE BIM or run: occ bimcde:setup"
 msgstr ""
 
 #: lib/Service/PackageService.php:381
@@ -4514,7 +4715,7 @@ msgstr ""
 msgid "The target project has no team(s) %s. Add them with bimcde:team:add first."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:360
+#: lib/Service/DeliverableService.php:373
 msgid "The target state must be shared or published."
 msgstr ""
 
@@ -4526,7 +4727,7 @@ msgstr ""
 msgid "The team \"%s\" appears more than once in the map."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:569
+#: lib/Service/DeliverableService.php:589
 msgid "The team is required."
 msgstr ""
 
@@ -4546,7 +4747,7 @@ msgstr ""
 msgid "The title can have %d characters at most."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:351
+#: lib/Service/DeliverableService.php:364
 msgid "The title is required (255 characters at most)."
 msgstr ""
 
@@ -4577,6 +4778,10 @@ msgstr ""
 
 #: src/views/TrashTab.vue:15
 msgid "The trash is empty"
+msgstr ""
+
+#: lib/Service/AppSetup.php:193
+msgid "The value of \"%s\" is defined somewhere else (another configuration file or an environment variable) and was not changed. Change it there."
 msgstr ""
 
 #: lib/SetupCheck/ServiceAccountCheck.php:122
@@ -4612,7 +4817,7 @@ msgstr ""
 msgid "There are no issues in this project yet."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:576
+#: lib/Service/DeliverableService.php:596
 msgid "There is already a deliverable for \"%s\" with this target state."
 msgstr ""
 
@@ -4638,6 +4843,10 @@ msgstr ""
 
 #: lib/Listener/ProtectedAccountDeletionListener.php:72
 msgid "This account holds the files of the CDE projects and is protected against deletion."
+msgstr ""
+
+#: src/views/AdminSetup.vue:36
+msgid "This account is the service account. Remove its password and block its login."
 msgstr ""
 
 #: lib/Service/SuitabilityService.php:76
@@ -4728,7 +4937,7 @@ msgstr ""
 #: lib/Service/PackageService.php:304
 #: lib/Service/PackageService.php:331
 #: lib/Service/PackageService.php:394
-#: lib/Service/PackageService.php:1155
+#: lib/Service/PackageService.php:1190
 msgid "This package was already submitted."
 msgstr ""
 
@@ -4759,8 +4968,8 @@ msgstr ""
 
 #: lib/Service/ReviewService.php:228
 #: lib/Service/ReviewService.php:237
-#: lib/Service/ReviewService.php:616
-#: lib/Service/ReviewService.php:624
+#: lib/Service/ReviewService.php:642
+#: lib/Service/ReviewService.php:650
 msgid "This request is no longer waiting for a decision."
 msgstr ""
 
@@ -4781,7 +4990,7 @@ msgstr ""
 msgid "Thumbnails"
 msgstr ""
 
-#: lib/Service/DeliverableService.php:615
+#: lib/Service/DeliverableService.php:635
 #: lib/Service/MetadataExchangeService.php:379
 #: src/components/IssueDetail.vue:22
 #: src/files/SidebarTab.vue:55
@@ -4813,7 +5022,7 @@ msgstr ""
 msgid "Too many issues to export at once (limit %d). Narrow the filter."
 msgstr ""
 
-#: lib/Service/ReviewService.php:963
+#: lib/Service/ReviewService.php:989
 msgid "Too many or too long requested changes."
 msgstr ""
 
@@ -4823,6 +5032,14 @@ msgstr ""
 
 #: src/viewer/ui/ViewerUi.ts:43
 msgid "Top"
+msgstr ""
+
+#: src/views/AdminSetup.vue:70
+msgid "Trash bin and versions retention"
+msgstr ""
+
+#: lib/Command/Setup.php:78
+msgid "Trash bin and versions retention are unsafe (%s). Run again with --retention to set \"%s\"."
 msgstr ""
 
 #: src/viewer/ui/ViewerUi.ts:78
@@ -4848,6 +5065,10 @@ msgstr ""
 msgid "Undo"
 msgstr ""
 
+#: lib/Controller/SetupController.php:110
+msgid "Unexpected error. See the Nextcloud log."
+msgstr ""
+
 #: lib/Controller/ArchiveController.php:152
 #: lib/Controller/AuditController.php:191
 #: lib/Controller/BcfController.php:325
@@ -4871,8 +5092,8 @@ msgid "Unexpected error: %s"
 msgstr ""
 
 #: lib/Controller/AuditController.php:120
-#: lib/Service/DeliverableService.php:167
-#: lib/Service/DeliverableService.php:595
+#: lib/Service/DeliverableService.php:172
+#: lib/Service/DeliverableService.php:615
 #: lib/Service/MetadataExchangeService.php:87
 #: lib/Service/MetadataExchangeService.php:359
 msgid "Unknown file format."
@@ -5005,7 +5226,7 @@ msgstr ""
 msgid "Volume"
 msgstr ""
 
-#: lib/Service/PackageService.php:1266
+#: lib/Service/PackageService.php:1301
 #: src/services/packages.ts:113
 msgid "Waiting for authorization"
 msgstr ""
@@ -5026,7 +5247,11 @@ msgstr ""
 msgid "What"
 msgstr ""
 
-#: lib/Service/PackageService.php:979
+#: src/views/AdminSetup.vue:8
+msgid "What the app needs before the first project. Each item can be done here; the same steps exist as occ commands (occ bimcde:setup)."
+msgstr ""
+
+#: lib/Service/PackageService.php:1014
 #: src/views/AuditTab.vue:64
 msgid "When"
 msgstr ""
@@ -5035,11 +5260,15 @@ msgstr ""
 msgid "Where the person sees it"
 msgstr ""
 
-#: lib/Service/PackageService.php:979
+#: lib/Service/PackageService.php:1014
 #: src/views/AuditTab.vue:65
 #: src/views/PermissionsTab.vue:58
 #: src/views/PermissionsTab.vue:91
 msgid "Who"
+msgstr ""
+
+#: src/views/AdminSetup.vue:49
+msgid "Who can create projects"
 msgstr ""
 
 #: lib/Command/AclSet.php:36
@@ -5106,8 +5335,8 @@ msgstr ""
 msgid "You are not allowed to create projects."
 msgstr ""
 
-#: lib/Service/DeliverableService.php:269
-#: lib/Service/DeliverableService.php:274
+#: lib/Service/DeliverableService.php:277
+#: lib/Service/DeliverableService.php:282
 msgid "You cannot change items of another team."
 msgstr ""
 

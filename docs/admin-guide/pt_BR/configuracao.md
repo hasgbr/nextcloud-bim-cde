@@ -25,12 +25,25 @@ Para voltar ao padrão:
 occ config:app:delete bimcde project_creators
 ```
 
+Pela interface, o mesmo ajuste está em **Administração › CDE BIM**, em "Quem pode criar obras".
+Pelo terminal: `occ bimcde:setup --creators=gestores-cde`.
+
 Quem cria uma obra entra nela como **Administrador do CDE** e pode, a partir daí, adicionar
 participantes e equipes. Pela linha de comando (`occ bimcde:project:create`) a restrição não se
 aplica: quem tem acesso ao `occ` já administra o servidor.
 
 > A mudança pode levar alguns segundos para valer em todos os processos do servidor web (cache
 > local da configuração).
+
+## Criação automática da conta de serviço
+
+Ao ativar o app, se a conta de serviço (`service_account`, padrão `cde`) **não existir**, o CDE BIM a cria e a protege (ver a [instalação](instalacao.md), seção 4). Uma conta que já existe nunca é alterada sozinha. Para desligar a criação automática (por exemplo, quando outro processo cria a conta):
+
+```bash
+occ config:app:set bimcde auto_provision --value=0
+```
+
+Para voltar ao padrão: `occ config:app:delete bimcde auto_provision`.
 
 ## Cache de fragments do visualizador
 

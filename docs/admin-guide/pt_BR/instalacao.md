@@ -56,33 +56,36 @@ Pela interface web, também é possível ver o app em **Aplicativos › Seus apl
 
 ## 4. Configuração inicial (uma vez)
 
-1. **Crie a conta de serviço** que guardará os arquivos das obras (padrão `cde`). Escolha uma senha longa; ela será trocada no passo seguinte:
+Não é preciso criar contas nem ajustar a configuração à mão. Ao **ativar o app**, o CDE BIM cria a **conta de serviço** (`cde`) com uma senha aleatória que é descartada, bloqueia o login dela e a protege contra exclusão. O resto se faz em **Administração › CDE BIM**:
+
+1. Abra **Administração › CDE BIM** (como administrador do Nextcloud). A página mostra três itens e o estado de cada um:
+   - **Conta de serviço:** deve aparecer como protegida. Se ainda não existe (por exemplo, a criação automática foi desligada), use **Criar e proteger a conta de serviço**. Se a conta já existia, o app **não a altera sozinho** (pode ser de uma pessoa): confirme que ela é a conta de serviço e use **Proteger a conta**.
+   - **Quem pode criar obras:** os administradores do Nextcloud sempre podem; escolha grupos (por exemplo, `gestores-cde`) para permitir a mais pessoas e use **Salvar**.
+   - **Retenção da lixeira e das versões:** use **Definir a retenção recomendada (90, 365)** para o Nextcloud não apagar itens de qualquer idade. O botão fica desabilitado se o `config.php` for somente leitura; nesse caso defina os valores no arquivo.
+2. Abra **Administração › Visão geral** e confira os avisos do CDE BIM (conta de serviço, retenção, backup). O backup continua sendo uma etapa **manual**: veja [conta dona](conta-dona.md), seção 7.4.
+3. Entre com um administrador ou com um usuário dos grupos escolhidos, abra **CDE BIM** no menu de apps e crie a primeira obra.
+
+### Pelo terminal
+
+O mesmo caminho existe como um comando, útil em instalações automatizadas. Pode ser repetido sem prejuízo:
 
 ```bash
-sudo -u www-data php /var/www/nextcloud/occ user:add --display-name "Conta de serviço CDE" cde
+sudo -u www-data php /var/www/nextcloud/occ bimcde:setup --creators=gestores-cde --retention
 ```
 
-2. **Proteja a conta** (senha aleatória descartada, login bloqueado, proteção contra exclusão):
+Sem opções, o comando só mostra a situação e cria a conta de serviço se ela não existir. `--creators` define os grupos, `--retention` ajusta a retenção insegura e `--adopt-account` protege uma conta de serviço que já existe (remove a senha dela e bloqueia o login). Veja [`occ.md`](occ.md).
+
+### Desligar a criação automática
+
+Se a conta de serviço deve ser criada por outro meio (por exemplo, um backend de usuários próprio), desligue antes de ativar o app:
 
 ```bash
-sudo -u www-data php /var/www/nextcloud/occ bimcde:service-account:harden
+sudo -u www-data php /var/www/nextcloud/occ config:app:set bimcde auto_provision --value=0
 ```
 
-3. **Defina quem pode criar obras** (grupos de gestores; ver [Configuração](configuracao.md)):
+### Alternativa manual
 
-```bash
-sudo -u www-data php /var/www/nextcloud/occ config:app:set bimcde project_creators --type=array --value='["gestores-cde"]'
-```
-
-4. **Ajuste a retenção** da lixeira e das versões, para o Nextcloud não apagar itens de qualquer idade:
-
-```bash
-sudo -u www-data php /var/www/nextcloud/occ config:system:set trashbin_retention_obligation --value="90, 365"
-sudo -u www-data php /var/www/nextcloud/occ config:system:set versions_retention_obligation --value="90, 365"
-```
-
-5. Abra **Administração › Visão geral** e confira os avisos do CDE BIM (conta de serviço, retenção, backup).
-6. Entre com um usuário do grupo de gestores, abra **CDE BIM** no menu de apps e crie a primeira obra.
+Os passos antigos continuam válidos: `occ user:add --display-name "Conta de serviço CDE" cde`, depois `occ bimcde:service-account:harden`, `occ config:app:set bimcde project_creators --type=array --value='["gestores-cde"]'` e `occ config:system:set trashbin_retention_obligation --value="90, 365"` (o mesmo para `versions_retention_obligation`).
 
 ## 5. Atualizar
 

@@ -53,7 +53,10 @@ jobs:
           { echo "NC_URL=$NC_URL"; echo "ADMIN_PASS=$ADMIN_PASS"; echo "DEV_USER_PASS=$DEV_USER_PASS"; } >>"$GITHUB_ENV"
 
       - name: Ativar o app
-        run: sudo dev/occ app:enable bimcde
+        run: |
+          # o seed cria a conta `cde` com senha conhecida (estrutura legada via WebDAV): sem a criação automática
+          sudo dev/occ config:app:set bimcde auto_provision --value=0
+          sudo dev/occ app:enable bimcde
 
       - name: Migrations reexecutáveis (desativar/ativar) e status
         run: |
