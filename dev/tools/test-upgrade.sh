@@ -56,7 +56,9 @@ expected="$(awk '{print $1}' "$WORK/pkg.sha256")"
 actual="$(sha256sum "$WORK/pkg.tar.gz" | awk '{print $1}')"
 [[ "$expected" == "$actual" ]] || fail "sha256 do pacote não confere ($expected × $actual)"
 echo "sha256 ok: $actual"
-tar tzf "$WORK/pkg.tar.gz" | head -1 | grep -qx 'bimcde/' || tar tzf "$WORK/pkg.tar.gz" | grep -q '^bimcde/appinfo/info.xml$' || fail "layout inesperado do pacote"
+# (lista em arquivo: `grep -q` fecharia o pipe antes de o tar terminar e o pipefail acusaria falha)
+tar tzf "$WORK/pkg.tar.gz" >"$WORK/list.txt"
+grep -q '^bimcde/appinfo/info.xml$' "$WORK/list.txt" || fail "layout inesperado do pacote"
 
 step "Instalando a versão antiga"
 # o setup de dev aponta custom_apps/bimcde para o repositório: guarda e troca por uma cópia real
@@ -99,7 +101,13 @@ step "Trocando pelo código atual e rodando occ upgrade"
 rm -rf "$APPS_DIR/bimcde"
 ln -s "$REPO_DIR" "$APPS_DIR/bimcde"
 "$OCC" upgrade 2>&1 | tee "$WORK/upgrade.log"
-grep -qi "update successful" "$WORK/upgrade.log" || fail "occ upgrade não terminou com sucesso"
+if [[ "$OLD_VERSION" == "$NEW_VERSION" ]]; then
+	# o código atual ainda não subiu de versão (a versão só muda na release): não há migration a rodar,
+	# mas os dados e o app precisam continuar funcionando com o código novo
+	echo "(mesma versão: o occ upgrade não tem o que atualizar; seguem as conferências de dados)"
+else
+	grep -qi "update successful" "$WORK/upgrade.log" || fail "occ upgrade não terminou com sucesso"
+fi
 
 step "Conferindo o resultado"
 installed="$("$OCC" config:app:get bimcde installed_version)"
@@ -108,7 +116,7 @@ echo "versão instalada: $installed"
 "$OCC" app:list 2>/dev/null | grep -q "bimcde: $NEW_VERSION" || fail "o app não está habilitado na versão atual"
 status="$("$OCC" migrations:status bimcde 2>&1)"
 echo "$status" | grep -E "Pending|Current|Latest" || true
-echo "$status" | grep -Ei "pending migrations" | grep -Eq ":\s*0\b" || fail "ainda há migrations pendentes"
+echo "$status" | grep -Ei "pending migrations" | grep -Eq ":\s*(None|0)\s*$" || fail "ainda há migrations pendentes"
 
 "$OCC" bimcde:project:list --json >"$WORK/after.json"
 python3 - "$WORK/before.json" "$WORK/after.json" <<'PY' || exit 1

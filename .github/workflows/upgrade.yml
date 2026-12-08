@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Teste de atualização (etapa 7.3): para cada versão já publicada, instala o PACOTE da release num
+# Nextcloud 35 novo, cria dados com ela, troca pelo código desta revisão, roda `occ upgrade` e confere
+# que obras, participações, apontamentos, auditoria e integridade continuam corretos
+# (dev/tools/test-upgrade.sh). Como o Integration, não roda em todo PR: na main, em toda tag e sob demanda.
+name: Upgrade
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upgrade-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # versões com pacote publicado (a v0.1-alpha não tem pacote)
+        tag: [v0.2, v0.3, v0.4, v0.5]
+    env:
+      CI: '1'
+      CRED_FILE: ${{ github.workspace }}/../nc-dev-credentials
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Nextcloud 35 (dev/setup-nextcloud.sh, CI=1)
+        run: sudo --preserve-env=CI,CRED_FILE bash dev/setup-nextcloud.sh
+
+      - name: Credenciais geradas → ambiente do job (mascaradas)
+        run: |
+          sudo chown "$(id -u)" "$CRED_FILE"
+          set -a; source "$CRED_FILE"; set +a
+          for v in DB_PASS ADMIN_PASS DEV_USER_PASS; do echo "::add-mask::${!v}"; done
+          { echo "NC_URL=$NC_URL"; echo "ADMIN_PASS=$ADMIN_PASS"; echo "DEV_USER_PASS=$DEV_USER_PASS"; } >>"$GITHUB_ENV"
+
+      - name: Dados de exemplo (dev/seed.sh; o app ainda não está instalado)
+        run: sudo --preserve-env=CI,CRED_FILE bash dev/seed.sh
+
+      - name: Atualização ${{ matrix.tag }} → código atual
+        run: sudo --preserve-env=CI,CRED_FILE,GITHUB_REPOSITORY dev/tools/test-upgrade.sh ${{ matrix.tag }}
+
+      - name: Logs em caso de falha
+        if: failure()
+        run: |
+          sudo tail -n 80 /var/www/nc-data/nextcloud.log 2>/dev/null | jq -c '{time,level,app,message}' 2>/dev/null || true
