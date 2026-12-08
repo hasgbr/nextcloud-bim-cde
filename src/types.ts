@@ -147,6 +147,10 @@ export interface MemberDraft {
 /** Configuração da página (estado inicial `config`, PageController). */
 export interface PageConfig {
 	canCreate: boolean
+	/** Administrador do Nextcloud e a configuração inicial está incompleta. */
+	setupPending?: boolean
+	/** Endereço de Administração › CDE BIM (só para administradores). */
+	setupUrl?: string
 	templates: { id: string, teams: { code: string, name: string }[] }[]
 }
 

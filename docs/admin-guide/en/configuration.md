@@ -32,7 +32,7 @@ with access to `occ` already administers the server.
 > The change may take a few seconds to apply to every web server process (local cache of the
 > configuration).
 
-In the interface, the same setting is in **Administration › BIM CDE**, under "Who can create projects".
+In the interface, the same setting is in **Administration › CDE BIM**, under "Who can create projects".
 From the terminal: `occ bimcde:setup --creators=cde-managers`.
 
 ## Automatic creation of the service account

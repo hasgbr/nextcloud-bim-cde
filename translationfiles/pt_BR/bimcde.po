@@ -1593,6 +1593,9 @@ msgstr "Modelo pronto (aberto a partir do cache otimizado)."
 msgid "Models"
 msgstr "Modelos"
 
+msgid "Most of these can be fixed in Administration › CDE BIM."
+msgstr "A maioria destes itens pode ser resolvida em Administração › CDE BIM."
+
 msgid "Mount outside the standard place: %s"
 msgstr "Montagem fora do lugar padrão: %s"
 
@@ -1787,6 +1790,9 @@ msgstr "Opacidade da segunda revisão"
 
 msgid "Open"
 msgstr "Aberto"
+
+msgid "Open Administration › CDE BIM"
+msgstr "Abrir Administração › CDE BIM"
 
 msgid "Open CDE BIM"
 msgstr "Abrir o CDE BIM"
@@ -2741,6 +2747,9 @@ msgstr "A trilha de auditoria desta obra não tem registros (eles foram apagados
 
 msgid "The author of the submission cannot approve it in this project."
 msgstr "Nesta obra, quem enviou não pode aprovar o próprio envio."
+
+msgid "The CDE BIM setup is not finished: the service account or the trash bin and versions retention still need attention."
+msgstr "A configuração inicial do CDE BIM não está concluída: a conta de serviço ou a retenção da lixeira e das versões ainda precisam de atenção."
 
 msgid "The classification code is not in the classification table of the project."
 msgstr "O código de classificação não está na tabela de classificação da obra."

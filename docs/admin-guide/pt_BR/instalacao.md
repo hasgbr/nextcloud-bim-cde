@@ -58,6 +58,8 @@ Pela interface web, também é possível ver o app em **Aplicativos › Seus apl
 
 Não é preciso criar contas nem ajustar a configuração à mão. Ao **ativar o app**, o CDE BIM cria a **conta de serviço** (`cde`) com uma senha aleatória que é descartada, bloqueia o login dela e a protege contra exclusão. O resto se faz em **Administração › CDE BIM**:
 
+> **O que acontece se você não fizer isso?** O app já funciona depois de ativado: a conta de serviço existe e os administradores do Nextcloud criam obras. Mas só os administradores criam obras até você escolher grupos, e a lixeira e as versões ficam com a retenção padrão do Nextcloud, que pode apagar arquivos das obras quando falta espaço. Por isso o CDE BIM avisa o administrador: uma faixa amarela na página **CDE BIM** e os avisos em **Administração › Visão geral**, ambos com o caminho para esta tela, até tudo ficar em ordem.
+
 1. Abra **Administração › CDE BIM** (como administrador do Nextcloud). A página mostra três itens e o estado de cada um:
    - **Conta de serviço:** deve aparecer como protegida. Se ainda não existe (por exemplo, a criação automática foi desligada), use **Criar e proteger a conta de serviço**. Se a conta já existia, o app **não a altera sozinho** (pode ser de uma pessoa): confirme que ela é a conta de serviço e use **Proteger a conta**.
    - **Quem pode criar obras:** os administradores do Nextcloud sempre podem; escolha grupos (por exemplo, `gestores-cde`) para permitir a mais pessoas e use **Salvar**.

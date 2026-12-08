@@ -5,6 +5,10 @@
 <template>
 	<main class="bimcde-page">
 		<h2>{{ t('bimcde', 'Common Data Environment') }}</h2>
+		<NcNoteCard v-if="config.setupPending" type="warning" data-cy="setup-pending">
+			{{ t('bimcde', 'The CDE BIM setup is not finished: the service account or the trash bin and versions retention still need attention.') }}
+			<a :href="config.setupUrl">{{ t('bimcde', 'Open Administration › CDE BIM') }}</a>
+		</NcNoteCard>
 		<NcNoteCard v-if="store.error" type="error" :text="store.error" />
 		<NcLoadingIcon v-else-if="store.loading && !store.loaded" :name="t('bimcde', 'Loading projects')" />
 		<NcEmptyContent
