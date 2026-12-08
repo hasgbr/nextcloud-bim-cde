@@ -141,11 +141,13 @@ class ServiceAccountCheck implements ISetupCheck {
 			// banco sem a tabela (instalação em andamento): nada a avisar
 		}
 
+		// quase todos estes itens se resolvem na tela de configuração inicial do app
+		$hint = $this->l->t('Most of these can be fixed in Administration › CDE BIM.');
 		if ($errors !== []) {
-			return SetupResult::error(implode("\n", array_merge($errors, $warnings)));
+			return SetupResult::error(implode("\n", array_merge($errors, $warnings, [$hint])));
 		}
 		if ($warnings !== []) {
-			return SetupResult::warning(implode("\n", $warnings));
+			return SetupResult::warning(implode("\n", array_merge($warnings, [$hint])));
 		}
 		return SetupResult::success($this->l->t('The service account "%s" is set up correctly.', [$uid]));
 	}

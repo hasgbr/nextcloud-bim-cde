@@ -56,9 +56,11 @@ In the web interface, the app also shows up under **Apps › Your apps** once th
 
 ## 4. Initial setup (once)
 
-You do not need to create accounts or edit the configuration by hand. When you **enable the app**, BIM CDE creates the **service account** (`cde`) with a random password that is discarded, blocks its login and protects it against deletion. The rest is done in **Administration › BIM CDE**:
+You do not need to create accounts or edit the configuration by hand. When you **enable the app**, BIM CDE creates the **service account** (`cde`) with a random password that is discarded, blocks its login and protects it against deletion. The rest is done in **Administration › CDE BIM**:
 
-1. Open **Administration › BIM CDE** (as a Nextcloud administrator). The page shows three items and the state of each:
+> **What happens if you skip this?** The app already works once enabled: the service account exists and Nextcloud administrators can create projects. But only administrators can create projects until you pick groups, and the trash bin and versions keep Nextcloud's default retention, which may delete project files when space runs short. That is why BIM CDE warns the administrator: a yellow notice on the **BIM CDE** page and the warnings in **Administration › Overview**, both pointing to this screen, until everything is in order.
+
+1. Open **Administration › CDE BIM** (as a Nextcloud administrator). The page shows three items and the state of each:
    - **Service account:** it should show as protected. If it does not exist yet (for example, automatic creation was turned off), use **Create and protect the service account**. If the account already existed, the app **does not change it on its own** (it may belong to a person): confirm that it is the service account and use **Protect the account**.
    - **Who can create projects:** Nextcloud administrators always can; pick groups (for example, `cde-managers`) to allow more people and use **Save**.
    - **Trash bin and versions retention:** use **Set the recommended retention (90, 365)** so Nextcloud does not delete items of any age. The button is disabled if `config.php` is read-only; then set the values in the file.

@@ -94,7 +94,7 @@ With the mask enabled:
 
 | Command | What it does |
 |---|---|
-| `bimcde:setup [--creators=<group>[,<group>]] [--retention] [--adopt-account]` | Shows the initial setup status and creates and protects the service account **if it does not exist**. `--creators` sets the groups that create projects (replaces the list), `--retention` replaces an unsafe trash bin and versions retention with `90, 365` and `--adopt-account` protects a service account that already exists (removes its password and blocks its login). Can be repeated. The same screen exists in Administration › BIM CDE. |
+| `bimcde:setup [--creators=<group>[,<group>]] [--retention] [--adopt-account]` | Shows the initial setup status and creates and protects the service account **if it does not exist**. `--creators` sets the groups that create projects (replaces the list), `--retention` replaces an unsafe trash bin and versions retention with `90, 365` and `--adopt-account` protects a service account that already exists (removes its password and blocks its login). Can be repeated. The same screen exists in Administration › CDE BIM. |
 
 ## Protected service account
 

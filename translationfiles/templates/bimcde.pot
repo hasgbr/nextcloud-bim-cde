@@ -144,7 +144,7 @@ msgid_plural "%n review requests are still open"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/ProjectList.vue:27
+#: src/views/ProjectList.vue:31
 msgid "%n team"
 msgid_plural "%n teams"
 msgstr[0] ""
@@ -516,7 +516,7 @@ msgstr ""
 msgid "Assignee"
 msgstr ""
 
-#: lib/Service/AppSetup.php:140
+#: lib/Service/AppSetup.php:141
 msgid "At most %d groups are allowed."
 msgstr ""
 
@@ -832,7 +832,7 @@ msgstr ""
 
 #: lib/Notification/MessageBuilder.php:179
 #: src/services/issueLabels.ts:22
-#: src/views/ProjectList.vue:29
+#: src/views/ProjectList.vue:33
 #: src/views/ProjectView.vue:30
 msgid "Closed"
 msgstr ""
@@ -1053,7 +1053,7 @@ msgstr ""
 msgid "Create team"
 msgstr ""
 
-#: src/views/ProjectList.vue:14
+#: src/views/ProjectList.vue:18
 msgid "Create the first project with the button on the left."
 msgstr ""
 
@@ -2039,7 +2039,7 @@ msgid "Legacy project registered"
 msgstr ""
 
 #: src/services/labels.ts:59
-#: src/views/ProjectList.vue:28
+#: src/views/ProjectList.vue:32
 #: src/views/ProjectView.vue:27
 msgid "Legacy structure"
 msgstr ""
@@ -2135,7 +2135,7 @@ msgstr ""
 msgid "Loading project"
 msgstr ""
 
-#: src/views/ProjectList.vue:9
+#: src/views/ProjectList.vue:13
 msgid "Loading projects"
 msgstr ""
 
@@ -2265,6 +2265,10 @@ msgstr ""
 
 #: src/viewer/ui/ViewerUi.ts:79
 msgid "Models"
+msgstr ""
+
+#: lib/SetupCheck/ServiceAccountCheck.php:145
+msgid "Most of these can be fixed in Administration › CDE BIM."
 msgstr ""
 
 #: lib/Service/RepairService.php:188
@@ -2437,7 +2441,7 @@ msgstr ""
 msgid "No PDF markups yet."
 msgstr ""
 
-#: src/views/ProjectList.vue:12
+#: src/views/ProjectList.vue:16
 msgid "No projects yet"
 msgstr ""
 
@@ -2544,6 +2548,10 @@ msgstr ""
 #: lib/Notification/MessageBuilder.php:176
 #: src/services/issueLabels.ts:19
 msgid "Open"
+msgstr ""
+
+#: src/views/ProjectList.vue:10
+msgid "Open Administration › CDE BIM"
 msgstr ""
 
 #: lib/Dashboard/IssuesWidget.php:80
@@ -3860,7 +3868,7 @@ msgstr ""
 msgid "The <strong>status</strong> of an issue I created or follow changes"
 msgstr ""
 
-#: lib/Service/AppSetup.php:124
+#: lib/Service/AppSetup.php:125
 msgid "The account \"%s\" already exists and may belong to a person. Protecting it removes its password and blocks its login. Confirm that it is the service account to continue."
 msgstr ""
 
@@ -3958,6 +3966,10 @@ msgstr ""
 
 #: lib/Service/ReviewService.php:221
 msgid "The author of the submission cannot approve it in this project."
+msgstr ""
+
+#: src/views/ProjectList.vue:9
+msgid "The CDE BIM setup is not finished: the service account or the trash bin and versions retention still need attention."
 msgstr ""
 
 #: lib/Service/MetadataExchangeService.php:234
@@ -4284,11 +4296,11 @@ msgstr ""
 msgid "The group \"%s\" already exists. Run the repair command."
 msgstr ""
 
-#: lib/Service/AppSetup.php:162
+#: lib/Service/AppSetup.php:163
 msgid "The group \"%s\" does not exist."
 msgstr ""
 
-#: lib/Service/AppSetup.php:156
+#: lib/Service/AppSetup.php:157
 msgid "The group \"%s\" is managed by the app and cannot be used here."
 msgstr ""
 
@@ -4396,7 +4408,7 @@ msgstr ""
 msgid "The name has extra parts after the last field: \"%s\"."
 msgstr ""
 
-#: lib/Service/AppSetup.php:189
+#: lib/Service/AppSetup.php:190
 msgid "The Nextcloud configuration could not be written: %s"
 msgstr ""
 
@@ -4607,11 +4619,11 @@ msgstr ""
 msgid "The service account \"%s\" belongs to a group excluded from sharing: the app cannot create the project shares."
 msgstr ""
 
-#: lib/Service/AppSetup.php:319
+#: lib/Service/AppSetup.php:320
 msgid "The service account \"%s\" could not be created."
 msgstr ""
 
-#: lib/Service/AppSetup.php:325
+#: lib/Service/AppSetup.php:326
 msgid "The service account \"%s\" could not be created: %s"
 msgstr ""
 
@@ -4631,7 +4643,7 @@ msgstr ""
 msgid "The service account \"%s\" is protected, but without the baseline to detect a password reset. Run again: occ bimcde:service-account:harden"
 msgstr ""
 
-#: lib/SetupCheck/ServiceAccountCheck.php:150
+#: lib/SetupCheck/ServiceAccountCheck.php:152
 msgid "The service account \"%s\" is set up correctly."
 msgstr ""
 
@@ -4651,7 +4663,7 @@ msgstr ""
 msgid "The service account \"%s\" that stores the project files does not exist. Create it before creating projects."
 msgstr ""
 
-#: lib/Service/AppSetup.php:114
+#: lib/Service/AppSetup.php:115
 msgid "The service account \"%s\" was created, but it could not be protected: %s. Run the setup again."
 msgstr ""
 
@@ -4663,7 +4675,7 @@ msgstr ""
 msgid "The service account cannot be a project member."
 msgstr ""
 
-#: lib/Service/AppSetup.php:243
+#: lib/Service/AppSetup.php:244
 msgid "The service account could not be set up automatically: %s. Open Administration › CDE BIM or run: occ bimcde:setup"
 msgstr ""
 
@@ -4780,7 +4792,7 @@ msgstr ""
 msgid "The trash is empty"
 msgstr ""
 
-#: lib/Service/AppSetup.php:193
+#: lib/Service/AppSetup.php:194
 msgid "The value of \"%s\" is defined somewhere else (another configuration file or an environment variable) and was not changed. Change it there."
 msgstr ""
 
@@ -5356,7 +5368,7 @@ msgstr ""
 msgid "You do not have access to this project or action."
 msgstr ""
 
-#: src/views/ProjectList.vue:15
+#: src/views/ProjectList.vue:19
 msgid "You do not take part in any project. Ask a CDE administrator to add you."
 msgstr ""
 

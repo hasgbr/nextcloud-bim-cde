@@ -10,8 +10,10 @@ declare(strict_types=1);
 namespace OCA\BimCde\Controller;
 
 use OCA\BimCde\AppInfo\Application;
+use OCA\BimCde\Service\AppSetup;
 use OCA\BimCde\Service\ProjectCreators;
 use OCA\BimCde\Service\TemplateService;
+use OCA\BimCde\Settings\AdminSection;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -20,6 +22,7 @@ use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
@@ -37,6 +40,8 @@ class PageController extends Controller {
 		private readonly ProjectCreators $creators,
 		private readonly TemplateService $templates,
 		private readonly IURLGenerator $urls,
+		private readonly AppSetup $setup,
+		private readonly IGroupManager $groups,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -45,7 +50,8 @@ class PageController extends Controller {
 	 * Página principal do app: a SPA de obras, equipes, participações, permissões e auditoria.
 	 * A navegação interna usa o fragmento da URL (`#/obras/…`), então basta esta rota.
 	 *
-	 * Estado inicial `config`: `canCreate` (se o usuário pode criar obras) e `templates` (id e
+	 * Estado inicial `config`: `canCreate` (se o usuário pode criar obras), `setupPending` e `setupUrl`
+	 * (administradores: a configuração inicial está incompleta e onde fazê-la) e `templates` (id e
 	 * equipes padrão de cada template, para o assistente de nova obra).
 	 *
 	 * Exige login (sem `#[PublicPage]`). `#[NoCSRFRequired]` é o padrão para páginas acessadas por
@@ -61,8 +67,12 @@ class PageController extends Controller {
 		// O build emite o CSS em css/bimcde-main.css (que importa os chunks); o JS não o carrega sozinho.
 		Util::addStyle(Application::APP_ID, Application::APP_ID . '-main');
 		$uid = $this->session->getUser()?->getUID() ?? '';
+		// Só administradores do Nextcloud veem o aviso de configuração inicial (e a ligação para a tela)
+		$isAdmin = $uid !== '' && $this->groups->isAdmin($uid);
 		$this->initialState->provideInitialState('config', [
 			'canCreate' => $uid !== '' && $this->creators->canCreate($uid),
+			'setupPending' => $isAdmin && !$this->setup->status()['ready'],
+			'setupUrl' => $isAdmin ? $this->urls->linkToRoute('settings.AdminSettings.index', ['section' => AdminSection::ID]) : '',
 			'templates' => array_map(fn (string $id): array => [
 				'id' => $id,
 				'teams' => $this->templates->get($id)->teams,
