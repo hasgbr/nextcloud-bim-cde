@@ -146,3 +146,16 @@ Regras:
 ## Schemas oficiais da BCF-API (teste de contrato)
 
 `dev/tools/fetch-bcf-schemas.sh` baixa os JSON Schemas da BCF-API 3.0 (buildingSMART, CC BY-ND 4.0) para `tests/contract/schemas/` (ignorado pelo git) e confere o sha256 contra `tests/contract/schemas.sha256`. Sem eles, `BcfContractTest` é pulado localmente; no CI o passo de download roda antes da suíte do servidor. Para atualizar o commit fixado: edite `COMMIT` no script e rode com `--update-manifest`.
+
+## Massa sintética para medir desempenho (etapa 7.1)
+
+`dev/tools/load-synthetic.sh` carrega, direto no banco, 50 obras, 5.000 contêineres, 10.000 apontamentos e 20.000 comentários fictícios (códigos `PERF*`, autores `perf-*`). Só roda com `BIMCDE_DISPOSABLE=1` (ou `CI=1`), pois escreve nas tabelas do app:
+
+```bash
+export BIMCDE_DISPOSABLE=1 PERF_USER=gestor1   # PERF_USER: administrador das obras sintéticas (opcional)
+dev/tools/load-synthetic.sh load [obras] [contêineres] [apontamentos]
+dev/tools/load-synthetic.sh status
+dev/tools/load-synthetic.sh clean
+```
+
+Para medir por HTTP use uma senha de aplicativo (`occ user:auth-tokens:add <uid>`; apague depois) e compare sempre com um endpoint de baseline (`ocs/v2.php/cloud/user`): com senha de login o hash domina o tempo. Resultados e `EXPLAIN` em `docs/test-reports/7.1.md`.
