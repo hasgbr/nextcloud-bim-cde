@@ -47,6 +47,11 @@
 		<job>OCA\BimCde\BackgroundJob\ReviewRecoveryJob</job>
 		<job>OCA\BimCde\BackgroundJob\IntegrityJob</job>
 	</background-jobs>
+	<repair-steps>
+		<install>
+			<step>OCA\BimCde\Migration\ProvisionServiceAccount</step>
+		</install>
+	</repair-steps>
 	<commands>
 		<command>OCA\BimCde\Command\ProjectCreate</command>
 		<command>OCA\BimCde\Command\ProjectList</command>
@@ -54,6 +59,7 @@
 		<command>OCA\BimCde\Command\ProjectMigrateLegacy</command>
 		<command>OCA\BimCde\Command\ProjectMask</command>
 		<command>OCA\BimCde\Command\ProjectSensitive</command>
+		<command>OCA\BimCde\Command\Setup</command>
 		<command>OCA\BimCde\Command\ServiceAccountHarden</command>
 		<command>OCA\BimCde\Command\ProtectionUnlock</command>
 		<command>OCA\BimCde\Command\ProtectionConfirm</command>
@@ -71,6 +77,10 @@
 		<command>OCA\BimCde\Command\AccessCheck</command>
 		<command>OCA\BimCde\Command\Repair</command>
 	</commands>
+	<settings>
+		<admin>OCA\BimCde\Settings\Admin</admin>
+		<admin-section>OCA\BimCde\Settings\AdminSection</admin-section>
+	</settings>
 	<activity>
 		<settings>
 			<setting>OCA\BimCde\Activity\AssignedSetting</setting>

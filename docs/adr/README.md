@@ -12,3 +12,4 @@ Modelo: `ADR-NNN-titulo-curto.md` com as seções **Contexto**, **Opções consi
 | [ADR-006](ADR-006-planilhas-proprias.md) | Leitura e escrita próprias de CSV e XLSX | aceito |
 | [ADR-007](ADR-007-auditoria-encadeada.md) | Trilha de auditoria com selos HMAC encadeados por obra | aceito |
 | [ADR-008](ADR-008-verificacao-integridade.md) | Verificação de integridade: amostra diária, janela de graça e resultado na configuração | aceito |
+| [ADR-009](ADR-009-instalacao-assistida.md) | Instalação assistida: conta de serviço criada ao ativar o app, ações explícitas para o resto | aceito |

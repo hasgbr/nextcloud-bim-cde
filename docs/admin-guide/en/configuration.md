@@ -32,6 +32,19 @@ with access to `occ` already administers the server.
 > The change may take a few seconds to apply to every web server process (local cache of the
 > configuration).
 
+In the interface, the same setting is in **Administration › BIM CDE**, under "Who can create projects".
+From the terminal: `occ bimcde:setup --creators=cde-managers`.
+
+## Automatic creation of the service account
+
+When the app is enabled and the service account (`service_account`, default `cde`) **does not exist**, BIM CDE creates and protects it (see [installation](installation.md), section 4). An account that already exists is never changed on its own. To turn off automatic creation (for example, when another process creates the account):
+
+```bash
+occ config:app:set bimcde auto_provision --value=0
+```
+
+To go back to the default: `occ config:app:delete bimcde auto_provision`.
+
 ## Viewer fragment cache
 
 The viewer converts each IFC in the browser the first time it is opened and stores the result (the

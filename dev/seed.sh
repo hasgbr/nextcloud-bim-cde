@@ -44,6 +44,9 @@ USERS=(
 
 # --- 1. Contas -----------------------------------------------------------------
 log "Contas"
+# A conta `cde` do seed tem senha conhecida (a estrutura legada é criada por WebDAV como ela): desliga a
+# criação automática e protegida da conta de serviço (ADR-009), que o app faz ao ser ativado.
+$OCC config:app:set bimcde auto_provision --value=0 >/dev/null 2>&1 || true
 $OCC group:info legado-todos >/dev/null 2>&1 || $OCC group:add --display-name "Obra Legada – todos" legado-todos >/dev/null
 for row in "${USERS[@]}"; do
   IFS='|' read -r uid name lang groups <<<"$row"

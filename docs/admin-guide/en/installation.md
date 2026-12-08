@@ -56,33 +56,36 @@ In the web interface, the app also shows up under **Apps › Your apps** once th
 
 ## 4. Initial setup (once)
 
-1. **Create the service account** that will hold the project files (default `cde`). Pick a long password; it is replaced in the next step:
+You do not need to create accounts or edit the configuration by hand. When you **enable the app**, BIM CDE creates the **service account** (`cde`) with a random password that is discarded, blocks its login and protects it against deletion. The rest is done in **Administration › BIM CDE**:
+
+1. Open **Administration › BIM CDE** (as a Nextcloud administrator). The page shows three items and the state of each:
+   - **Service account:** it should show as protected. If it does not exist yet (for example, automatic creation was turned off), use **Create and protect the service account**. If the account already existed, the app **does not change it on its own** (it may belong to a person): confirm that it is the service account and use **Protect the account**.
+   - **Who can create projects:** Nextcloud administrators always can; pick groups (for example, `cde-managers`) to allow more people and use **Save**.
+   - **Trash bin and versions retention:** use **Set the recommended retention (90, 365)** so Nextcloud does not delete items of any age. The button is disabled if `config.php` is read-only; then set the values in the file.
+2. Open **Administration › Overview** and check the BIM CDE warnings (service account, retention, backup). The backup remains a **manual** step: see [service account](conta-dona.md), section 7.4.
+3. Sign in as an administrator or as a user of the chosen groups, open **BIM CDE** in the app menu and create the first project.
+
+### From the terminal
+
+The same path exists as one command, useful for automated installs. It can be repeated safely:
 
 ```bash
-sudo -u www-data php /var/www/nextcloud/occ user:add --display-name "CDE service account" cde
+sudo -u www-data php /var/www/nextcloud/occ bimcde:setup --creators=cde-managers --retention
 ```
 
-2. **Harden the account** (random password discarded, login blocked, protection against deletion):
+With no options the command only shows the status and creates the service account if it does not exist. `--creators` sets the groups, `--retention` fixes an unsafe retention and `--adopt-account` protects a service account that already exists (removes its password and blocks its login). See [`occ.md`](occ.md).
+
+### Turn off automatic creation
+
+If the service account must be created some other way (for example, by your own user backend), turn it off before enabling the app:
 
 ```bash
-sudo -u www-data php /var/www/nextcloud/occ bimcde:service-account:harden
+sudo -u www-data php /var/www/nextcloud/occ config:app:set bimcde auto_provision --value=0
 ```
 
-3. **Define who may create projects** (manager groups; see [Configuration](configuration.md)):
+### Manual alternative
 
-```bash
-sudo -u www-data php /var/www/nextcloud/occ config:app:set bimcde project_creators --type=array --value='["cde-managers"]'
-```
-
-4. **Set the retention** of the trash and the versions, so Nextcloud does not delete items of any age:
-
-```bash
-sudo -u www-data php /var/www/nextcloud/occ config:system:set trashbin_retention_obligation --value="90, 365"
-sudo -u www-data php /var/www/nextcloud/occ config:system:set versions_retention_obligation --value="90, 365"
-```
-
-5. Open **Administration › Overview** and check the BIM CDE warnings (service account, retention, backup).
-6. Sign in as a user of the manager group, open **BIM CDE** in the app menu and create the first project.
+The old steps still work: `occ user:add --display-name "CDE service account" cde`, then `occ bimcde:service-account:harden`, `occ config:app:set bimcde project_creators --type=array --value='["cde-managers"]'` and `occ config:system:set trashbin_retention_obligation --value="90, 365"` (the same for `versions_retention_obligation`).
 
 ## 5. Upgrade
 

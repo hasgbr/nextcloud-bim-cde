@@ -80,6 +80,10 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] Revisão N3 e relatório da fase 5 (`docs/test-reports/fase-5.md`, `docs/research/review-fase-5.md`, `docs/demo-script.md`)
 - [ ] **Release v0.5-beta** (versão do app 0.5.0): código, relatório e pacote prontos na `main`. Falta criar a tag `v0.5-beta` e publicar a release (pré-lançamento) para o workflow `Release package` anexar `bimcde-0.5.0.tar.gz` e o `.sha256`.
 
+## Pós-0.5 — Facilidade de instalação
+
+- [x] I.1 — Instalação assistida: conta de serviço criada ao ativar o app, tela Administração › CDE BIM e `occ bimcde:setup` (ADR-009)
+
 ## FASE 6 — (ADIADA, fora do escopo da v1) Integrações externas via API
 
 - [-] 6.1 — Foundation API 1.1 + OAuth2 (futuro) — adiada (sem API externa na v1)

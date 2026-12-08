@@ -12,6 +12,8 @@ export default createAppConfig({
 	files: 'src/files.ts',
 	// página do visualizador IFC/PDF (etapa 2.1); só esta página carrega three.js e That Open
 	viewer: 'src/viewer.ts',
+	// Administração › CDE BIM: configuração inicial assistida
+	admin: 'src/admin.ts',
 }, {
 	// Licenças de terceiros agregadas em js/vendor.LICENSE.txt (exigência AGPL/App Store).
 	extractLicenseInformation: true,

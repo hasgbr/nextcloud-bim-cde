@@ -6,7 +6,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 ## [Unreleased]
 
 ### Added
-- `docs/qa-manual.md`: lista de QA manual detalhada (blocos A–N, 161 testes) para conferir o app instalado: instalação e atualização, conta dona, obras e permissões, revisão, pacotes, arquivo, entregas, auditoria e integridade, apontamentos e visualizador, notificações, idiomas e acessibilidade.
+- Instalação assistida ([ADR-009](docs/adr/ADR-009-instalacao-assistida.md)): ao ativar o app, a conta de serviço `cde` é **criada e protegida automaticamente** se não existir (senha aleatória descartada, login bloqueado); uma conta que já existe nunca é alterada sozinha. Nova tela **Administração › CDE BIM** (conta de serviço, quem pode criar obras, retenção da lixeira e das versões), `occ bimcde:setup [--creators] [--retention] [--adopt-account]` e a configuração `auto_provision` para desligar a criação automática. Rotas `/api/v1/setup*` só para administradores do Nextcloud.
+- `docs/qa-manual.md`: lista de QA manual detalhada (blocos A–N, 165 testes) para conferir o app instalado: instalação e atualização, conta dona, obras e permissões, revisão, pacotes, arquivo, entregas, auditoria e integridade, apontamentos e visualizador, notificações, idiomas e acessibilidade.
 
 ## [0.5.0] - 2026-12-07
 
