@@ -94,9 +94,9 @@ codes = {p['code'] for p in json.load(open(sys.argv[1]))}
 assert {'UPG1', 'UPG2'} <= codes, codes
 print('antes:', sorted(codes))
 PY
-# um apontamento pela API (existe a partir da 0.3; em versões anteriores a rota não existe e segue sem ele)
+# um apontamento pela API (título só ASCII: a API devolve JSON com acentos escapados, \u00e7, e a conferência abaixo usa grep; existe a partir da 0.3; em versões anteriores a rota não existe e segue sem ele)
 TOPIC_STATUS="$(curl -s -o "$WORK/topic.json" -w '%{http_code}' -u "$API_AUTH" -H 'OCS-APIREQUEST: true' -H 'Content-Type: application/json' \
-	-X POST "$NC_URL/index.php/apps/bimcde/bcf/3.0/projects/UPG1/topics" -d '{"title":"Apontamento do teste de atualização","topic_type":"clash"}' || true)"
+	-X POST "$NC_URL/index.php/apps/bimcde/bcf/3.0/projects/UPG1/topics" -d '{"title":"Apontamento do teste de atualizacao","topic_type":"clash"}' || true)"
 echo "criação de apontamento na versão antiga: HTTP $TOPIC_STATUS"
 
 step "Trocando pelo código atual e rodando occ upgrade"
@@ -142,7 +142,7 @@ codes="$(curl -fsS -u "$API_AUTH" -H 'OCS-APIREQUEST: true' -H 'Accept: applicat
 echo "$codes" | grep -q '"UPG1"' || fail "a API não lista a obra UPG1 depois da atualização"
 if [[ "$TOPIC_STATUS" == "201" ]]; then
 	list="$(curl -fsS -u "$API_AUTH" -H 'OCS-APIREQUEST: true' -H 'Accept: application/json' "$NC_URL/index.php/apps/bimcde/bcf/3.0/projects/UPG1/topics")"
-	echo "$list" | grep -q 'Apontamento do teste de atualização' || fail "o apontamento criado pela versão antiga sumiu"
+	echo "$list" | grep -q 'Apontamento do teste de atualizacao' || fail "o apontamento criado pela versão antiga sumiu"
 	echo "apontamento preservado"
 fi
 
