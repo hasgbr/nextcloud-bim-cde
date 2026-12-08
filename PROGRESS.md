@@ -96,4 +96,4 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 7.2 — Segurança
 - [x] 7.3 — Atualização e compatibilidade
 - [x] 7.4 — Documentação final
-- [ ] 7.5 — App Store
+- [ ] 7.5 — App Store (preparação pronta em `docs/appstore.md`; faltam chave, certificado, registro e envio, que só o dono do app faz)

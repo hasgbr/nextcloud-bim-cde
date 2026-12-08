@@ -113,6 +113,14 @@ When **upgrading Nextcloud** to a new major version, upgrade the app **first**: 
 
 `occ app:disable bimcde` disables the app without deleting anything: the files stay in the service account as ordinary Nextcloud folders and shares. **Never delete or disable the service account.**
 
+Removing the app (`occ app:remove bimcde`) **does not delete data either**, on purpose: projects, revisions and the audit trail are the company's compliance record. What stays on the server:
+
+- the `oc_bimcde_*` database tables (24 tables: projects, teams, participations, containers, revisions, issues, audit, among others);
+- the project folders and shares in the service account (default `cde`), and the `bimcde-*` groups the app created;
+- the container-state system tags (one per state) and the app's configuration keys (`oc_appconfig`, `appid = 'bimcde'`).
+
+Without the app, the native shares keep their permissions (the permission mask of legacy-mode projects does not, see ADR-001). To delete everything, take a database and file backup **first** and ask whoever administers the database to remove these items; Nextcloud does not drop an app's tables by itself.
+
 ## 7. Common problems
 
 | Symptom | Likely cause |

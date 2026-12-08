@@ -113,6 +113,14 @@ Ao **atualizar o Nextcloud** para uma versão maior, atualize o app **antes**: s
 
 `occ app:disable bimcde` desativa o app sem apagar nada: os arquivos continuam na conta de serviço, como pastas e compartilhamentos comuns do Nextcloud. **Nunca exclua nem desative a conta de serviço.**
 
+Remover o app (`occ app:remove bimcde`) também **não apaga dados**, de propósito: as obras, as revisões e a trilha de auditoria são o registro de conformidade da empresa. O que continua no servidor:
+
+- as tabelas `oc_bimcde_*` do banco (24 tabelas: obras, equipes, participações, contêineres, revisões, apontamentos, auditoria, entre outras);
+- as pastas das obras e os compartilhamentos, na conta de serviço (padrão `cde`), e os grupos `bimcde-*` criados pelo app;
+- as etiquetas de sistema do estado do contêiner (uma por estado) e as chaves de configuração do app (`oc_appconfig`, `appid = 'bimcde'`).
+
+Sem o app, as permissões dos compartilhamentos nativos continuam valendo (a máscara de permissões das obras em modo legado não, ver ADR-001). Para apagar tudo, faça **antes** um backup do banco e dos arquivos e peça a quem administra o banco para remover esses itens; o Nextcloud não remove tabelas de apps sozinho.
+
 ## 7. Problemas comuns
 
 | Sintoma | Causa provável |
