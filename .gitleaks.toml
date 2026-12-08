@@ -3,7 +3,7 @@ title = "nextcloud-bim-cde gitleaks config"
 [extend]
 useDefault = true
 
-[allowlist]
+[[allowlists]]
 description = "Arquivos de exemplo sem segredos reais"
 paths = [
   '''LICENSE''',
