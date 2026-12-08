@@ -13,6 +13,8 @@ A file you work on lives in your team's **work in progress** folder. Nobody outs
 3. Press **Send for review**. The content is **frozen** at that moment: if you keep editing the file in your work folder, the review still looks at what you sent.
 4. Large files are processed in the background: the request shows "Freezing the file…" (or "Sharing…" when approving) and becomes "Waiting for the decision" when ready.
 
+![CDE tab of a file, with the review submission](../../test-reports/img/5.3-en-sidebar-submit.png)
+
 ## Deciding (team leads)
 Open the project and choose **Reviews**. The list shows the requests of your team.
 - **Download** the frozen file and check it.
@@ -21,11 +23,15 @@ Open the project and choose **Reviews**. The list shows the requests of your tea
 - You cannot approve your own submission, unless the project administrator turned on the *allow self-approval* switch (every use is recorded in the audit trail).
 - The author or the team lead can **cancel** a request that is still waiting for a decision.
 
+![Reviews waiting for the team lead's decision](../../test-reports/img/5.3-en-reviews-pending.png)
+
 ## Taking a shared container back to work (team leads)
 In the **Containers** list of the same tab, use **Take back to work in progress**. The shared revision stays visible as history; the container shows the next revision in progress (for example `S02.01`) until it is sent again.
 
 ## Seeing a file's history
 Open the **CDE** tab of a container file in Files. It shows the ID, state and revision, suitability, classification and title, and a **timeline**: every submission, approval, rejection or take-back, with who did it, when, the comment, the requested changes and the shortened `sha256` with the size. **Open this revision** opens the copy of that revision (the current shared one or the archived one), if you have access. The history is append-only and never edited. Files also get a system tag ("CDE: Shared" and so on) that you can use in the Files search; it cannot be assigned by hand.
+
+![Timeline in the file's CDE tab](../../test-reports/img/5.4-en-sidebar-history.png)
 
 ## Who sees what
 - Only the owning team (and, for the list of requests, the project administrator) sees the requests. The file in review is never shared: it is read through the application.
@@ -38,3 +44,10 @@ Open the **CDE** tab of a container file in Files. It shows the ID, state and re
 
 ## The review checklist
 When you press **Approve**, the dialog shows the **automatic checks** (file name, metadata, size and checksum, and for IFC files the schema read from the file header) and the **review criteria**, grouped by category (CDE, conformity, continuity, communication, consistency and completeness). Tick the criteria you have verified; the ones marked *required* must be ticked before the button works. If the project only accepts some IFC schemas and the file uses another one, the dialog explains it and approval is blocked: reject the request and ask for a new export. The project administrator chooses the accepted schemas and the criteria in the same tab.
+
+![Approval dialog with the automatic checks and the review criteria](../../test-reports/img/5.7-en-approval-checklist.png)
+
+![Approval blocked by a failed check](../../test-reports/img/5.7-en-approval-blocked.png)
+
+![Checklist settings for the administrator](../../test-reports/img/5.7-en-checklist-settings.png)
+

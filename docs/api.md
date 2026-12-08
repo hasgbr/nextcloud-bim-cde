@@ -489,3 +489,29 @@ Rotas internas, fora do OCS, com sessão e CSRF. Todas **só para o administrado
 | `GET …/integrity` | — | administrador da obra; `{checked: false}` se nunca verificada, senão `{checked, at, full, ok, files, hashed, deferred, incomplete, problemCount, problems: [{code, message}]}` (no máximo 100 problemas; códigos `missing`, `size_mismatch`, `hash_mismatch`, `no_record`, `misplaced`, `orphan`, `folder_missing`). O detalhe do contêiner (`GET …/containers/{id}`) traz `integrityWarning` (só para o administrador). |
 | `GET …/audit/export` | 10/h | JSON `bimcde-audit-trail` para download (`<OBRA>-audit-trail.json`); **409** se a trilha já falha na conferência, **413** acima de 50 000 registros; grava `audit.exported` |
 | `GET …/members/{memberId}/report?format=json\|csv` | 60/h | relatório de participação (`member`, `activityAvailable`, `activity`, `readsRecorded`, `reads`, `received`, `entries`); **400** formato desconhecido, **404** participação de outra obra; grava `member.report_exported` |
+
+## Configuração inicial (`/setup`)
+Rotas internas, fora do OCS (`/index.php/apps/bimcde/api/v1/setup…`), com sessão e CSRF. **Só para administradores do Nextcloud**: qualquer outro usuário recebe **403** (as rotas não têm `NoAdminRequired`). Alimentam a faixa de configuração da página inicial e a aba de configuração; ver [ADR-009](adr/ADR-009-instalacao-assistida.md) e o [guia do administrador](admin-guide/pt_BR/configuracao.md).
+
+As três rotas que **alteram** algo exigem a **confirmação de senha** do Nextcloud (`PasswordConfirmationRequired`): sem ela, a resposta é **403** e a interface abre o diálogo de senha e repete a chamada (`src/services/setup.ts`). Todas têm limite de 60 chamadas por hora por usuário e gravam na auditoria do app (`actor` = quem chamou).
+
+| Rota | Corpo | Resposta |
+|---|---|---|
+| `GET /setup` | — | situação atual (abaixo) |
+| `POST /setup/service-account` | `{adopt?: bool}` | cria a conta de serviço (padrão `cde`) se não existir e a protege (sem senha utilizável, sem login). Se a conta **já existe** e não foi criada pelo app, só a protege com `adopt: true` (tira a senha e bloqueia o login: use só se ela é, de fato, a conta de serviço); sem isso → **400**. Conta já protegida: nada a fazer. Devolve a situação atual |
+| `PUT /setup/creators` | `{groups: string[]}` | grupos que podem criar obras; lista vazia = só administradores. Item que não é texto ou grupo que não existe → **400**. Devolve a situação atual |
+| `POST /setup/retention` | — | aplica a retenção recomendada (`90, 365`) de lixeira e versões do Nextcloud. Devolve a situação atual |
+| `GET /setup/groups?search=` | — | `{groups: [{id, name}]}` (no máximo 20), para o seletor de grupos |
+
+**Situação (`GET /setup` e respostas das outras rotas):**
+
+```json
+{
+  "ready": false,
+  "serviceAccount": {"uid": "cde", "state": "todo", "detail": "…", "canCreate": true, "canAdopt": false},
+  "creators": {"state": "info", "groups": [{"id": "bim-gestores", "name": "BIM — gestores"}]},
+  "retention": {"state": "attention", "values": {"trashbin_retention_obligation": "auto", "versions_retention_obligation": "auto"}, "recommended": "90, 365", "writable": true}
+}
+```
+
+`state` de cada item: `ok` (nada a fazer), `todo` (falta fazer e o app consegue), `attention` (precisa de uma decisão do administrador) ou `info` (só informação). `ready` é verdadeiro quando a conta de serviço e a retenção estão `ok`. Erros: `{"message": "…"}` traduzido, com **404** (não encontrado), **409** (conflito), **500** (falha) ou **400** (demais casos).

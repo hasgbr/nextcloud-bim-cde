@@ -395,3 +395,21 @@ O detalhe de cada tema fica no documento dedicado; aqui, o mapa.
 | Integridade dos arquivos (5.11) | [`integrity.md`](integrity.md), [ADR-008](adr/ADR-008-verificacao-integridade.md) | `Service\IntegrityService`, `Service\IntegrityStore`, `BackgroundJob\IntegrityJob`, `Command\IntegrityVerify`, `Command\ConsistencyCheck`, `Controller\IntegrityController` |
 
 **Integridade (5.11) em uma frase:** `IntegrityService::verify()` percorre os contêineres da obra e compara a cópia vigente (compartilhada e publicada, achada pelo id do arquivo dentro da pasta da obra) com o `sha256` e o tamanho da decisão no registro imutável; `run()` guarda o resultado (`IntegrityStore`, configuração do app, sem tabela nova) e, quando o estado muda, audita (`integrity.failed`/`integrity.recovered`) e avisa os administradores; a barra lateral e a aba Auditoria só leem o resultado guardado.
+
+## Instalação assistida (ADR-009)
+
+Decisão e alternativas em [ADR-009](adr/ADR-009-instalacao-assistida.md); o passo a passo do administrador está em [`admin-guide/pt_BR/configuracao.md`](admin-guide/pt_BR/configuracao.md).
+
+- **Na ativação do app**, o passo de reparo de instalação `Migration\ProvisionServiceAccount` (declarado em `<repair-steps><install>` de `appinfo/info.xml`) chama `AppSetup::provisionOnInstall()`: cria e protege a conta de serviço **nova**. Não faz nada se a criação automática foi desligada, se a conta já existe ou se o administrador escolheu outro uid. Nunca derruba a instalação: em caso de falha, só devolve um aviso para o terminal e registra no log.
+- **Depois da ativação**, `Service\AppSetup::status()` calcula a situação de cada item (`ok`, `todo`, `attention`, `info`): conta de serviço, quem cria obras e retenção de lixeira e versões. `provisionAccount()`, `setCreators()` e `applyRetention()` são as ações; todas gravam na auditoria (`setup.*`). Uma conta que **já existe** e não foi criada pelo app só é protegida com a confirmação explícita (`adopt`), porque a proteção remove a senha e bloqueia o login.
+- **Superfícies:** `Controller\SetupController` (`/api/v1/setup…`, só administradores do Nextcloud, confirmação de senha nas ações; ver [`api.md`](api.md)), a tela `src/views/AdminSetup.vue` (Administração › CDE BIM, montada por `Settings\Admin` e `src/admin.ts`) e a faixa de aviso da página do app (`setupPending` em `PageController`) e o comando `occ bimcde:setup`. Os setup checks do Nextcloud (`ISetupCheck`) mostram o mesmo estado em Administração › Visão geral.
+
+## Fase 7: desempenho, segurança e atualização
+
+| Tema (etapa) | Documento | Código e testes |
+|---|---|---|
+| Desempenho e robustez (7.1) | [`test-reports/7.1.md`](test-reports/7.1.md) | `dev/tools/load-synthetic.sh` (massa sintética reversível), `tests/Server/Api/PerformanceTest.php` (orçamento de 500 ms sobre a linha de base); `EXPLAIN` das consultas principais: nenhum índice novo foi necessário |
+| Segurança (7.2) | [`security.md`](security.md), [`research/review-7.2.md`](research/review-7.2.md), [`test-reports/7.2.md`](test-reports/7.2.md) | `tests/Unit/Security/RouteSecurityTest.php` (reflexão sobre as rotas: nada público, `NoCSRFRequired` só em GET revisados, limites de taxa), `tests/Server/Api/CrossProjectAccessTest.php` (IDOR em todas as rotas por obra ou arquivo), `PasswordConfirmationRequired` no `SetupController` |
+| Atualização e compatibilidade (7.3) | [`compatibility.md`](compatibility.md), [`test-reports/7.3.md`](test-reports/7.3.md) | `dev/tools/test-upgrade.sh`, `.github/workflows/upgrade.yml` (matriz v0.2–v0.5), `nc_version` nos workflows Integration e Upgrade |
+
+**Regra que a fase 7 consolidou:** a autorização vem **antes** de qualquer validação do pedido (arquivo, parâmetros); assim quem não participa da obra recebe sempre a mesma resposta, exista a obra ou não. O `RouteSecurityTest` e o `CrossProjectAccessTest` impedem que uma rota nova fuja disso sem que o CI falhe.

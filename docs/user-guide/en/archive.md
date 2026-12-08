@@ -13,12 +13,16 @@ A container with a review request or a delivery package still in progress cannot
 ## Retention period
 Set the **retention period** in years (0 for none) and press **Save**. The table lists each archived container with its archive date, the end of retention and whether it is *Within the period*, *Expires soon* (90 days) or *Expired*. The period is only informative: the app warns, and **never deletes anything**.
 
+![Archive tab, with the retention period and the list of archived containers](../../test-reports/img/5.6-en-archive.png)
+
 ## Closing the project (administrator)
 Closing makes every share **read-only for everyone**, copies the work in progress to the archive area and writes a **final report** (PDF) in the management folder.
 
 1. In **Archive**, check the notes under **Close the project**. Pending review requests and delivery packages must be decided first.
 2. Press **Close project**, give a reason if you wish, and confirm. This cannot be undone from the app.
 3. If a step could not finish, the project stays closed and the page shows a warning; press **Finish closing** to complete what is missing.
+
+![Closed project: notice in the Archive tab](../../test-reports/img/5.6-en-closed.png)
 
 ## Problems
 - *"The project cannot be closed yet: …"* Decide the review requests and packages listed.

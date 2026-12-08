@@ -95,5 +95,5 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 7.1 — Desempenho e robustez
 - [x] 7.2 — Segurança
 - [x] 7.3 — Atualização e compatibilidade
-- [ ] 7.4 — Documentação final
+- [x] 7.4 — Documentação final
 - [ ] 7.5 — App Store
