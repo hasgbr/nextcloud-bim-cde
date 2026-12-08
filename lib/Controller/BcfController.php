@@ -277,6 +277,8 @@ class BcfController extends Controller {
 	#[FrontpageRoute(verb: 'POST', url: '/bcf/import/{projectCode}')]
 	public function import(string $projectCode): Response {
 		return $this->run($projectCode, function (Project $p, string $uid): array {
+			// a autorização vem antes de olhar o que foi enviado: quem não participa recebe 403 mesmo sem arquivo
+			$this->access->policy($p, $uid);
 			$upload = $this->request->getUploadedFile('file');
 			$tmp = is_array($upload) && is_string($upload['tmp_name'] ?? null) ? $upload['tmp_name'] : '';
 			$error = is_array($upload) ? (int)($upload['error'] ?? UPLOAD_ERR_NO_FILE) : UPLOAD_ERR_NO_FILE;

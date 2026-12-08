@@ -69,7 +69,7 @@ final class CrossProjectAccessTest extends BcfApiTestCase {
 	}
 
 	/**
-	 * @return list<array{string, string, string, bool}> [rótulo, verbo, url, é OCS] das rotas que recebem obra ou arquivo
+	 * @return list<array{string, string, string, bool, class-string, string}> [rótulo, verbo, url, é OCS, classe, método] das rotas que recebem obra ou arquivo
 	 */
 	private static function scopedRoutes(): array {
 		$out = [];
@@ -91,14 +91,14 @@ final class CrossProjectAccessTest extends BcfApiTestCase {
 					if (!preg_match('/\{(id|projectCode|fileId)\}/', $url)) {
 						continue;
 					}
-					$out[] = [$rc->getShortName() . '::' . $m->getName(), (string)($attr->getArguments()['verb'] ?? 'GET'), $url, $attr->getName() === ApiRoute::class];
+					$out[] = [$rc->getShortName() . '::' . $m->getName(), (string)($attr->getArguments()['verb'] ?? 'GET'), $url, $attr->getName() === ApiRoute::class, $class, $m->getName()];
 				}
 			}
 		}
 		return $out;
 	}
 
-	/** @return iterable<string, array{string, string, string, bool}> */
+	/** @return iterable<string, array{string, string, string, bool, class-string, string}> */
 	public static function routeProvider(): iterable {
 		foreach (self::scopedRoutes() as $r) {
 			yield $r[0] . ' ' . $r[1] . ' ' . $r[2] => $r;
@@ -110,7 +110,7 @@ final class CrossProjectAccessTest extends BcfApiTestCase {
 	}
 
 	/** Monta a URL real com a obra e o arquivo da obra A (ou os inexistentes) e chama como $user. */
-	private function hit(string $user, string $verb, string $url, bool $ocs, bool $existing): array {
+	private function hit(string $user, string $verb, string $url, bool $ocs, bool $existing, string $class = '', string $method = ''): array {
 		$a = self::$a;
 		self::assertNotNull($a);
 		$map = [
@@ -132,8 +132,27 @@ final class CrossProjectAccessTest extends BcfApiTestCase {
 			'headers' => ['requesttoken' => $token, 'OCS-APIREQUEST' => 'true', 'Accept' => 'application/json'],
 			'query' => ['path' => '/', 'etag' => 'abc', 'format' => 'json', 'files' => (string)self::$fileId, 'project' => $a->getCode()],
 		];
-		if ($verb !== 'GET') {
-			$options['json'] = new \stdClass();
+		// parâmetros obrigatórios do método com valores plausíveis, para a validação do framework passar
+		// e a rota chegar à verificação de acesso (um 400 de ligação de parâmetros esconderia a falha)
+		$body = [];
+		if ($class !== '' && $method !== '') {
+			foreach ((new ReflectionMethod($class, $method))->getParameters() as $param) {
+				$type = $param->getType();
+				if ($param->isOptional() || ($type?->allowsNull() ?? false) || str_contains($url, '{' . $param->getName() . '}')) {
+					continue;
+				}
+				$body[$param->getName()] = match ($type instanceof \ReflectionNamedType ? $type->getName() : 'string') {
+					'int' => 1,
+					'bool' => false,
+					'array' => [],
+					default => 'x',
+				};
+			}
+		}
+		if ($verb === 'GET') {
+			$options['query'] += $body;
+		} else {
+			$options['json'] = $body === [] ? new \stdClass() : $body;
 		}
 		$r = $client->request($verb, $path, $options);
 		return [$r->getStatusCode(), substr((string)$r->getBody(), 0, 300)];
@@ -145,10 +164,10 @@ final class CrossProjectAccessTest extends BcfApiTestCase {
 	}
 
 	#[DataProvider('routeProvider')]
-	public function testOutsidersAreRefusedAndCannotTellAProjectExists(string $label, string $verb, string $url, bool $ocs): void {
+	public function testOutsidersAreRefusedAndCannotTellAProjectExists(string $label, string $verb, string $url, bool $ocs, string $class, string $method): void {
 		foreach (self::outsiders() as $user) {
-			[$real, $body] = $this->hit($user, $verb, $url, $ocs, true);
-			[$missing] = $this->hit($user, $verb, $url, $ocs, false);
+			[$real, $body] = $this->hit($user, $verb, $url, $ocs, true, $class, $method);
+			[$missing] = $this->hit($user, $verb, $url, $ocs, false, $class, $method);
 			// 429 = limite de taxa, que também é uma recusa; só não dá para comparar
 			self::assertContains($real, [403, 404, 429], sprintf('%s como %s: %d %s', $label, $user, $real, $body));
 			self::assertContains($missing, [403, 404, 429], sprintf('%s (inexistente) como %s: %d', $label, $user, $missing));
@@ -161,11 +180,11 @@ final class CrossProjectAccessTest extends BcfApiTestCase {
 	/** Controle positivo: quem participa recebe resposta de verdade nas leituras só de obra. */
 	public function testAdministratorGetsRealAnswersOnProjectReads(): void {
 		$checked = 0;
-		foreach (self::scopedRoutes() as [$label, $verb, $url, $ocs]) {
+		foreach (self::scopedRoutes() as [$label, $verb, $url, $ocs, $class, $method]) {
 			if ($verb !== 'GET' || preg_match('/\{(?!id\}|projectCode\})/', $url) || !preg_match('#/(projects)/#', $url) || str_contains($url, '/content')) {
 				continue;
 			}
-			[$status, $body] = $this->hit('gestor1', $verb, $url, $ocs, true);
+			[$status, $body] = $this->hit('gestor1', $verb, $url, $ocs, true, $class, $method);
 			self::assertContains($status, [200, 400, 412], sprintf('%s como administrador da obra: %d %s', $label, $status, $body));
 			$checked++;
 		}
