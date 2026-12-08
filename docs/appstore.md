@@ -20,6 +20,21 @@ Etapa 7.5. Este documento diz **o que já está pronto**, **o que só o dono do 
 | Limpeza na desinstalação | ⚠️ **de propósito não apaga dados** (obras, revisões e auditoria são o registro de conformidade). O que sobra está descrito em [`admin-guide/pt_BR/instalacao.md`](admin-guide/pt_BR/instalacao.md#6-desinstalar). Se o revisor da loja exigir a limpeza, a alternativa é um passo `<uninstall>` opcional e protegido por confirmação; é uma decisão de produto, não técnica |
 | Ferramenta de assinatura | ✅ [`dev/tools/sign-package.sh`](../dev/tools/sign-package.sh), testado aqui com um par de chaves descartável (grava `appinfo/signature.json`, valida o CN e a correspondência entre chave e certificado) |
 
+### 1.1 Regras do pacote conferidas no código da loja
+
+Além da documentação, conferi o código do importador da loja ([`nextcloud/appstore`](https://github.com/nextcloud/appstore), `api/v1/release/parser.py` e `settings/base.py`) e rodei as mesmas regras sobre o pacote `bimcde-0.5.0.tar.gz`:
+
+| Regra da loja | Como foi conferida | Resultado |
+|---|---|---|
+| Uma só pasta de topo, em minúsculas (`^[a-z]+[a-z0-9_]*`) | lista do `tar` | ✅ só `bimcde` |
+| Nenhuma pasta `.git` no arquivo | lista do `tar` | ✅ nenhuma |
+| `appinfo/info.xml` e `CHANGELOG.md` na pasta do app, cada um com até 1 MiB | tamanho dos arquivos | ✅ 6 KB e 40 KB |
+| Arquivo baixado com até 30 MiB | tamanho do pacote | ✅ 5,3 MB |
+| Changelog da versão lido de `CHANGELOG.md` por `^## [v]X.Y[.Z]` (colchetes aceitos, como em `## [0.5.0] - data`) | mesma expressão regular aplicada ao nosso arquivo | ✅ 0.5.0 encontrada |
+| Versão **com sufixo** (`-beta.1`) ou *nightly* usa o bloco `## [Unreleased]` como changelog | idem | ✅ o bloco existe; **mantenha-o preenchido** ao publicar um pré-lançamento |
+
+Não conferi a interface web da loja (botões e campos): ela exige login, e os nomes *Register app* e *Upload app release* acima são os da documentação.
+
 ## 2. Pendências que só o dono do repositório resolve
 
 1. **Chave e certificado** (passo 3.1 a 3.3 abaixo): exigem a sua conta no GitHub e a sua máquina.
