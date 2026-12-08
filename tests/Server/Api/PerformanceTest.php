@@ -11,6 +11,7 @@ namespace OCA\BimCde\Tests\Server\Api;
 
 use OCP\IDBConnection;
 use OCP\Server;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Metas da etapa 7.1: a listagem de apontamentos e a de contêineres de uma obra grande ficam a
@@ -119,7 +120,7 @@ final class PerformanceTest extends BcfApiTestCase {
 		yield 'filtro por rótulo (aplicado em PHP)' => ['?$filter=' . rawurlencode("labels/any(l:l eq 'carga-3')") . '&$top=50'];
 	}
 
-	/** @dataProvider topicQueries */
+	#[DataProvider('topicQueries')]
 	public function testTopicListStaysWithinBudget(string $query): void {
 		$base = $this->median('gestor1', 'ocs/v2.php/cloud/user?format=json');
 		$ms = $this->median('gestor1', 'index.php/apps/bimcde/bcf/3.0/projects/' . self::$code . '/topics' . $query);
