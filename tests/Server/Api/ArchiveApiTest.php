@@ -22,6 +22,7 @@ use OCA\BimCde\Model\Permission;
 use OCA\BimCde\Model\Role;
 use OCA\BimCde\Service\MemberService;
 use OCA\BimCde\Service\ServiceAccount;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\IDBConnection;
@@ -171,6 +172,24 @@ class ArchiveApiTest extends BcfApiTestCase {
 		self::assertSame('shared', $this->container($id)->getState());
 		self::assertSame('adulterado', $this->at("Obra/01_COMPARTILHADO/ARQ/$name")?->getContent());
 		self::assertNull($this->at('Obra/03_ARQUIVADO/ARQ/' . $this->cname('ARQ', '0004') . "/C01/$name"));
+	}
+
+	public function testArchivingDoesNotClaimAContainerWhoseRevisionMovedDuringTheCopy(): void {
+		// o arquivamento calcula o plano sobre a revisão lida no início; se uma aprovação leva o contêiner
+		// à revisão seguinte durante a cópia, o registro final seria da revisão errada: a troca recusa
+		$id = $this->shared('ARQ', '0006', 'v1');
+		$mapper = Server::get(ContainerMapper::class);
+		$readAtTheStart = $mapper->find($id);
+		self::assertSame(1, $readAtTheStart->getSharedRev());
+
+		$db = Server::get(IDBConnection::class);
+		$qb = $db->getQueryBuilder();
+		$qb->update('bimcde_containers')->set('shared_rev', $qb->createNamedParameter(2, IQueryBuilder::PARAM_INT))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+
+		self::assertFalse($mapper->claimState($id, 'shared', 'archived', $readAtTheStart->getSharedRev(), $readAtTheStart->getPublishedRev()));
+		self::assertSame('shared', $this->container($id)->getState(), 'nada foi arquivado');
+		self::assertTrue($mapper->claimState($id, 'shared', 'shared', 2, 0), 'com a revisão atual a troca vale');
 	}
 
 	public function testTheRetentionPeriodIsInformativeAndWarnsBeforeTheExpiry(): void {

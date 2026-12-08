@@ -34,6 +34,7 @@
 		"@nextcloud/files": "^4.1.1",
 		"@nextcloud/initial-state": "^3.0.0",
 		"@nextcloud/l10n": "^3.4.1",
+		"@nextcloud/password-confirmation": "6.2.1",
 		"@nextcloud/router": "^3.1.0",
 		"@nextcloud/vue": "^9.14.1",
 		"@thatopen/components": "3.6.0",
