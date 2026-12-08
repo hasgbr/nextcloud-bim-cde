@@ -5,6 +5,10 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+### Security
+- Etapa 7.2 (`docs/security.md`, `docs/test-reports/7.2.md`, revisão N3 em `docs/research/review-7.2.md`): sem falhas altas ou médias. Corrigidos: a importação `.bcfzip` checava o arquivo antes do acesso (agora 403 primeiro); a leitura de XLSX recusa UTF-16/32 e codificações desconhecidas (a barreira de DOCTYPE não cobria UTF-16); arquivar um contêiner não registra mais a revisão errada se uma aprovação ocorre durante a cópia; as rotas de configuração inicial pedem a confirmação da senha do administrador; todas as rotas que alteram dados têm limite de taxa.
+- Novos testes automáticos: `RouteSecurityTest` (nenhuma rota pública, CORS ou sem CSRF fora da lista revisada; limites de taxa) e `CrossProjectAccessTest` (IDOR entre obras em todas as rotas, sem revelar se uma obra existe).
+
 ### Added
 - Desempenho (etapa 7.1, `docs/test-reports/7.1.md`): `dev/tools/load-synthetic.sh` gera uma massa sintética reversível (50 obras, 5.000 contêineres, 10.000 apontamentos) para medir; `PerformanceTest` exige que as listas fiquem a menos de 500 ms acima do custo fixo da requisição. Medidos: listas em ~50 ms, sem regressão no PROPFIND, IFC de 194 MB reabre do cache em 5,1 s. Nenhum índice novo foi necessário.
 - Instalação assistida ([ADR-009](docs/adr/ADR-009-instalacao-assistida.md)): ao ativar o app, a conta de serviço `cde` é **criada e protegida automaticamente** se não existir (senha aleatória descartada, login bloqueado); uma conta que já existe nunca é alterada sozinha. Nova tela **Administração › CDE BIM** (conta de serviço, quem pode criar obras, retenção da lixeira e das versões), `occ bimcde:setup [--creators] [--retention] [--adopt-account]` e a configuração `auto_provision` para desligar a criação automática. Rotas `/api/v1/setup*` só para administradores do Nextcloud.

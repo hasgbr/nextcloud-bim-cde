@@ -63,6 +63,7 @@ Não é preciso criar contas nem ajustar a configuração à mão. Ao **ativar o
 1. Abra **Administração › CDE BIM** (como administrador do Nextcloud). A página mostra três itens e o estado de cada um:
    - **Conta de serviço:** deve aparecer como protegida. Se ainda não existe (por exemplo, a criação automática foi desligada), use **Criar e proteger a conta de serviço**. Se a conta já existia, o app **não a altera sozinho** (pode ser de uma pessoa): confirme que ela é a conta de serviço e use **Proteger a conta**.
    - **Quem pode criar obras:** os administradores do Nextcloud sempre podem; escolha grupos (por exemplo, `gestores-cde`) para permitir a mais pessoas e use **Salvar**.
+   - Ao usar qualquer botão que **altera** a configuração, o Nextcloud pede a **senha do administrador** (confirmação de senha), como em outras telas sensíveis.
    - **Retenção da lixeira e das versões:** use **Definir a retenção recomendada (90, 365)** para o Nextcloud não apagar itens de qualquer idade. O botão fica desabilitado se o `config.php` for somente leitura; nesse caso defina os valores no arquivo.
 2. Abra **Administração › Visão geral** e confira os avisos do CDE BIM (conta de serviço, retenção, backup). O backup continua sendo uma etapa **manual**: veja [conta dona](conta-dona.md), seção 7.4.
 3. Entre com um administrador ou com um usuário dos grupos escolhidos, abra **CDE BIM** no menu de apps e crie a primeira obra.

@@ -63,6 +63,7 @@ You do not need to create accounts or edit the configuration by hand. When you *
 1. Open **Administration › CDE BIM** (as a Nextcloud administrator). The page shows three items and the state of each:
    - **Service account:** it should show as protected. If it does not exist yet (for example, automatic creation was turned off), use **Create and protect the service account**. If the account already existed, the app **does not change it on its own** (it may belong to a person): confirm that it is the service account and use **Protect the account**.
    - **Who can create projects:** Nextcloud administrators always can; pick groups (for example, `cde-managers`) to allow more people and use **Save**.
+   - When you use any button that **changes** the configuration, Nextcloud asks for the **administrator's password** (password confirmation), as in other sensitive screens.
    - **Trash bin and versions retention:** use **Set the recommended retention (90, 365)** so Nextcloud does not delete items of any age. The button is disabled if `config.php` is read-only; then set the values in the file.
 2. Open **Administration › Overview** and check the BIM CDE warnings (service account, retention, backup). The backup remains a **manual** step: see [service account](conta-dona.md), section 7.4.
 3. Sign in as an administrator or as a user of the chosen groups, open **BIM CDE** in the app menu and create the first project.

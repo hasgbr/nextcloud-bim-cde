@@ -93,7 +93,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 ## FASE 7 — Endurecimento e publicação
 
 - [x] 7.1 — Desempenho e robustez
-- [ ] 7.2 — Segurança
+- [x] 7.2 — Segurança
 - [ ] 7.3 — Atualização e compatibilidade
 - [ ] 7.4 — Documentação final
 - [ ] 7.5 — App Store
