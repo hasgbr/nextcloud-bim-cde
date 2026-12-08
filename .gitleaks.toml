@@ -8,3 +8,13 @@ description = "Arquivos de exemplo sem segredos reais"
 paths = [
   '''LICENSE''',
 ]
+
+# O script de teste de atualização chamou `curl -u "usuario:${DEV_USER_PASS:-}"` em um commit antigo
+# (já corrigido para variável). A senha vem do ambiente; não há segredo no arquivo. A varredura do
+# histórico continua flagrando o padrão nesse commit, então a exceção é restrita à regra e ao arquivo.
+[[allowlists]]
+description = "test-upgrade.sh: senha lida do ambiente (histórico do commit 1ec315c)"
+targetRules = ['''curl-auth-user''']
+paths = [
+  '''dev/tools/test-upgrade\.sh''',
+]
