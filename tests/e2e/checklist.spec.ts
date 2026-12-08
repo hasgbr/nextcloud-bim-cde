@@ -120,6 +120,18 @@ test('com o esquema aceito e o critério confirmado, a aprovação passa', async
 	await expect(page.locator('[data-cy="review-confirm"]')).toBeDisabled() // falta o critério obrigatório
 	await page.locator('[data-cy="criterion-cde_metadata"]').check({ force: true })
 	await expect(page.locator('[data-cy="review-confirm"]')).toBeEnabled()
+	// o diálogo entra com uma transição de opacidade: medir o contraste no meio dela dá cinza sobre cinza
+	await page.waitForFunction(() => {
+		const el = document.querySelector('.dialog__name')
+		if (!el) {
+			return false
+		}
+		let opacity = 1
+		for (let n: Element | null = el; n; n = n.parentElement) {
+			opacity *= Number(getComputedStyle(n).opacity)
+		}
+		return opacity > 0.99
+	})
 	const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
 	expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
 	if (SHOTS !== '') {

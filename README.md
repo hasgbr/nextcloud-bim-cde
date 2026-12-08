@@ -10,10 +10,13 @@ App para Nextcloud que implementa um **Ambiente Comum de Dados (CDE)** para proj
 - apontamentos BCF sobre modelos IFC e pranchas PDF, com import/export `.bcfzip`;
 - notificações, auditoria e verificação de integridade.
 
-**Status:** alfa (fase 1 concluída: obras, equipes, permissões, legado e trava da conta dona). Ainda não use em produção. Compatibilidade: Nextcloud 35.
+**Status:** beta (v0.5: obras, equipes e permissões, visualizador IFC/PDF, apontamentos BCF, notificações e o fluxo ISO 19650 completo; fase 7 em andamento: desempenho, segurança e atualização verificados, publicação na App Store pendente). Faça um teste num ambiente de homologação e mantenha backup antes de usar em produção. Compatibilidade: Nextcloud 35 (testado em 35.0.3 e 35.0.4rc2), PHP 8.3 a 8.5.
 
 **Instalar:** cada release traz o pacote pronto (`bimcde-<versão>.tar.gz` e `.sha256`) em [Releases](https://github.com/hasgbr/nextcloud-bim-cde/releases). Passo a passo: [`docs/admin-guide/pt_BR/instalacao.md`](docs/admin-guide/pt_BR/instalacao.md).
 
+- Guia do usuário: [`docs/user-guide/pt_BR/`](docs/user-guide/pt_BR/README.md) · guia do administrador: [`docs/admin-guide/pt_BR/`](docs/admin-guide/pt_BR/README.md)
+- Arquitetura: [`docs/architecture.md`](docs/architecture.md) · API interna (não pública): [`docs/api.md`](docs/api.md)
+- Segurança: [`docs/security.md`](docs/security.md) · compatibilidade e atualização: [`docs/compatibility.md`](docs/compatibility.md) · operação: [`docs/runbook.md`](docs/runbook.md)
 - Plano completo: [`docs/PLANO.md`](docs/PLANO.md)
 - Andamento: [`PROGRESS.md`](PROGRESS.md)
 - Ambiente de desenvolvimento: [`docs/dev-setup.md`](docs/dev-setup.md)
@@ -34,8 +37,8 @@ Nextcloud app providing a **Common Data Environment (CDE)** for BIM projects, al
 - BCF issues on IFC models and PDF sheets, with `.bcfzip` import/export;
 - notifications, audit trail and integrity checks.
 
-**Status:** alpha (phase 1 done: projects, teams, permissions, legacy import and the owner-account lock). Not for production use yet. Nextcloud 35.
+**Status:** beta (v0.5: projects, teams and permissions, IFC/PDF viewer, BCF issues, notifications and the full ISO 19650 workflow; phase 7 in progress: performance, security and upgrade verified, App Store publication pending). Try it on a staging system and keep backups before any production use. Nextcloud 35 (tested on 35.0.3 and 35.0.4rc2), PHP 8.3 to 8.5.
 
 **Install:** every release ships the ready-made package (`bimcde-<version>.tar.gz` and `.sha256`) under [Releases](https://github.com/hasgbr/nextcloud-bim-cde/releases). Step by step: [`docs/admin-guide/en/installation.md`](docs/admin-guide/en/installation.md).
 
-The detailed plan (in Portuguese) is in [`docs/PLANO.md`](docs/PLANO.md). Licence: AGPL-3.0-or-later.
+Guides: [user guide](docs/user-guide/en/README.md) · [administrator guide](docs/admin-guide/en/README.md). The technical documents (architecture, internal API, security, compatibility, runbook) and the detailed plan are in Portuguese under [`docs/`](docs/PLANO.md). Licence: AGPL-3.0-or-later.
