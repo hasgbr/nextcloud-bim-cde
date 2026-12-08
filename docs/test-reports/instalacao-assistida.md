@@ -11,8 +11,8 @@ Data: 2026-12-08 · Decisão: [ADR-009](../adr/ADR-009-instalacao-assistida.md)
 ## Resultados
 | Camada | Comando | Resultado |
 |---|---|---|
-| Unit (PHP) | `composer run test:unit` | 527 testes, 2339 asserções, OK |
-| Servidor | `dev/tools/test-server.sh --filter SetupApiTest` | 7 testes, 55 asserções, OK |
+| Unit (PHP) | `composer run test:unit` | 535 testes, 2347 asserções, OK |
+| Servidor | `dev/tools/test-server.sh --filter 'SetupApiTest\|ServiceAccountCheckTest'` | 13 testes, 77 asserções, OK (mais 17 testes das classes de conta protegida e comandos, OK) |
 | Vitest | `npx vitest run` | 189 testes, OK (6 novos em `AdminSetup.spec.ts`) |
 | e2e | `npx playwright test tests/e2e/admin-setup.spec.ts` | 2 de 2 |
 | Psalm / cs / lint / l10n | `composer run psalm` etc. | sem erros |
@@ -34,3 +34,11 @@ Data: 2026-12-08 · Decisão: [ADR-009](../adr/ADR-009-instalacao-assistida.md)
 ## Observações
 - A suíte completa do servidor roda no CI (job Integration na `main`); aqui só as classes afetadas.
 - O botão de retenção fica desabilitado quando `config_is_read_only` é verdadeiro (testado no componente).
+
+## Revisão N3 (Opus) e resolução
+Sem achados de gravidade alta. Corrigidos:
+- **Médio 1:** `project_creators` aceitava grupos gerenciados `bimcde-*` (o filtro era só na tela): o servidor agora os recusa (400), e há teto de 50 grupos.
+- **Médio 2:** o passo de instalação engolia falhas sem aviso: agora registra no log e mostra um aviso no terminal de quem ativa o app; uma conta criada pelo app e sem login é reconhecida (`provisioned_account`) e protegida sem a confirmação de "adotar".
+- **Médio 3:** `retentionNeedsChange` tratava texto inválido (lido como 0 dia pelo Nextcloud) como seguro: agora só aceita `disabled` ou `auto`/inteiros; um número só e "mínimo maior que o máximo" continuam seguros (o Nextcloud os normaliza).
+- **Baixos:** a retenção relê o valor depois de gravar (valor definido em outro arquivo ou variável de ambiente vira erro claro) e grava o valor anterior na auditoria; a adoção grava `setup.account_adopted`; o ator sem sessão é `system`; corpo com itens que não são texto devolve 400; grupo já excluído que constava na lista não trava o "Salvar".
+- **Lacunas de teste** cobertas: grupos `bimcde-*`, retenção inválida, conta do app sem confirmação, 400 e 412 (sem token CSRF). Sub-administrador (grupo delegado) não foi testado: as rotas não são delegáveis (sem `AuthorizedAdminSetting`).
