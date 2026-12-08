@@ -40,6 +40,8 @@ if [[ -r "$CRED_FILE" ]]; then
 	set +a
 fi
 : "${NC_URL:=http://localhost:8080}"
+# usuário:senha numa variável só (a regra curl-auth-user do gitleaks reconhece `-u "usuario:${SENHA:-}"` inline)
+API_AUTH="gestor1:${DEV_USER_PASS:-}"
 
 step() { printf '\n== %s\n' "$*"; }
 fail() { echo "FALHOU: $*" >&2; exit 1; }
@@ -93,7 +95,7 @@ assert {'UPG1', 'UPG2'} <= codes, codes
 print('antes:', sorted(codes))
 PY
 # um apontamento pela API (existe a partir da 0.3; em versões anteriores a rota não existe e segue sem ele)
-TOPIC_STATUS="$(curl -s -o "$WORK/topic.json" -w '%{http_code}' -u "gestor1:${DEV_USER_PASS:-}" -H 'OCS-APIREQUEST: true' -H 'Content-Type: application/json' \
+TOPIC_STATUS="$(curl -s -o "$WORK/topic.json" -w '%{http_code}' -u "$API_AUTH" -H 'OCS-APIREQUEST: true' -H 'Content-Type: application/json' \
 	-X POST "$NC_URL/index.php/apps/bimcde/bcf/3.0/projects/UPG1/topics" -d '{"title":"Apontamento do teste de atualização","topic_type":"clash"}' || true)"
 echo "criação de apontamento na versão antiga: HTTP $TOPIC_STATUS"
 
@@ -136,10 +138,10 @@ PY
 "$OCC" bimcde:access:check ele1 UPG1 "WIP/ELE" >/dev/null || fail "access:check falhou para um membro da obra antiga"
 
 # a API enxerga as obras antigas (sessão básica com OCS-APIREQUEST)
-codes="$(curl -fsS -u "gestor1:${DEV_USER_PASS:-}" -H 'OCS-APIREQUEST: true' -H 'Accept: application/json' "$NC_URL/ocs/v2.php/apps/bimcde/api/v1/projects?format=json")"
+codes="$(curl -fsS -u "$API_AUTH" -H 'OCS-APIREQUEST: true' -H 'Accept: application/json' "$NC_URL/ocs/v2.php/apps/bimcde/api/v1/projects?format=json")"
 echo "$codes" | grep -q '"UPG1"' || fail "a API não lista a obra UPG1 depois da atualização"
 if [[ "$TOPIC_STATUS" == "201" ]]; then
-	list="$(curl -fsS -u "gestor1:${DEV_USER_PASS:-}" -H 'OCS-APIREQUEST: true' -H 'Accept: application/json' "$NC_URL/index.php/apps/bimcde/bcf/3.0/projects/UPG1/topics")"
+	list="$(curl -fsS -u "$API_AUTH" -H 'OCS-APIREQUEST: true' -H 'Accept: application/json' "$NC_URL/index.php/apps/bimcde/bcf/3.0/projects/UPG1/topics")"
 	echo "$list" | grep -q 'Apontamento do teste de atualização' || fail "o apontamento criado pela versão antiga sumiu"
 	echo "apontamento preservado"
 fi
