@@ -2462,6 +2462,7 @@
             "delete": {
                 "operationId": "project_api-end-member",
                 "summary": "Encerra uma participação (administrador da obra). O registro é mantido",
+                "description": "O motivo é obrigatório, e a última participação de administrador da obra não pode ser encerrada (é preciso adicionar outro administrador antes).",
                 "tags": [
                     "project_api"
                 ],
@@ -2497,7 +2498,7 @@
                     {
                         "name": "reason",
                         "in": "query",
-                        "description": "Motivo",
+                        "description": "Motivo (obrigatório)",
                         "schema": {
                             "type": "string",
                             "nullable": true,
@@ -2547,7 +2548,7 @@
                         }
                     },
                     "400": {
-                        "description": "Dados inválidos",
+                        "description": "Sem motivo ou dados inválidos",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2637,7 +2638,7 @@
                         }
                     },
                     "409": {
-                        "description": "Já encerrada",
+                        "description": "Já encerrada, ou é o último administrador da obra",
                         "content": {
                             "application/json": {
                                 "schema": {

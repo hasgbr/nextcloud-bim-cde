@@ -143,7 +143,7 @@ class BcfNotificationsTest extends BcfApiTestCase {
 		$ms = Server::get(MemberService::class);
 		foreach (Server::get(\OCA\BimCde\Db\MemberMapper::class)->findActiveByProject($p->getId()) as $row) {
 			if ($row->getPrincipalId() === 'ele1') {
-				$ms->end($row->getId(), 'gestor1', null);
+				$ms->end($row->getId(), 'gestor1', 'fim do contrato');
 			}
 		}
 		$this->clean();

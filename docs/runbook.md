@@ -91,6 +91,15 @@ O setup check "CDE BIM: conta de serviço e retenção de dados" (Administraçã
 4. Conta desativada: `occ user:enable cde` e depois o `harden`.
 5. Confira com `occ setupchecks` e `occ user:auth-tokens:list cde` (deve estar vazia).
 
+## O app ficou desativado (travamento, atualização do Nextcloud)
+
+Enquanto o app `bimcde` estiver desativado, **a conta de serviço e as donas de obras legadas não estão protegidas contra exclusão**: excluir uma delas apaga os arquivos das obras, e o app não tem como impedir (a trava é um listener do próprio app).
+
+1. **Não exclua usuários** e suspenda limpezas automáticas de contas (User retention, sincronização LDAP que remove contas, scripts) até reativar o app.
+2. Ao desativar pela interface ou por `occ app:disable`, o app grava uma mensagem **crítica** no log e `app.disabled` na auditoria global. Uma desativação automática numa atualização do Nextcloud pode não deixar esses registros: confira com `occ app:list --disabled`.
+3. Reative assim que a causa estiver resolvida: `occ app:enable bimcde` (com o modo de manutenção ligado e o PHP-FPM reiniciado depois de copiar arquivos do app).
+4. Depois de reativar, rode `occ bimcde:consistency:check`, `occ bimcde:integrity:verify --full` e `occ bimcde:audit:verify`. A reconciliação automática ao reabilitar é a pendência P.1.
+
 ## A verificação da auditoria falha
 
 `occ bimcde:audit:verify` (ou o botão "Verificar integridade") acusa registros. Ele mostra a obra, o número de ordem (`seq`) e o motivo.

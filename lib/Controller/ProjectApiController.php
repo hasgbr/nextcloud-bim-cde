@@ -257,16 +257,19 @@ class ProjectApiController extends OCSController {
 	/**
 	 * Encerra uma participação (administrador da obra). O registro é mantido
 	 *
+	 * O motivo é obrigatório, e a última participação de administrador da obra não pode ser
+	 * encerrada (é preciso adicionar outro administrador antes).
+	 *
 	 * @param int $id Id da obra
 	 * @param int $memberId Id da participação
-	 * @param ?string $reason Motivo
+	 * @param ?string $reason Motivo (obrigatório)
 	 * @return DataResponse<Http::STATUS_OK, BimCdeMember, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
 	 *
 	 * 200: Participação encerrada
-	 * 400: Dados inválidos
+	 * 400: Sem motivo ou dados inválidos
 	 * 403: Sem permissão
 	 * 404: Participação não encontrada nesta obra
-	 * 409: Já encerrada
+	 * 409: Já encerrada, ou é o último administrador da obra
 	 * 500: Erro do servidor
 	 */
 	#[NoAdminRequired]

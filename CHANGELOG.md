@@ -5,6 +5,19 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+### Fixed
+- Correções da revisão do roteiro de QA (`docs/qa-manual.md`, C5c, C5g, C7b, F13, P2b):
+  - o gestor consegue se adicionar como membro pela interface: botão **Adicionar a mim mesmo** e a própria conta no topo da busca (o autocompletar do núcleo do Nextcloud sempre a omite);
+  - trava do **último administrador**: encerrar a última participação `admin` ativa da obra é recusado na interface (botão desabilitado), na API (409) e no `occ bimcde:member:remove`; contas desativadas ou excluídas e grupos sem contas ativas não contam. O encerramento automático por conta ou grupo excluídos no Nextcloud continua passando;
+  - o **motivo** do encerramento de participação passou a ser obrigatório também na API (400 sem motivo) e no `occ bimcde:member:remove` (`--reason`).
+
+### Security
+- Ao ser desativado, o app grava `app.disabled` na auditoria global e uma mensagem crítica no log, porque com ele desligado a trava contra a exclusão da conta de serviço deixa de valer (não há como o app impedir; ver o guia do administrador, conta dona, e o runbook).
+
+### Documentation
+- `docs/api.md`: nova seção "Autenticação" explica que as rotas fora do OCS também aceitam senha de aplicativo com `OCS-APIRequest: true` (comportamento do núcleo, coerente com `docs/security.md`); `DELETE …/members/{memberId}` documenta motivo obrigatório e a trava do último administrador.
+- Guia do administrador (conta dona) e runbook: aviso em destaque de que, com o app desativado, a conta de serviço pode ser excluída e os arquivos das obras se perdem.
+
 ### Security
 - Etapa 7.2 (`docs/security.md`, `docs/test-reports/7.2.md`, revisão N3 em `docs/research/review-7.2.md`): sem falhas altas ou médias. Corrigidos: a importação `.bcfzip` checava o arquivo antes do acesso (agora 403 primeiro); a leitura de XLSX recusa UTF-16/32 e codificações desconhecidas (a barreira de DOCTYPE não cobria UTF-16); arquivar um contêiner não registra mais a revisão errada se uma aprovação ocorre durante a cópia; as rotas de configuração inicial pedem a confirmação da senha do administrador; todas as rotas que alteram dados têm limite de taxa.
 - Novos testes automáticos: `RouteSecurityTest` (nenhuma rota pública, CORS ou sem CSRF fora da lista revisada; limites de taxa) e `CrossProjectAccessTest` (IDOR entre obras em todas as rotas, sem revelar se uma obra existe).

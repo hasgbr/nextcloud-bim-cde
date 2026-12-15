@@ -288,6 +288,9 @@ msgstr "Adicionar campo"
 msgid "Add member"
 msgstr "Adicionar membro"
 
+msgid "Add myself"
+msgstr "Adicionar a mim mesmo"
+
 msgid "Add team"
 msgstr "Adicionar equipe"
 
@@ -965,6 +968,12 @@ msgstr "Encerrada em"
 
 msgid "Ended on {date}: {reason}"
 msgstr "Encerrada em {date}: {reason}"
+
+msgid "Enter the reason for ending the participation with --reason."
+msgstr "Informe o motivo do encerramento da participação com --reason."
+
+msgid "Enter the reason for ending the participation."
+msgstr "Informe o motivo do encerramento da participação."
 
 msgid "Entries without a project"
 msgstr "Registros sem obra"
@@ -2097,14 +2106,14 @@ msgstr "Leitor"
 msgid "Reason"
 msgstr "Motivo"
 
-msgid "Reason (kept in the record and in the audit trail)"
-msgstr "Motivo (fica no registro e na trilha de auditoria)"
-
 msgid "Reason (optional)"
 msgstr "Motivo (opcional)"
 
 msgid "Reason (required)"
 msgstr "Motivo (obrigatório)"
+
+msgid "Reason (required; kept in the record and in the audit trail)"
+msgstr "Motivo (obrigatório; fica no registro e na trilha de auditoria)"
 
 msgid "Reason: %s"
 msgstr "Motivo: %s"
@@ -3411,6 +3420,9 @@ msgstr "Este arquivo não contém apontamentos BCF."
 msgid "This is not a valid .bcfzip file."
 msgstr "Este não é um arquivo .bcfzip válido."
 
+msgid "This is the last administrator of the project. Add another administrator before ending this participation."
+msgstr "Este é o último administrador da obra. Adicione outro administrador antes de encerrar esta participação."
+
 msgid "This issue already has the maximum number of comments."
 msgstr "Este apontamento já tem o número máximo de comentários."
 
@@ -3695,6 +3707,9 @@ msgstr "Grava um relatório CSV neste arquivo do servidor"
 
 msgid "Yes"
 msgstr "Sim"
+
+msgid "You ({uid})"
+msgstr "Você ({uid})"
 
 msgid "You are not allowed to change this issue."
 msgstr "Você não tem permissão para alterar este apontamento."

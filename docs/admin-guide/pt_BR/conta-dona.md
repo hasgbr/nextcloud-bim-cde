@@ -2,6 +2,7 @@
 
 > **ATENÇÃO:**
 > - **Nunca exclua, desative nem transfira a conta de serviço** (padrão `cde`). Ela é dona dos arquivos de **todas** as obras: excluí-la apaga os arquivos; desativá-la esconde as obras dos membros.
+> - **Com o app `bimcde` desativado, a conta NÃO está protegida.** A trava contra exclusão é parte do app; o Nextcloud não oferece meio de proteger uma conta quando o app está desligado. Nesse intervalo (por exemplo, depois de um travamento, ou quando uma atualização do Nextcloud desativa o app), **não exclua usuários, não rode limpezas de contas inativas** (User retention, LDAP, scripts) e reative o app assim que possível (`occ app:enable bimcde`). Ao ser desativado, o app grava `app.disabled` na auditoria e uma mensagem **crítica** no log (Administração › Registro). Ver a seção 7.2.
 > - **Antes de atualizar** o Nextcloud ou o app, faça backup do banco de dados, dos dados e do `config.php`, **juntos**, e teste a restauração. Backup e restauração de só uma parte não funcionam.
 
 ## 1. O que é a conta
@@ -110,7 +111,7 @@ A trava roda com a maior prioridade do evento de exclusão de usuário, antes da
 
 - **Transferência de propriedade:** `occ files:transfer-ownership` da conta dona move os dados para outra conta; não apaga. Não há evento antes do fato, então a trava não tem como impedi-lo. Os dados continuam existindo, e a verificação de integridade dos arquivos (`occ bimcde:integrity:verify`, também diária; ver [`../../integrity.md`](../../integrity.md)) detecta a mudança: os arquivos das áreas controladas deixam de ser encontrados (`missing`).
 - **Acesso direto ao disco ou ao banco de dados:** quem tem acesso ao servidor pode apagar arquivos ou registros sem passar pelo Nextcloud.
-- **App `bimcde` desativado:** sem o app, a trava deixa de existir.
+- **App `bimcde` desativado:** sem o app, a trava deixa de existir, e `occ user:delete cde` (ou a exclusão pela interface de usuários) **apaga os arquivos de todas as obras**. Não há mitigação possível dentro do app: o Nextcloud só avisa os apps carregados, e não existe configuração do núcleo que impeça a exclusão de uma conta. O que o app faz é deixar rastro: ao ser desativado pela interface ou por `occ app:disable`, grava `app.disabled` na auditoria (com quem desativou e as contas que ficaram sem proteção) e uma mensagem crítica no log. A desativação automática numa atualização do Nextcloud pode não gerar esses registros. Enquanto o app estiver desativado, a única proteção é a disciplina dos administradores e o backup (seção 7.4).
 - **Exclusões feitas por apps externos** que removam o usuário sem passar por `User::delete()`.
 - **Exclusão pelo backend externo** (LDAP ou SAML). A conta dona deve ser local; o setup check avisa quando não é.
 

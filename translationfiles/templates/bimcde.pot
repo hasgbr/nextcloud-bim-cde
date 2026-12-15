@@ -360,9 +360,13 @@ msgstr ""
 msgid "Add field"
 msgstr ""
 
-#: src/components/MemberForm.vue:63
-#: src/views/MembersTab.vue:65
+#: src/components/MemberForm.vue:74
+#: src/views/MembersTab.vue:72
 msgid "Add member"
+msgstr ""
+
+#: src/components/MemberForm.vue:14
+msgid "Add myself"
 msgstr ""
 
 #: src/views/ProjectWizard.vue:86
@@ -625,7 +629,7 @@ msgstr ""
 #: src/components/IssueDetail.vue:295
 #: src/views/ArchiveTab.vue:151
 #: src/views/DeliverablesTab.vue:182
-#: src/views/MembersTab.vue:115
+#: src/views/MembersTab.vue:123
 msgid "Cancel"
 msgstr ""
 
@@ -1345,17 +1349,17 @@ msgstr ""
 msgid "Enable: new public links, e-mail and federated shares are refused"
 msgstr ""
 
-#: lib/Command/MemberRemove.php:43
+#: lib/Command/MemberRemove.php:45
 msgid "End a participation in a project (the record is kept)"
 msgstr ""
 
-#: src/views/MembersTab.vue:57
-#: src/views/MembersTab.vue:72
-#: src/views/MembersTab.vue:117
+#: src/views/MembersTab.vue:60
+#: src/views/MembersTab.vue:79
+#: src/views/MembersTab.vue:125
 msgid "End participation"
 msgstr ""
 
-#: src/views/MembersTab.vue:55
+#: src/views/MembersTab.vue:58
 msgid "End the participation of {name}"
 msgstr ""
 
@@ -1365,6 +1369,14 @@ msgstr ""
 
 #: src/views/MembersTab.vue:40
 msgid "Ended on {date}: {reason}"
+msgstr ""
+
+#: lib/Command/MemberRemove.php:82
+msgid "Enter the reason for ending the participation with --reason."
+msgstr ""
+
+#: lib/Service/MemberService.php:132
+msgid "Enter the reason for ending the participation."
 msgstr ""
 
 #: lib/Command/AuditVerify.php:67
@@ -1634,7 +1646,7 @@ msgid "Give the permissions or use --remove."
 msgstr ""
 
 #: src/components/PrincipalSelect.vue:58
-#: src/services/api.ts:102
+#: src/services/api.ts:104
 msgid "Group"
 msgstr ""
 
@@ -1646,11 +1658,11 @@ msgstr ""
 msgid "Group not found, members not checked: %s"
 msgstr ""
 
-#: lib/Service/MemberService.php:156
+#: lib/Service/MemberService.php:211
 msgid "Group not found."
 msgstr ""
 
-#: lib/Service/MemberService.php:153
+#: lib/Service/MemberService.php:208
 msgid "Groups managed by the CDE app cannot be added as members."
 msgstr ""
 
@@ -1841,7 +1853,7 @@ msgstr ""
 msgid "Invalid list of related issues."
 msgstr ""
 
-#: lib/Service/MemberService.php:160
+#: lib/Service/MemberService.php:215
 msgid "Invalid member type."
 msgstr ""
 
@@ -2533,11 +2545,11 @@ msgstr ""
 msgid "Only the administrator, the lead appointed party and the team lead can change the delivery plan of a team."
 msgstr ""
 
-#: lib/Command/MemberRemove.php:47
+#: lib/Command/MemberRemove.php:49
 msgid "Only the participation in this team"
 msgstr ""
 
-#: lib/Command/MemberRemove.php:46
+#: lib/Command/MemberRemove.php:48
 msgid "Only the participation with this role"
 msgstr ""
 
@@ -2654,7 +2666,7 @@ msgstr ""
 msgid "Participation %1$d added: %2$s:%3$s as %4$s in project %5$s."
 msgstr ""
 
-#: lib/Command/MemberRemove.php:83
+#: lib/Command/MemberRemove.php:88
 msgid "Participation %1$d ended (%2$s:%3$s, %4$s)."
 msgstr ""
 
@@ -2666,16 +2678,16 @@ msgstr ""
 msgid "Participation ended"
 msgstr ""
 
-#: lib/Command/MemberRemove.php:71
+#: lib/Command/MemberRemove.php:73
 #: lib/Controller/AuditController.php:125
 #: lib/Controller/AuditController.php:128
-#: lib/Controller/ProjectApiController.php:281
 #: lib/Controller/ProjectApiController.php:284
-#: lib/Service/MemberService.php:116
+#: lib/Controller/ProjectApiController.php:287
+#: lib/Service/MemberService.php:125
 msgid "Participation not found."
 msgstr ""
 
-#: src/views/MembersTab.vue:188
+#: src/views/MembersTab.vue:209
 msgid "Participation of {name} ended."
 msgstr ""
 
@@ -2845,7 +2857,7 @@ msgstr ""
 #: lib/Command/AuditExportCommand.php:42
 #: lib/Command/MemberAdd.php:38
 #: lib/Command/MemberList.php:37
-#: lib/Command/MemberRemove.php:44
+#: lib/Command/MemberRemove.php:46
 #: lib/Command/ProjectMask.php:41
 #: lib/Command/ProjectSensitive.php:41
 #: lib/Command/TeamAdd.php:32
@@ -3002,19 +3014,19 @@ msgstr ""
 msgid "Reason"
 msgstr ""
 
-#: lib/Command/MemberRemove.php:48
-msgid "Reason (kept in the record and in the audit trail)"
-msgstr ""
-
 #: src/views/ArchiveTab.vue:127
 #: src/views/ArchiveTab.vue:148
 msgid "Reason (optional)"
 msgstr ""
 
-#: src/views/MembersTab.vue:78
+#: src/views/MembersTab.vue:85
 #: src/views/PackagesTab.vue:147
 #: src/views/ReviewsTab.vue:141
 msgid "Reason (required)"
+msgstr ""
+
+#: lib/Command/MemberRemove.php:50
+msgid "Reason (required; kept in the record and in the audit trail)"
 msgstr ""
 
 #: lib/Notification/MessageBuilder.php:132
@@ -3272,7 +3284,7 @@ msgid "Right"
 msgstr ""
 
 #: lib/Command/MemberList.php:70
-#: src/components/MemberForm.vue:12
+#: src/components/MemberForm.vue:20
 #: src/views/MembersTab.vue:21
 #: src/views/PermissionsTab.vue:23
 msgid "Role"
@@ -3770,7 +3782,7 @@ msgstr ""
 #: lib/Service/DeliverableService.php:636
 #: lib/Service/MetadataExchangeService.php:381
 #: lib/Service/ProjectClosureService.php:312
-#: src/components/MemberForm.vue:19
+#: src/components/MemberForm.vue:27
 #: src/files/SidebarTab.vue:24
 #: src/views/ArchiveTab.vue:39
 #: src/views/DeliverablesTab.vue:44
@@ -3823,7 +3835,7 @@ msgid "Team name"
 msgstr ""
 
 #: lib/Command/MemberAdd.php:55
-#: lib/Command/MemberRemove.php:61
+#: lib/Command/MemberRemove.php:63
 #: lib/Service/DeliverableService.php:186
 #: lib/Service/DeliverableService.php:591
 #: lib/Service/MemberService.php:71
@@ -4136,7 +4148,7 @@ msgstr ""
 msgid "The file changed while it was being archived. Nothing was archived."
 msgstr ""
 
-#: src/services/api.ts:119
+#: src/services/api.ts:123
 msgid "The file could not be downloaded."
 msgstr ""
 
@@ -4598,7 +4610,7 @@ msgstr ""
 msgid "The search for unregistered files stopped at its limit in this project; the teams checked rotate every day."
 msgstr ""
 
-#: src/services/api.ts:53
+#: src/services/api.ts:55
 #: src/services/archive.ts:71
 #: src/services/audit.ts:44
 #: src/services/audit.ts:79
@@ -4675,7 +4687,7 @@ msgstr ""
 msgid "The service account and the retention are set up. You can create projects."
 msgstr ""
 
-#: lib/Service/MemberService.php:147
+#: lib/Service/MemberService.php:202
 msgid "The service account cannot be a project member."
 msgstr ""
 
@@ -4837,7 +4849,7 @@ msgstr ""
 msgid "There is already a deliverable for \"%s\" with this target state."
 msgstr ""
 
-#: lib/Command/MemberRemove.php:74
+#: lib/Command/MemberRemove.php:76
 msgid "There is more than one participation. Choose one with --role and --team: %s"
 msgstr ""
 
@@ -4905,6 +4917,11 @@ msgstr ""
 msgid "This is not a valid .bcfzip file."
 msgstr ""
 
+#: lib/Service/MemberService.php:174
+#: src/views/MembersTab.vue:132
+msgid "This is the last administrator of the project. Add another administrator before ending this participation."
+msgstr ""
+
 #: lib/Service/Bcf/CommentService.php:78
 msgid "This issue already has the maximum number of comments."
 msgstr ""
@@ -4961,7 +4978,7 @@ msgstr ""
 msgid "This participation already exists."
 msgstr ""
 
-#: lib/Service/MemberService.php:119
+#: lib/Service/MemberService.php:128
 msgid "This participation has already ended."
 msgstr ""
 
@@ -5097,7 +5114,7 @@ msgstr ""
 #: lib/Controller/ModelApiController.php:85
 #: lib/Controller/NamingController.php:174
 #: lib/Controller/PackageController.php:243
-#: lib/Controller/ProjectApiController.php:558
+#: lib/Controller/ProjectApiController.php:561
 #: lib/Controller/ReviewController.php:341
 #: lib/Controller/TrashApiController.php:139
 msgid "Unexpected error. See the server log."
@@ -5165,13 +5182,13 @@ msgid "User id"
 msgstr ""
 
 #: lib/Command/MemberAdd.php:39
-#: lib/Command/MemberRemove.php:45
+#: lib/Command/MemberRemove.php:47
 msgid "User id, or group:<group id>"
 msgstr ""
 
 #: lib/Service/AccessCheckService.php:73
 #: lib/Service/LegacyService.php:76
-#: lib/Service/MemberService.php:144
+#: lib/Service/MemberService.php:199
 msgid "User not found."
 msgstr ""
 
@@ -5342,6 +5359,10 @@ msgstr ""
 msgid "Yes"
 msgstr ""
 
+#: src/services/principals.ts:34
+msgid "You ({uid})"
+msgstr ""
+
 #: lib/Service/Bcf/BcfImportService.php:200
 msgid "You are not allowed to change this issue."
 msgstr ""
@@ -5366,7 +5387,7 @@ msgstr ""
 #: lib/Controller/ModelApiController.php:80
 #: lib/Controller/NamingController.php:163
 #: lib/Controller/PackageController.php:230
-#: lib/Controller/ProjectApiController.php:548
+#: lib/Controller/ProjectApiController.php:551
 #: lib/Controller/ReviewController.php:328
 #: lib/Controller/TrashApiController.php:129
 msgid "You do not have access to this project or action."
@@ -5478,12 +5499,12 @@ msgstr ""
 msgid "{issue} was due on %s"
 msgstr ""
 
-#: src/views/MembersTab.vue:170
+#: src/views/MembersTab.vue:191
 #: src/views/ProjectWizard.vue:251
 msgid "{name} added."
 msgstr ""
 
-#: src/views/MembersTab.vue:76
+#: src/views/MembersTab.vue:83
 msgid "{name} will lose the access given by this participation. The record is kept in the audit trail."
 msgstr ""
 

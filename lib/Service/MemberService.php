@@ -107,9 +107,18 @@ class MemberService {
 	/**
 	 * Encerra uma participação (grava quem, quando e o motivo) e retira os acessos que só ela dava.
 	 *
-	 * @throws ProjectException NOT_FOUND ou CONFLICT (já encerrada)
+	 * Pedidos de pessoas (interface, API e `occ`) exigem motivo e não podem encerrar a última
+	 * participação de administrador da obra que ainda tem uma conta ativa: sem ela ninguém mais
+	 * administraria a obra pela interface (o administrador do Nextcloud não é admin das obras).
+	 * Encerramentos automáticos (`$system`, conta ou grupo excluídos no Nextcloud) não são barrados,
+	 * porque a conta já não existe; a obra fica sem administrador até alguém ser adicionado por `occ`.
+	 *
+	 * @param ?string $reason motivo (obrigatório, salvo em `$system`)
+	 * @param bool $system encerramento automático do próprio app, sem as duas travas acima
+	 * @throws ProjectException NOT_FOUND, CONFLICT (já encerrada ou último administrador) ou
+	 *                          INVALID (sem motivo)
 	 */
-	public function end(int $memberId, string $actor, ?string $reason = null): Member {
+	public function end(int $memberId, string $actor, ?string $reason = null, bool $system = false): Member {
 		try {
 			$m = $this->members->find($memberId);
 		} catch (DoesNotExistException $e) {
@@ -117,6 +126,12 @@ class MemberService {
 		}
 		if ($m->getEndedAt() !== null) {
 			throw new ProjectException($this->l->t('This participation has already ended.'), ProjectException::CONFLICT);
+		}
+		if (!$system) {
+			if ($reason === null || trim($reason) === '') {
+				throw new ProjectException($this->l->t('Enter the reason for ending the participation.'), ProjectException::INVALID);
+			}
+			$this->assertNotLastAdmin($m);
 		}
 		$m->setEndedAt($this->time->getTime());
 		$m->setEndedBy($actor);
@@ -136,6 +151,46 @@ class MemberService {
 		}
 		$this->bus->publish(new MemberEnded($m->getProjectId(), $code, $actor, $m->getId(), $m->getPrincipalType(), $m->getPrincipalId(), $m->getRole(), $m->getTeamId(), $m->getEndReason()));
 		return $m;
+	}
+
+	/**
+	 * Recusa encerrar a última participação `admin` ativa que ainda dá acesso a alguém.
+	 *
+	 * Conta como administrador restante outra participação `admin` ativa cuja conta existe e está
+	 * habilitada, ou cujo grupo tem ao menos uma conta habilitada (a conta de serviço não conta).
+	 *
+	 * @throws ProjectException CONFLICT
+	 */
+	private function assertNotLastAdmin(Member $ending): void {
+		if ($ending->getRole() !== Role::Admin->value) {
+			return;
+		}
+		foreach ($this->members->findActiveByProject($ending->getProjectId()) as $other) {
+			if ($other->getId() !== $ending->getId() && $other->getRole() === Role::Admin->value
+				&& $this->givesAccessToSomeone($other)) {
+				return;
+			}
+		}
+		throw new ProjectException($this->l->t('This is the last administrator of the project. Add another administrator before ending this participation.'), ProjectException::CONFLICT);
+	}
+
+	/** A participação vale para ao menos uma conta habilitada (que não seja a conta de serviço)? */
+	private function givesAccessToSomeone(Member $m): bool {
+		$service = $this->serviceAccount->uid();
+		if ($m->getPrincipalType() === Member::PRINCIPAL_USER) {
+			$user = $this->users->get($m->getPrincipalId());
+			return $user !== null && $user->isEnabled() && $user->getUID() !== $service;
+		}
+		$group = $this->groups->get($m->getPrincipalId());
+		if ($group === null) {
+			return false;
+		}
+		foreach ($group->getUsers() as $user) {
+			if ($user->isEnabled() && $user->getUID() !== $service) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private function validatePrincipal(string $type, string $id): void {

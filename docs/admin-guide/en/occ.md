@@ -18,7 +18,7 @@ Actions recorded in the project audit trail have the actor `occ`.
 |---|---|
 | `bimcde:member:add <project> <user\|group:<group>> <role> [--team=TEAM]` | Adds a participation. Roles: `admin`, `appointing`, `lead`, `team_lead`, `team_member`, `reader`. The two team roles require `--team`. |
 | `bimcde:member:list <project> [--all]` | Lists the participations. `--all` includes ended ones, with date and reason. |
-| `bimcde:member:remove <project> <user\|group:<group>> [--role=…] [--team=…] [--reason=…]` | Ends the participation. The record is kept, and the access that only this participation granted is removed. If there is more than one participation, choose one with `--role` and `--team`. |
+| `bimcde:member:remove <project> <user\|group:<group>> --reason=… [--role=…] [--team=…]` | Ends the participation. The record is kept, and the access that only this participation granted is removed. If there is more than one participation, choose one with `--role` and `--team`. `--reason` is **required**, and the last `admin` participation of the project cannot be ended (add another administrator first). |
 
 The service account and the `bimcde-*` groups cannot be participants.
 
