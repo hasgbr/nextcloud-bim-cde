@@ -98,7 +98,7 @@ Enquanto o app `bimcde` estiver desativado, **a conta de serviço e as donas de 
 1. **Não exclua usuários** e suspenda limpezas automáticas de contas (User retention, sincronização LDAP que remove contas, scripts) até reativar o app.
 2. Ao desativar pela interface ou por `occ app:disable`, o app grava uma mensagem **crítica** no log e `app.disabled` na auditoria global. Uma desativação automática numa atualização do Nextcloud pode não deixar esses registros: confira com `occ app:list --disabled`.
 3. Reative assim que a causa estiver resolvida: `occ app:enable bimcde` (com o modo de manutenção ligado e o PHP-FPM reiniciado depois de copiar arquivos do app).
-4. Depois de reativar, rode `occ bimcde:consistency:check`, `occ bimcde:integrity:verify --full` e `occ bimcde:audit:verify`. A reconciliação automática ao reabilitar é a pendência P.1.
+4. Ao reativar, o app agenda sozinho uma **reconciliação** para o próximo cron ([ADR-010](adr/ADR-010-reconciliacao.md)): corrige grupos, compartilhamentos e pastas das obras ISO, roda a verificação de integridade e lista os arquivos alterados nas obras legadas durante o período. Para rodar na hora: `occ bimcde:reconcile`. O resultado aparece em Administração › Visão geral e numa notificação; confira e dispense com `occ bimcde:reconcile --ack`. Rode também `occ bimcde:audit:verify`.
 
 ## A verificação da auditoria falha
 

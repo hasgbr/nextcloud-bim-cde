@@ -51,6 +51,17 @@ class Notifier implements INotifier {
 				$notification->setParsedSubject($l->t('Deletion of the protected account "%s" was blocked', [(string)($p['account'] ?? '')]));
 				$notification->setParsedMessage($l->t('Attempt by "%s". The account holds the files of the CDE projects and must never be deleted or transferred.', [(string)($p['actor'] ?? '')]));
 				return $notification;
+			case 'app_reconciled':
+				$p = $notification->getSubjectParameters();
+				$notification->setParsedSubject(!empty($p['window'])
+					? $l->t('CDE BIM was off for a while and has reconciled the projects')
+					: $l->t('CDE BIM reconciled the projects after an update'));
+				$notification->setParsedMessage($l->n(
+					'%n item to review. See Administration › Overview or run: occ bimcde:reconcile --json',
+					'%n items to review. See Administration › Overview or run: occ bimcde:reconcile --json',
+					(int)($p['findings'] ?? 0),
+				));
+				return $notification;
 			case 'trash_restored':
 				$p = $notification->getSubjectParameters();
 				$notification->setParsedSubject($l->t('"%1$s" was restored in project %2$s', [(string)($p['name'] ?? ''), (string)($p['project'] ?? '')]));

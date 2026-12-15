@@ -4,11 +4,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: lib/Notification/Notifier.php:73
+#: lib/Notification/Notifier.php:84
 msgid "\"%1$s\" could not be restored in project %2$s"
 msgstr ""
 
-#: lib/Notification/Notifier.php:56
+#: lib/Notification/Notifier.php:67
 msgid "\"%1$s\" was restored in project %2$s"
 msgstr ""
 
@@ -28,12 +28,20 @@ msgstr ""
 msgid "%1$d records written to %2$s. Keep a copy outside this server."
 msgstr ""
 
+#: lib/Command/Reconcile.php:83
+msgid "%1$s (legacy): %2$d files changed in the period, %3$d outside the team folders (read-only with the mask)"
+msgstr ""
+
 #: lib/Dashboard/IssuesWidget.php:132
 msgid "%1$s · %2$s"
 msgstr ""
 
 #: lib/Dashboard/IssuesWidget.php:140
 msgid "%1$s · %2$s · %3$s"
+msgstr ""
+
+#: lib/Command/Reconcile.php:80
+msgid "%1$s: %2$d integrity problems (see occ bimcde:integrity:verify %1$s)"
 msgstr ""
 
 #: lib/Command/AuditVerify.php:72
@@ -102,6 +110,12 @@ msgid_plural "%n items in the table."
 msgstr[0] ""
 msgstr[1] ""
 
+#: lib/Notification/Notifier.php:59
+msgid "%n item to review. See Administration › Overview or run: occ bimcde:reconcile --json"
+msgid_plural "%n items to review. See Administration › Overview or run: occ bimcde:reconcile --json"
+msgstr[0] ""
+msgstr[1] ""
+
 #: lib/Service/Bcf/BcfImportService.php:372
 msgid "%n label is not in the project list and was ignored."
 msgid_plural "%n labels are not in the project list and were ignored."
@@ -149,6 +163,10 @@ msgid "%n team"
 msgid_plural "%n teams"
 msgstr[0] ""
 msgstr[1] ""
+
+#: lib/Command/Reconcile.php:74
+msgid "%s: fixed"
+msgstr ""
 
 #: lib/Command/Repair.php:58
 msgid "%s: legacy project, nothing to repair."
@@ -231,6 +249,10 @@ msgstr ""
 #: lib/Service/ProjectService.php:105
 #: lib/Service/ProjectService.php:365
 msgid "A project with the code \"%s\" already exists."
+msgstr ""
+
+#: lib/Migration/ReconcileAfterEnable.php:38
+msgid "A reconciliation of the projects was scheduled for the next cron run."
 msgstr ""
 
 #: lib/Service/AuditProblemText.php:28
@@ -682,12 +704,24 @@ msgstr ""
 msgid "CDE BIM"
 msgstr ""
 
+#: lib/Notification/Notifier.php:58
+msgid "CDE BIM reconciled the projects after an update"
+msgstr ""
+
+#: lib/Notification/Notifier.php:57
+msgid "CDE BIM was off for a while and has reconciled the projects"
+msgstr ""
+
 #: lib/SetupCheck/BackupCheck.php:40
 msgid "CDE BIM: backup restoration test"
 msgstr ""
 
 #: src/views/AdminSetup.vue:7
 msgid "CDE BIM: initial setup"
+msgstr ""
+
+#: lib/SetupCheck/ReconciliationCheck.php:33
+msgid "CDE BIM: reconciliation after the app was off"
 msgstr ""
 
 #: lib/SetupCheck/ServiceAccountCheck.php:59
@@ -1537,7 +1571,7 @@ msgstr ""
 msgid "Files and folders that members deleted from the work-in-progress folders. Restoring runs in the background and can take a few minutes; the notification bell tells you when it is done."
 msgstr ""
 
-#: lib/Notification/Notifier.php:69
+#: lib/Notification/Notifier.php:80
 msgid "Files of the controlled areas differ from what was recorded. See the Audit tab of the project and the runbook."
 msgstr ""
 
@@ -1785,7 +1819,7 @@ msgstr ""
 msgid "Inform the reason with --reason."
 msgstr ""
 
-#: lib/Notification/Notifier.php:63
+#: lib/Notification/Notifier.php:74
 msgid "Integrity check of project %s: %n problem found"
 msgid_plural "Integrity check of project %s: %n problems found"
 msgstr[0] ""
@@ -1804,6 +1838,10 @@ msgstr ""
 
 #: lib/Command/ProjectImportLegacy.php:88
 msgid "Invalid --map entry \"%s\". Use FOLDER=TEAM."
+msgstr ""
+
+#: lib/Command/Reconcile.php:56
+msgid "Invalid date: %s"
 msgstr ""
 
 #: lib/Service/Bcf/TopicService.php:531
@@ -2013,6 +2051,10 @@ msgstr[1] ""
 msgid "Last check: {date}. {files} files match the recorded checksums and sizes."
 msgstr ""
 
+#: lib/Command/Reconcile.php:47
+msgid "Last reconciliation marked as reviewed."
+msgstr ""
+
 #: lib/SetupCheck/BackupCheck.php:52
 msgid "Last restoration test of the backup: %s."
 msgstr ""
@@ -2177,6 +2219,10 @@ msgstr ""
 
 #: src/viewer/pdfPage.ts:55
 msgid "Mark something on the page first."
+msgstr ""
+
+#: lib/Command/Reconcile.php:39
+msgid "Mark the last reconciliation as reviewed (removes the warning) and do nothing else"
 msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:377
@@ -2453,6 +2499,14 @@ msgstr ""
 msgid "No PDF markups yet."
 msgstr ""
 
+#: lib/SetupCheck/ReconciliationCheck.php:42
+msgid "No pending reconciliation."
+msgstr ""
+
+#: lib/Command/Reconcile.php:71
+msgid "No period without the app was found; legacy projects were not scanned (use --since)."
+msgstr ""
+
 #: src/views/ProjectList.vue:16
 msgid "No projects yet"
 msgstr ""
@@ -2496,6 +2550,10 @@ msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:375
 msgid "Note"
+msgstr ""
+
+#: lib/Command/Reconcile.php:92
+msgid "Nothing to review."
 msgstr ""
 
 #: src/views/ReviewsTab.vue:13
@@ -2734,6 +2792,10 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
+#: lib/Command/Reconcile.php:72
+msgid "Period checked: from %s to %s (UTC)."
+msgstr ""
+
 #: lib/Command/AclList.php:59
 #: src/views/PermissionsTab.vue:59
 #: src/views/ProjectView.vue:82
@@ -2805,6 +2867,7 @@ msgstr ""
 #: lib/Command/AuditVerify.php:46
 #: lib/Command/ConsistencyCheck.php:50
 #: lib/Command/IntegrityVerify.php:47
+#: lib/Command/Reconcile.php:40
 msgid "Print the result as JSON"
 msgstr ""
 
@@ -2881,6 +2944,10 @@ msgstr ""
 #: lib/Command/ConsistencyCheck.php:49
 #: lib/Command/IntegrityVerify.php:44
 msgid "Project code (default: every ISO project)"
+msgstr ""
+
+#: lib/Command/Reconcile.php:37
+msgid "Project code (default: every project)"
 msgstr ""
 
 #: src/services/labels.ts:131
@@ -3031,6 +3098,10 @@ msgstr ""
 
 #: lib/Notification/MessageBuilder.php:132
 msgid "Reason: %s"
+msgstr ""
+
+#: lib/Command/Reconcile.php:36
+msgid "Reconcile the projects after the app was disabled or updated (fixes ISO projects, lists changes in legacy projects)"
 msgstr ""
 
 #: lib/Command/ProjectSensitive.php:44
@@ -3270,6 +3341,10 @@ msgstr ""
 msgid "Review step failed"
 msgstr ""
 
+#: lib/Command/Reconcile.php:93
+msgid "Review the items above, then run: occ bimcde:reconcile --ack"
+msgstr ""
+
 #: src/views/ProjectView.vue:83
 #: src/views/ReviewsTab.vue:7
 msgid "Reviews"
@@ -3357,6 +3432,10 @@ msgstr ""
 
 #: src/viewer/ui/StatusBar.ts:115
 msgid "Saving the optimized model for the next time…"
+msgstr ""
+
+#: lib/Migration/ReconcileAfterEnable.php:30
+msgid "Schedule the CDE BIM reconciliation after enabling or updating the app"
 msgstr ""
 
 #: src/components/PrincipalSelect.vue:11
@@ -3607,6 +3686,10 @@ msgstr ""
 
 #: src/viewer/ui/ViewerUi.ts:133
 msgid "Standard views"
+msgstr ""
+
+#: lib/Command/Reconcile.php:38
+msgid "Start of the period to look for changes in legacy projects (UTC, e.g. 2026-12-15 or 2026-12-15T08:00); default: the period recorded when the app came back"
 msgstr ""
 
 #: lib/Service/MetadataExchangeService.php:382
@@ -3940,6 +4023,14 @@ msgstr ""
 msgid "The app record of share \"%s\" is out of date."
 msgstr ""
 
+#: lib/SetupCheck/ReconciliationCheck.php:38
+msgid "The app was enabled or updated and a reconciliation of the projects is waiting for the next cron run. To run it now: occ bimcde:reconcile"
+msgstr ""
+
+#: lib/SetupCheck/ReconciliationCheck.php:46
+msgid "The app was off from %1$s (UTC); the reconciliation of %2$s found nothing to review. To dismiss: occ bimcde:reconcile --ack"
+msgstr ""
+
 #: lib/Service/ReviewService.php:1101
 msgid "The approval could not be completed yet. The system will try again; see the audit if it persists."
 msgstr ""
@@ -3982,6 +4073,10 @@ msgstr ""
 
 #: lib/Service/ReviewService.php:221
 msgid "The author of the submission cannot approve it in this project."
+msgstr ""
+
+#: lib/Migration/ReconcileAfterEnable.php:36
+msgid "The CDE BIM app was off since %s (UTC). A reconciliation of the projects was scheduled for the next cron run; to run it now: occ bimcde:reconcile"
 msgstr ""
 
 #: src/views/ProjectList.vue:9
@@ -4368,7 +4463,7 @@ msgstr ""
 msgid "The item is no longer in the trash."
 msgstr ""
 
-#: lib/Notification/Notifier.php:74
+#: lib/Notification/Notifier.php:85
 msgid "The item may have expired from the trash or the destination is unavailable. See the project audit."
 msgstr ""
 
@@ -4546,6 +4641,10 @@ msgstr ""
 #: lib/Service/PackageService.php:497
 #: lib/Service/ReviewService.php:267
 msgid "The reason for the rejection is required."
+msgstr ""
+
+#: lib/SetupCheck/ReconciliationCheck.php:48
+msgid "The reconciliation of %1$s found %2$d items to review (fixed project structures, integrity problems or files changed in legacy projects while the app was off). See the details with occ bimcde:reconcile --json, then dismiss with occ bimcde:reconcile --ack."
 msgstr ""
 
 #: lib/Service/AuditProblemText.php:31
@@ -4855,6 +4954,10 @@ msgstr ""
 
 #: lib/Service/MetadataExchangeService.php:167
 msgid "There is no container \"%s\" in this project."
+msgstr ""
+
+#: lib/Command/Reconcile.php:48
+msgid "There is no reconciliation to review."
 msgstr ""
 
 #: lib/Service/AclService.php:177

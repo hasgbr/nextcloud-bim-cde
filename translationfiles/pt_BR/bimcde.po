@@ -24,11 +24,17 @@ msgstr "\"%s\" está numa área controlada, mas nenhum contêiner faz referênci
 msgid "%1$d records written to %2$s. Keep a copy outside this server."
 msgstr "%1$d registros gravados em %2$s. Guarde uma cópia fora deste servidor."
 
+msgid "%1$s (legacy): %2$d files changed in the period, %3$d outside the team folders (read-only with the mask)"
+msgstr "%1$s (legada): %2$d arquivos alterados no período, %3$d fora das pastas das equipes (só leitura com a máscara)"
+
 msgid "%1$s · %2$s"
 msgstr "%1$s · %2$s"
 
 msgid "%1$s · %2$s · %3$s"
 msgstr "%1$s · %2$s · %3$s"
+
+msgid "%1$s: %2$d integrity problems (see occ bimcde:integrity:verify %1$s)"
+msgstr "%1$s: %2$d problemas de integridade (veja occ bimcde:integrity:verify %1$s)"
 
 msgid "%1$s: %2$d records, %3$d problem(s)."
 msgstr "%1$s: %2$d registros, %3$d problema(s)."
@@ -93,6 +99,12 @@ msgstr[0] "%n item na tabela."
 msgstr[1] "%n itens na tabela."
 msgstr[2] "%n itens na tabela."
 
+msgid "%n item to review. See Administration › Overview or run: occ bimcde:reconcile --json"
+msgid_plural "%n items to review. See Administration › Overview or run: occ bimcde:reconcile --json"
+msgstr[0] "%n item a conferir. Veja Administração › Visão geral ou rode: occ bimcde:reconcile --json"
+msgstr[1] "%n de itens a conferir. Veja Administração › Visão geral ou rode: occ bimcde:reconcile --json"
+msgstr[2] "%n itens a conferir. Veja Administração › Visão geral ou rode: occ bimcde:reconcile --json"
+
 msgid "%n label is not in the project list and was ignored."
 msgid_plural "%n labels are not in the project list and were ignored."
 msgstr[0] "%n rótulo não está na lista da obra e foi ignorado."
@@ -140,6 +152,9 @@ msgid_plural "%n teams"
 msgstr[0] "%n equipe"
 msgstr[1] "%n equipes"
 msgstr[2] "%n equipes"
+
+msgid "%s: fixed"
+msgstr "%s: corrigido"
 
 msgid "%s: legacy project, nothing to repair."
 msgstr "%s: obra legada, nada a reparar."
@@ -200,6 +215,9 @@ msgstr "Uma obra pode ter até %d critérios de revisão próprios."
 
 msgid "A project with the code \"%s\" already exists."
 msgstr "Já existe uma obra com o código \"%s\"."
+
+msgid "A reconciliation of the projects was scheduled for the next cron run."
+msgstr "Uma reconciliação das obras foi agendada para a próxima execução do cron."
 
 msgid "A record is missing before this one; the sequence has a gap."
 msgstr "Falta um registro antes deste; a sequência tem uma lacuna."
@@ -498,11 +516,20 @@ msgstr "Administrador do CDE"
 msgid "CDE BIM"
 msgstr "CDE BIM"
 
+msgid "CDE BIM reconciled the projects after an update"
+msgstr "O CDE BIM reconciliou as obras depois de uma atualização"
+
+msgid "CDE BIM was off for a while and has reconciled the projects"
+msgstr "O CDE BIM ficou desativado por um tempo e reconciliou as obras"
+
 msgid "CDE BIM: backup restoration test"
 msgstr "CDE BIM: teste de restauração do backup"
 
 msgid "CDE BIM: initial setup"
 msgstr "CDE BIM: configuração inicial"
+
+msgid "CDE BIM: reconciliation after the app was off"
+msgstr "CDE BIM: reconciliação depois de o app ficar desativado"
 
 msgid "CDE BIM: service account and data retention"
 msgstr "CDE BIM: conta de serviço e retenção de dados"
@@ -1281,6 +1308,9 @@ msgstr "%s inválido(a) para esta obra."
 msgid "Invalid --map entry \"%s\". Use FOLDER=TEAM."
 msgstr "Item de --map inválido \"%s\". Use PASTA=EQUIPE."
 
+msgid "Invalid date: %s"
+msgstr "Data inválida: %s"
+
 msgid "Invalid due date."
 msgstr "Prazo inválido."
 
@@ -1419,6 +1449,9 @@ msgstr[2] "Última verificação: {date}. %n problemas encontrados."
 msgid "Last check: {date}. {files} files match the recorded checksums and sizes."
 msgstr "Última verificação: {date}. {files} arquivos conferem com os checksums e tamanhos registrados."
 
+msgid "Last reconciliation marked as reviewed."
+msgstr "Última reconciliação marcada como conferida."
+
 msgid "Last restoration test of the backup: %s."
 msgstr "Último teste de restauração do backup: %s."
 
@@ -1532,6 +1565,9 @@ msgstr "Gestão"
 
 msgid "Mark something on the page first."
 msgstr "Marque algo na página primeiro."
+
+msgid "Mark the last reconciliation as reviewed (removes the warning) and do nothing else"
+msgstr "Marca a última reconciliação como conferida (tira o aviso) e não faz mais nada"
 
 msgid "Markup"
 msgstr "Marcação"
@@ -1722,6 +1758,12 @@ msgstr "Nenhuma participação."
 msgid "No PDF markups yet."
 msgstr "Ainda não há marcações de PDF."
 
+msgid "No pending reconciliation."
+msgstr "Nenhuma reconciliação pendente."
+
+msgid "No period without the app was found; legacy projects were not scanned (use --since)."
+msgstr "Nenhum período sem o app foi encontrado; as obras legadas não foram varridas (use --since)."
+
 msgid "No projects yet"
 msgstr "Nenhuma obra ainda"
 
@@ -1754,6 +1796,9 @@ msgstr "Não processado: o tempo limite da importação foi atingido. Importe o 
 
 msgid "Note"
 msgstr "Nota"
+
+msgid "Nothing to review."
+msgstr "Nada a conferir."
 
 msgid "Nothing waiting for review"
 msgstr "Nada aguardando revisão"
@@ -1920,6 +1965,9 @@ msgstr "Marcação em PDF"
 msgid "Pending"
 msgstr "Pendente"
 
+msgid "Period checked: from %s to %s (UTC)."
+msgstr "Período conferido: de %s a %s (UTC)."
+
 msgid "Permissions"
 msgstr "Permissões"
 
@@ -2012,6 +2060,9 @@ msgstr "Código da obra (padrão: todas as cadeias)"
 
 msgid "Project code (default: every ISO project)"
 msgstr "Código da obra (padrão: todas as obras ISO)"
+
+msgid "Project code (default: every project)"
+msgstr "Código da obra (padrão: todas as obras)"
 
 msgid "Project created"
 msgstr "Obra criada"
@@ -2117,6 +2168,9 @@ msgstr "Motivo (obrigatório; fica no registro e na trilha de auditoria)"
 
 msgid "Reason: %s"
 msgstr "Motivo: %s"
+
+msgid "Reconcile the projects after the app was disabled or updated (fixes ISO projects, lists changes in legacy projects)"
+msgstr "Reconcilia as obras depois de o app ser desativado ou atualizado (corrige as obras ISO, lista alterações nas legadas)"
 
 msgid "Record file reads of this project in the audit trail (sensitive projects only; costs one lookup per file read on the server)"
 msgstr "Registrar na trilha de auditoria as leituras de arquivos desta obra (só obras sensíveis; custa uma consulta a cada leitura de arquivo no servidor)"
@@ -2274,6 +2328,9 @@ msgstr "Configurações de revisão alteradas"
 msgid "Review step failed"
 msgstr "Etapa da revisão falhou"
 
+msgid "Review the items above, then run: occ bimcde:reconcile --ack"
+msgstr "Confira os itens acima e depois rode: occ bimcde:reconcile --ack"
+
 msgid "Reviews"
 msgstr "Revisões"
 
@@ -2333,6 +2390,9 @@ msgstr "Salvo."
 
 msgid "Saving the optimized model for the next time…"
 msgstr "Guardando o modelo otimizado para a próxima vez…"
+
+msgid "Schedule the CDE BIM reconciliation after enabling or updating the app"
+msgstr "Agendar a reconciliação do CDE BIM depois de ativar ou atualizar o app"
 
 msgid "Search accounts or groups"
 msgstr "Buscar contas ou grupos"
@@ -2513,6 +2573,9 @@ msgstr "etapa"
 
 msgid "Standard views"
 msgstr "Vistas padrão"
+
+msgid "Start of the period to look for changes in legacy projects (UTC, e.g. 2026-12-15 or 2026-12-15T08:00); default: the period recorded when the app came back"
+msgstr "Início do período para procurar alterações nas obras legadas (UTC, ex.: 2026-12-15 ou 2026-12-15T08:00); padrão: o período registrado quando o app voltou"
 
 msgid "State"
 msgstr "Estado"
@@ -2727,6 +2790,12 @@ msgstr "O app \"User retention\" está ativo: ele exclui contas inativas, e a co
 msgid "The app record of share \"%s\" is out of date."
 msgstr "O registro do app para o compartilhamento \"%s\" está desatualizado."
 
+msgid "The app was enabled or updated and a reconciliation of the projects is waiting for the next cron run. To run it now: occ bimcde:reconcile"
+msgstr "O app foi ativado ou atualizado e uma reconciliação das obras aguarda a próxima execução do cron. Para rodar agora: occ bimcde:reconcile"
+
+msgid "The app was off from %1$s (UTC); the reconciliation of %2$s found nothing to review. To dismiss: occ bimcde:reconcile --ack"
+msgstr "O app ficou desativado a partir de %1$s (UTC); a reconciliação de %2$s não encontrou nada a conferir. Para dispensar: occ bimcde:reconcile --ack"
+
 msgid "The approval could not be completed yet. The system will try again; see the audit if it persists."
 msgstr "A aprovação ainda não pôde ser concluída. O sistema vai tentar de novo; veja a auditoria se persistir."
 
@@ -2759,6 +2828,9 @@ msgstr "A trilha de auditoria desta obra não tem registros (eles foram apagados
 
 msgid "The author of the submission cannot approve it in this project."
 msgstr "Nesta obra, quem enviou não pode aprovar o próprio envio."
+
+msgid "The CDE BIM app was off since %s (UTC). A reconciliation of the projects was scheduled for the next cron run; to run it now: occ bimcde:reconcile"
+msgstr "O app CDE BIM estava desativado desde %s (UTC). Uma reconciliação das obras foi agendada para a próxima execução do cron; para rodar agora: occ bimcde:reconcile"
 
 msgid "The CDE BIM setup is not finished: the service account or the trash bin and versions retention still need attention."
 msgstr "A configuração inicial do CDE BIM não está concluída: a conta de serviço ou a retenção da lixeira e das versões ainda precisam de atenção."
@@ -3162,6 +3234,9 @@ msgstr "A pasta de publicados já tem outro arquivo com o nome do contêiner %s.
 msgid "The reason for the rejection is required."
 msgstr "O motivo da rejeição é obrigatório."
 
+msgid "The reconciliation of %1$s found %2$d items to review (fixed project structures, integrity problems or files changed in legacy projects while the app was off). See the details with occ bimcde:reconcile --json, then dismiss with occ bimcde:reconcile --ack."
+msgstr "A reconciliação de %1$s encontrou %2$d itens a conferir (estruturas de obra corrigidas, problemas de integridade ou arquivos alterados em obras legadas enquanto o app estava desativado). Veja os detalhes com occ bimcde:reconcile --json e dispense com occ bimcde:reconcile --ack."
+
 msgid "The record belongs to another project than its chain."
 msgstr "O registro pertence a outra obra que não a da sua cadeia."
 
@@ -3377,6 +3452,9 @@ msgstr "Há mais de uma participação. Escolha uma com --role e --team: %s"
 
 msgid "There is no container \"%s\" in this project."
 msgstr "Não há contêiner \"%s\" nesta obra."
+
+msgid "There is no reconciliation to review."
+msgstr "Não há reconciliação a conferir."
 
 msgid "There is no rule for \"%1$s\" on \"%2$s\"."
 msgstr "Não há regra para \"%1$s\" em \"%2$s\"."

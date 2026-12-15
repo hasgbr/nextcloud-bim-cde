@@ -55,8 +55,12 @@
 		<job>OCA\BimCde\BackgroundJob\DueDatesJob</job>
 		<job>OCA\BimCde\BackgroundJob\ReviewRecoveryJob</job>
 		<job>OCA\BimCde\BackgroundJob\IntegrityJob</job>
+		<job>OCA\BimCde\BackgroundJob\HeartbeatJob</job>
 	</background-jobs>
 	<repair-steps>
+		<post-migration>
+			<step>OCA\BimCde\Migration\ReconcileAfterEnable</step>
+		</post-migration>
 		<install>
 			<step>OCA\BimCde\Migration\ProvisionServiceAccount</step>
 		</install>
@@ -69,6 +73,7 @@
 		<command>OCA\BimCde\Command\ProjectMask</command>
 		<command>OCA\BimCde\Command\ProjectSensitive</command>
 		<command>OCA\BimCde\Command\Setup</command>
+		<command>OCA\BimCde\Command\Reconcile</command>
 		<command>OCA\BimCde\Command\ServiceAccountHarden</command>
 		<command>OCA\BimCde\Command\ProtectionUnlock</command>
 		<command>OCA\BimCde\Command\ProtectionConfirm</command>
