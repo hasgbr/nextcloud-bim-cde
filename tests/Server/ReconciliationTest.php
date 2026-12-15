@@ -99,6 +99,9 @@ class ReconciliationTest extends TestCase {
 		Server::get(LegacyService::class)->import(Server::get(ServiceAccount::class)->uid(), $path, $code, null, ['ARQ' => 'ARQ'], false, 'test');
 		$this->track($code);
 
+		// o mtime tem resolução de segundo e o corte é inclusivo: sem esta espera os arquivos criados
+		// antes (no mesmo segundo) entrariam na lista
+		sleep(1);
 		$since = time();
 		sleep(1);
 		$root->get('Gestao')->newFile('alterado-sem-app.txt', 'durante o intervalo');
