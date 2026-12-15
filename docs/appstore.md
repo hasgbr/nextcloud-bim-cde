@@ -92,6 +92,24 @@ echo -n "bimcde" | openssl dgst -sha512 -sign ~/.nextcloud/certificates/bimcde.k
 
    A página pede o **link de download** e essa **assinatura**. A loja baixa o arquivo, confere a assinatura, lê o `info.xml` e cria a versão. Não marque *nightly* para uma versão de teste: use o sufixo de pré-lançamento.
 
+#### Publicar pela linha de comando (`gh`)
+
+Em vez da interface do GitHub, use o [GitHub CLI](https://cli.github.com/) na sua máquina (no WSL: `sudo apt install gh` e `gh auth login`). A ordem importa, porque o pacote que você assina é o que o workflow **Release package** gera a partir da tag:
+
+```bash
+# 1. cria a tag e a release como PRÉ-LANÇAMENTO (a versão tem sufixo: 0.5.1-beta.1)
+gh release create v0.5.1-beta.1 --repo hasgbr/nextcloud-bim-cde --target main --prerelease \
+  --title "v0.5.1-beta.1" --notes "Primeira versão enviada à App Store (beta). Veja o CHANGELOG."
+# 2. espere o workflow Release package anexar bimcde-0.5.1-beta.1.tar.gz (cerca de 3 minutos)
+gh release view v0.5.1-beta.1 --repo hasgbr/nextcloud-bim-cde --json assets --jq '.assets[].name'
+# 3. baixe o pacote não assinado, confira o sha256 e assine (passo 3.5, item 3)
+gh release download v0.5.1-beta.1 --repo hasgbr/nextcloud-bim-cde --pattern 'bimcde-0.5.1-beta.1.tar.gz*'
+# 4. anexe o pacote ASSINADO à mesma release
+gh release upload v0.5.1-beta.1 bimcde-0.5.1-beta.1-signed.tar.gz --repo hasgbr/nextcloud-bim-cde
+```
+
+O link de download para a loja é `https://github.com/hasgbr/nextcloud-bim-cde/releases/download/v0.5.1-beta.1/bimcde-0.5.1-beta.1-signed.tar.gz`. Versões com sufixo usam o bloco `## [Unreleased]` do `CHANGELOG.md` como texto da versão na loja (seção 1.1).
+
 ### 3.6 Conferir a instalação pela loja
 
 Numa instância Nextcloud 35 limpa: *Apps → CDE BIM → Instalar* (ou `occ app:install bimcde`), ative e confira `occ integrity:check-app bimcde` (sem erros), a criação automática da conta de serviço e a lista de [`qa-manual.md`](qa-manual.md) (blocos A e B). Esse teste só é possível depois da primeira publicação.
