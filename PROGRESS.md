@@ -111,3 +111,10 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 7.3 — Atualização e compatibilidade
 - [x] 7.4 — Documentação final
 - [ ] 7.5 — App Store (preparação pronta em `docs/appstore.md`; certificado emitido e app registrado na loja; versão do primeiro envio `0.5.1-beta.1`, falta assinar e enviar, que só o dono do app faz)
+
+## Pendências pós-0.5 — Compatibilidade com PHP 8.5
+
+- [ ] P.3 — Testar o app no PHP 8.5 (e 8.4). O `info.xml` aceita PHP 8.3 a 8.5, mas o CI (`unit.yml`, `lint.yml`, `integration.yml`) só roda no 8.3. Na primeira ativação em produção (Nextcloud 35, PHP 8.5-FPM) os workers do PHP-FPM morreram em série com SIGSEGV. A causa não foi confirmada: a revisão do código não achou extensão nativa, FFI, preload nem recursão, então a suspeita é OPcache/JIT inconsistente depois de copiar os arquivos com o FPM rodando, ou bug do PHP 8.5.
+  - matriz de PHP (8.3, 8.4, 8.5) nos workflows de testes unitários, lint e integração;
+  - documentar na instalação manual (guia do administrador) que é preciso reiniciar o PHP-FPM depois de copiar ou atualizar os arquivos do app, e ativar com o modo de manutenção ligado;
+  - se os travamentos voltarem, obter o backtrace do core (`coredumpctl gdb php-fpm8.5`) e testar com `opcache.jit=off`.
