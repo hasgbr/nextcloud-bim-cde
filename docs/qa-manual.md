@@ -6,16 +6,27 @@ Roteiro para quem recebe o pacote `bimcde-<versão>.tar.gz` e quer **conferir à
 
 - Um teste por linha. Marque `[x]` quando o resultado esperado ocorrer; senão anote em **Obs.** (o que aconteceu, captura de tela, hora) e abra um apontamento no repositório.
 - A coluna **Quem** é o papel da conta que executa o passo. Troque de conta (janela anônima ou outro navegador) a cada mudança.
-- Os blocos são independentes, mas **A → B → C** devem ser feitos na ordem (instalação, contas, obra). Os demais usam a obra `QA1` criada em C.
+- Os blocos são independentes, mas **A → B → C** devem ser feitos na ordem (instalação, contas, obra). Os demais usam a obra `QA1` criada em C. Os blocos **O a S** (legado, reativação, retenção, concorrência, varredura `occ`) vêm depois do N e também usam as contas e a obra deste roteiro.
+- Os passos com sufixo de letra (`A15`, `C5b`, `F11`…) foram acrescentados depois da v0.5.1-beta.1 sem renumerar os antigos, para não quebrar relatórios já iniciados.
 - Use só dados fictícios: obra `QA1` / "Obra Exemplo QA", e-mails `@example.test`, arquivos de `tests/fixtures/` (IFC e PDF pequenos) ou arquivos sem valor. **Nunca** use dados reais de clientes, obras ou pessoas, nem coloque o texto de normas no sistema.
 - Sinalização: 🔴 bloqueia a release · 🟠 grave, corrigir logo · 🟡 incômodo · ⚪ cosmético. Sem ícone = 🟠.
 - Registre o resultado em `docs/test-reports/qa-manual-<AAAA-MM-DD>.md` (modelo no fim) **fora de commits que tragam dados reais**.
+- Os comandos usam `sudo -u www-data php /var/www/nextcloud/occ`; abreviados aqui como `occ`. Ajuste caminho e usuário ao servidor. **Nunca** rode `occ` como `root` (cria arquivos que o servidor web não consegue ler; ver A20).
+
+**Ordem sugerida quando o tempo é curto (prioridade)**
+
+| Prioridade | Itens | Por quê |
+|---|---|---|
+| **P0** — antes de colocar dados reais | A15–A18 (PHP 8.5, ARM64, reinício do FPM), A1–A3, A6, B1–B2, P1–P5 (desativar/reativar), C5b–C5c, E7, F11–F15, B8 + backup restaurável | travamento em série já visto na produção; app desativado sem aviso perde a máscara; papéis acumulados e acesso entre obras são o coração da segurança |
+| **P1** — primeira semana de uso | restante de A–J, O1–O6 (se há obra legada), Q1–Q6 (retenção e cron), R1–R4, S1 | fluxo completo, legado, lixeira e concorrência |
+| **P2** — antes da próxima versão | K, L, M, N, O7+, Q7+, R5+ | viewer, notificações, acessibilidade, extremos |
 
 **Ambiente de referência**
 
 | Item | Valor |
 |---|---|
 | Nextcloud | 35.0.x, PHP 8.3–8.5, banco real (PostgreSQL recomendado) |
+| Plataforma | Anotar a arquitetura (`uname -m`: x86_64 ou aarch64/ARM64), a versão exata do PHP (`php -v`), se o PHP roda como FPM e o nome do serviço (`php8.5-fpm`), e o estado do OPcache/JIT (A15). Nenhuma extensão nativa é exigida pelo app, mas o PHP 8.5 e o ARM64 só têm CI parcial (P.3) |
 | Cron | do sistema, a cada 5 minutos (modo "Cron") |
 | Navegadores | Firefox e Chromium atuais; um terceiro (Safari ou Edge) só nos blocos K e L |
 | Clientes | cliente desktop Nextcloud (sync) e, se possível, o app móvel |
@@ -36,6 +47,11 @@ Roteiro para quem recebe o pacote `bimcde-<versão>.tar.gz` e quer **conferir à
 | `qa_ele` | pt_BR | Membro da equipe ELE |
 | `qa_leitor` | pt_BR | Leitor |
 | `qa_externo` | pt_BR | **sem** participação em nenhuma obra |
+| `qa_duplo` | pt_BR | **Administrador do CDE** e **Líder da equipe ELE** ao mesmo tempo (papéis acumulados; C5b) |
+| `qa_multi` | en | Líder da equipe ARQ **e** Membro da equipe ELE (duas equipes; C5e) |
+| `qa_dono` | pt_BR | Dono de uma pasta legada compartilhada, usada só no bloco O |
+
+Na **produção** de uma pessoa só, quem executa costuma ser o administrador do Nextcloud e também o Administrador do CDE. Use contas `qa_*` para os demais papéis e **desative-as ao fim** (`occ user:disable`), em vez de apagar, para preservar a auditoria. Ver o aviso de produção no fim do bloco P.
 
 ---
 
@@ -54,13 +70,21 @@ Roteiro para quem recebe o pacote `bimcde-<versão>.tar.gz` e quer **conferir à
 | A6d | `occ bimcde:setup --creators=<grupo> --retention` duas vezes | Segunda execução não altera nada ("já é segura") e termina em "Configuração concluída." | admin do servidor | [ ] | |
 | A6e | Usuário comum abre `/settings/admin/bimcde` e chama `GET /apps/bimcde/api/v1/setup` | 403; nenhuma informação da conta | `qa_arq` | [ ] | |
 | A7 | Tentar entrar na interface web com a conta `cde` (criada em A6) | Login recusado com mensagem; nenhuma sessão criada | — | [ ] | |
-| A8 | Configurar `project_creators` e a retenção `90, 365` (guia, seção 4) | Setup checks de retenção ficam verdes | admin do servidor | [ ] | |
+| A8 | Configurar `project_creators` e a retenção `90, 365` (guia, seção 4) | Setup checks de retenção ficam verdes. *(Repete A6c/A6d por outro caminho: se já fez A6c, só confira o resultado.)* | admin do servidor | [ ] | |
 | A9 | Abrir `occ list \| grep bimcde` | Comandos `bimcde:*` listados e com `--help` em pt_BR e en conforme o locale | admin do servidor | [ ] | |
-| A10 | Modo de tarefas: confirmar "Cron" e rodar `occ background-job:list \| grep -i bimcde` | Jobs do app listados (prazos, integridade, retomada de revisão/pacote/encerramento) | admin do servidor | [ ] | |
+| A10 | Modo de tarefas: confirmar "Cron" e rodar `occ background-job:list \| grep -i bimcde` | Cinco jobs periódicos listados: `RevokeProtectedTokensJob` (1 h), `FragmentsCleanupJob` (7 dias), `DueDatesJob` (6 h), `ReviewRecoveryJob` (10 min), `IntegrityJob` (24 h). `ReviewJob`, `PackageJob` e `RestoreTrashItemJob` **só aparecem enquanto há trabalho enfileirado** (não é defeito se faltarem) | admin do servidor | [ ] | |
 | A11 🔴 | **Atualização:** em instância com versão anterior e obra de teste, seguir a seção 5 do guia (modo de manutenção, trocar a pasta, `occ upgrade`) | Sem erro; a obra de teste e seus arquivos continuam; a aba CDE continua funcionando | admin do servidor | [ ] | |
-| A12 | Após A11, reiniciar o servidor web e abrir `/apps/bimcde/` | Rotas novas funcionam (sem 404 nem página em branco) | `qa_gestor` | [ ] | |
+| A12 | Após A11, **reiniciar o PHP-FPM** (e o servidor web, se usa cache de rotas) e abrir `/apps/bimcde/` | Rotas novas funcionam (sem 404 nem página em branco); nenhum worker morto no log do FPM (ver A16) | `qa_gestor` | [ ] | |
 | A13 | `occ app:disable bimcde` e abrir os arquivos da obra no Arquivos | Arquivos e compartilhamentos continuam acessíveis; nada foi apagado. Reativar com `app:enable` | admin do servidor | [ ] | |
-| A14 | Tentar `occ app:remove bimcde` **somente numa cópia descartável** | Documentar o que acontece com as tabelas `oc_bimcde_*` (o guia deve dizer o que fica) | admin do servidor | [ ] | |
+| A14 | Tentar `occ app:remove bimcde` **somente numa cópia descartável** | As 24 tabelas `oc_bimcde_*`, pastas, grupos `bimcde-*`, etiquetas e chaves `appconfig` **continuam**, como diz o guia (seção 6); conferir com `\dt oc_bimcde_*` e anotar qualquer divergência da lista do guia | admin do servidor | [ ] | |
+| A15 🔴 | Antes de instalar, registrar a plataforma: `uname -m`, `php -v`, `php -m \| grep -i -E "opcache\|apcu"`, e as diretivas `opcache.enable`, `opcache.jit`, `opcache.jit_buffer_size`, `opcache.validate_timestamps` **do FPM** (página `phpinfo()` temporária numa instância descartável, ou `php-fpm8.5 -i`) e **do CLI** | Valores anotados no relatório (PHP 8.5.x, aarch64, JIT ligado ou não). O CLI e o FPM podem ter `php.ini` diferentes; o que importa para o app é o do FPM | admin do servidor | [ ] | |
+| A16 🔴 | **Instalação manual do tarball com PHP-FPM**, na ordem: `occ maintenance:mode --on`; extrair e `chown` (A2); **`sudo systemctl restart php8.5-fpm`** (confira o nome com `systemctl list-units \| grep fpm`); `occ app:enable bimcde`; `occ maintenance:mode --off`. Depois: `sudo journalctl -u php8.5-fpm --since "15 min ago" \| grep -i -E "SIGSEGV\|exited on signal"` e `sudo dmesg \| grep -i segfault` | Nenhum worker morto por sinal; a ativação termina sem erro. **Esta ordem ainda não está no guia (pendência P.3):** se funcionar, é a evidência para documentá-la; se SIGSEGV voltar, ir para A16b | admin do servidor | [ ] | |
+| A16b 🔴 | **Só se SIGSEGV voltar (ou em instância descartável):** (1) reproduzir copiando os arquivos **sem** reiniciar o FPM e ativando; anotar se cai; (2) `opcache.jit=off` (`php.ini` do FPM), reiniciar, repetir; (3) com `coredumpctl` instalado, `coredumpctl gdb php-fpm8.5` e `bt full` do primeiro dump; (4) repetir com PHP 8.4 se possível | Conclusão registrada: causa (cópia com FPM rodando, JIT, bug do PHP 8.5 em ARM64 ou outra) e contorno. Anexar o backtrace **sem caminhos nem nomes reais** ao apontamento | admin do servidor | [ ] | |
+| A17 | Conferir a versão ativa: `occ app:list \| grep -A0 bimcde` e **Aplicativos › Seus aplicativos** | `bimcde: 0.5.1-beta.1` (ou a versão testada), igual ao nome do pacote; `occ integrity:check-app bimcde` anotado (o pacote ainda não é assinado pela loja: não bloquear a release por isso, só registrar) | admin do servidor | [ ] | |
+| A18 🔴 | Teste de fumaça de 10 minutos após ativar: abrir todas as abas da obra, o viewer IFC e o PDF, enviar e aprovar um arquivo (E1/E9), com `tail -f /var/www/nextcloud/data/nextcloud.log \| grep -i bimcde` (ajuste o caminho do `datadirectory`) e o log do FPM abertos | Sem exceções PHP, sem `Allowed memory size`, sem worker morto; anotar qualquer `Deprecated` do PHP 8.5 vindo de `custom_apps/bimcde` (aviso de compatibilidade futura) | admin do servidor | [ ] | |
+| A19 | Instalação pela **loja** de aplicativos (quando a versão beta estiver listada): canal beta ligado em Administração, `occ app:install bimcde` (ou pela interface) numa instância descartável | Instala sem copiar à mão; mesma conta de serviço e mesmos avisos de A3–A6. Se o servidor **não achar** o app (já ocorreu), anotar o `app_install_overwrite`, o canal (`appstoreenabled`, `appstore_experimental_apps_enabled`) e a versão do NC; o tarball segue como plano B | admin do servidor | [ ] | |
+| A20 | Dono dos arquivos: `find /var/www/nextcloud/custom_apps/bimcde ! -user www-data` e `find <datadirectory> ! -user www-data -maxdepth 2` | Saídas vazias (nenhum arquivo de `root`); se houver, o `occ` foi rodado sem `-u www-data` | admin do servidor | [ ] | |
+| A21 🟡 | **Reversão (descartável):** restaurar a pasta de uma versão **anterior** do app sobre um banco já migrado para a posterior e rodar `occ app:enable bimcde` | Recusa clara ou comportamento seguro; documentar que o caminho de volta é o **backup** (banco + pasta + dados), não "trocar a pasta" | admin do servidor | [ ] | |
 
 ## B. Conta dona e proteções
 
@@ -74,6 +98,9 @@ Roteiro para quem recebe o pacote `bimcde-<versão>.tar.gz` e quer **conferir à
 | B6 | Gerar app password para `cde` (**Segurança**, ou via OCS) | Recusado ou ignorado pelo app; setup check acusa se existir | `qa_admin` | [ ] | |
 | B7 | Ativar o app *User retention* (se disponível) sem excluir o grupo `bimcde-protegidos` | Setup check de retenção de usuários avisa | `qa_admin` | [ ] | |
 | B8 | Conferir backup: `occ bimcde:backup:mark-verified` e rever o setup check | Aviso de backup some e mostra a data | admin do servidor | [ ] | |
+| B9 | Conta `cde` **que já existia com arquivos** (cenário de produção com migração prévia): `occ bimcde:setup` sem opções, depois `occ user:info cde` e `occ bimcde:setup --adopt-account` só em cópia descartável | Sem opções: só mostra a situação, não altera. `--adopt-account` remove a senha e bloqueia o login (**anotar** o aviso e se pede confirmação). Hoje não há plano B automático para uid ocupado (P.2): registrar o texto exato do aviso na ativação e no setup check | admin do servidor | [ ] | |
+| B10 🟠 | Em instância descartável, `occ user:disable cde` e abrir a obra com `qa_arq` e `qa_gestor` | Anotar o efeito (arquivos acessíveis? shares continuam? setup check acusa?). Reativar com `occ user:enable cde` e conferir que tudo volta | admin do servidor | [ ] | |
+| B11 🟡 | Quota: em descartável, `occ user:setting cde files quota 50MB` e tentar aprovar (E9) um arquivo maior que o espaço restante | Falha **limpa**: mensagem compreensível, nenhum arquivo parcial em `_STAGING` ou `01_COMPARTILHADO`, pedido volta ao estado anterior ou fica em estado retomável; `occ bimcde:consistency:check` sem divergência. Restaurar a quota (`default`) | `qa_arq_lider` | [ ] | |
 
 ## C. Obras, equipes, membros e permissões
 
@@ -83,9 +110,20 @@ Roteiro para quem recebe o pacote `bimcde-<versão>.tar.gz` e quer **conferir à
 | C2 | Abrir o mesmo endereço com `qa_externo` | Página abre, mas **sem** botão "Nova obra" e sem obras | `qa_externo` | [ ] | |
 | C3 🔴 | **Nova obra** (assistente de 5 passos): código `QA1`, nome "Obra Exemplo QA", template ISO pt_BR, equipes ARQ/EST/ELE/HID, **mais** uma equipe extra `MEC` | Cada passo valida (código com minúscula ou 1 letra é recusado com mensagem); no fim a obra aparece na lista com o papel "Administrador do CDE" | `qa_gestor` | [ ] | |
 | C4 | Criar de novo `QA1` | Erro claro "código já existe"; nada duplicado (conferir grupos e pastas) | `qa_gestor` | [ ] | |
-| C5 🔴 | Em **Membros**, adicionar todas as contas da tabela acima nos papéis indicados | Cada uma aparece na tabela; contas de equipe exigem equipe | `qa_gestor` | [ ] | |
+| C5 🔴 | Em **Membros**, adicionar todas as contas da tabela acima nos papéis indicados | Cada uma aparece na tabela; contas de equipe exigem equipe; papel sem equipe com equipe escolhida é recusado | `qa_gestor` | [ ] | |
+| C5b 🔴 | **Papéis acumulados:** adicionar `qa_duplo` como **Administrador do CDE** e também como **Líder da equipe ELE**; conferir **Membros**, `occ bimcde:member:list QA1` e **CDE BIM › lista de obras** (campo de papéis) | Duas participações distintas (uma sem equipe, outra com `ELE`); a lista de obras mostra os **dois** papéis, ou anotar qual aparece; remover só uma delas (C8) mantém a outra | `qa_gestor`, `qa_duplo` | [ ] | |
+| C5b2 🔴 | Com `qa_duplo`: abrir Arquivos, a aba **Permissões** e o simulador nos caminhos do WIP da ELE, do WIP da ARQ e da área Compartilhado | Acesso = **união** dos papéis: edita o WIP da ELE; gestão (00 e 04) com escrita; **sem** WIP da ARQ (o papel de administrador não dá WIP de outra equipe). Anotar qualquer permissão maior do que a soma esperada | `qa_duplo` | [ ] | |
+| C5b3 🔴 | Com `qa_duplo`: aprovar um envio da **ELE** feito por `qa_ele`; tentar aprovar um envio da **ARQ**; tentar aprovar um envio **dele mesmo** (como membro da ELE, com autoaprovação desligada) | ELE (outro autor): aprova. ARQ: recusado (ser Administrador do CDE **não** aprova por outra equipe). Próprio envio: recusado e o texto explica. Nenhum caminho "mistura" os papéis | `qa_duplo` | [ ] | |
+| C5c 🟠 | **A busca de contas não mostra o próprio usuário logado** (suspeita de bug): em **Membros › Adicionar membro**, logado como `qa_gestor`, digitar `qa_gestor`, depois o nome de exibição e o e-mail; repetir com `qa_duplo` e com o grupo `admin` | Registrar o que aparece. **Causa já localizada:** o app usa a busca do núcleo (`core/autocomplete/get`), e o `UserPlugin` do Nextcloud sempre tira o usuário atual dos resultados (`unset($users[$currentUser->getUID()])`). Portanto o app **não consegue** listar o próprio gestor: ele não pode se adicionar como membro de equipe pela interface. Contornos: outra conta administradora do CDE o adiciona, ou `occ bimcde:member:add QA1 <conta> team_member --team=ARQ`. Se confirmado, abrir apontamento de melhoria (botão "Adicionar a mim mesmo" ou aviso no seletor) | `qa_gestor` | [ ] | |
+| C5d 🟠 | **Restrições de descoberta de contas** (Administração › Compartilhamento): (a) desligar "Permitir autocompletar nomes de usuário"; (b) "Restringir à correspondência exata"; (c) "Só compartilhar com membros dos próprios grupos" (a recomendação R-10 do plano) | (a)/(b): o seletor só acha por uid/e-mail exatos; anotar o texto de "nenhum resultado". (c): `qa_gestor` só vê contas que dividem grupo com ele, **inclusive não vê `qa_coord` de outra empresa**; anotar o que o guia deve dizer (adicionar por `occ` ou criar um grupo comum). Restaurar as opções | `qa_admin`, `qa_gestor` | [ ] | |
+| C5e 🟠 | `qa_multi`: Líder da ARQ **e** Membro da ELE. Enviar um arquivo da ELE e tentar aprovar; depois enviar da ARQ com outro autor e aprovar | Na ELE ele envia/edita, mas **não** aprova (é líder só da ARQ); na ARQ aprova. Em Revisões, a fila mostra só o que ele pode decidir | `qa_multi` | [ ] | |
+| C5f 🟡 | Mesma pessoa por **dois caminhos**: `qa_arq` direto como Membro da ARQ **e** por um grupo do NC como Leitor; encerrar só a participação direta | Fica com o Leitor do grupo; Arquivos reflete a mudança sem sair e entrar de novo (clientes de sync: no próximo ciclo) | `qa_gestor`, `qa_arq` | [ ] | |
+| C5g 🟠 | **Último administrador:** com uma obra descartável que tem **um** Administrador do CDE, ele encerra a própria participação (e, noutro teste, outro admin encerra a última) | O serviço não tem trava de "último administrador" (`MemberService::end`). Anotar o resultado: se a obra fica sem administrador, só `occ bimcde:member:add` a recupera. Se permitir, abrir apontamento (recusar ou exigir confirmação) | `qa_gestor` | [ ] | |
+| C5h | **Administrador do Nextcloud sem papel na obra** (`qa_admin` ainda não é membro): abrir `/apps/bimcde/`, a obra `QA1` e os arquivos | Ser administrador do NC **não dá** papel em obra alguma (ver `docs/permissions.md`): não lista a obra, não abre abas; só cria obras (se for criador) e usa `occ`. Anotar mensagens | `qa_admin` | [ ] | |
+| C5i | Participante com **conta desabilitada** (`occ user:disable qa_arq`) ou **excluída** (descartável): abrir Membros, Auditoria, linha do tempo de um arquivo dela e o relatório de participação | Nenhum erro 500; aparece o uid ou "usuário removido" (R-19); a participação continua no histórico; `occ user:enable` devolve o acesso | `qa_gestor` | [ ] | |
 | C6 | Adicionar um **grupo** do Nextcloud como membro | Os integrantes do grupo ganham acesso; remover um deles do grupo tira o acesso na hora seguinte | `qa_gestor` | [ ] | |
-| C7 | Encerrar a participação de um membro **sem motivo** | Recusado: o motivo é obrigatório | `qa_gestor` | [ ] | |
+| C7 | Encerrar a participação de um membro **sem motivo** | Recusado: o motivo é obrigatório *(na interface: o botão fica desabilitado)* | `qa_gestor` | [ ] | |
+| C7b 🟡 | Mesma ação **sem passar pela interface**: no console do navegador, `fetch` de `DELETE /apps/bimcde/api/v1/projects/<id>/members/<memberId>` sem o campo `reason` (com o cabeçalho `requesttoken`), numa participação de teste | O serviço (`MemberService::end`) aceita motivo vazio e só a interface o exige. Anotar o que ocorreu; se encerrar sem motivo, abrir apontamento de endurecimento (o motivo é obrigatório no documento e para auditoria) | `qa_gestor` | [ ] | |
 | C8 | Encerrar a participação de `qa_leitor` com motivo; ligar "Mostrar participações encerradas" | Linha some da lista ativa e aparece no histórico; `qa_leitor` perde o acesso (testar F1) | `qa_gestor` | [ ] | |
 | C9 | Reincluir `qa_leitor` | Volta a ter acesso; histórico mostra as duas participações | `qa_gestor` | [ ] | |
 | C10 | **Permissões**: conferir a matriz papel × área | Valores coerentes com o guia (`docs/permissions.md`); matriz rola e recebe foco pelo teclado | `qa_gestor` | [ ] | |
@@ -108,9 +146,11 @@ Roteiro para quem recebe o pacote `bimcde-<versão>.tar.gz` e quer **conferir à
 | D7 | Colocar um arquivo no WIP da ARQ pela web e pelo cliente desktop | Ambos sincronizam; o outro membro da ARQ vê o arquivo | `qa_arq` | [ ] | |
 | D8 🔴 | Tentar criar, editar e apagar arquivos em `01_COMPARTILHADO` | Web: botões ausentes ou desabilitados; WebDAV/cliente: 403; nada muda no servidor | `qa_arq` | [ ] | |
 | D9 | Editar localmente um arquivo da área compartilhada e sincronizar | O servidor **não** muda; o cliente avisa ou restaura; nenhum arquivo é apagado | `qa_arq` (desktop) | [ ] | |
-| D10 | Excluir um arquivo do WIP da ARQ | Vai para a lixeira; o líder o restaura na **Lixeira da obra** | `qa_arq`, `qa_arq_lider` | [ ] | |
+| D10 | Excluir um arquivo do WIP da ARQ | Vai para a lixeira; o líder o restaura na **Lixeira da obra** (a restauração é um job: precisa de cron) | `qa_arq`, `qa_arq_lider` | [ ] | |
 | D11 | Aba **CDE** na sidebar de um arquivo do WIP | Mostra obra, área "Em andamento – ARQ", equipe e papel | `qa_arq` | [ ] | |
 | D12 | Aba **CDE** num arquivo pessoal fora de obra | Estado vazio "Fora de obra CDE", sem erro no console | `qa_externo` | [ ] | |
+| D13 🟡 | Renomear/mover no cliente desktop o ponto de montagem `QA1 – Em andamento – ARQ`, depois `occ bimcde:repair QA1 --dry-run` e `--fix-mounts` | Dry-run lista a divergência sem alterar; `--fix-mounts` devolve ao lugar padrão (R-07) e audita | `qa_arq`, admin do servidor | [ ] | |
+| D14 🟡 | Mover (no cliente ou na web) um arquivo do WIP da ARQ para **fora** do WIP (para a pasta pessoal) e do WIP para a área Compartilhado | **Limitação conhecida:** o veto de mover para fora do WIP foi adiado (etapa 1.10). Anotar o que ocorre: a área Compartilhado deve continuar somente leitura (D8); o arquivo movido deixa de ser protegido pelo fluxo | `qa_arq` | [ ] | |
 
 ## E. Fluxo de revisão (decisão A): enviar, aprovar, rejeitar, devolver
 
@@ -135,6 +175,9 @@ Roteiro para quem recebe o pacote `bimcde-<versão>.tar.gz` e quer **conferir à
 | E17 🟡 | Enviar um arquivo grande (acima do limite `review_async_bytes`, padrão 50 MB, ex.: ~60 MB) | Fila assíncrona: "Congelando…" → "Aguardando a decisão" (precisa de cron); aprovar mostra "Compartilhando…" e conclui | `qa_arq`, `qa_arq_lider` | [ ] | |
 | E18 | Duas pessoas clicam em **Aprovar** quase ao mesmo tempo (duas abas) | Uma vence; a outra recebe mensagem de conflito; um único `C0n` | `qa_arq_lider` | [ ] | |
 | E19 | Notificações no sino e e-mail dessas ações | Textos no idioma de cada destinatário; ninguém é notificado das próprias ações | todos | [ ] | |
+| E20 🟠 | **Autoaprovação ligada:** em **Revisões**, o `qa_gestor` liga "permitir autoaprovação"; `qa_arq_lider` envia e aprova o próprio envio; depois desliga e repete | Ligada: aprova e a auditoria tem `review.self_approved`; desligada: volta a recusar (E7). A mudança fica em `workflow.settings_changed` | `qa_gestor`, `qa_arq_lider` | [ ] | |
+| E21 🟡 | Após enviar para revisão, **apagar** o arquivo do WIP (lixeira) e depois aprovar | A revisão usa a cópia congelada: aprova com o conteúdo enviado; o arquivo apagado continua restaurável pela lixeira da obra | `qa_arq`, `qa_arq_lider` | [ ] | |
+| E22 🟡 | Pedido preso: simular cron parado com o arquivo grande de E17 em "Compartilhando…", religar o cron | `ReviewRecoveryJob` retoma sem duplicar `C0n`. **Limitação conhecida:** não há `occ` para abortar um pedido preso; anotar o tempo de recuperação | `qa_arq_lider`, admin do servidor | [ ] | |
 
 ## F. Segurança e acesso entre obras (testar sempre depois de E)
 
@@ -150,6 +193,14 @@ Roteiro para quem recebe o pacote `bimcde-<versão>.tar.gz` e quer **conferir à
 | F8 | Marcar a obra como sensível (`occ bimcde:project:sensitive`) e tentar criar link público de um arquivo do WIP | Criação do link recusada com mensagem | `qa_arq` | [ ] | |
 | F9 | Encerrar a sessão em outra aba e tentar uma ação | Pede login; sem erro cru na tela (CSRF/sessão expirada tratada) | qualquer | [ ] | |
 | F10 | Tentar compartilhar a pasta da obra (ou um arquivo dela) com um usuário de fora pela interface do Arquivos | Anotar o que a interface oferece: o compartilhamento não pode dar a `qa_externo` acesso além do que o app concede; conferir com `occ bimcde:access:check qa_externo QA1 <caminho>` | `qa_arq` | [ ] | |
+| F11 🔴 | **Acesso entre obras por id** (IDOR): `qa_ele` é de `QA1`, não de `QA2`. No console, `fetch` (com `OCS-APIRequest: true`) das rotas `/ocs/v2.php/apps/bimcde/api/v1/projects/<id QA2>/members`, `/teams`, `/audit`, `/trash`, `/permissions`, e dos pedidos, pacotes e apontamentos de `QA2` por id | Obra inexistente e obra sem participação dão o **mesmo** 403 com a mesma mensagem, sem código nem nome da obra (`docs/api.md`, "Não vazamento"); nenhum dado de `QA2`. Os ids são sequenciais: testar também ids inexistentes e, dentro de `QA1`, ids de participação/pedido de **outra** obra (404) | `qa_ele` | [ ] | |
+| F12 🔴 | **Matriz de papel × rota de escrita:** com cada conta (`qa_leitor`, `qa_arq`, `qa_ele_lider`, `qa_contrat`, `qa_externo`) tentar pelo console: criar equipe, adicionar/encerrar membro, `PUT /rules` (obra ISO dá erro; só legada), aprovar, autorizar pacote, arquivar, encerrar a obra, importar BCF e metadados | Cada chamada **fora do papel** recebe 403 (não participante) ou 404 (item de outra obra); nenhuma altera dados; a auditoria não registra sucesso. Registrar a tabela resultante no relatório | cada conta | [ ] | |
+| F13 🟠 | **Autenticação das rotas OCS e das rotas só de sessão:** `curl -u qa_arq:<senha de aplicativo> -H 'OCS-APIRequest: true' -H 'Accept: application/json' https://<servidor>/ocs/v2.php/apps/bimcde/api/v1/projects`; sem o cabeçalho; e a mesma conta contra as rotas só de sessão (ex.: `/apps/bimcde/api/v1/...` de apontamentos/BCF, viewer) | As rotas OCS **aceitam** senha de aplicativo (comportamento do Nextcloud, documentado em `docs/api.md`) e devolvem só as obras daquela conta, com as **mesmas** regras de papel; sem `OCS-APIRequest` dá 412. As rotas só de sessão (BCF/viewer, `SetupController`) devem **recusar** Basic auth e `POST` sem `requesttoken`. Rota de escrita que aceite Basic sem checar o papel é 🔴. Revogar a senha de aplicativo corta o acesso na hora | `qa_arq` | [ ] | |
+| F14 🔴 | **WebDAV direto**, com senha de aplicativo (`curl`): `PUT` e `DELETE` no WIP da ELE (como `qa_arq`); `PUT`, `MOVE`, `COPY` **para dentro** de `01_COMPARTILHADO` e `02_PUBLICADO`; `PROPFIND` e `GET` em `CDE/` como `qa_externo`; `PUT` na obra encerrada | Tudo fora do papel dá 403/404 e **nada muda** (conferir o hash e a lista de arquivos antes e depois). `PROPFIND` do externo não revela nomes de obra | `qa_arq`, `qa_externo` | [ ] | |
+| F15 🔴 | **Quem enxerga o quê nas pastas internas** (`_STAGING`, `00_GESTAO`, `03_ARQUIVADO`, `04_REFERENCIA`, `RESTRITO`) pelo Arquivos e pelo WebDAV | Conforme `docs/permissions.md`: leitor só `Publicado`; membro de outra equipe não vê o WIP alheio nem o `_STAGING`; `_STAGING` e `03_ARQUIVADO` sem escrita para membros. Anotar qualquer pasta visível além do esperado | cada conta | [ ] | |
+| F16 | **Sessão e conta:** com `qa_arq` logado, `occ user:disable qa_arq` e tentar uma ação na aba e uma sincronização no cliente; depois trocar a senha de `qa_arq` e testar de novo | Próxima ação pede login/falha com mensagem; o cliente de sync deixa de sincronizar; nada vaza em cache | `qa_arq`, admin do servidor | [ ] | |
+| F17 🟡 | **Link público** de um arquivo do WIP numa obra **não** sensível (F8 cobre a sensível), e link de pasta na `01_COMPARTILHADO` | Anotar o que a interface e o servidor permitem. O guia diz "nunca links públicos para WIP" (R-20): se for possível, confirmar que o link nunca dá mais do que a permissão do arquivo e que o conteúdo não escapa da pasta | `qa_arq` | [ ] | |
+| F18 🟠 | **Encoding e tamanho:** nomes com `\`, `:`, `*`, nomes reservados do Windows (`CON`, `NUL`), nome terminado em ponto/espaço, caminho > 4000 caracteres, arquivo de 0 byte, arquivo sem extensão no fluxo de revisão | Sem erro 500; mensagens claras; o cliente desktop não fica em laço de erro (D7) | `qa_arq` | [ ] | |
 
 ## G. Pacotes de entrega (decisão B)
 
@@ -212,6 +263,8 @@ Roteiro para quem recebe o pacote `bimcde-<versão>.tar.gz` e quer **conferir à
 | J8 | Colocar um arquivo "órfão" (sem registro) na área publicada | Verificação acusa o órfão | admin do servidor | [ ] | |
 | J9 | `occ bimcde:consistency:check` | Relatório só de leitura sem divergências na obra sã | admin do servidor | [ ] | |
 | J10 | `occ bimcde:repair QA1 --dry-run` e depois sem `--dry-run` após apagar manualmente um grupo `bimcde-*` | Dry-run não altera nada; reparo recria o grupo e audita | admin do servidor | [ ] | |
+| J11 🔴 | **Rota que a trava não bloqueia (R-01):** em descartável, `occ files:transfer-ownership cde qa_admin` de uma pasta de obra; depois `occ bimcde:integrity:verify QA1 --full` e `occ bimcde:consistency:check` | A transferência não é bloqueada (os dados são movidos, não apagados) mas a verificação **acusa** a pasta que saiu da conta de serviço; reverter com `transfer-ownership` de volta | admin do servidor | [ ] | |
+| J12 | Backup e **restauração real** em instância descartável: dump do banco + pasta de dados juntos, restaurar, `occ maintenance:data-fingerprint`, depois `occ bimcde:audit:verify`, `integrity:verify --full`, `consistency:check` | Tudo verde ou divergências explicáveis; cliente desktop pede ressincronização. Preencher o relatório de backup de B8 só **depois** deste teste | admin do servidor | [ ] | |
 
 ## K. Apontamentos (BCF) e visualizador
 
@@ -236,7 +289,10 @@ Roteiro para quem recebe o pacote `bimcde-<versão>.tar.gz` e quer **conferir à
 | K17 | Exportar `.bcfzip` (3.0 e 2.1) e abrir num visualizador BCF de terceiros | Tópicos, comentários, câmera e imagem corretos | `qa_gestor` | [ ] | |
 | K18 | Importar o `.bcfzip` de volta, com cada política de conflito (pular/sobrescrever/duplicar) | Relatório de importação coerente; importado marcado como tal | `qa_gestor` | [ ] | |
 | K19 | Importar um `.bcfzip` inválido ou com caminhos `../` | Rejeitado com mensagem; nada gravado fora do app | `qa_gestor` | [ ] | |
-| K20 | IFC grande (~100 MB, se disponível) | Abre, com aviso de tempo/memória; aba não trava | `qa_arq` | [ ] | |
+| K20 | IFC grande (~100 MB; para ~200 MB use `dev/tools/gen-large-ifc.py`, arquivo fictício) | Abre, com aviso de tempo/memória; aba não trava. **Registrar**: tamanho, tempo da 1ª e da 2ª abertura, memória da aba (gerenciador de tarefas do navegador), erros de CSP/WASM | `qa_arq` | [ ] | |
+| K20b | Cache de fragments: depois de abrir 2 ou 3 IFC, conferir o tamanho de `appdata_<instanceid>/bimcde/fragments` e rodar `occ background-job:execute <id>` do `FragmentsCleanupJob` (id em `background-job:list`) | Cache dentro dos tetos (512 MB por modelo, 2 GB por usuário, 4 GB compartilhado); a limpeza remove só o que expirou; cache de quem **não** tem escrita fica no escopo do usuário, não no compartilhado (R-12) | admin do servidor | [ ] | |
+| K20c | IFC corrompido/truncado e IFC de outro esquema (IFC2X3, IFC4X3) | Mensagem de erro compreensível; a aba continua utilizável; o envio para revisão (E8) mostra a verificação de esquema sem erro 500 | `qa_arq` | [ ] | |
+| K20d | Dois usuários abrem o **mesmo** IFC grande ao mesmo tempo (1ª vez, sem cache) | Os dois renderizam; só um cache é gravado; sem erro de lock nem arquivo de cache truncado | `qa_arq`, `qa_ele_lider` | [ ] | |
 | K21 | Usuário sem acesso ao arquivo abre o viewer pela URL | "Não encontrado" | `qa_externo` | [ ] | |
 
 ## L. Notificações, e-mail, Dashboard e prazos
@@ -251,6 +307,9 @@ Roteiro para quem recebe o pacote `bimcde-<versão>.tar.gz` e quer **conferir à
 | L6 | Prazo de apontamento = amanhã; rodar o job de prazos duas vezes | Uma única notificação por tópico/dia (D-3, D-0 e vencido) | admin do servidor | [ ] | |
 | L7 | **Dashboard** do Nextcloud: widget de apontamentos e pendências | Lista atribuídos a mim e prazos; link correto | `qa_arq` | [ ] | |
 | L8 | Notificação de integridade (J6) chega só aos administradores | Conforme esperado; texto compreensível | `qa_gestor` | [ ] | |
+| L9 | **Fila de notificações e e-mail** com SMTP de teste desligado/lento | O fluxo de revisão **não** falha nem atrasa por causa do e-mail; erro de envio vai ao log sem dados pessoais; a notificação do sino sai mesmo assim | `qa_arq_lider` | [ ] | |
+| L10 | **Conta sem e-mail** e conta com idioma que não é pt_BR/en (ex.: `es`) como destinatárias | Sem erro; idioma cai no padrão; a notificação do sino aparece | `qa_gestor` | [ ] | |
+| L11 🟡 | **Eventos de ciclo de vida do app** (hoje sem aviso próprio): desativar e reativar o app (P2) | Documentar que **não** há notificação ao administrador nem registro na auditoria da janela desabilitada (pendência P.1). Quando P.1 for entregue, este passo vira resultado esperado | admin do servidor | [ ] | |
 
 ## M. Interface, idiomas e acessibilidade
 
@@ -276,6 +335,89 @@ Repetir de ponta a ponta o roteiro `docs/demo-script.md` com as contas deste doc
 | N1 🔴 | Criar obra → equipes → WIP → enviar → aprovar `C01` → apontamento → nova versão `C02` → pacote → autorizar → aceitar `P01` → arquivar → relatório final | [ ] | |
 | N2 | Tempo total e pontos de atrito anotados | [ ] | |
 
+
+## O. Obras legadas e máscara de permissões
+
+Só para quem tem (ou terá) pastas já compartilhadas com edição para todos. Use uma pasta **fictícia** de `qa_dono`, com subpastas `ARQ` e `ELE`, compartilhada com `qa_arq`, `qa_ele` e `qa_leitor` com edição. Referência: `docs/permissions.md`, ADR-001, ADR-004, runbook.
+
+| # | Passo | Resultado esperado | Quem | OK | Obs. |
+|---|---|---|---|---|---|
+| O1 🔴 | `occ bimcde:project:import-legacy qa_dono "Obras/Legado QA" LEG1 --dry-run`, depois sem `--dry-run` | Dry-run mostra o mapa de equipes e não grava; a importação **não cria pastas, grupos nem shares** e não altera o compartilhamento; pasta dentro de outra obra, com `..` ou código em uso é recusada | admin do servidor | [ ] | |
+| O2 🔴 | **Antes** de ligar a máscara, `qa_leitor` edita um arquivo da pasta legada | Edita (o share dá edição): **é o estado de risco** do legado; anotar | `qa_leitor` | [ ] | |
+| O3 🔴 | `occ bimcde:project:mask LEG1 --enable`, adicionar membros (`member:add`), repetir O2 e testar `qa_arq` na pasta `ARQ` e na `ELE`, `qa_ele` ao contrário, `qa_dono` | Leitor: só leitura. Membro da ARQ: edita só `ARQ`. Sem participação: só leitura. **O dono nunca é mascarado.** Pastas das equipes não podem ser renomeadas/excluídas. A regra vale na requisição seguinte | cada conta | [ ] | |
+| O4 | `occ bimcde:access:check qa_arq LEG1 ARQ` e `occ bimcde:acl:list LEG1` | Resposta coerente com o que a interface fez em O3; `acl:set` cria/remove regra e passa a valer sem reiniciar | admin do servidor | [ ] | |
+| O5 🟠 | **Papéis acumulados no legado:** `qa_duplo` com `team_lead` na ELE e `reader` geral; `qa_multi` em duas equipes | Permissão = união (OR) dos sujeitos, sem exceder o que o share concede (a máscara **só retira**); `occ bimcde:access:check` mostra os sujeitos usados | admin do servidor | [ ] | |
+| O6 🔴 | **Cliente de sync e legado mascarado:** `qa_leitor` altera um arquivo localmente e sincroniza | O servidor não muda; o cliente avisa/restaura; log `escrita negada pela máscara` em nível info; nenhum arquivo apagado (R-08) | `qa_leitor` (desktop) | [ ] | |
+| O7 | Compartilhamento **maior** que a obra (share da pasta-mãe `Obras/`) e **menor** (share só de `ARQ`) | Relação "contém": só a obra é mascarada, o restante do share não; "dentro": caminhos deslocados corretos. Pastas acima da obra sem renomear/excluir/compartilhar | `qa_arq`, `qa_dono` | [ ] | |
+| O8 🟠 | **Renomear ou mover** a pasta da obra legada pelo dono | A máscara continua (a pasta é achada pelo `fileid`, não pelo nome); `project:list` mostra o caminho novo | `qa_dono` | [ ] | |
+| O9 🔴 | Máscara é *fail-open*: com a máscara ligada, `occ app:disable bimcde` e `qa_leitor` edita; reativar e conferir (ver P3) | Ao desativar, volta a edição total (R-11); **anotar**: nada avisa o administrador. Ao reativar a máscara volta, mas o que foi editado no intervalo não é listado (pendência P.1) | `qa_leitor`, admin do servidor | [ ] | |
+| O10 | `occ bimcde:repair LEG1`, `occ bimcde:consistency:check LEG1` e `integrity:verify LEG1` | **Limitação conhecida:** o reparo, o GroupSync e (conforme o comando) a verificação **ignoram obras legadas**: confirmar a mensagem e que não dá erro; a única checagem do legado é `access:check`/`acl:list` | admin do servidor | [ ] | |
+| O11 🔴 | **Migração do legado:** `occ bimcde:project:create QA4 "Obra Exemplo QA4"`, `team:add` das equipes que faltam, `project:migrate-legacy LEG1 QA4` (simulação), depois `--execute --report=/tmp/migracao.csv` duas vezes | Simulação não altera; cópia (nunca move), sha256 igual na origem e no destino; 2ª execução = `identical`; destino diferente = `conflict` e saída 1; arquivos fora das equipes = `unmapped`; comparar com `dev/tools/compare-trees.py` | admin do servidor | [ ] | |
+| O12 | Depois da migração, deixar o legado **somente leitura** (runbook, passo 7) e avisar os usuários do novo caminho `/CDE/QA4 – CDE` | Legado só leitura para todos menos o dono; clientes de sync reconfigurados; espaço dobrado conferido (`du`) | admin do servidor | [ ] | |
+
+## P. Desativar, reativar e atualizar o app (pendência P.1)
+
+Hoje **não há** passo de reparo ao reabilitar o app, nem auditoria da janela desabilitada, nem aviso ao administrador. Os passos abaixo **documentam o comportamento atual**; quando a P.1 for entregue, mudam os resultados esperados e vale repetir. Fazer em instância descartável com a obra `QA1` e, se existir, `LEG1`.
+
+| # | Passo | Resultado esperado | Quem | OK | Obs. |
+|---|---|---|---|---|---|
+| P1 🔴 | Anotar o estado antes: `occ bimcde:consistency:check`, `integrity:verify --full`, `audit:verify`, `member:list QA1`, número de linhas da auditoria. Depois `occ app:disable bimcde` | Arquivos e shares de `QA1` seguem acessíveis (camada 1 é *fail-safe*); a aba CDE e `/apps/bimcde/` somem; nada é apagado | admin do servidor | [ ] | |
+| P2 🔴 | **No intervalo**, fazer mudanças que o app não vê: criar usuário e colocá-lo num grupo `bimcde-*`; remover `qa_arq` do grupo da equipe pelo `occ group:removeuser`; criar, apagar e alterar arquivos na `02_PUBLICADO` como a conta `cde`; renomear um ponto de montagem | O Nextcloud aceita tudo (o app não está lá para vetar nem registrar) | admin do servidor | [ ] | |
+| P3 🔴 | `occ app:enable bimcde` e **reiniciar o PHP-FPM** (A16); abrir `/apps/bimcde/` | Ativa sem erro. **Anotar:** o que mostra o setup check, se há notificação, se a auditoria registrou a janela (hoje não), e se a conta de serviço foi mexida | admin do servidor | [ ] | |
+| P4 🔴 | Reconciliação **manual**: `occ bimcde:consistency:check`, `occ bimcde:access:check <conta> QA1 <caminho>`, `occ bimcde:integrity:verify QA1 --full`, `occ bimcde:repair QA1 --dry-run` e depois `repair QA1` | A inconsistência provocada em P2 é **acusada** (membro no grupo errado, arquivo alterado em `02_PUBLICADO`, ponto de montagem fora do lugar) e o reparo recria o que é recriável; auditoria crítica de integridade; o que o reparo não resolve fica listado. Este é o procedimento que a P.1 vai automatizar | admin do servidor | [ ] | |
+| P5 🔴 | `occ bimcde:audit:verify` depois de P4 | Cadeia íntegra (nenhum registro adulterado); documentar que não há registro do período desabilitado | admin do servidor | [ ] | |
+| P6 | **Atualizar com o app desabilitado:** `occ app:disable bimcde`, trocar a pasta pela versão nova, `occ app:enable bimcde` (ou `occ upgrade`) | Migrações rodam uma vez; versão nova; dados e conta de serviço intactos. Comparar com A11 (atualização com o app ativo) | admin do servidor | [ ] | |
+| P7 🟠 | **Nextcloud desabilita o app sozinho:** simular trocando temporariamente `max-version` no `info.xml` de uma cópia descartável (ou numa atualização real do NC) e rodar `occ upgrade` | O app aparece desativado com o motivo; o guia manda atualizar o app **antes** do NC (R-11); anotar o que o administrador vê e o que falta no guia | admin do servidor | [ ] | |
+| P8 | **Desativar o app com um pedido de revisão/pacote em andamento** ou um job na fila, e reativar | O pedido volta a andar (ReviewRecoveryJob) ou fica claramente parado; sem estado duplicado; nenhuma cópia parcial em `_STAGING` | admin do servidor | [ ] | |
+| P9 | **Reativar duas vezes seguidas** (`app:enable` com o app já ativo) e `occ app:disable` com obra encerrada | Idempotente: sem recriar conta, grupos nem pastas; sem erro | admin do servidor | [ ] | |
+
+> **Produção:** `P1`–`P9` e `A16b`, `A21`, `B10`, `B11`, `C5g`, `J11`, `J12`, `O9` alteram ou desligam coisas. Faça-os numa **cópia descartável** (restauração do backup em outra máquina/VM). Na produção, fique nos passos de leitura e nos marcados sem "descartável".
+
+## Q. Retenção, lixeira, versões, quota e cron
+
+| # | Passo | Resultado esperado | Quem | OK | Obs. |
+|---|---|---|---|---|---|
+| Q1 🔴 | Conferir os valores efetivos: `occ config:system:get trashbin_retention_obligation` e `versions_retention_obligation`, e a lixeira da obra na interface | `90, 365` (ou o escolhido); o setup check some. Com o padrão `auto` ou valor curto, o setup check avisa **com o comando** para corrigir | admin do servidor | [ ] | |
+| Q2 🟠 | **Expiração da lixeira:** em descartável, `occ config:system:set trashbin_retention_obligation --value="1, 2"`, apagar um arquivo do WIP, esperar/forçar `occ trashbin:expire` (confirme o nome em `occ list`) e abrir **Lixeira da obra** | Item **dentro** do prazo ainda restaura; depois do prazo some, e a interface não oferece mais o botão nem dá erro. Voltar para `90, 365` | `qa_arq_lider`, admin do servidor | [ ] | |
+| Q3 🟠 | **Versões do WIP:** editar o mesmo arquivo do WIP 3 vezes, ver as versões; com retenção curta, `occ versions:expire` (confirme em `occ list`) | Versões antigas somem **sem afetar** `C0n`/`P0n` (cópias explícitas); o guia avisa que versão de WIP não é garantida (R-03). Confirmar com a linha do tempo da aba CDE | `qa_arq`, admin do servidor | [ ] | |
+| Q4 | **Restaurar da lixeira** um arquivo cujo nome agora existe (conflito) e um de equipe cuja pasta foi renomeada | Mensagem clara; nada sobrescrito; o item continua na lixeira ou ganha sufixo | `qa_arq_lider` | [ ] | |
+| Q5 🟠 | **Cron real:** conferir **Administração › Configurações básicas** (último cron < 5 min), `occ background-job:list`, e `systemctl status` do timer/cron do sistema | "Cron" como modo; os jobs de A10 têm `last run` recente; com o cron parado por 1 hora, os efeitos (restauração, prazos, grandes revisões) simplesmente esperam e voltam depois (H10, E17, E22) | admin do servidor | [ ] | |
+| Q6 | Rodar cada job à mão: `occ background-job:execute <id>` para `DueDatesJob`, `IntegrityJob`, `ReviewRecoveryJob`, `FragmentsCleanupJob` e `RevokeProtectedTokensJob` | Cada um conclui sem exceção no log; rodar **duas vezes** não duplica notificação (L6) nem auditoria | admin do servidor | [ ] | |
+| Q7 🟡 | **Espaço em disco:** `df -h` na pasta de dados antes/depois de aprovar um IFC de ~100 MB e de arquivá-lo | Uso ≈ WIP + `_STAGING` (limpo no fim) + `C` + versões; conferir que `_STAGING` **volta a zero** e anotar a multiplicação para o guia de capacidade (R-06) | admin do servidor | [ ] | |
+| Q8 🟡 | **Desempenho do `IntegrityJob`** com a obra cheia: `time occ bimcde:integrity:verify QA1` e com `--full` | Anotar o tempo por GB (em ARM64); o job diário não passa de poucos minutos e não derruba o PHP (memória/timeout de CLI) | admin do servidor | [ ] | |
+
+## R. Vários usuários ao mesmo tempo
+
+Use duas ou mais janelas/contas e, quando possível, dois operadores. Os testes E18 (duas abas aprovando) e K20d (dois no mesmo IFC) já cobrem casos isolados.
+
+| # | Passo | Resultado esperado | Quem | OK | Obs. |
+|---|---|---|---|---|---|
+| R1 🔴 | **Dois administradores** adicionam **a mesma** participação ao mesmo tempo (duas abas) | Uma é criada; a outra recebe "participação já existe"; um único registro; grupos sincronizados uma vez | `qa_gestor`, `qa_duplo` | [ ] | |
+| R2 🔴 | Enquanto `qa_arq` envia para revisão, `qa_gestor` **encerra a participação** dele (e depois `qa_arq_lider` cancela o pedido em paralelo) | Estados consistentes; sem pedido "fantasma"; a recusa do envio ou o cancelamento vem com mensagem; auditoria na ordem certa | `qa_arq`, `qa_gestor` | [ ] | |
+| R3 | **Dois líderes** (ARQ) decidem o mesmo pedido: um aprova, outro rejeita ao mesmo tempo | Uma decisão vence, a outra recebe conflito; um único `C0n` ou o pedido rejeitado, nunca os dois | `qa_arq_lider`, `qa_multi` | [ ] | |
+| R4 🔴 | Autor **edita o arquivo no cliente de sync** enquanto o líder aprova | A cópia compartilhada tem o conteúdo **enviado** (sha256 do congelado); a edição nova vira WIP seguinte; sem erro de lock | `qa_arq`, `qa_arq_lider` | [ ] | |
+| R5 | Três pessoas **criam apontamentos** juntas na mesma obra e comentam o mesmo apontamento | Numeração `QA1-000n` sem repetição nem salto; nenhum comentário perdido | `qa_arq`, `qa_ele`, `qa_gestor` | [ ] | |
+| R6 | **Criar obra** (`QA5`) enquanto outra pessoa adiciona membros em `QA1` e aprova um pacote | Sem deadlock nem erro 500; o `GroupSyncService` não mistura obras; auditoria de cada obra íntegra (`audit:verify`) | `qa_gestor`, `qa_coord` | [ ] | |
+| R7 | **Pacote:** duas pessoas enviam pacotes com o mesmo contêiner; contratante aceita enquanto a coordenadora rejeita | Só um pacote por contêiner (G5); decisão única; contêiner nunca fica reservado para sempre | `qa_coord`, `qa_contrat` | [ ] | |
+| R8 🟡 | **10+ usuários** (ou um script com cookies de sessão de teste) abrindo a lista de obras e as abas pesadas ao mesmo tempo | Tempo de resposta aceitável; sem erro 500; sem estouro do pool de workers do FPM (`pm.max_children` no log: `server reached pm.max_children`) | vários | [ ] | |
+| R9 | **Sincronização de 3 clientes desktop** no mesmo WIP durante uma aprovação | Nenhuma conflict copy no WIP por causa do app; clientes terminam sincronizados | `qa_arq`, `qa_arq_lider`, `qa_multi` | [ ] | |
+
+## S. Varredura final dos comandos `occ`
+
+Rode **depois** dos blocos acima, na obra `QA1` (e `LEG1`/`QA4`, se existirem), e cole as saídas **sem dados reais** no relatório. É o "painel de saúde" do app.
+
+| # | Comando | Resultado esperado | OK | Obs. |
+|---|---|---|---|---|
+| S1 🔴 | `occ list \| grep bimcde` e `occ bimcde:<comando> --help` de cada um (23 comandos: `access:check`, `acl:list`, `acl:set`, `audit:export`, `audit:verify`, `backup:mark-verified`, `consistency:check`, `integrity:verify`, `member:add`, `member:list`, `member:remove`, `project:create`, `project:import-legacy`, `project:list`, `project:mask`, `project:migrate-legacy`, `project:sensitive`, `protection:confirm`, `protection:unlock`, `repair`, `service-account:harden`, `setup`, `team:add`) | Todos listados; ajuda no idioma do usuário que roda o `occ`; cada comando está descrito em `docs/admin-guide/pt_BR/occ.md` e `en/occ.md` (conferir que a ajuda e o guia dizem o mesmo) | [ ] | |
+| S2 | `occ bimcde:project:list` e `occ bimcde:member:list QA1` | Obras com código, modo (iso/legacy) e estado; participações ativas e encerradas | [ ] | |
+| S3 🔴 | `occ bimcde:consistency:check` (sem argumento e por obra), com `--json` | Sem divergência na obra sã; saída 0; `--json` válido (`python3 -m json.tool`) | [ ] | |
+| S4 🔴 | `occ bimcde:integrity:verify QA1 --full --json` | Sem problemas; contagem de arquivos = número real; saída 0 | [ ] | |
+| S5 🔴 | `occ bimcde:audit:verify` (todas as cadeias) e `occ bimcde:audit:export QA1 -o /tmp/qa1-audit.json` seguido de `occ bimcde:audit:verify --file /tmp/qa1-audit.json` | Cadeia íntegra; exportação nova (não sobrescreve arquivo existente); a verificação do arquivo confere com o banco | [ ] | |
+| S6 | `occ bimcde:access:check <conta> QA1 <caminho>` para 1 conta de cada papel × 4 caminhos (WIP próprio, WIP alheio, `01_COMPARTILHADO`, `02_PUBLICADO`) | Igual ao simulador (C11) e ao que o Arquivos mostra; vira a **matriz de referência** para o relatório | [ ] | |
+| S7 | `occ bimcde:repair QA1 --dry-run` e sem `--dry-run` numa obra sã | Dry-run sem mudança; reparo real "nada a fazer" e sem alterar datas/auditoria além do registro do reparo | [ ] | |
+| S8 | `occ bimcde:setup` (sem opções) e `occ bimcde:backup:mark-verified` | Situação da conta/retenção/criadores correta; o backup só é marcado depois de J12 | [ ] | |
+| S9 | Saída e código de retorno de cada comando com **argumento inválido** (obra inexistente, usuário inexistente, caminho com `..`) | Mensagem clara, código ≠ 0, nada alterado, sem stack trace | [ ] | |
+
 ---
 
 ## Limitações conhecidas (não são defeitos novos)
@@ -290,6 +432,12 @@ Não abra apontamento para estes itens; estão no `CHANGELOG.md` e no `PROGRESS.
 - comparação com a revisão anterior e IDS não implementados; datas seriais do Excel podem exigir texto `AAAA-MM-DD`;
 - auditoria: sem reselagem após troca do segredo e sem comando para registros sem selo; a ponta da cadeia não é autenticada;
 - integridade: cópias arquivadas antigas só têm a existência conferida; sem comando para aceitar um órfão legítimo.
+- **pendências pós-0.5 (`PROGRESS.md`)**, cujo comportamento atual os blocos P e A16 apenas registram:
+  - P.1: sem reconciliação automática, sem auditoria da janela e sem aviso quando o app volta de uma desabilitação; `occ bimcde:repair` ignora obras legadas;
+  - P.2: sem plano B automático quando o uid `cde` já pertence a outra pessoa (a adoção é manual, `--adopt-account`);
+  - P.3: CI só em PHP 8.3 (8.4 e 8.5 sem cobertura automática) e o guia ainda não manda reiniciar o PHP-FPM depois de copiar o app.
+
+**Candidatos a apontamento (não são limitações aceitas):** a busca de contas do seletor de membros não mostra o próprio usuário logado (comportamento do núcleo do Nextcloud; C5c); não há trava de "último administrador" (C5g); o motivo do encerramento de participação só é exigido pela interface (C7b).
 
 ## Como relatar um defeito
 
@@ -305,8 +453,10 @@ Executor: <iniciais> (sem nome completo)
 
 | Bloco | Testes | OK | Falhas | Bloqueios (🔴) |
 |---|---|---|---|---|
-| A | 14 | | | |
-| ... |
+| A | 22 | | | |
+| ... (B a S) |
+
+Contar os passos com sufixo (`A15`, `C5b`…) como testes à parte e registrar a plataforma (A15) no cabeçalho.
 
 Falhas: <id> — resumo — apontamento <link>
 Decisão: [ ] aprovado  [ ] aprovado com ressalvas  [ ] reprovado
