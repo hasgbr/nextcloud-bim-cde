@@ -84,6 +84,20 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 
 - [x] I.1 — Instalação assistida: conta de serviço criada ao ativar o app, tela Administração › CDE BIM e `occ bimcde:setup` (ADR-009)
 
+## Pendências pós-0.5 — Reabilitação do app depois de uma atualização do Nextcloud
+
+- [ ] P.1 — Reconciliação automática ao reabilitar/atualizar o app. Hoje não há nenhum passo de reparo em `appinfo/info.xml` além do de instalação (`ProvisionServiceAccount`), e `occ bimcde:repair` ignora obras legadas (`mode=legacy`). Quando o Nextcloud desabilita o app (`max-version=35`), a máscara de storage some (fail-open, R-11) e o que acontece no intervalo não passa pela auditoria nem pela sincronização de grupos. Escopo a definir:
+  - passo de reparo `post-migration` (ou ao habilitar o app) que rode, sem intervenção, `consistency:check`, `access:check`, `integrity:verify` e o reparo das obras ISO, e registre na auditoria a janela em que o app ficou desabilitado;
+  - obras legadas: detectar compartilhamentos cujas permissões divergem das regras da máscara (edição feita no intervalo), listar para revisão e religar a máscara só se ela já estava ligada;
+  - aviso ao administrador (setup check/notificação) quando o app volta de uma desabilitação, com o resumo do que foi encontrado;
+  - teste de integração: desabilitar o app, alterar usuários, grupos e arquivos, reabilitar e conferir o resultado.
+
+- [ ] P.2 — Plano B automático quando já existe um usuário `cde` que não é do app. Hoje `ProvisionServiceAccount` não toca em conta existente e a instalação fica dependendo de o administrador adotá-la à mão (`occ bimcde:setup --adopt-account`), o que tira a senha e bloqueia o login de uma conta que pode ser de uma pessoa. A chave de configuração `service_account` (`ServiceAccount::uid()`) já permite outro uid. Escopo a definir:
+  - se o uid padrão já existe e não foi criado pelo app (`provisioned_account`), escolher sozinho um uid livre (por exemplo `cde-bim`, `cde-bim-2`…), gravá-lo em `service_account`, criar e proteger a conta nova, sem tocar na existente;
+  - registrar o uid escolhido e o motivo na auditoria e na saída da instalação, e mostrar na tela Administração › CDE BIM, com a opção de adotar a conta existente se o administrador preferir;
+  - respeitar `auto_provision=0` e um uid já configurado pelo administrador (nunca trocar sozinho depois de haver obras);
+  - testes: instalação com `cde` ocupado por usuário comum, com o uid alternativo também ocupado e com reinstalação (idempotência).
+
 ## FASE 6 — (ADIADA, fora do escopo da v1) Integrações externas via API
 
 - [-] 6.1 — Foundation API 1.1 + OAuth2 (futuro) — adiada (sem API externa na v1)
