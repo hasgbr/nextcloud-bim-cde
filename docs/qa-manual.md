@@ -1,4 +1,4 @@
-# Lista de QA manual do aplicativo instalado (v0.5.0)
+# Lista de QA manual do aplicativo instalado (v0.5.1-beta.1)
 
 Roteiro para quem recebe o pacote `bimcde-<versão>.tar.gz` e quer **conferir à mão** se o CDE BIM funciona numa instância Nextcloud 35 já instalada. Complementa os testes automáticos (unit, servidor, e2e): aqui se testa o que só um humano percebe, como texto cortado, mensagem confusa, fluxo estranho e comportamento nos clientes reais.
 
@@ -299,7 +299,7 @@ Inclua: bloco e número do teste (ex.: `E9`), versão do app e do Nextcloud, con
 
 ```
 # QA manual — <AAAA-MM-DD>
-Versão do app: 0.5.0 · Nextcloud: 35.0.x · PHP: x.y · Banco: ...
+Versão do app: 0.5.1-beta.1 · Nextcloud: 35.0.x · PHP: x.y · Banco: ...
 Navegadores/clientes: ...
 Executor: <iniciais> (sem nome completo)
 

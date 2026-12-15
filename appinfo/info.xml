@@ -28,7 +28,7 @@
 - notificações, atividades e trilha de auditoria.
 
 **Situação:** beta. Teste em um ambiente de homologação e mantenha backup antes de usar em produção.]]></description>
-	<version>0.5.0</version>
+	<version>0.5.1-beta.1</version>
 	<licence>AGPL-3.0-or-later</licence>
 	<author>nextcloud-bim-cde contributors</author>
 	<namespace>BimCde</namespace>
