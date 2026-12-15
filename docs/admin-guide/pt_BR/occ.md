@@ -94,7 +94,7 @@ Com a máscara ligada:
 
 | Comando | O que faz |
 |---|---|
-| `bimcde:setup [--creators=<grupo>[,<grupo>]] [--retention] [--adopt-account]` | Mostra a situação da configuração inicial e cria e protege a conta de serviço **se ela não existir**. `--creators` define os grupos que criam obras (substitui a lista), `--retention` troca a retenção insegura da lixeira e das versões por `90, 365` e `--adopt-account` protege uma conta de serviço que já existe (remove a senha e bloqueia o login). Pode ser repetido. A mesma tela existe em Administração › CDE BIM. |
+| `bimcde:setup [--creators=<grupo>[,<grupo>]] [--retention] [--adopt-account \| --alternative-account \| --use-existing-account]` | Mostra a situação da configuração inicial e cria e protege a conta de serviço **se ela não existir**. `--creators` define os grupos que criam obras (substitui a lista), `--retention` troca a retenção insegura da lixeira e das versões por `90, 365` e `--adopt-account` protege uma conta de serviço que já existe (remove a senha e bloqueia o login). Se a conta pertence a uma pessoa, `--alternative-account` cria, protege e passa a usar outra (`cde-bim`, `cde-bim-2`…) sem tocar na existente; `--use-existing-account` desfaz isso e adota a original. As duas só valem enquanto nenhuma obra tiver arquivos na conta em uso. Pode ser repetido. A mesma tela existe em Administração › CDE BIM. |
 
 ## Conta de serviço protegida
 

@@ -98,7 +98,7 @@ Na **produção** de uma pessoa só, quem executa costuma ser o administrador do
 | B6 | Gerar app password para `cde` (**Segurança**, ou via OCS) | Recusado ou ignorado pelo app; setup check acusa se existir | `qa_admin` | [ ] | |
 | B7 | Ativar o app *User retention* (se disponível) sem excluir o grupo `bimcde-protegidos` | Setup check de retenção de usuários avisa | `qa_admin` | [ ] | |
 | B8 | Conferir backup: `occ bimcde:backup:mark-verified` e rever o setup check | Aviso de backup some e mostra a data | admin do servidor | [ ] | |
-| B9 | Conta `cde` **que já existia com arquivos** (cenário de produção com migração prévia): `occ bimcde:setup` sem opções, depois `occ user:info cde` e `occ bimcde:setup --adopt-account` só em cópia descartável | Sem opções: só mostra a situação, não altera. `--adopt-account` remove a senha e bloqueia o login (**anotar** o aviso e se pede confirmação). Hoje não há plano B automático para uid ocupado (P.2): registrar o texto exato do aviso na ativação e no setup check | admin do servidor | [ ] | |
+| B9 | Conta `cde` **que já existia com arquivos** (cenário de produção com migração prévia): `occ bimcde:setup` sem opções, depois `occ user:info cde` e `occ bimcde:setup --adopt-account` só em cópia descartável | Sem opções: só mostra a situação, não altera. `--adopt-account` remove a senha e bloqueia o login (**anotar** o aviso e se pede confirmação). Com P.2: numa instalação **nova** com `cde` de outra pessoa, a ativação cria e usa `cde-bim` (aviso no terminal) e a tela oferece **Usar "cde" no lugar**; conferir que a senha de `cde` continua valendo até essa escolha, e que depois de criar uma obra a troca é recusada (409) | admin do servidor | [ ] | |
 | B10 🟠 | Em instância descartável, `occ user:disable cde` e abrir a obra com `qa_arq` e `qa_gestor` | Anotar o efeito (arquivos acessíveis? shares continuam? setup check acusa?). Reativar com `occ user:enable cde` e conferir que tudo volta | admin do servidor | [ ] | |
 | B11 🟡 | Quota: em descartável, `occ user:setting cde files quota 50MB` e tentar aprovar (E9) um arquivo maior que o espaço restante | Falha **limpa**: mensagem compreensível, nenhum arquivo parcial em `_STAGING` ou `01_COMPARTILHADO`, pedido volta ao estado anterior ou fica em estado retomável; `occ bimcde:consistency:check` sem divergência. Restaurar a quota (`default`) | `qa_arq_lider` | [ ] | |
 
@@ -437,7 +437,6 @@ Não abra apontamento para estes itens; estão no `CHANGELOG.md` e no `PROGRESS.
 - integridade: cópias arquivadas antigas só têm a existência conferida; sem comando para aceitar um órfão legítimo.
 - **pendências pós-0.5 (`PROGRESS.md`)**, cujo comportamento atual os blocos P e A16 apenas registram:
   - P.1: sem reconciliação automática, sem auditoria da janela e sem aviso quando o app volta de uma desabilitação; `occ bimcde:repair` ignora obras legadas;
-  - P.2: sem plano B automático quando o uid `cde` já pertence a outra pessoa (a adoção é manual, `--adopt-account`);
   - P.3: CI só em PHP 8.3 (8.4 e 8.5 sem cobertura automática) e o guia ainda não manda reiniciar o PHP-FPM depois de copiar o app.
 
 **Candidatos a apontamento (não são limitações aceitas).** Os três primeiros foram conferidos no código (app e núcleo do NC 35); os demais ficam para confirmar na execução:

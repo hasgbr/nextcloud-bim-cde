@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\BimCde\Service;
 
 use OCA\BimCde\AppInfo\Application;
+use OCA\BimCde\Db\ProjectMapper;
 use OCA\BimCde\Exception\ProjectException;
 use OCA\BimCde\SetupCheck\ServiceAccountCheck;
 use OCP\IAppConfig;
@@ -46,6 +47,15 @@ class AppSetup {
 	/** Chave de configuração: uid da conta que o próprio app criou (sem login até hoje), para dispensar a confirmação de "adotar" se a proteção falhar no meio. */
 	public const KEY_PROVISIONED = 'provisioned_account';
 
+	/**
+	 * Chave de configuração: uid padrão que já pertencia a outra conta quando o app escolheu um uid
+	 * alternativo (plano B, P.2). Mostrado ao administrador, que pode preferir adotar a conta existente.
+	 */
+	public const KEY_FALLBACK_FROM = 'service_account_fallback_from';
+
+	/** Quantos uids alternativos tentar (`<uid>-bim`, `<uid>-bim-2`, …) antes de desistir. */
+	public const MAX_ALTERNATIVES = 20;
+
 	/** Teto de grupos em `project_creators`. */
 	public const MAX_CREATOR_GROUPS = 50;
 
@@ -59,6 +69,7 @@ class AppSetup {
 		private readonly ServiceAccount $account,
 		private readonly ServiceAccountHardening $hardening,
 		private readonly ProjectCreators $creators,
+		private readonly ProjectMapper $projects,
 		private readonly IUserManager $users,
 		private readonly IGroupManager $groups,
 		private readonly IAppConfig $appConfig,
@@ -78,7 +89,7 @@ class AppSetup {
 	 *
 	 * @return array{
 	 *   ready: bool,
-	 *   serviceAccount: array{uid: string, state: string, detail: string, canCreate: bool, canAdopt: bool},
+	 *   serviceAccount: array{uid: string, state: string, detail: string, canCreate: bool, canAdopt: bool, canUseAlternative: bool, fallbackFrom: ?string, canUseExisting: bool},
 	 *   creators: array{state: string, groups: list<array{id: string, name: string}>},
 	 *   retention: array{state: string, values: array<string, string>, recommended: string, writable: bool}
 	 * }
@@ -223,21 +234,35 @@ class AppSetup {
 	}
 
 	/**
-	 * Passo de instalação: cria e protege a conta de serviço **nova**. Não faz nada (e não lança) se a
-	 * criação automática estiver desligada, se a conta já existir ou se o administrador já escolheu
-	 * outro uid.
+	 * Passo de instalação: cria e protege a conta de serviço **nova**. Nunca lança.
 	 *
-	 * @return string|null mensagem de aviso se a criação ou a proteção falhou (para o terminal de quem ativa o app)
+	 * - criação automática desligada (`auto_provision=0`): nada;
+	 * - a conta não existe: cria e protege;
+	 * - a conta existe e o app a criou (a proteção falhou no meio): protege de novo;
+	 * - a conta existe, é de outra pessoa e o administrador **não** escolheu o uid: plano B (P.2), cria
+	 *   e protege uma conta com uid livre (`cde-bim`, `cde-bim-2`…) e grava esse uid em `service_account`,
+	 *   sem tocar na existente; só se nenhuma obra tiver a conta padrão como dona;
+	 * - nos demais casos (uid configurado pelo administrador, conta já protegida): nada.
+	 *
+	 * @return string|null mensagem para o terminal de quem ativa o app (aviso de falha ou do uid alternativo)
 	 */
 	public function provisionOnInstall(): ?string {
 		try {
-			if (!$this->appConfig->getValueBool(Application::APP_ID, self::KEY_AUTO_PROVISION, true)) {
-				return null;
+			$uid = $this->account->uid();
+			$user = $this->users->get($uid);
+			$decision = self::installDecision(
+				$this->appConfig->getValueBool(Application::APP_ID, self::KEY_AUTO_PROVISION, true),
+				$this->appConfig->hasKey(Application::APP_ID, 'service_account'),
+				$user === null ? null : $this->hardening->status($user),
+				$user !== null && $this->createdByApp($user),
+				$this->projects->existsWithOwner($uid),
+			);
+			if ($decision === 'create' || $decision === 'resume') {
+				$this->provisionAccount('install');
+			} elseif ($decision === 'fallback') {
+				$chosen = $this->provisionAlternative('install');
+				return $this->l->t('The account "%1$s" already exists and was not created by the app, so it was left untouched. The app created and protected the service account "%2$s" instead. To use "%1$s" anyway, open Administration › CDE BIM.', [$uid, $chosen]);
 			}
-			if ($this->users->get($this->account->uid()) !== null) {
-				return null;
-			}
-			$this->provisionAccount('install');
 		} catch (Throwable $e) {
 			// a instalação do app nunca falha por isto: o setup check e a tela de administração mostram o que falta
 			$this->logger->warning('bimcde: the service account could not be created or protected on install', ['exception' => $e]);
@@ -246,14 +271,126 @@ class AppSetup {
 		return null;
 	}
 
+	/**
+	 * Decisão do passo de instalação (pura, para testar cada combinação).
+	 *
+	 * @param bool $auto `auto_provision`
+	 * @param bool $configured o administrador gravou `service_account`
+	 * @param ?string $state estado da proteção da conta (`ServiceAccountHardening::status`), null se não existe
+	 * @param bool $createdByApp a conta foi criada pelo app e ninguém entrou nela
+	 * @param bool $hasProjects alguma obra tem essa conta como dona
+	 * @return 'skip'|'create'|'resume'|'fallback'
+	 */
+	public static function installDecision(bool $auto, bool $configured, ?string $state, bool $createdByApp, bool $hasProjects): string {
+		if (!$auto) {
+			return 'skip';
+		}
+		if ($state === null) {
+			return 'create';
+		}
+		if ($createdByApp) {
+			return $state === 'ok' ? 'skip' : 'resume';
+		}
+		if ($configured || $hasProjects || $state === 'ok') {
+			return 'skip';
+		}
+		return 'fallback';
+	}
+
+	/**
+	 * Plano B (P.2): a conta configurada existe e não é do app, então cria e protege outra, com o
+	 * primeiro uid livre entre `<uid>-bim`, `<uid>-bim-2`… e passa a usá-la. A conta existente não é
+	 * tocada. Recusa se alguma obra já tem a conta atual como dona (trocar perderia os arquivos).
+	 *
+	 * @return string uid escolhido
+	 * @throws ProjectException INVALID (não se aplica), CONFLICT (há obras) ou FAILED (nenhum uid livre, criação)
+	 */
+	public function provisionAlternative(string $actor): string {
+		$taken = $this->account->uid();
+		$existing = $this->users->get($taken);
+		if ($existing === null) {
+			throw new ProjectException($this->l->t('The account "%s" does not exist: create it instead of choosing another one.', [$taken]), ProjectException::INVALID);
+		}
+		if ($this->createdByApp($existing) || $this->hardening->status($existing) === 'ok') {
+			throw new ProjectException($this->l->t('The account "%s" is already the service account of the app.', [$taken]), ProjectException::INVALID);
+		}
+		if ($this->projects->existsWithOwner($taken)) {
+			throw new ProjectException($this->l->t('Projects already store their files in the account "%s": the service account cannot be changed.', [$taken]), ProjectException::CONFLICT);
+		}
+		$chosen = null;
+		foreach (self::alternativeUids($taken) as $candidate) {
+			if (!$this->users->userExists($candidate)) {
+				$chosen = $candidate;
+				break;
+			}
+		}
+		if ($chosen === null) {
+			throw new ProjectException($this->l->t('No free account name was found for the service account (tried "%s" and %d more). Choose one with: occ config:app:set bimcde service_account --value=<uid>', [$taken . '-bim', self::MAX_ALTERNATIVES - 1]), ProjectException::FAILED);
+		}
+		$this->appConfig->setValueString(Application::APP_ID, 'service_account', $chosen);
+		$this->appConfig->setValueString(Application::APP_ID, self::KEY_FALLBACK_FROM, $taken);
+		$this->audit->log(null, $actor, 'setup.account_fallback', 'user', $chosen, ['taken' => $taken]);
+		$this->provisionAccount($actor);
+		return $chosen;
+	}
+
+	/**
+	 * Volta do plano B: usa a conta original (a que já existia) como conta de serviço e a protege (tira a
+	 * senha e bloqueia o login). Só enquanto nenhuma obra guardar arquivos na conta alternativa. A conta
+	 * alternativa continua existindo e protegida; para excluí-la, ver o guia (destrava em duas etapas).
+	 *
+	 * @return string uid que passou a ser usado
+	 * @throws ProjectException INVALID (sem plano B), CONFLICT (há obras) ou NOT_FOUND
+	 */
+	public function useExistingAccount(string $actor): string {
+		$original = $this->appConfig->getValueString(Application::APP_ID, self::KEY_FALLBACK_FROM, '');
+		$current = $this->account->uid();
+		if ($original === '') {
+			throw new ProjectException($this->l->t('The app did not choose an alternative service account.'), ProjectException::INVALID);
+		}
+		if ($this->projects->existsWithOwner($current)) {
+			throw new ProjectException($this->l->t('Projects already store their files in the account "%s": the service account cannot be changed.', [$current]), ProjectException::CONFLICT);
+		}
+		if ($this->users->get($original) === null) {
+			throw new ProjectException($this->l->t('The account "%s" does not exist.', [$original]), ProjectException::NOT_FOUND);
+		}
+		$this->appConfig->setValueString(Application::APP_ID, 'service_account', $original);
+		$this->appConfig->deleteKey(Application::APP_ID, self::KEY_FALLBACK_FROM);
+		$this->hardening->harden($original, $actor);
+		$this->audit->log(null, $actor, 'setup.account_reverted', 'user', $original, ['alternative' => $current]);
+		return $original;
+	}
+
+	/** @return list<string> uids alternativos, na ordem em que são tentados */
+	public static function alternativeUids(string $taken): array {
+		$out = [$taken . '-bim'];
+		for ($i = 2; $i <= self::MAX_ALTERNATIVES; $i++) {
+			$out[] = $taken . '-bim-' . $i;
+		}
+		return $out;
+	}
+
 	/** A conta foi criada pelo próprio app e ninguém entrou nela? Então não é "de uma pessoa". */
 	private function createdByApp(IUser $user): bool {
 		$uid = $this->appConfig->getValueString(Application::APP_ID, self::KEY_PROVISIONED, '');
 		return $uid !== '' && strtolower($uid) === strtolower($user->getUID()) && $user->getLastLogin() === 0;
 	}
 
-	/** @return array{uid: string, state: string, detail: string, canCreate: bool, canAdopt: bool} */
+	/** @return array{uid: string, state: string, detail: string, canCreate: bool, canAdopt: bool, canUseAlternative: bool, fallbackFrom: ?string, canUseExisting: bool} */
 	private function accountStatus(): array {
+		$base = $this->baseAccountStatus();
+		$uid = $base['uid'];
+		$user = $this->users->get($uid);
+		$hasProjects = $this->projects->existsWithOwner($uid);
+		$fallback = $this->appConfig->getValueString(Application::APP_ID, self::KEY_FALLBACK_FROM, '');
+		$base['canUseAlternative'] = $user !== null && $base['state'] !== 'ok' && !$base['canCreate'] && !$hasProjects;
+		$base['fallbackFrom'] = $fallback === '' ? null : $fallback;
+		$base['canUseExisting'] = $fallback !== '' && !$hasProjects && $this->users->userExists($fallback);
+		return $base;
+	}
+
+	/** @return array{uid: string, state: string, detail: string, canCreate: bool, canAdopt: bool} */
+	private function baseAccountStatus(): array {
 		$uid = $this->account->uid();
 		$user = $this->users->get($uid);
 		if ($user === null) {

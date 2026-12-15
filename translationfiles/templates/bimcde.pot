@@ -24,6 +24,10 @@ msgstr ""
 msgid "\"%s\" is in a controlled area but no container refers to it."
 msgstr ""
 
+#: src/views/AdminSetup.vue:33
+msgid "\"{taken}\" is the service account. Remove its password and block its login."
+msgstr ""
+
 #: lib/Command/AuditExportCommand.php:70
 msgid "%1$d records written to %2$s. Keep a copy outside this server."
 msgstr ""
@@ -430,6 +434,10 @@ msgstr ""
 msgid "An issue with this GUID already exists."
 msgstr ""
 
+#: src/views/AdminSetup.vue:206
+msgid "Another service account was created and protected."
+msgstr ""
+
 #: src/views/DeliverablesTab.vue:148
 #: src/views/MetadataTab.vue:68
 msgid "Apply import"
@@ -516,7 +524,7 @@ msgstr ""
 msgid "Assignee"
 msgstr ""
 
-#: lib/Service/AppSetup.php:141
+#: lib/Service/AppSetup.php:152
 msgid "At most %d groups are allowed."
 msgstr ""
 
@@ -888,7 +896,7 @@ msgstr ""
 msgid "Codes must be letters and digits only (no delimiter), at most 64 characters, at most %d per field."
 msgstr ""
 
-#: lib/Command/Setup.php:35
+#: lib/Command/Setup.php:37
 msgid "Comma-separated group ids allowed to create projects (replaces the current list)"
 msgstr ""
 
@@ -1037,8 +1045,12 @@ msgstr ""
 msgid "Create and protect the CDE BIM service account"
 msgstr ""
 
-#: src/views/AdminSetup.vue:31
+#: src/views/AdminSetup.vue:49
 msgid "Create and protect the service account"
+msgstr ""
+
+#: src/views/AdminSetup.vue:72
+msgid "Create another service account"
 msgstr ""
 
 #: src/views/IssuesTab.vue:296
@@ -1654,7 +1666,7 @@ msgstr ""
 msgid "Groups managed by the CDE app cannot be added as members."
 msgstr ""
 
-#: src/views/AdminSetup.vue:58
+#: src/views/AdminSetup.vue:85
 msgid "Groups that can create projects"
 msgstr ""
 
@@ -1691,8 +1703,16 @@ msgstr ""
 msgid "Identification"
 msgstr ""
 
+#: src/views/AdminSetup.vue:67
+msgid "If \"{uid}\" belongs to a person, leave it alone: the app can create and use another account."
+msgstr ""
+
 #: src/views/IssuesTab.vue:185
 msgid "If an issue already exists in this project"
+msgstr ""
+
+#: lib/Command/Setup.php:75
+msgid "If the account belongs to a person, run again with --alternative-account to create and use another account instead."
 msgstr ""
 
 #: src/services/reviews.ts:282
@@ -2367,7 +2387,7 @@ msgstr ""
 msgid "Next page"
 msgstr ""
 
-#: src/views/AdminSetup.vue:51
+#: src/views/AdminSetup.vue:78
 msgid "Nextcloud administrators always can. Choose groups to allow more people."
 msgstr ""
 
@@ -2407,6 +2427,10 @@ msgstr ""
 
 #: src/views/PackagesTab.vue:18
 msgid "No delivery packages yet"
+msgstr ""
+
+#: lib/Service/AppSetup.php:328
+msgid "No free account name was found for the service account (tried \"%s\" and %d more). Choose one with: occ config:app:set bimcde service_account --value=<uid>"
 msgstr ""
 
 #: src/views/IssuesTab.vue:84
@@ -2517,7 +2541,7 @@ msgstr ""
 msgid "Only files in the work in progress folder of a team can be sent for review."
 msgstr ""
 
-#: lib/Command/Setup.php:81
+#: lib/Command/Setup.php:102
 msgid "Only Nextcloud administrators can create projects. Use --creators=<group>[,<group>] to allow a group."
 msgstr ""
 
@@ -2691,7 +2715,7 @@ msgstr ""
 msgid "Passed"
 msgstr ""
 
-#: src/services/setup.ts:45
+#: src/services/setup.ts:57
 msgid "Password confirmation was cancelled. Nothing was changed."
 msgstr ""
 
@@ -2879,11 +2903,11 @@ msgstr ""
 msgid "Project creation failed"
 msgstr ""
 
-#: lib/Command/Setup.php:66
+#: lib/Command/Setup.php:87
 msgid "Project creators: Nextcloud administrators and the groups %s."
 msgstr ""
 
-#: lib/Command/Setup.php:65
+#: lib/Command/Setup.php:86
 msgid "Project creators: only Nextcloud administrators."
 msgstr ""
 
@@ -2929,11 +2953,16 @@ msgstr ""
 msgid "Projects"
 msgstr ""
 
+#: lib/Service/AppSetup.php:318
+#: lib/Service/AppSetup.php:352
+msgid "Projects already store their files in the account \"%s\": the service account cannot be changed."
+msgstr ""
+
 #: src/viewer/ui/ViewerUi.ts:77
 msgid "Properties"
 msgstr ""
 
-#: src/views/AdminSetup.vue:44
+#: src/views/AdminSetup.vue:62
 msgid "Protect the account"
 msgstr ""
 
@@ -3181,7 +3210,7 @@ msgstr ""
 msgid "Restoring from the project trash only runs in the background job (cron)."
 msgstr ""
 
-#: lib/Command/Setup.php:72
+#: lib/Command/Setup.php:93
 msgid "Retention already safe; nothing changed."
 msgstr ""
 
@@ -3205,11 +3234,11 @@ msgstr ""
 msgid "Retention period: {years} years"
 msgstr ""
 
-#: lib/Command/Setup.php:73
+#: lib/Command/Setup.php:94
 msgid "Retention set to \"%s\": %s."
 msgstr ""
 
-#: src/views/AdminSetup.vue:178
+#: src/views/AdminSetup.vue:209
 msgid "Retention updated."
 msgstr ""
 
@@ -3316,7 +3345,7 @@ msgid "Rule saved: %1$s on \"%2$s\" = %3$s."
 msgstr ""
 
 #: src/components/IssueDetail.vue:111
-#: src/views/AdminSetup.vue:66
+#: src/views/AdminSetup.vue:93
 #: src/views/ArchiveTab.vue:28
 #: src/views/DeliverablesTab.vue:189
 #: src/views/PackagesTab.vue:134
@@ -3339,7 +3368,7 @@ msgstr ""
 msgid "Save rule"
 msgstr ""
 
-#: src/views/AdminSetup.vue:177
+#: src/views/AdminSetup.vue:208
 msgid "Saved."
 msgstr ""
 
@@ -3425,23 +3454,28 @@ msgstr ""
 msgid "Service account"
 msgstr ""
 
-#: lib/Command/Setup.php:52
+#: lib/Command/Setup.php:70
 msgid "Service account \"%s\" created and protected."
 msgstr ""
 
-#: lib/Command/Setup.php:53
+#: lib/Command/Setup.php:54
+msgid "Service account \"%s\" protected and now in use."
+msgstr ""
+
+#: lib/Command/Setup.php:71
 msgid "Service account \"%s\" protected."
 msgstr ""
 
-#: lib/Command/Setup.php:58
+#: lib/Command/Setup.php:79
 msgid "Service account \"%s\": protected."
 msgstr ""
 
-#: src/views/AdminSetup.vue:175
+#: src/views/AdminSetup.vue:204
 msgid "Service account created and protected."
 msgstr ""
 
-#: src/views/AdminSetup.vue:176
+#: src/views/AdminSetup.vue:205
+#: src/views/AdminSetup.vue:207
 msgid "Service account protected."
 msgstr ""
 
@@ -3449,19 +3483,19 @@ msgstr ""
 msgid "Set or remove a storage mask rule of a legacy project"
 msgstr ""
 
-#: src/views/AdminSetup.vue:80
+#: src/views/AdminSetup.vue:107
 msgid "Set the recommended retention ({value})"
 msgstr ""
 
-#: lib/Command/Setup.php:36
+#: lib/Command/Setup.php:38
 msgid "Set the trash bin and versions retention to the recommended range when it is unsafe"
 msgstr ""
 
-#: lib/Command/Setup.php:83
+#: lib/Command/Setup.php:104
 msgid "Setup complete."
 msgstr ""
 
-#: lib/Command/Setup.php:83
+#: lib/Command/Setup.php:104
 msgid "Setup incomplete: see the notes above and Administration › Overview."
 msgstr ""
 
@@ -3872,12 +3906,29 @@ msgstr ""
 msgid "The <strong>status</strong> of an issue I created or follow changes"
 msgstr ""
 
-#: lib/Service/AppSetup.php:125
+#: lib/Service/AppSetup.php:264
+msgid "The account \"%1$s\" already exists and was not created by the app, so it was left untouched. The app created and protected the service account \"%2$s\" instead. To use \"%1$s\" anyway, open Administration › CDE BIM."
+msgstr ""
+
+#: lib/Command/Setup.php:50
+msgid "The account \"%1$s\" was left untouched. Service account \"%2$s\" created, protected and now in use."
+msgstr ""
+
+#: lib/Service/AppSetup.php:136
 msgid "The account \"%s\" already exists and may belong to a person. Protecting it removes its password and blocks its login. Confirm that it is the service account to continue."
 msgstr ""
 
+#: lib/Service/AppSetup.php:355
 #: lib/Service/ServiceAccountHardening.php:64
 msgid "The account \"%s\" does not exist."
+msgstr ""
+
+#: lib/Service/AppSetup.php:312
+msgid "The account \"%s\" does not exist: create it instead of choosing another one."
+msgstr ""
+
+#: lib/Service/AppSetup.php:315
+msgid "The account \"%s\" is already the service account of the app."
 msgstr ""
 
 #: lib/Service/ProtectionUnlockService.php:57
@@ -3888,27 +3939,31 @@ msgstr ""
 msgid "The account \"%s\" must be a local account (backend \"Database\"), not %s."
 msgstr ""
 
-#: src/views/AdminSetup.vue:124
+#: src/views/AdminSetup.vue:29
+msgid "The account \"{taken}\" already existed and was not created by the app, so it was left untouched. The app uses \"{uid}\" instead."
+msgstr ""
+
+#: src/views/AdminSetup.vue:152
 msgid "The account \"{uid}\" exists and is protected: no password, login blocked."
 msgstr ""
 
-#: src/views/AdminSetup.vue:130
+#: src/views/AdminSetup.vue:158
 msgid "The account \"{uid}\" exists but its login is not blocked. If it is the service account, protect it (this removes its password)."
 msgstr ""
 
-#: src/views/AdminSetup.vue:127
+#: src/views/AdminSetup.vue:155
 msgid "The account \"{uid}\" is not a local account. The service account must be local."
 msgstr ""
 
-#: src/views/AdminSetup.vue:129
+#: src/views/AdminSetup.vue:157
 msgid "The account \"{uid}\" signed in after it was protected. Investigate, then protect it again."
 msgstr ""
 
-#: src/views/AdminSetup.vue:125
+#: src/views/AdminSetup.vue:153
 msgid "The account \"{uid}\" that stores the project files does not exist yet."
 msgstr ""
 
-#: src/views/AdminSetup.vue:126
+#: src/views/AdminSetup.vue:154
 msgid "The account \"{uid}\" was created by the app, but it could not be protected. Try again."
 msgstr ""
 
@@ -3922,6 +3977,10 @@ msgstr ""
 
 #: lib/SetupCheck/ServiceAccountCheck.php:93
 msgid "The app \"User retention\" is enabled: it deletes inactive accounts, and the service account never signs in. Exclude the group \"%s\" (the service account is a member) in its settings and confirm it."
+msgstr ""
+
+#: lib/Service/AppSetup.php:349
+msgid "The app did not choose an alternative service account."
 msgstr ""
 
 #: lib/Service/RepairService.php:163
@@ -4070,7 +4129,7 @@ msgstr ""
 msgid "The current published file of the container %s does not match its recorded checksum. Nothing was published."
 msgstr ""
 
-#: src/views/AdminSetup.vue:142
+#: src/views/AdminSetup.vue:170
 msgid "The current retention ({values}) lets Nextcloud delete trashed files and old versions of any age when the disk is short on space."
 msgstr ""
 
@@ -4084,6 +4143,10 @@ msgstr ""
 
 #: lib/Service/DeliverableService.php:415
 msgid "The date \"%s\" is not valid; use YYYY-MM-DD."
+msgstr ""
+
+#: lib/Command/Setup.php:59
+msgid "The default account \"%1$s\" belongs to someone else, so the app uses \"%2$s\". To use \"%1$s\" instead (removes its password and blocks its login), run again with --use-existing-account."
 msgstr ""
 
 #: lib/Service/NamingService.php:92
@@ -4300,11 +4363,11 @@ msgstr ""
 msgid "The group \"%s\" already exists. Run the repair command."
 msgstr ""
 
-#: lib/Service/AppSetup.php:163
+#: lib/Service/AppSetup.php:174
 msgid "The group \"%s\" does not exist."
 msgstr ""
 
-#: lib/Service/AppSetup.php:157
+#: lib/Service/AppSetup.php:168
 msgid "The group \"%s\" is managed by the app and cannot be used here."
 msgstr ""
 
@@ -4380,7 +4443,7 @@ msgstr ""
 msgid "The list \"%s\" cannot be empty."
 msgstr ""
 
-#: lib/Controller/SetupController.php:70
+#: lib/Controller/SetupController.php:95
 msgid "The list of groups must contain only group ids."
 msgstr ""
 
@@ -4412,11 +4475,11 @@ msgstr ""
 msgid "The name has extra parts after the last field: \"%s\"."
 msgstr ""
 
-#: lib/Service/AppSetup.php:190
+#: lib/Service/AppSetup.php:201
 msgid "The Nextcloud configuration could not be written: %s"
 msgstr ""
 
-#: src/views/AdminSetup.vue:83
+#: src/views/AdminSetup.vue:110
 msgid "The Nextcloud configuration is read-only: set these values in config.php."
 msgstr ""
 
@@ -4451,7 +4514,7 @@ msgstr ""
 msgid "The password of \"%s\" could not be replaced: %s"
 msgstr ""
 
-#: src/views/AdminSetup.vue:128
+#: src/views/AdminSetup.vue:156
 msgid "The password of \"{uid}\" was changed after it was protected, so someone may know it. Protect it again."
 msgstr ""
 
@@ -4567,7 +4630,7 @@ msgstr ""
 msgid "The restored item was not found."
 msgstr ""
 
-#: src/views/AdminSetup.vue:141
+#: src/views/AdminSetup.vue:169
 msgid "The retention is safe ({values})."
 msgstr ""
 
@@ -4611,11 +4674,11 @@ msgstr ""
 #: src/services/packages.ts:83
 #: src/services/reviews.ts:169
 #: src/services/reviews.ts:206
-#: src/services/setup.ts:59
+#: src/services/setup.ts:71
 msgid "The server could not be reached. Try again."
 msgstr ""
 
-#: lib/Command/Setup.php:55
+#: lib/Command/Setup.php:73
 msgid "The service account \"%s\" already exists. To protect it (removes its password and blocks its login) run again with --adopt-account."
 msgstr ""
 
@@ -4623,11 +4686,11 @@ msgstr ""
 msgid "The service account \"%s\" belongs to a group excluded from sharing: the app cannot create the project shares."
 msgstr ""
 
-#: lib/Service/AppSetup.php:320
+#: lib/Service/AppSetup.php:457
 msgid "The service account \"%s\" could not be created."
 msgstr ""
 
-#: lib/Service/AppSetup.php:326
+#: lib/Service/AppSetup.php:463
 msgid "The service account \"%s\" could not be created: %s"
 msgstr ""
 
@@ -4655,7 +4718,7 @@ msgstr ""
 msgid "The service account \"%s\" must be a local account (backend \"Database\"), not %s."
 msgstr ""
 
-#: lib/Command/Setup.php:46
+#: lib/Command/Setup.php:64
 msgid "The service account \"%s\" must be a local account."
 msgstr ""
 
@@ -4667,7 +4730,7 @@ msgstr ""
 msgid "The service account \"%s\" that stores the project files does not exist. Create it before creating projects."
 msgstr ""
 
-#: lib/Service/AppSetup.php:115
+#: lib/Service/AppSetup.php:126
 msgid "The service account \"%s\" was created, but it could not be protected: %s. Run the setup again."
 msgstr ""
 
@@ -4679,7 +4742,7 @@ msgstr ""
 msgid "The service account cannot be a project member."
 msgstr ""
 
-#: lib/Service/AppSetup.php:244
+#: lib/Service/AppSetup.php:269
 msgid "The service account could not be set up automatically: %s. Open Administration › CDE BIM or run: occ bimcde:setup"
 msgstr ""
 
@@ -4796,7 +4859,7 @@ msgstr ""
 msgid "The trash is empty"
 msgstr ""
 
-#: lib/Service/AppSetup.php:194
+#: lib/Service/AppSetup.php:205
 msgid "The value of \"%s\" is defined somewhere else (another configuration file or an environment variable) and was not changed. Change it there."
 msgstr ""
 
@@ -4861,7 +4924,7 @@ msgstr ""
 msgid "This account holds the files of the CDE projects and is protected against deletion."
 msgstr ""
 
-#: src/views/AdminSetup.vue:36
+#: src/views/AdminSetup.vue:54
 msgid "This account is the service account. Remove its password and block its login."
 msgstr ""
 
@@ -5050,11 +5113,11 @@ msgstr ""
 msgid "Top"
 msgstr ""
 
-#: src/views/AdminSetup.vue:70
+#: src/views/AdminSetup.vue:97
 msgid "Trash bin and versions retention"
 msgstr ""
 
-#: lib/Command/Setup.php:78
+#: lib/Command/Setup.php:99
 msgid "Trash bin and versions retention are unsafe (%s). Run again with --retention to set \"%s\"."
 msgstr ""
 
@@ -5081,7 +5144,11 @@ msgstr ""
 msgid "Undo"
 msgstr ""
 
-#: lib/Controller/SetupController.php:118
+#: lib/Command/Setup.php:36
+msgid "Undo --alternative-account: use and protect the account that already existed (only before any project is created)"
+msgstr ""
+
+#: lib/Controller/SetupController.php:143
 msgid "Unexpected error. See the Nextcloud log."
 msgstr ""
 
@@ -5149,6 +5216,14 @@ msgstr ""
 #: src/views/NamingTab.vue:92
 #: src/views/NamingTab.vue:230
 msgid "uppercase letters and digits"
+msgstr ""
+
+#: src/views/AdminSetup.vue:39
+msgid "Use \"{taken}\" instead"
+msgstr ""
+
+#: lib/Command/Setup.php:44
+msgid "Use either --alternative-account or --use-existing-account, not both."
 msgstr ""
 
 #: lib/Command/ProjectSensitive.php:62
@@ -5272,6 +5347,10 @@ msgstr ""
 msgid "When"
 msgstr ""
 
+#: lib/Command/Setup.php:35
+msgid "When the service account name belongs to someone else, create and use a new account (cde-bim, cde-bim-2…) instead, without touching the existing one"
+msgstr ""
+
 #: src/components/AccessSimulator.vue:35
 msgid "Where the person sees it"
 msgstr ""
@@ -5283,7 +5362,7 @@ msgstr ""
 msgid "Who"
 msgstr ""
 
-#: src/views/AdminSetup.vue:49
+#: src/views/AdminSetup.vue:76
 msgid "Who can create projects"
 msgstr ""
 

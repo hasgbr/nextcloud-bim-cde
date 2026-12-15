@@ -41,6 +41,33 @@ class AppSetupTest extends TestCase {
 		self::assertSame($expected, AppSetup::retentionNeedsChange($value));
 	}
 
+	/** @return array<string, array{bool, bool, ?string, bool, bool, string}> */
+	public static function install(): array {
+		return [
+			'criação automática desligada' => [false, false, null, false, false, 'skip'],
+			'conta não existe' => [true, false, null, false, false, 'create'],
+			'conta não existe, uid escolhido pelo admin' => [true, true, null, false, false, 'create'],
+			'criada pelo app, proteção falhou' => [true, false, 'not_protected', true, false, 'resume'],
+			'criada pelo app e protegida (reinstalação)' => [true, false, 'ok', true, false, 'skip'],
+			'de uma pessoa, uid padrão, sem obras' => [true, false, 'not_protected', false, false, 'fallback'],
+			'de uma pessoa, mas o admin escolheu o uid' => [true, true, 'not_protected', false, false, 'skip'],
+			'de uma pessoa, mas já há obras nela' => [true, false, 'not_protected', false, true, 'skip'],
+			'já adotada e protegida' => [true, false, 'ok', false, false, 'skip'],
+		];
+	}
+
+	#[DataProvider('install')]
+	public function testInstallDecision(bool $auto, bool $configured, ?string $state, bool $createdByApp, bool $hasProjects, string $expected): void {
+		self::assertSame($expected, AppSetup::installDecision($auto, $configured, $state, $createdByApp, $hasProjects));
+	}
+
+	public function testAlternativeUids(): void {
+		$list = AppSetup::alternativeUids('cde');
+		self::assertSame(['cde-bim', 'cde-bim-2', 'cde-bim-3'], array_slice($list, 0, 3));
+		self::assertCount(AppSetup::MAX_ALTERNATIVES, $list);
+		self::assertSame(count($list), count(array_unique($list)));
+	}
+
 	public function testTheRecommendedRetentionIsNeverChanged(): void {
 		self::assertFalse(AppSetup::retentionNeedsChange(AppSetup::RECOMMENDED_RETENTION));
 	}

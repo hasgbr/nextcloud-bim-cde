@@ -5,6 +5,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+### Added
+- Plano B para a conta de serviço ocupada (pendência P.2, adendo ao ADR-009): na primeira ativação, se a conta `cde` já existe e é de outra pessoa (e o administrador não escolheu outro uid), o app cria, protege e passa a usar `cde-bim` (ou `cde-bim-2`…), sem tocar na existente, e avisa no terminal. A tela Administração › CDE BIM mostra a troca e permite **Usar "cde" no lugar**; para instalações anteriores, o botão **Criar outra conta de serviço**. Mesmo caminho no `occ bimcde:setup --alternative-account` / `--use-existing-account` e nas rotas `POST /setup/service-account/alternative` e `/existing`. Nenhuma troca depois que uma obra guarda arquivos na conta. Auditoria `setup.account_fallback` e `setup.account_reverted`.
+
 ### Security
 - Etapa 7.2 (`docs/security.md`, `docs/test-reports/7.2.md`, revisão N3 em `docs/research/review-7.2.md`): sem falhas altas ou médias. Corrigidos: a importação `.bcfzip` checava o arquivo antes do acesso (agora 403 primeiro); a leitura de XLSX recusa UTF-16/32 e codificações desconhecidas (a barreira de DOCTYPE não cobria UTF-16); arquivar um contêiner não registra mais a revisão errada se uma aprovação ocorre durante a cópia; as rotas de configuração inicial pedem a confirmação da senha do administrador; todas as rotas que alteram dados têm limite de taxa.
 - Novos testes automáticos: `RouteSecurityTest` (nenhuma rota pública, CORS ou sem CSRF fora da lista revisada; limites de taxa) e `CrossProjectAccessTest` (IDOR entre obras em todas as rotas, sem revelar se uma obra existe).
