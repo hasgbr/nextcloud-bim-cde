@@ -18,7 +18,7 @@ Actions recorded in the project audit trail have the actor `occ`.
 |---|---|
 | `bimcde:member:add <project> <user\|group:<group>> <role> [--team=TEAM]` | Adds a participation. Roles: `admin`, `appointing`, `lead`, `team_lead`, `team_member`, `reader`. The two team roles require `--team`. |
 | `bimcde:member:list <project> [--all]` | Lists the participations. `--all` includes ended ones, with date and reason. |
-| `bimcde:member:remove <project> <user\|group:<group>> [--role=…] [--team=…] [--reason=…]` | Ends the participation. The record is kept, and the access that only this participation granted is removed. If there is more than one participation, choose one with `--role` and `--team`. |
+| `bimcde:member:remove <project> <user\|group:<group>> --reason=… [--role=…] [--team=…]` | Ends the participation. The record is kept, and the access that only this participation granted is removed. If there is more than one participation, choose one with `--role` and `--team`. `--reason` is **required**, and the last `admin` participation of the project cannot be ended (add another administrator first). |
 
 The service account and the `bimcde-*` groups cannot be participants.
 
@@ -117,6 +117,7 @@ In a sensitive project, there are no public links, and no e-mail, federated, Tea
 | `bimcde:audit:verify [<CODE>] [--file=<path>] [--json]` | Checks the hash chain of the audit trail (all chains, or one project). With `--file`, checks a signed export and compares it with the database. Exit code `1` if anything fails. |
 | `bimcde:audit:export <CODE> --output=<path>` | Writes the signed audit trail of a project (JSON, mode 0600, never overwrites). Keep a copy off the server. Recorded as `audit.exported`. |
 | `bimcde:integrity:verify [<CODE>] [--full] [--grace=<s>] [--json]` | Checks the current copies of every container (existence, size and SHA-256 against the recorded decisions) and looks for orphan files in the controlled areas. Stores the result, audits it and notifies the project administrators, like the daily job. `--full` reads every file (the daily job reads what changed plus a 10% sample); files changed less than `--grace` seconds ago (default 1800) are left for the next run. Exit code `1` on any problem. See [`../../integrity.md`](../../integrity.md). |
+| `bimcde:reconcile [<CODE>] [--since=YYYY-MM-DD[THH:MM]] [--ack] [--json]` | Runs now the reconciliation that the app schedules by itself when it is re-enabled or updated ([ADR-010](../../adr/ADR-010-reconciliacao.md)): **fixes** ISO projects like `repair`, runs the integrity check and, for legacy projects, lists the files changed while the app was off (flagging those outside the team folders). `--ack` marks the last result as reviewed and removes the warning from Administration › Overview. Exit code `1` if there is something to review. |
 | `bimcde:consistency:check [<CODE>] [--json]` | Read-only: `bimcde:repair --dry-run` plus existence, size and orphans of the files, without reading contents and without storing or notifying anything. Exit code `1` on any finding. |
 
 ## Deletion lock and backup

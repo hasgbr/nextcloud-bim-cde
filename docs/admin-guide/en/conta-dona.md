@@ -2,6 +2,7 @@
 
 > **WARNING:**
 > - **Never delete, disable or transfer the service account** (default `cde`). It owns the files of **every** project: deleting it deletes the files; disabling it hides the projects from the members.
+> - **While the `bimcde` app is disabled, the account is NOT protected.** The deletion lock is part of the app; Nextcloud offers no way to protect an account while the app is off. In that window (for example after a crash, or when a Nextcloud upgrade disables the app), **do not delete users, do not run inactive-account cleanups** (User retention, LDAP, scripts) and re-enable the app as soon as possible (`occ app:enable bimcde`). When it is disabled, the app writes `app.disabled` to the audit trail and a **critical** message to the log (Administration › Logging). See section 7.2.
 > - **Before upgrading** Nextcloud or the app, back up the database, the data and `config.php`, **together**, and test the restore. Backing up or restoring only part of them does not work.
 
 ## 1. What the account is
@@ -110,7 +111,7 @@ The lock runs with the highest priority of the user deletion event, before the t
 
 - **Ownership transfer:** `occ files:transfer-ownership` of the owner account moves the data to another account; it does not delete it. There is no event before the fact, so the lock cannot stop it. The data still exists, and the file integrity check (`occ bimcde:integrity:verify`, also run daily; see [`../../integrity.md`](../../integrity.md)) detects the change: the files of the controlled areas are no longer found (`missing`).
 - **Direct access to the disk or the database:** whoever has access to the server can delete files or records without going through Nextcloud.
-- **Disabled `bimcde` app:** without the app, the lock no longer exists.
+- **Disabled `bimcde` app:** without the app, the lock no longer exists, and `occ user:delete cde` (or deleting it in the users page) **deletes the files of every project**. No mitigation is possible inside the app: Nextcloud only notifies loaded apps, and no core setting prevents deleting an account. What the app does is leave a trace: when it is disabled through the web interface or `occ app:disable`, it writes `app.disabled` to the audit trail (with who disabled it and the accounts left unprotected) and a critical message to the log. An automatic disable during a Nextcloud upgrade may not produce these records. While the app is disabled, the only protection is administrator discipline and the backup (section 7.4).
 - **Deletions by external apps** that remove a user without going through `User::delete()`.
 - **Deletion through an external backend** (LDAP or SAML). The owner account must be local; the setup check warns when it is not.
 

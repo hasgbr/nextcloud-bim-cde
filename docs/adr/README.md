@@ -13,3 +13,4 @@ Modelo: `ADR-NNN-titulo-curto.md` com as seções **Contexto**, **Opções consi
 | [ADR-007](ADR-007-auditoria-encadeada.md) | Trilha de auditoria com selos HMAC encadeados por obra | aceito |
 | [ADR-008](ADR-008-verificacao-integridade.md) | Verificação de integridade: amostra diária, janela de graça e resultado na configuração | aceito |
 | [ADR-009](ADR-009-instalacao-assistida.md) | Instalação assistida: conta de serviço criada ao ativar o app, ações explícitas para o resto | aceito |
+| [ADR-010](ADR-010-reconciliacao.md) | Reconciliação ao reabilitar ou atualizar o app (P.1) | proposto |

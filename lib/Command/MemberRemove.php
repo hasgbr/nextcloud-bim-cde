@@ -26,6 +26,8 @@ use Throwable;
 /**
  * `occ bimcde:member:remove`: encerra uma participação (o registro é mantido, com data e motivo).
  * Se o usuário ou grupo tiver mais de uma participação na obra, `--role`/`--team` escolhem qual.
+ * `--reason` é obrigatório, e a última participação de administrador da obra não pode ser
+ * encerrada (as mesmas travas da interface e da API, em `MemberService::end`).
  */
 class MemberRemove extends Base {
 	public function __construct(
@@ -45,7 +47,7 @@ class MemberRemove extends Base {
 			->addArgument('principal', InputArgument::REQUIRED, $this->l->t('User id, or group:<group id>'))
 			->addOption('role', null, InputOption::VALUE_REQUIRED, $this->l->t('Only the participation with this role'))
 			->addOption('team', null, InputOption::VALUE_REQUIRED, $this->l->t('Only the participation in this team'))
-			->addOption('reason', null, InputOption::VALUE_REQUIRED, $this->l->t('Reason (kept in the record and in the audit trail)'));
+			->addOption('reason', null, InputOption::VALUE_REQUIRED, $this->l->t('Reason (required; kept in the record and in the audit trail)'));
 	}
 
 	protected function execute(InputInterface $input, OutputInterface $output): int {
@@ -75,8 +77,11 @@ class MemberRemove extends Base {
 					implode('; ', array_map(static fn (Member $m) => $m->getRole() . ($m->getTeamId() !== null ? ' #' . $m->getTeamId() : ''), $found)),
 				]), ProjectException::INVALID);
 			}
-			$reason = $input->getOption('reason');
-			$m = $this->service->end($found[0]->getId(), self::ACTOR, $reason !== null ? (string)$reason : null);
+			$reason = trim((string)($input->getOption('reason') ?? ''));
+			if ($reason === '') {
+				throw new ProjectException($this->l->t('Enter the reason for ending the participation with --reason.'), ProjectException::INVALID);
+			}
+			$m = $this->service->end($found[0]->getId(), self::ACTOR, $reason);
 		} catch (Throwable $e) {
 			return $this->fail($output, $e);
 		}

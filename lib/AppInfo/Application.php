@@ -25,6 +25,7 @@ use OCA\BimCde\Event\TopicCreated;
 use OCA\BimCde\Event\TopicStatusChanged;
 use OCA\BimCde\Event\UserMentioned;
 use OCA\BimCde\Listener\ActivityListener;
+use OCA\BimCde\Listener\AppDisabledListener;
 use OCA\BimCde\Listener\DueNoticeResetListener;
 use OCA\BimCde\Listener\FileSystemSetupListener;
 use OCA\BimCde\Listener\GroupMembershipListener;
@@ -39,8 +40,10 @@ use OCA\BimCde\Listener\SensitiveDirectDownloadListener;
 use OCA\BimCde\Listener\SensitiveShareListener;
 use OCA\BimCde\Notification\Notifier;
 use OCA\BimCde\SetupCheck\BackupCheck;
+use OCA\BimCde\SetupCheck\ReconciliationCheck;
 use OCA\BimCde\SetupCheck\ServiceAccountCheck;
 use OCA\Files\Event\LoadSidebar;
+use OCP\App\Events\AppDisableEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -103,6 +106,8 @@ class Application extends App implements IBootstrap {
 
 		// trava da conta dona: prioridade máxima, antes da lixeira e da limpeza da home do core
 		$context->registerEventListener(BeforeUserDeletedEvent::class, ProtectedAccountDeletionListener::class, 1000);
+		// com o app desativado a trava acima some: deixa rastro na auditoria e alerta crítico no log
+		$context->registerEventListener(AppDisableEvent::class, AppDisabledListener::class);
 		$context->registerNotifierService(Notifier::class);
 		// notificações do sino a partir dos eventos de domínio (4.2)
 		$context->registerEventListener(TopicCreated::class, NotificationListener::class);
@@ -129,6 +134,7 @@ class Application extends App implements IBootstrap {
 
 		$context->registerSetupCheck(ServiceAccountCheck::class);
 		$context->registerSetupCheck(BackupCheck::class);
+		$context->registerSetupCheck(ReconciliationCheck::class);
 		// aba "CDE" na barra lateral do Files (1.8)
 		$context->registerEventListener(LoadSidebar::class, LoadSidebarListener::class);
 		// máscara de storage das obras legadas (camada 2, ADR-001)

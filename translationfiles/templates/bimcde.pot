@@ -4,11 +4,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: lib/Notification/Notifier.php:73
+#: lib/Notification/Notifier.php:84
 msgid "\"%1$s\" could not be restored in project %2$s"
 msgstr ""
 
-#: lib/Notification/Notifier.php:56
+#: lib/Notification/Notifier.php:67
 msgid "\"%1$s\" was restored in project %2$s"
 msgstr ""
 
@@ -32,12 +32,20 @@ msgstr ""
 msgid "%1$d records written to %2$s. Keep a copy outside this server."
 msgstr ""
 
+#: lib/Command/Reconcile.php:83
+msgid "%1$s (legacy): %2$d files changed in the period, %3$d outside the team folders (read-only with the mask)"
+msgstr ""
+
 #: lib/Dashboard/IssuesWidget.php:132
 msgid "%1$s · %2$s"
 msgstr ""
 
 #: lib/Dashboard/IssuesWidget.php:140
 msgid "%1$s · %2$s · %3$s"
+msgstr ""
+
+#: lib/Command/Reconcile.php:80
+msgid "%1$s: %2$d integrity problems (see occ bimcde:integrity:verify %1$s)"
 msgstr ""
 
 #: lib/Command/AuditVerify.php:72
@@ -106,6 +114,12 @@ msgid_plural "%n items in the table."
 msgstr[0] ""
 msgstr[1] ""
 
+#: lib/Notification/Notifier.php:59
+msgid "%n item to review. See Administration › Overview or run: occ bimcde:reconcile --json"
+msgid_plural "%n items to review. See Administration › Overview or run: occ bimcde:reconcile --json"
+msgstr[0] ""
+msgstr[1] ""
+
 #: lib/Service/Bcf/BcfImportService.php:372
 msgid "%n label is not in the project list and was ignored."
 msgid_plural "%n labels are not in the project list and were ignored."
@@ -153,6 +167,10 @@ msgid "%n team"
 msgid_plural "%n teams"
 msgstr[0] ""
 msgstr[1] ""
+
+#: lib/Command/Reconcile.php:74
+msgid "%s: fixed"
+msgstr ""
 
 #: lib/Command/Repair.php:58
 msgid "%s: legacy project, nothing to repair."
@@ -235,6 +253,10 @@ msgstr ""
 #: lib/Service/ProjectService.php:105
 #: lib/Service/ProjectService.php:365
 msgid "A project with the code \"%s\" already exists."
+msgstr ""
+
+#: lib/Migration/ReconcileAfterEnable.php:38
+msgid "A reconciliation of the projects was scheduled for the next cron run."
 msgstr ""
 
 #: lib/Service/AuditProblemText.php:28
@@ -364,9 +386,13 @@ msgstr ""
 msgid "Add field"
 msgstr ""
 
-#: src/components/MemberForm.vue:63
-#: src/views/MembersTab.vue:65
+#: src/components/MemberForm.vue:74
+#: src/views/MembersTab.vue:72
 msgid "Add member"
+msgstr ""
+
+#: src/components/MemberForm.vue:14
+msgid "Add myself"
 msgstr ""
 
 #: src/views/ProjectWizard.vue:86
@@ -633,7 +659,7 @@ msgstr ""
 #: src/components/IssueDetail.vue:295
 #: src/views/ArchiveTab.vue:151
 #: src/views/DeliverablesTab.vue:182
-#: src/views/MembersTab.vue:115
+#: src/views/MembersTab.vue:123
 msgid "Cancel"
 msgstr ""
 
@@ -686,12 +712,24 @@ msgstr ""
 msgid "CDE BIM"
 msgstr ""
 
+#: lib/Notification/Notifier.php:58
+msgid "CDE BIM reconciled the projects after an update"
+msgstr ""
+
+#: lib/Notification/Notifier.php:57
+msgid "CDE BIM was off for a while and has reconciled the projects"
+msgstr ""
+
 #: lib/SetupCheck/BackupCheck.php:40
 msgid "CDE BIM: backup restoration test"
 msgstr ""
 
 #: src/views/AdminSetup.vue:7
 msgid "CDE BIM: initial setup"
+msgstr ""
+
+#: lib/SetupCheck/ReconciliationCheck.php:33
+msgid "CDE BIM: reconciliation after the app was off"
 msgstr ""
 
 #: lib/SetupCheck/ServiceAccountCheck.php:59
@@ -1357,17 +1395,17 @@ msgstr ""
 msgid "Enable: new public links, e-mail and federated shares are refused"
 msgstr ""
 
-#: lib/Command/MemberRemove.php:43
+#: lib/Command/MemberRemove.php:45
 msgid "End a participation in a project (the record is kept)"
 msgstr ""
 
-#: src/views/MembersTab.vue:57
-#: src/views/MembersTab.vue:72
-#: src/views/MembersTab.vue:117
+#: src/views/MembersTab.vue:60
+#: src/views/MembersTab.vue:79
+#: src/views/MembersTab.vue:125
 msgid "End participation"
 msgstr ""
 
-#: src/views/MembersTab.vue:55
+#: src/views/MembersTab.vue:58
 msgid "End the participation of {name}"
 msgstr ""
 
@@ -1377,6 +1415,14 @@ msgstr ""
 
 #: src/views/MembersTab.vue:40
 msgid "Ended on {date}: {reason}"
+msgstr ""
+
+#: lib/Command/MemberRemove.php:82
+msgid "Enter the reason for ending the participation with --reason."
+msgstr ""
+
+#: lib/Service/MemberService.php:132
+msgid "Enter the reason for ending the participation."
 msgstr ""
 
 #: lib/Command/AuditVerify.php:67
@@ -1537,7 +1583,7 @@ msgstr ""
 msgid "Files and folders that members deleted from the work-in-progress folders. Restoring runs in the background and can take a few minutes; the notification bell tells you when it is done."
 msgstr ""
 
-#: lib/Notification/Notifier.php:69
+#: lib/Notification/Notifier.php:80
 msgid "Files of the controlled areas differ from what was recorded. See the Audit tab of the project and the runbook."
 msgstr ""
 
@@ -1646,7 +1692,7 @@ msgid "Give the permissions or use --remove."
 msgstr ""
 
 #: src/components/PrincipalSelect.vue:58
-#: src/services/api.ts:102
+#: src/services/api.ts:104
 msgid "Group"
 msgstr ""
 
@@ -1658,11 +1704,11 @@ msgstr ""
 msgid "Group not found, members not checked: %s"
 msgstr ""
 
-#: lib/Service/MemberService.php:156
+#: lib/Service/MemberService.php:211
 msgid "Group not found."
 msgstr ""
 
-#: lib/Service/MemberService.php:153
+#: lib/Service/MemberService.php:208
 msgid "Groups managed by the CDE app cannot be added as members."
 msgstr ""
 
@@ -1793,7 +1839,7 @@ msgstr ""
 msgid "Inform the reason with --reason."
 msgstr ""
 
-#: lib/Notification/Notifier.php:63
+#: lib/Notification/Notifier.php:74
 msgid "Integrity check of project %s: %n problem found"
 msgid_plural "Integrity check of project %s: %n problems found"
 msgstr[0] ""
@@ -1812,6 +1858,10 @@ msgstr ""
 
 #: lib/Command/ProjectImportLegacy.php:88
 msgid "Invalid --map entry \"%s\". Use FOLDER=TEAM."
+msgstr ""
+
+#: lib/Command/Reconcile.php:56
+msgid "Invalid date: %s"
 msgstr ""
 
 #: lib/Service/Bcf/TopicService.php:531
@@ -1861,7 +1911,7 @@ msgstr ""
 msgid "Invalid list of related issues."
 msgstr ""
 
-#: lib/Service/MemberService.php:160
+#: lib/Service/MemberService.php:215
 msgid "Invalid member type."
 msgstr ""
 
@@ -2019,6 +2069,10 @@ msgstr[1] ""
 
 #: src/views/AuditTab.vue:48
 msgid "Last check: {date}. {files} files match the recorded checksums and sizes."
+msgstr ""
+
+#: lib/Command/Reconcile.php:47
+msgid "Last reconciliation marked as reviewed."
 msgstr ""
 
 #: lib/SetupCheck/BackupCheck.php:52
@@ -2185,6 +2239,10 @@ msgstr ""
 
 #: src/viewer/pdfPage.ts:55
 msgid "Mark something on the page first."
+msgstr ""
+
+#: lib/Command/Reconcile.php:39
+msgid "Mark the last reconciliation as reviewed (removes the warning) and do nothing else"
 msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:377
@@ -2465,6 +2523,14 @@ msgstr ""
 msgid "No PDF markups yet."
 msgstr ""
 
+#: lib/SetupCheck/ReconciliationCheck.php:42
+msgid "No pending reconciliation."
+msgstr ""
+
+#: lib/Command/Reconcile.php:71
+msgid "No period without the app was found; legacy projects were not scanned (use --since)."
+msgstr ""
+
 #: src/views/ProjectList.vue:16
 msgid "No projects yet"
 msgstr ""
@@ -2508,6 +2574,10 @@ msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:375
 msgid "Note"
+msgstr ""
+
+#: lib/Command/Reconcile.php:92
+msgid "Nothing to review."
 msgstr ""
 
 #: src/views/ReviewsTab.vue:13
@@ -2557,11 +2627,11 @@ msgstr ""
 msgid "Only the administrator, the lead appointed party and the team lead can change the delivery plan of a team."
 msgstr ""
 
-#: lib/Command/MemberRemove.php:47
+#: lib/Command/MemberRemove.php:49
 msgid "Only the participation in this team"
 msgstr ""
 
-#: lib/Command/MemberRemove.php:46
+#: lib/Command/MemberRemove.php:48
 msgid "Only the participation with this role"
 msgstr ""
 
@@ -2678,7 +2748,7 @@ msgstr ""
 msgid "Participation %1$d added: %2$s:%3$s as %4$s in project %5$s."
 msgstr ""
 
-#: lib/Command/MemberRemove.php:83
+#: lib/Command/MemberRemove.php:88
 msgid "Participation %1$d ended (%2$s:%3$s, %4$s)."
 msgstr ""
 
@@ -2690,16 +2760,16 @@ msgstr ""
 msgid "Participation ended"
 msgstr ""
 
-#: lib/Command/MemberRemove.php:71
+#: lib/Command/MemberRemove.php:73
 #: lib/Controller/AuditController.php:125
 #: lib/Controller/AuditController.php:128
-#: lib/Controller/ProjectApiController.php:281
 #: lib/Controller/ProjectApiController.php:284
-#: lib/Service/MemberService.php:116
+#: lib/Controller/ProjectApiController.php:287
+#: lib/Service/MemberService.php:125
 msgid "Participation not found."
 msgstr ""
 
-#: src/views/MembersTab.vue:188
+#: src/views/MembersTab.vue:209
 msgid "Participation of {name} ended."
 msgstr ""
 
@@ -2744,6 +2814,10 @@ msgstr ""
 #: src/services/deliverables.ts:153
 #: src/views/DeliverablesTab.vue:19
 msgid "Pending"
+msgstr ""
+
+#: lib/Command/Reconcile.php:72
+msgid "Period checked: from %s to %s (UTC)."
 msgstr ""
 
 #: lib/Command/AclList.php:59
@@ -2817,6 +2891,7 @@ msgstr ""
 #: lib/Command/AuditVerify.php:46
 #: lib/Command/ConsistencyCheck.php:50
 #: lib/Command/IntegrityVerify.php:47
+#: lib/Command/Reconcile.php:40
 msgid "Print the result as JSON"
 msgstr ""
 
@@ -2869,7 +2944,7 @@ msgstr ""
 #: lib/Command/AuditExportCommand.php:42
 #: lib/Command/MemberAdd.php:38
 #: lib/Command/MemberList.php:37
-#: lib/Command/MemberRemove.php:44
+#: lib/Command/MemberRemove.php:46
 #: lib/Command/ProjectMask.php:41
 #: lib/Command/ProjectSensitive.php:41
 #: lib/Command/TeamAdd.php:32
@@ -2893,6 +2968,10 @@ msgstr ""
 #: lib/Command/ConsistencyCheck.php:49
 #: lib/Command/IntegrityVerify.php:44
 msgid "Project code (default: every ISO project)"
+msgstr ""
+
+#: lib/Command/Reconcile.php:37
+msgid "Project code (default: every project)"
 msgstr ""
 
 #: src/services/labels.ts:131
@@ -3031,23 +3110,27 @@ msgstr ""
 msgid "Reason"
 msgstr ""
 
-#: lib/Command/MemberRemove.php:48
-msgid "Reason (kept in the record and in the audit trail)"
-msgstr ""
-
 #: src/views/ArchiveTab.vue:127
 #: src/views/ArchiveTab.vue:148
 msgid "Reason (optional)"
 msgstr ""
 
-#: src/views/MembersTab.vue:78
+#: src/views/MembersTab.vue:85
 #: src/views/PackagesTab.vue:147
 #: src/views/ReviewsTab.vue:141
 msgid "Reason (required)"
 msgstr ""
 
+#: lib/Command/MemberRemove.php:50
+msgid "Reason (required; kept in the record and in the audit trail)"
+msgstr ""
+
 #: lib/Notification/MessageBuilder.php:132
 msgid "Reason: %s"
+msgstr ""
+
+#: lib/Command/Reconcile.php:36
+msgid "Reconcile the projects after the app was disabled or updated (fixes ISO projects, lists changes in legacy projects)"
 msgstr ""
 
 #: lib/Command/ProjectSensitive.php:44
@@ -3287,6 +3370,10 @@ msgstr ""
 msgid "Review step failed"
 msgstr ""
 
+#: lib/Command/Reconcile.php:93
+msgid "Review the items above, then run: occ bimcde:reconcile --ack"
+msgstr ""
+
 #: src/views/ProjectView.vue:83
 #: src/views/ReviewsTab.vue:7
 msgid "Reviews"
@@ -3301,7 +3388,7 @@ msgid "Right"
 msgstr ""
 
 #: lib/Command/MemberList.php:70
-#: src/components/MemberForm.vue:12
+#: src/components/MemberForm.vue:20
 #: src/views/MembersTab.vue:21
 #: src/views/PermissionsTab.vue:23
 msgid "Role"
@@ -3374,6 +3461,10 @@ msgstr ""
 
 #: src/viewer/ui/StatusBar.ts:115
 msgid "Saving the optimized model for the next time…"
+msgstr ""
+
+#: lib/Migration/ReconcileAfterEnable.php:30
+msgid "Schedule the CDE BIM reconciliation after enabling or updating the app"
 msgstr ""
 
 #: src/components/PrincipalSelect.vue:11
@@ -3631,6 +3722,10 @@ msgstr ""
 msgid "Standard views"
 msgstr ""
 
+#: lib/Command/Reconcile.php:38
+msgid "Start of the period to look for changes in legacy projects (UTC, e.g. 2026-12-15 or 2026-12-15T08:00); default: the period recorded when the app came back"
+msgstr ""
+
 #: lib/Service/MetadataExchangeService.php:382
 #: src/files/SidebarTab.vue:42
 #: src/views/ReviewsTab.vue:77
@@ -3804,7 +3899,7 @@ msgstr ""
 #: lib/Service/DeliverableService.php:636
 #: lib/Service/MetadataExchangeService.php:381
 #: lib/Service/ProjectClosureService.php:312
-#: src/components/MemberForm.vue:19
+#: src/components/MemberForm.vue:27
 #: src/files/SidebarTab.vue:24
 #: src/views/ArchiveTab.vue:39
 #: src/views/DeliverablesTab.vue:44
@@ -3857,7 +3952,7 @@ msgid "Team name"
 msgstr ""
 
 #: lib/Command/MemberAdd.php:55
-#: lib/Command/MemberRemove.php:61
+#: lib/Command/MemberRemove.php:63
 #: lib/Service/DeliverableService.php:186
 #: lib/Service/DeliverableService.php:591
 #: lib/Service/MemberService.php:71
@@ -3987,6 +4082,14 @@ msgstr ""
 msgid "The app record of share \"%s\" is out of date."
 msgstr ""
 
+#: lib/SetupCheck/ReconciliationCheck.php:38
+msgid "The app was enabled or updated and a reconciliation of the projects is waiting for the next cron run. To run it now: occ bimcde:reconcile"
+msgstr ""
+
+#: lib/SetupCheck/ReconciliationCheck.php:46
+msgid "The app was off from %1$s (UTC); the reconciliation of %2$s found nothing to review. To dismiss: occ bimcde:reconcile --ack"
+msgstr ""
+
 #: lib/Service/ReviewService.php:1101
 msgid "The approval could not be completed yet. The system will try again; see the audit if it persists."
 msgstr ""
@@ -4029,6 +4132,10 @@ msgstr ""
 
 #: lib/Service/ReviewService.php:221
 msgid "The author of the submission cannot approve it in this project."
+msgstr ""
+
+#: lib/Migration/ReconcileAfterEnable.php:36
+msgid "The CDE BIM app was off since %s (UTC). A reconciliation of the projects was scheduled for the next cron run; to run it now: occ bimcde:reconcile"
 msgstr ""
 
 #: src/views/ProjectList.vue:9
@@ -4199,7 +4306,7 @@ msgstr ""
 msgid "The file changed while it was being archived. Nothing was archived."
 msgstr ""
 
-#: src/services/api.ts:119
+#: src/services/api.ts:123
 msgid "The file could not be downloaded."
 msgstr ""
 
@@ -4419,7 +4526,7 @@ msgstr ""
 msgid "The item is no longer in the trash."
 msgstr ""
 
-#: lib/Notification/Notifier.php:74
+#: lib/Notification/Notifier.php:85
 msgid "The item may have expired from the trash or the destination is unavailable. See the project audit."
 msgstr ""
 
@@ -4599,6 +4706,10 @@ msgstr ""
 msgid "The reason for the rejection is required."
 msgstr ""
 
+#: lib/SetupCheck/ReconciliationCheck.php:48
+msgid "The reconciliation of %1$s found %2$d items to review (fixed project structures, integrity problems or files changed in legacy projects while the app was off). See the details with occ bimcde:reconcile --json, then dismiss with occ bimcde:reconcile --ack."
+msgstr ""
+
 #: lib/Service/AuditProblemText.php:31
 msgid "The record belongs to another project than its chain."
 msgstr ""
@@ -4661,7 +4772,7 @@ msgstr ""
 msgid "The search for unregistered files stopped at its limit in this project; the teams checked rotate every day."
 msgstr ""
 
-#: src/services/api.ts:53
+#: src/services/api.ts:55
 #: src/services/archive.ts:71
 #: src/services/audit.ts:44
 #: src/services/audit.ts:79
@@ -4738,7 +4849,7 @@ msgstr ""
 msgid "The service account and the retention are set up. You can create projects."
 msgstr ""
 
-#: lib/Service/MemberService.php:147
+#: lib/Service/MemberService.php:202
 msgid "The service account cannot be a project member."
 msgstr ""
 
@@ -4900,12 +5011,16 @@ msgstr ""
 msgid "There is already a deliverable for \"%s\" with this target state."
 msgstr ""
 
-#: lib/Command/MemberRemove.php:74
+#: lib/Command/MemberRemove.php:76
 msgid "There is more than one participation. Choose one with --role and --team: %s"
 msgstr ""
 
 #: lib/Service/MetadataExchangeService.php:167
 msgid "There is no container \"%s\" in this project."
+msgstr ""
+
+#: lib/Command/Reconcile.php:48
+msgid "There is no reconciliation to review."
 msgstr ""
 
 #: lib/Service/AclService.php:177
@@ -4968,6 +5083,11 @@ msgstr ""
 msgid "This is not a valid .bcfzip file."
 msgstr ""
 
+#: lib/Service/MemberService.php:174
+#: src/views/MembersTab.vue:132
+msgid "This is the last administrator of the project. Add another administrator before ending this participation."
+msgstr ""
+
 #: lib/Service/Bcf/CommentService.php:78
 msgid "This issue already has the maximum number of comments."
 msgstr ""
@@ -5024,7 +5144,7 @@ msgstr ""
 msgid "This participation already exists."
 msgstr ""
 
-#: lib/Service/MemberService.php:119
+#: lib/Service/MemberService.php:128
 msgid "This participation has already ended."
 msgstr ""
 
@@ -5164,7 +5284,7 @@ msgstr ""
 #: lib/Controller/ModelApiController.php:85
 #: lib/Controller/NamingController.php:174
 #: lib/Controller/PackageController.php:243
-#: lib/Controller/ProjectApiController.php:558
+#: lib/Controller/ProjectApiController.php:561
 #: lib/Controller/ReviewController.php:341
 #: lib/Controller/TrashApiController.php:139
 msgid "Unexpected error. See the server log."
@@ -5240,13 +5360,13 @@ msgid "User id"
 msgstr ""
 
 #: lib/Command/MemberAdd.php:39
-#: lib/Command/MemberRemove.php:45
+#: lib/Command/MemberRemove.php:47
 msgid "User id, or group:<group id>"
 msgstr ""
 
 #: lib/Service/AccessCheckService.php:73
 #: lib/Service/LegacyService.php:76
-#: lib/Service/MemberService.php:144
+#: lib/Service/MemberService.php:199
 msgid "User not found."
 msgstr ""
 
@@ -5421,6 +5541,10 @@ msgstr ""
 msgid "Yes"
 msgstr ""
 
+#: src/services/principals.ts:34
+msgid "You ({uid})"
+msgstr ""
+
 #: lib/Service/Bcf/BcfImportService.php:200
 msgid "You are not allowed to change this issue."
 msgstr ""
@@ -5445,7 +5569,7 @@ msgstr ""
 #: lib/Controller/ModelApiController.php:80
 #: lib/Controller/NamingController.php:163
 #: lib/Controller/PackageController.php:230
-#: lib/Controller/ProjectApiController.php:548
+#: lib/Controller/ProjectApiController.php:551
 #: lib/Controller/ReviewController.php:328
 #: lib/Controller/TrashApiController.php:129
 msgid "You do not have access to this project or action."
@@ -5557,12 +5681,12 @@ msgstr ""
 msgid "{issue} was due on %s"
 msgstr ""
 
-#: src/views/MembersTab.vue:170
+#: src/views/MembersTab.vue:191
 #: src/views/ProjectWizard.vue:251
 msgid "{name} added."
 msgstr ""
 
-#: src/views/MembersTab.vue:76
+#: src/views/MembersTab.vue:83
 msgid "{name} will lose the access given by this participation. The record is kept in the audit trail."
 msgstr ""
 

@@ -167,6 +167,16 @@ class ProjectsApiTest extends IntegrationTestCase {
 		self::assertSame([201, 'MEC'], [$s, $team['code']]);
 		self::assertSame(409, $this->api(self::admin(), 'POST', "/projects/$id/teams", ['code' => 'MEC', 'name' => 'De novo'])[0]);
 
+		// encerrar: motivo obrigatório (400) e a última participação de admin fica (409)
+		self::assertSame(400, $this->api(self::admin(), 'DELETE', "/projects/$id/members/{$coord['id']}")[0], 'sem motivo');
+		self::assertSame(400, $this->api(self::admin(), 'DELETE', "/projects/$id/members/{$coord['id']}", ['reason' => '  '])[0], 'motivo em branco');
+		[, $current] = $this->api(self::admin(), 'GET', "/projects/$id/members");
+		$mine = array_values(array_filter($current, static fn ($x) => $x['principalId'] === self::admin() && $x['role'] === 'admin'));
+		self::assertCount(1, $mine);
+		[$s, $err] = $this->api(self::admin(), 'DELETE', "/projects/$id/members/{$mine[0]['id']}", ['reason' => 'saindo']);
+		self::assertSame(409, $s, 'último administrador');
+		self::assertStringContainsString('admin', strtolower((string)json_encode($err)));
+
 		// encerrar: só participação desta obra; duas vezes → 409
 		[$s, $ended] = $this->api(self::admin(), 'DELETE', "/projects/$id/members/{$coord['id']}", ['reason' => 'fim do contrato']);
 		self::assertSame(200, $s, json_encode($ended));

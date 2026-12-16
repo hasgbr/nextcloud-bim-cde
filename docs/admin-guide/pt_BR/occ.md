@@ -18,7 +18,7 @@ As ações gravadas na auditoria da obra aparecem com o ator `occ`.
 |---|---|
 | `bimcde:member:add <obra> <usuário\|group:<grupo>> <papel> [--team=EQUIPE]` | Adiciona uma participação. Papéis: `admin`, `appointing`, `lead`, `team_lead`, `team_member`, `reader`. Os dois papéis de equipe exigem `--team`. |
 | `bimcde:member:list <obra> [--all]` | Lista as participações. Com `--all`, inclui as encerradas, com data e motivo. |
-| `bimcde:member:remove <obra> <usuário\|group:<grupo>> [--role=…] [--team=…] [--reason=…]` | Encerra a participação. O registro é mantido e os acessos que só ela dava são retirados. Se houver mais de uma participação, escolha qual com `--role` e `--team`. |
+| `bimcde:member:remove <obra> <usuário\|group:<grupo>> --reason=… [--role=…] [--team=…]` | Encerra a participação. O registro é mantido e os acessos que só ela dava são retirados. Se houver mais de uma participação, escolha qual com `--role` e `--team`. `--reason` é **obrigatório**, e a última participação `admin` da obra não pode ser encerrada (adicione outro administrador antes). |
 
 A conta de serviço e os grupos `bimcde-*` não podem ser participantes.
 
@@ -117,6 +117,7 @@ Numa obra sensível, não há links públicos, compartilhamento por e-mail, fede
 | `bimcde:audit:verify [<CÓDIGO>] [--file=<caminho>] [--json]` | Confere a cadeia de hashes da trilha de auditoria (todas as cadeias ou uma obra). Com `--file`, confere uma exportação assinada e a compara com o banco. Código de saída `1` se algo falhar. |
 | `bimcde:audit:export <CÓDIGO> --output=<caminho>` | Grava a trilha de auditoria assinada de uma obra (JSON, permissão 0600, nunca sobrescreve). Guarde uma cópia fora do servidor. Fica registrado como `audit.exported`. |
 | `bimcde:integrity:verify [<CÓDIGO>] [--full] [--grace=<s>] [--json]` | Confere as cópias vigentes de cada contêiner (existência, tamanho e SHA-256 contra as decisões registradas) e procura arquivos órfãos nas áreas controladas. Grava o resultado, audita e avisa os administradores da obra, como o job diário. `--full` lê todos os arquivos (o job diário lê o que mudou mais uma amostra de 10%); arquivos alterados há menos de `--grace` segundos (padrão 1800) ficam para a próxima execução. Sai com `1` se houver problema. Ver [`../../integrity.md`](../../integrity.md). |
+| `bimcde:reconcile [<CÓDIGO>] [--since=AAAA-MM-DD[THH:MM]] [--ack] [--json]` | Roda agora a reconciliação que o app agenda sozinho ao ser reativado ou atualizado ([ADR-010](../../adr/ADR-010-reconciliacao.md)): **corrige** as obras ISO como o `repair`, roda a verificação de integridade e, nas obras legadas, lista os arquivos alterados no período sem o app (marcando os de fora das pastas das equipes). `--ack` marca o último resultado como conferido e tira o aviso de Administração › Visão geral. Sai com `1` se houver algo a conferir. |
 | `bimcde:consistency:check [<CÓDIGO>] [--json]` | Só leitura: o `bimcde:repair --dry-run` mais existência, tamanho e órfãos dos arquivos, sem ler conteúdo e sem gravar nem notificar nada. Sai com `1` se achar algo. |
 
 ## Trava de exclusão e backup

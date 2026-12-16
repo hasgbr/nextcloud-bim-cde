@@ -11,9 +11,11 @@
  */
 import type { Access, AuditPage, FileContext, Member, ModelFile, Permissions, Principal, Project, Role, Team, TrashPage } from '../types.ts'
 
+import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { t } from '@nextcloud/l10n'
 import { generateOcsUrl } from '@nextcloud/router'
+import { withSelf } from './principals.ts'
 
 /** Erro da API, com o status HTTP e a mensagem do servidor (no idioma do usuário). */
 export class ApiError extends Error {
@@ -91,7 +93,7 @@ export async function searchPrincipals(search: string): Promise<Principal[]> {
 		headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
 	const list = (res.data?.ocs?.data ?? []) as { id: string, label: string, source: string, subline?: string, shareWithDisplayNameUnique?: string }[]
-	return list
+	const found: Principal[] = list
 		.filter((r) => r.source === 'users' || r.source === 'groups')
 		// grupos gerenciados pelo app não podem participar (o servidor recusa)
 		.filter((r) => !(r.source === 'groups' && r.id.startsWith('bimcde-')))
@@ -101,6 +103,8 @@ export async function searchPrincipals(search: string): Promise<Principal[]> {
 			label: r.label,
 			subline: r.source === 'groups' ? t('bimcde', 'Group') : (r.shareWithDisplayNameUnique ?? r.subline ?? r.id),
 		}))
+	// o núcleo nunca devolve a conta de quem busca; sem isto o gestor não se acharia
+	return withSelf(found, search, getCurrentUser())
 }
 
 /**

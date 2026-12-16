@@ -123,6 +123,12 @@ class CommandsTest extends IntegrationTestCase {
 		self::assertSame(Command::SUCCESS, $t->getStatusCode(), $t->getDisplay());
 		self::assertNotContains('ele1', self::groupUsers(ManagedGroups::team($p->getId(), 'ELE')));
 		self::assertSame(Command::FAILURE, self::exec(MemberRemove::class, ['project' => $code, 'principal' => 'ele1', '--role' => 'team_member'])->getStatusCode());
+
+		// motivo obrigatório também no occ
+		$t = self::exec(MemberRemove::class, ['project' => $code, 'principal' => 'ele1', '--role' => 'reader']);
+		self::assertSame(Command::FAILURE, $t->getStatusCode());
+		self::assertStringContainsString('--reason', $t->getDisplay());
+
 		$all = self::exec(MemberList::class, ['project' => $code, '--all' => true])->getDisplay();
 		self::assertStringContainsString('fim do contrato', $all);
 		$ended = array_values(array_filter(Server::get(MemberMapper::class)->findByProject($p->getId()), static fn ($m) => $m->getEndedAt() !== null));
@@ -135,6 +141,16 @@ class CommandsTest extends IntegrationTestCase {
 		self::assertSame('ARQ,EST,ELE,HID,MEC', $row['teams']);
 		self::assertSame(3, $row['members']);
 		self::assertStringContainsString($code, self::exec(ProjectList::class, [])->getDisplay());
+
+		// trava do último administrador: com dois, um sai; o que sobra não
+		foreach (['arq1', 'coord1'] as $u) {
+			self::assertSame(Command::SUCCESS, self::exec(MemberAdd::class, ['project' => $code, 'principal' => $u, 'role' => 'admin'])->getStatusCode());
+		}
+		$t = self::exec(MemberRemove::class, ['project' => $code, 'principal' => 'arq1', '--role' => 'admin', '--reason' => 'troca de gestor']);
+		self::assertSame(Command::SUCCESS, $t->getStatusCode(), $t->getDisplay());
+		$t = self::exec(MemberRemove::class, ['project' => $code, 'principal' => 'coord1', '--role' => 'admin', '--reason' => 'saindo']);
+		self::assertSame(Command::FAILURE, $t->getStatusCode(), $t->getDisplay());
+		self::assertStringContainsString('admin', strtolower($t->getDisplay()));
 
 		$actions = array_map(static fn ($e) => $e->getAction() . '/' . $e->getActorUid(), Server::get(AuditEntryMapper::class)->findByProject($p->getId(), 100));
 		self::assertContains('project.created/occ', $actions);

@@ -5,6 +5,14 @@
 <template>
 	<form class="bimcde-form" @submit.prevent="submit">
 		<PrincipalSelect v-model="principal" :label="t('bimcde', 'Account or group')" />
+		<NcButton
+			v-if="me !== null"
+			class="bimcde-form__self"
+			variant="tertiary"
+			data-cy="member-self"
+			@click="chooseSelf">
+			{{ t('bimcde', 'Add myself') }}
+		</NcButton>
 		<NcSelect
 			v-model="role"
 			:options="roleOptions"
@@ -29,17 +37,20 @@
 <script setup lang="ts">
 /**
  * Formulário de participação: conta ou grupo + papel (+ equipe, para os papéis de equipe).
+ * O botão "Adicionar a mim mesmo" preenche a própria conta, que o autocompletar do núcleo omite.
  * Usado na aba "Membros" e no assistente de nova obra. Emite `submit` com os dados prontos para
  * a API; quem usa decide o que fazer (chamar a API ou guardar para depois).
  */
 import type { MemberDraft, Principal, Team } from '../types.ts'
 
+import { getCurrentUser } from '@nextcloud/auth'
 import { t } from '@nextcloud/l10n'
 import { computed, ref } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import PrincipalSelect from './PrincipalSelect.vue'
 import { roleLabel } from '../services/labels.ts'
+import { selfPrincipal } from '../services/principals.ts'
 import { ROLES, TEAM_ROLES } from '../types.ts'
 
 const props = withDefaults(defineProps<{
@@ -61,6 +72,18 @@ const teamOptions = computed(() => props.teams.map((x) => ({ id: x.id, code: x.c
 const needsTeam = computed(() => TEAM_ROLES.includes(role.value.id))
 const canSubmit = computed(() => principal.value !== null && (!needsTeam.value || team.value !== null))
 const submitLabel = computed(() => props.submitLabel ?? t('bimcde', 'Add member'))
+
+const me = getCurrentUser()
+
+/**
+ * Escolhe a própria conta. O autocompletar do núcleo nunca a mostra, e o gestor que também
+ * trabalha numa equipe precisa conseguir se incluir sem recorrer ao `occ`.
+ */
+function chooseSelf(): void {
+	if (me !== null) {
+		principal.value = selfPrincipal(me)
+	}
+}
 
 /** Entrega a participação e limpa a conta escolhida (papel e equipe ficam para a próxima). */
 function submit(): void {
