@@ -18,6 +18,7 @@ use OCA\BimCde\Service\ProtectedAccounts;
 use OCA\BimCde\Service\ServiceAccountHardening;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use OCP\IDBConnection;
 use OCP\IUserManager;
 use OCP\Migration\IOutput;
 use OCP\Server;
@@ -54,6 +55,7 @@ class SetupApiTest extends BcfApiTestCase {
 		$cfg = Server::get(IAppConfig::class);
 		$cfg->setValueString(Application::APP_ID, 'service_account', $this->previousAccount);
 		$cfg->deleteKey(Application::APP_ID, AppSetup::KEY_AUTO_PROVISION);
+		$cfg->deleteKey(Application::APP_ID, AppSetup::KEY_FALLBACK_FROM);
 		if ($this->hadCreators) {
 			$cfg->setValueArray(Application::APP_ID, ProjectCreators::CONFIG_KEY, $this->previousCreators);
 		} else {
@@ -154,6 +156,60 @@ class SetupApiTest extends BcfApiTestCase {
 		self::assertNotFalse($users->checkPassword($uid, $pass), 'a conta de uma pessoa não pode perder a senha');
 	}
 
+	/** P.2: a conta de uma pessoa nunca é tocada; o app cria e passa a usar `<uid>-bim`. */
+	public function testAPersonsAccountIsLeftAloneAndAnAlternativeIsCreated(): void {
+		$uid = $this->useAccount();
+		$this->tmpUsers[] = $uid . '-bim';
+		$users = Server::get(IUserManager::class);
+		$pass = bin2hex(random_bytes(16)) . 'Aa1!';
+		self::assertNotFalse($users->createUser($uid, $pass));
+		self::assertTrue($this->svc()->status()['serviceAccount']['canUseAlternative']);
+
+		self::assertSame($uid . '-bim', $this->svc()->provisionAlternative('test'));
+
+		self::assertNotFalse($users->checkPassword($uid, $pass), 'a conta existente continua com a senha');
+		$cfg = Server::get(IAppConfig::class);
+		self::assertSame($uid . '-bim', $cfg->getValueString(Application::APP_ID, 'service_account', ''));
+		$status = $this->svc()->status()['serviceAccount'];
+		self::assertSame(['ok', $uid, true, false], [$status['state'], $status['fallbackFrom'], $status['canUseExisting'], $status['canUseAlternative']]);
+		$alt = $users->get($uid . '-bim');
+		self::assertNotNull($alt);
+		self::assertSame('ok', Server::get(ServiceAccountHardening::class)->status($alt));
+		$qb = Server::get(IDBConnection::class)->getQueryBuilder();
+		$qb->select('action')->from('bimcde_audit')
+			->where($qb->expr()->eq('object_type', $qb->createNamedParameter('user')))
+			->andWhere($qb->expr()->eq('object_id', $qb->createNamedParameter($uid . '-bim')));
+		self::assertContains('setup.account_fallback', array_map('strval', $qb->executeQuery()->fetchFirstColumn()));
+
+		// o administrador prefere a conta original: ela é protegida e volta a ser usada
+		self::assertSame($uid, $this->svc()->useExistingAccount('test'));
+		self::assertFalse($users->checkPassword($uid, $pass));
+		self::assertSame($uid, $cfg->getValueString(Application::APP_ID, 'service_account', ''));
+		$status = $this->svc()->status()['serviceAccount'];
+		self::assertSame(['ok', null], [$status['state'], $status['fallbackFrom']]);
+	}
+
+	public function testTheNextFreeAlternativeIsUsedWhenTheFirstIsTaken(): void {
+		$uid = $this->useAccount();
+		$this->tmpUsers[] = $uid . '-bim';
+		$this->tmpUsers[] = $uid . '-bim-2';
+		$users = Server::get(IUserManager::class);
+		$pass = bin2hex(random_bytes(16)) . 'Aa1!';
+		self::assertNotFalse($users->createUser($uid, $pass));
+		self::assertNotFalse($users->createUser($uid . '-bim', $pass));
+
+		self::assertSame($uid . '-bim-2', $this->svc()->provisionAlternative('test'));
+		self::assertNotFalse($users->checkPassword($uid . '-bim', $pass), 'a alternativa ocupada também não é tocada');
+
+		// já protegida: pedir outra alternativa é recusado (idempotência)
+		try {
+			$this->svc()->provisionAlternative('test');
+			self::fail('a conta em uso já é a do app');
+		} catch (ProjectException $e) {
+			self::assertSame(ProjectException::INVALID, $e->getCode());
+		}
+	}
+
 	public function testCreatorGroupsAreValidatedAndDeduplicated(): void {
 		try {
 			$this->svc()->setCreators(['admin', 'grupo-que-nao-existe'], 'test');
@@ -222,6 +278,8 @@ class SetupApiTest extends BcfApiTestCase {
 			self::assertSame(403, $this->setupCall($user, 'PUT', '/creators', ['groups' => ['admin']])->getStatusCode(), $user);
 			self::assertSame(403, $this->setupCall($user, 'POST', '/retention')->getStatusCode(), $user);
 			self::assertSame(403, $this->setupCall($user, 'POST', '/service-account', ['adopt' => true])->getStatusCode(), $user);
+			self::assertSame(403, $this->setupCall($user, 'POST', '/service-account/alternative')->getStatusCode(), $user);
+			self::assertSame(403, $this->setupCall($user, 'POST', '/service-account/existing')->getStatusCode(), $user);
 			self::assertSame(403, $this->setupCall($user, 'GET', '/groups')->getStatusCode(), $user);
 		}
 		self::assertSame(401, $this->asUser(null)->get('index.php/apps/bimcde/api/v1/setup', ['http_errors' => false, 'headers' => ['Accept' => 'application/json']])->getStatusCode());

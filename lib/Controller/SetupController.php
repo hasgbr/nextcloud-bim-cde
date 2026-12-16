@@ -59,6 +59,31 @@ class SetupController extends Controller {
 		});
 	}
 
+	/**
+	 * Plano B: a conta configurada é de outra pessoa; cria e protege uma conta com uid livre
+	 * (`cde-bim`…) e passa a usá-la, sem tocar na existente.
+	 */
+	#[PasswordConfirmationRequired]
+	#[UserRateLimit(limit: 60, period: 3600)]
+	#[FrontpageRoute(verb: 'POST', url: '/api/v1/setup/service-account/alternative')]
+	public function alternativeAccount(): DataResponse {
+		return $this->run(function (): array {
+			$this->setup->provisionAlternative($this->actor());
+			return $this->setup->status();
+		});
+	}
+
+	/** Volta do plano B: usa (e protege) a conta que já existia, se nenhuma obra foi criada. */
+	#[PasswordConfirmationRequired]
+	#[UserRateLimit(limit: 60, period: 3600)]
+	#[FrontpageRoute(verb: 'POST', url: '/api/v1/setup/service-account/existing')]
+	public function existingAccount(): DataResponse {
+		return $this->run(function (): array {
+			$this->setup->useExistingAccount($this->actor());
+			return $this->setup->status();
+		});
+	}
+
 	/** @param array<mixed> $groups ids de grupo (lista vazia: só administradores criam obras) */
 	#[PasswordConfirmationRequired]
 	#[UserRateLimit(limit: 60, period: 3600)]

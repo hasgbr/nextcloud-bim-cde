@@ -6,6 +6,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 ## [Unreleased]
 
 ### Added
+- Plano B para a conta de serviço ocupada (pendência P.2, adendo ao ADR-009): na primeira ativação, se a conta `cde` já existe e é de outra pessoa (e o administrador não escolheu outro uid), o app cria, protege e passa a usar `cde-bim` (ou `cde-bim-2`…), sem tocar na existente, e avisa no terminal. A tela Administração › CDE BIM mostra a troca e permite **Usar "cde" no lugar**; para instalações anteriores, o botão **Criar outra conta de serviço**. Mesmo caminho no `occ bimcde:setup --alternative-account` / `--use-existing-account` e nas rotas `POST /setup/service-account/alternative` e `/existing`. Nenhuma troca depois que uma obra guarda arquivos na conta. Auditoria `setup.account_fallback` e `setup.account_reverted`.
 - Reconciliação ao reabilitar ou atualizar o app (pendência P.1, [ADR-010](docs/adr/ADR-010-reconciliacao.md)): novo passo `post-migration` registra a janela em que o app ficou desativado (`app.reenabled`; início pelo `disabled_at` gravado ao desativar ou pelo novo `HeartbeatJob`) e agenda `ReconcileJob`, que corrige as obras ISO como o `repair`, roda a verificação de integridade e, nas obras legadas, lista os arquivos alterados na janela (marcando os de fora das pastas das equipes; nada é desfeito). Resultado em `app.reconciled`, notificação aos administradores do Nextcloud e setup check até `occ bimcde:reconcile --ack`. Novo comando `occ bimcde:reconcile [obra] [--since] [--ack] [--json]`.
 
 ### Fixed

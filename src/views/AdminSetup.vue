@@ -22,6 +22,24 @@
 			<NcNoteCard :type="noteType(status.serviceAccount.state)" data-cy="setup-account">
 				{{ accountText }}
 			</NcNoteCard>
+			<NcNoteCard
+				v-if="status.serviceAccount.fallbackFrom"
+				type="info"
+				data-cy="setup-fallback">
+				{{ t('bimcde', 'The account "{taken}" already existed and was not created by the app, so it was left untouched. The app uses "{uid}" instead.', { taken: status.serviceAccount.fallbackFrom, uid: status.serviceAccount.uid }) }}
+				<template v-if="status.serviceAccount.canUseExisting">
+					<br>
+					<NcCheckboxRadioSwitch v-model="existingConfirmed" data-cy="setup-existing-confirm">
+						{{ t('bimcde', '"{taken}" is the service account. Remove its password and block its login.', { taken: status.serviceAccount.fallbackFrom }) }}
+					</NcCheckboxRadioSwitch>
+					<NcButton
+						:disabled="busy || !existingConfirmed"
+						data-cy="setup-use-existing"
+						@click="useExisting">
+						{{ t('bimcde', 'Use "{taken}" instead', { taken: status.serviceAccount.fallbackFrom }) }}
+					</NcButton>
+				</template>
+			</NcNoteCard>
 			<p v-if="status.serviceAccount.canCreate">
 				<NcButton
 					variant="primary"
@@ -45,6 +63,15 @@
 					</NcButton>
 				</p>
 			</template>
+			<p v-if="status.serviceAccount.canUseAlternative">
+				{{ t('bimcde', 'If "{uid}" belongs to a person, leave it alone: the app can create and use another account.', { uid: status.serviceAccount.uid }) }}
+				<NcButton
+					:disabled="busy"
+					data-cy="setup-alternative"
+					@click="useAlternative">
+					{{ t('bimcde', 'Create another service account') }}
+				</NcButton>
+			</p>
 
 			<h3>{{ t('bimcde', 'Who can create projects') }}</h3>
 			<p class="bimcde-muted">
@@ -110,6 +137,7 @@ const status = ref<SetupStatus | null>(loadState<SetupStatus | null>('bimcde', '
 const error = ref('')
 const busy = ref(false)
 const adoptConfirmed = ref(false)
+const existingConfirmed = ref(false)
 const creatorGroups = ref<GroupOption[]>(status.value?.creators.groups ?? [])
 const groupOptions = ref<GroupOption[]>([])
 const searching = ref(false)
@@ -164,6 +192,7 @@ async function act(fn: () => Promise<SetupStatus>, done: string): Promise<void> 
 		status.value = await fn()
 		creatorGroups.value = status.value.creators.groups
 		adoptConfirmed.value = false
+		existingConfirmed.value = false
 		showSuccess(done)
 	} catch (e) {
 		error.value = e instanceof Error ? e.message : String(e)
@@ -174,6 +203,8 @@ async function act(fn: () => Promise<SetupStatus>, done: string): Promise<void> 
 
 const createAccount = () => act(() => setupApi.serviceAccount(false), t('bimcde', 'Service account created and protected.'))
 const adopt = () => act(() => setupApi.serviceAccount(true), t('bimcde', 'Service account protected.'))
+const useAlternative = () => act(() => setupApi.alternativeAccount(), t('bimcde', 'Another service account was created and protected.'))
+const useExisting = () => act(() => setupApi.existingAccount(), t('bimcde', 'Service account protected.'))
 const saveCreators = () => act(() => setupApi.creators(creatorGroups.value.map((g) => g.id)), t('bimcde', 'Saved.'))
 const applyRetention = () => act(() => setupApi.retention(), t('bimcde', 'Retention updated.'))
 

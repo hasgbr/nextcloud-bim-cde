@@ -92,7 +92,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
   - aviso ao administrador (setup check/notificação) quando o app volta de uma desabilitação, com o resumo do que foi encontrado;
   - teste de integração: desabilitar o app, alterar usuários, grupos e arquivos, reabilitar e conferir o resultado.
 
-- [ ] P.2 — Plano B automático quando já existe um usuário `cde` que não é do app. Hoje `ProvisionServiceAccount` não toca em conta existente e a instalação fica dependendo de o administrador adotá-la à mão (`occ bimcde:setup --adopt-account`), o que tira a senha e bloqueia o login de uma conta que pode ser de uma pessoa. A chave de configuração `service_account` (`ServiceAccount::uid()`) já permite outro uid. Escopo a definir:
+- [x] P.2 — Plano B automático quando já existe um usuário `cde` que não é do app. Hoje `ProvisionServiceAccount` não toca em conta existente e a instalação fica dependendo de o administrador adotá-la à mão (`occ bimcde:setup --adopt-account`), o que tira a senha e bloqueia o login de uma conta que pode ser de uma pessoa. A chave de configuração `service_account` (`ServiceAccount::uid()`) já permite outro uid. Escopo a definir:
   - se o uid padrão já existe e não foi criado pelo app (`provisioned_account`), escolher sozinho um uid livre (por exemplo `cde-bim`, `cde-bim-2`…), gravá-lo em `service_account`, criar e proteger a conta nova, sem tocar na existente;
   - registrar o uid escolhido e o motivo na auditoria e na saída da instalação, e mostrar na tela Administração › CDE BIM, com a opção de adotar a conta existente se o administrador preferir;
   - respeitar `auto_provision=0` e um uid já configurado pelo administrador (nunca trocar sozinho depois de haver obras);

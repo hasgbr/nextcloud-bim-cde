@@ -19,7 +19,19 @@ export type SetupState = 'ok' | 'todo' | 'attention' | 'info'
 
 export interface SetupStatus {
 	ready: boolean
-	serviceAccount: { uid: string, state: SetupState, detail: string, canCreate: boolean, canAdopt: boolean }
+	serviceAccount: {
+		uid: string
+		state: SetupState
+		detail: string
+		canCreate: boolean
+		canAdopt: boolean
+		/** a conta é de outra pessoa e nenhuma obra a usa: dá para criar e usar outra (plano B) */
+		canUseAlternative: boolean
+		/** uid padrão que já era de outra conta quando o app escolheu um alternativo */
+		fallbackFrom: string | null
+		/** dá para voltar a usar a conta `fallbackFrom` (nenhuma obra criada ainda) */
+		canUseExisting: boolean
+	}
 	creators: { state: SetupState, groups: { id: string, name: string }[] }
 	retention: { state: SetupState, values: Record<string, string>, recommended: string, writable: boolean }
 }
@@ -64,6 +76,10 @@ export const setupApi = {
 	status: () => call<SetupStatus>('GET', ''),
 	/** Cria (se não existir) e protege a conta de serviço; `adopt` protege uma conta que já existe. */
 	serviceAccount: (adopt: boolean) => call<SetupStatus>('POST', '/service-account', { adopt }),
+	/** Plano B: cria, protege e passa a usar uma conta com uid livre, sem tocar na existente. */
+	alternativeAccount: () => call<SetupStatus>('POST', '/service-account/alternative'),
+	/** Volta do plano B: usa e protege a conta que já existia. */
+	existingAccount: () => call<SetupStatus>('POST', '/service-account/existing'),
 	creators: (groups: string[]) => call<SetupStatus>('PUT', '/creators', { groups }),
 	retention: () => call<SetupStatus>('POST', '/retention'),
 	groups: async (search: string) => (await call<{ groups: GroupOption[] }>('GET', '/groups', { search })).groups,

@@ -23,3 +23,9 @@
 - Em instalações com outro backend de usuários, a criação local não vale: desligue `auto_provision` e use uma conta local pelo `occ`.
 - Alterar o `config.php` pela tela depende de ele ser gravável (`config_is_read_only` falso); caso contrário a tela só informa o valor a definir.
 - O backup e o teste de restauração continuam **manuais** (setup check `BackupCheck`).
+
+## Adendo (2026-12-15) — plano B para o uid ocupado (P.2)
+- **Contexto:** com a conta `cde` já pertencendo a uma pessoa, a instalação parava em "adotar", que tiraria a senha e bloquearia o login dessa pessoa.
+- **Decisão:** no passo de instalação, se a conta existe, não foi criada pelo app, não está protegida, o administrador **não** gravou `service_account` e nenhuma obra a tem como dona, o app cria e protege a primeira conta livre entre `<uid>-bim`, `<uid>-bim-2`… (até 20), grava esse uid em `service_account` e o uid original em `service_account_fallback_from`. A conta existente não é tocada. A mesma troca existe como ação explícita (botão "Criar outra conta de serviço", `occ bimcde:setup --alternative-account`) para quem instalou antes, e pode ser desfeita ("Usar \"cde\" no lugar", `--use-existing-account`), que adota a conta original. Nenhuma das duas é possível depois que uma obra guarda arquivos na conta em uso.
+- **Auditoria:** `setup.account_fallback` (objeto: a conta nova; `taken`: a ocupada) e `setup.account_reverted`.
+- **Consequências:** uma conta `cde` preparada de propósito antes da instalação (com arquivos) também vira `cde-bim` na ativação; o administrador desfaz pela tela antes de criar obras. A decisão do passo de instalação é uma função pura (`AppSetup::installDecision`) testada em todas as combinações. A conta alternativa que deixa de ser usada continua protegida; para excluí-la, a destrava em duas etapas do guia.

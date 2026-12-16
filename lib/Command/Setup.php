@@ -32,14 +32,32 @@ class Setup extends Base {
 		$this->setName('bimcde:setup')
 			->setDescription($this->l->t('Show the initial setup status and create the service account if it does not exist'))
 			->addOption('adopt-account', null, InputOption::VALUE_NONE, $this->l->t('Also protect the service account when it already exists (removes its password and blocks its login)'))
+			->addOption('alternative-account', null, InputOption::VALUE_NONE, $this->l->t('When the service account name belongs to someone else, create and use a new account (cde-bim, cde-bim-2…) instead, without touching the existing one'))
+			->addOption('use-existing-account', null, InputOption::VALUE_NONE, $this->l->t('Undo --alternative-account: use and protect the account that already existed (only before any project is created)'))
 			->addOption('creators', null, InputOption::VALUE_REQUIRED, $this->l->t('Comma-separated group ids allowed to create projects (replaces the current list)'))
 			->addOption('retention', null, InputOption::VALUE_NONE, $this->l->t('Set the trash bin and versions retention to the recommended range when it is unsafe'));
 	}
 
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
+			if ((bool)$input->getOption('alternative-account') && (bool)$input->getOption('use-existing-account')) {
+				$output->writeln('<error>' . $this->l->t('Use either --alternative-account or --use-existing-account, not both.') . '</error>');
+				return self::FAILURE;
+			}
+			if ((bool)$input->getOption('alternative-account')) {
+				$before = $this->setup->status()['serviceAccount']['uid'];
+				$chosen = $this->setup->provisionAlternative(self::ACTOR);
+				$output->writeln($this->l->t('The account "%1$s" was left untouched. Service account "%2$s" created, protected and now in use.', [$before, $chosen]));
+			}
+			if ((bool)$input->getOption('use-existing-account')) {
+				$used = $this->setup->useExistingAccount(self::ACTOR);
+				$output->writeln($this->l->t('Service account "%s" protected and now in use.', [$used]));
+			}
 			$status = $this->setup->status();
 			$uid = $status['serviceAccount']['uid'];
+			if ($status['serviceAccount']['fallbackFrom'] !== null) {
+				$output->writeln($this->l->t('The default account "%1$s" belongs to someone else, so the app uses "%2$s". To use "%1$s" instead (removes its password and blocks its login), run again with --use-existing-account.', [$status['serviceAccount']['fallbackFrom'], $uid]));
+			}
 
 			if ($status['serviceAccount']['state'] !== 'ok') {
 				if ($status['serviceAccount']['detail'] === 'not_local') {
@@ -53,6 +71,9 @@ class Setup extends Base {
 						: $this->l->t('Service account "%s" protected.', [$uid]));
 				} else {
 					$output->writeln('<comment>' . $this->l->t('The service account "%s" already exists. To protect it (removes its password and blocks its login) run again with --adopt-account.', [$uid]) . '</comment>');
+					if ($status['serviceAccount']['canUseAlternative']) {
+						$output->writeln('<comment>' . $this->l->t('If the account belongs to a person, run again with --alternative-account to create and use another account instead.') . '</comment>');
+					}
 				}
 			} else {
 				$output->writeln($this->l->t('Service account "%s": protected.', [$uid]));

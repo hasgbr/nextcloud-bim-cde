@@ -524,12 +524,14 @@ Rotas internas, fora do OCS, com sessão e CSRF. Todas **só para o administrado
 ## Configuração inicial (`/setup`)
 Rotas internas, fora do OCS (`/index.php/apps/bimcde/api/v1/setup…`), com sessão e CSRF. **Só para administradores do Nextcloud**: qualquer outro usuário recebe **403** (as rotas não têm `NoAdminRequired`). Alimentam a faixa de configuração da página inicial e a aba de configuração; ver [ADR-009](adr/ADR-009-instalacao-assistida.md) e o [guia do administrador](admin-guide/pt_BR/configuracao.md).
 
-As três rotas que **alteram** algo exigem a **confirmação de senha** do Nextcloud (`PasswordConfirmationRequired`): sem ela, a resposta é **403** e a interface abre o diálogo de senha e repete a chamada (`src/services/setup.ts`). Todas têm limite de 60 chamadas por hora por usuário e gravam na auditoria do app (`actor` = quem chamou).
+As rotas que **alteram** algo exigem a **confirmação de senha** do Nextcloud (`PasswordConfirmationRequired`): sem ela, a resposta é **403** e a interface abre o diálogo de senha e repete a chamada (`src/services/setup.ts`). Todas têm limite de 60 chamadas por hora por usuário e gravam na auditoria do app (`actor` = quem chamou).
 
 | Rota | Corpo | Resposta |
 |---|---|---|
 | `GET /setup` | — | situação atual (abaixo) |
 | `POST /setup/service-account` | `{adopt?: bool}` | cria a conta de serviço (padrão `cde`) se não existir e a protege (sem senha utilizável, sem login). Se a conta **já existe** e não foi criada pelo app, só a protege com `adopt: true` (tira a senha e bloqueia o login: use só se ela é, de fato, a conta de serviço); sem isso → **400**. Conta já protegida: nada a fazer. Devolve a situação atual |
+| `POST /setup/service-account/alternative` | — | plano B: a conta configurada existe e não é do app; cria, protege e passa a usar a primeira conta livre entre `<uid>-bim`, `<uid>-bim-2`… (até 20), sem tocar na existente. **400** se a conta não existe ou já é a do app; **409** se alguma obra guarda arquivos nela; **500** se não há uid livre. Devolve a situação atual |
+| `POST /setup/service-account/existing` | — | desfaz o plano B: volta a usar a conta original e a protege (tira a senha e bloqueia o login). **400** sem plano B; **409** se alguma obra já guarda arquivos na conta alternativa; **404** se a original não existe mais. Devolve a situação atual |
 | `PUT /setup/creators` | `{groups: string[]}` | grupos que podem criar obras; lista vazia = só administradores. Item que não é texto ou grupo que não existe → **400**. Devolve a situação atual |
 | `POST /setup/retention` | — | aplica a retenção recomendada (`90, 365`) de lixeira e versões do Nextcloud. Devolve a situação atual |
 | `GET /setup/groups?search=` | — | `{groups: [{id, name}]}` (no máximo 20), para o seletor de grupos |
@@ -539,7 +541,7 @@ As três rotas que **alteram** algo exigem a **confirmação de senha** do Nextc
 ```json
 {
   "ready": false,
-  "serviceAccount": {"uid": "cde", "state": "todo", "detail": "…", "canCreate": true, "canAdopt": false},
+  "serviceAccount": {"uid": "cde", "state": "todo", "detail": "…", "canCreate": true, "canAdopt": false, "canUseAlternative": false, "fallbackFrom": null, "canUseExisting": false},
   "creators": {"state": "info", "groups": [{"id": "bim-gestores", "name": "BIM — gestores"}]},
   "retention": {"state": "attention", "values": {"trashbin_retention_obligation": "auto", "versions_retention_obligation": "auto"}, "recommended": "90, 365", "writable": true}
 }
