@@ -52,6 +52,9 @@
 						<NcButton
 							v-if="m.endedAt === null && project.status === 'active'"
 							variant="tertiary"
+							data-cy="member-end"
+							:disabled="isLastAdmin(m)"
+							:title="isLastAdmin(m) ? lastAdminHint : undefined"
 							:aria-label="t('bimcde', 'End the participation of {name}', { name: m.displayName })"
 							@click="ending = m">
 							{{ t('bimcde', 'End participation') }}
@@ -60,6 +63,10 @@
 				</tr>
 			</tbody>
 		</table>
+
+		<p v-if="isAdmin && project.status === 'active' && members.some(isLastAdmin)" class="bimcde-muted" data-cy="last-admin-hint">
+			{{ lastAdminHint }}
+		</p>
 
 		<template v-if="isAdmin && project.status === 'active'">
 			<h3>{{ t('bimcde', 'Add member') }}</h3>
@@ -83,7 +90,8 @@
 <script setup lang="ts">
 /**
  * Aba "Membros": participações da obra. O administrador adiciona contas ou grupos com papel e
- * equipe e encerra participações (com motivo; o registro é mantido).
+ * equipe e encerra participações (com motivo; o registro é mantido). A última participação de
+ * administrador não pode ser encerrada (a obra ficaria sem quem a administre pela interface).
  */
 import type { Member, MemberDraft, Project } from '../types.ts'
 
@@ -120,6 +128,19 @@ const dialogButtons = computed(() => [
 		callback: () => { end() },
 	},
 ])
+
+const lastAdminHint = t('bimcde', 'This is the last administrator of the project. Add another administrator before ending this participation.')
+
+/**
+ * Única participação de administrador ainda ativa? O servidor faz a conferência definitiva (também
+ * descarta contas desativadas); aqui só evita oferecer um botão que daria erro.
+ *
+ * @param m participação
+ */
+function isLastAdmin(m: Member): boolean {
+	return m.role === 'admin' && m.endedAt === null
+		&& !members.value.some((x) => x.id !== m.id && x.role === 'admin' && x.endedAt === null)
+}
 
 /**
  * Código da equipe de uma participação.

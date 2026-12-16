@@ -41,13 +41,35 @@ usuário) dá 404.
 
 | Status | Quando |
 |---|---|
-| 400 | dados inválidos (código, nome, papel, equipe ausente para papel de equipe, caminho com `..`, conta de serviço como membro) |
+| 400 | dados inválidos (código, nome, papel, equipe ausente para papel de equipe, caminho com `..`, conta de serviço como membro, encerramento sem motivo) |
 | 401 | sem login |
 | 403 | sem acesso à obra ou sem o papel necessário |
 | 404 | usuário, grupo, equipe ou participação não encontrados dentro de uma obra acessível |
-| 409 | código, pasta, equipe ou participação já existem; participação já encerrada |
+| 409 | código, pasta, equipe ou participação já existem; participação já encerrada; último administrador da obra |
 | 412 | falta o cabeçalho `OCS-APIRequest` |
 | 500 | erro inesperado (detalhes só no log do servidor) |
+
+## Autenticação
+
+A interface usa a **sessão do navegador** com proteção CSRF. Como o app não tem autenticação própria
+(decisão D5), quem decide quais credenciais valem é o núcleo do Nextcloud, igual para as rotas OCS e
+para as rotas **fora do OCS** (`/index.php/apps/bimcde/…`: visualizador, revisões, pacotes,
+apontamentos BCF, arquivo, entregas, metadados, auditoria, configuração):
+
+- **sessão + `requesttoken`** (cabeçalho ou parâmetro): é o que a interface usa;
+- **login + senha de aplicativo** (Basic auth) **com o cabeçalho `OCS-APIRequest: true`**: também é
+  aceito nas rotas fora do OCS, porque o núcleo trata esse cabeçalho como prova anti-CSRF em qualquer
+  rota (`OC\AppFramework\Http\Request::passesCSRFCheck`, NC 35). Sem o cabeçalho e sem
+  `requesttoken`, a resposta é **412**.
+
+Isso é coerente com o modelo de ameaça de `docs/security.md`: um site de terceiros não consegue
+mandar o cabeçalho personalizado sem *preflight* de CORS (que o app não libera), e a autorização
+por obra, papel e equipe é a mesma qualquer que seja a credencial. Por isso o app **não** bloqueia
+essa combinação; bloquear exigiria interceptar a autenticação do núcleo só para recusar uma
+credencial que o próprio Nextcloud emite e que o administrador controla (pode revogar senhas de
+aplicativo e exigir 2FA). Ainda assim, **não é API suportada**: sem contrato, versão nem garantia
+de compatibilidade. Onde as seções abaixo dizem "exigem sessão e o token CSRF", leia "sessão com
+`requesttoken`, ou senha de aplicativo com `OCS-APIRequest: true`".
 
 ## Páginas (HTML, não são API)
 - `GET /apps/bimcde/viewer?project=<CÓDIGO>&files=<id,id,…>&issue=<guid>&viewpoint=<guid>`: página do visualizador IFC/PDF (etapas 2.1 e 3.4). Exige login; todos os parâmetros são opcionais e saneados (até 20 IDs; `issue` e `viewpoint` só passam se forem GUIDs). Com `issue`, a página abre os modelos IFC do apontamento (se `files` vier vazio) e reproduz o ponto de vista. Ver `docs/architecture.md` ("Página do visualizador").
@@ -152,8 +174,17 @@ o valor antigo e o novo). Uma obra encerrada não pode ser alterada (400).
 ```
 
 ### `DELETE /projects/{id}/members/{memberId}`
-Encerra a participação (o registro é mantido). Parâmetro opcional `reason`. Uma participação
-de outra obra dá 404; encerrar de novo dá 409.
+Encerra a participação (o registro é mantido). Parâmetro **obrigatório** `reason`: ausente ou só
+com espaços dá 400 (a mesma regra vale para a interface e para `occ bimcde:member:remove`, que exige
+`--reason`). Uma participação de outra obra dá 404; encerrar de novo dá 409.
+
+**Último administrador:** encerrar a última participação `admin` da obra dá **409** ("Este é o
+último administrador da obra…"). Conta como administrador restante outra participação `admin` ativa
+de uma conta existente e habilitada, ou de um grupo com ao menos uma conta habilitada (a conta de
+serviço não conta). Não existe troca de papel: "rebaixar" um administrador é encerrar a participação
+`admin` e adicionar outra, então a mesma trava cobre o rebaixamento. Só o encerramento automático
+(conta ou grupo excluídos no Nextcloud) passa sem a trava; a obra é então recuperada com
+`occ bimcde:member:add <obra> <conta> admin`.
 
 ### `GET /projects/{id}/teams` · `POST /projects/{id}/teams`
 `POST`: `code`, `name`, `organization` (opcional). Cria a pasta WIP, o grupo e o

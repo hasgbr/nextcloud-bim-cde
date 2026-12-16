@@ -74,7 +74,7 @@ class ProjectLifecycleListener implements IEventListener {
 		$actor = $this->session->getUser()?->getUID() ?? $this->serviceAccount->uid();
 		foreach ($this->members->findActiveByPrincipal(Member::PRINCIPAL_USER, $uid) as $m) {
 			try {
-				$this->memberService->end($m->getId(), $actor, self::REASON_USER_DELETED);
+				$this->memberService->end($m->getId(), $actor, self::REASON_USER_DELETED, true);
 			} catch (Throwable $e) {
 				$this->logger->error('bimcde: não foi possível encerrar a participação ' . $m->getId(), ['app' => 'bimcde', 'exception' => $e]);
 			}
@@ -89,7 +89,7 @@ class ProjectLifecycleListener implements IEventListener {
 		$actor = $this->session->getUser()?->getUID() ?? $this->serviceAccount->uid();
 		foreach ($this->members->findActiveByPrincipal(Member::PRINCIPAL_GROUP, $gid) as $m) {
 			try {
-				$this->memberService->end($m->getId(), $actor, self::REASON_GROUP_DELETED);
+				$this->memberService->end($m->getId(), $actor, self::REASON_GROUP_DELETED, true);
 			} catch (Throwable $e) {
 				$this->logger->error('bimcde: não foi possível encerrar a participação ' . $m->getId(), ['app' => 'bimcde', 'exception' => $e]);
 			}

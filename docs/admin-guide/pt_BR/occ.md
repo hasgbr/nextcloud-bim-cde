@@ -18,7 +18,7 @@ As ações gravadas na auditoria da obra aparecem com o ator `occ`.
 |---|---|
 | `bimcde:member:add <obra> <usuário\|group:<grupo>> <papel> [--team=EQUIPE]` | Adiciona uma participação. Papéis: `admin`, `appointing`, `lead`, `team_lead`, `team_member`, `reader`. Os dois papéis de equipe exigem `--team`. |
 | `bimcde:member:list <obra> [--all]` | Lista as participações. Com `--all`, inclui as encerradas, com data e motivo. |
-| `bimcde:member:remove <obra> <usuário\|group:<grupo>> [--role=…] [--team=…] [--reason=…]` | Encerra a participação. O registro é mantido e os acessos que só ela dava são retirados. Se houver mais de uma participação, escolha qual com `--role` e `--team`. |
+| `bimcde:member:remove <obra> <usuário\|group:<grupo>> --reason=… [--role=…] [--team=…]` | Encerra a participação. O registro é mantido e os acessos que só ela dava são retirados. Se houver mais de uma participação, escolha qual com `--role` e `--team`. `--reason` é **obrigatório**, e a última participação `admin` da obra não pode ser encerrada (adicione outro administrador antes). |
 
 A conta de serviço e os grupos `bimcde-*` não podem ser participantes.
 

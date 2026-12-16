@@ -40,8 +40,11 @@ The **Members** tab shows the table of active memberships. Use the **Show ended 
 to see the history (only administrators see these rows).
 
 - **Add:** the form searches Nextcloud accounts and groups. Choose the role and, for team roles, the team.
+  The Nextcloud search never shows your own account; to join a team, use **Add myself** (or type
+  your name: the app puts your account on top, marked "You"). Disabled accounts do not show up in the search.
 - **End:** asks for a mandatory reason (for example, "end of contract"). The membership is not
-  deleted; it stays in the history.
+  deleted; it stays in the history. The **last** administrator membership of the project cannot be
+  ended: add another administrator first. Disabled accounts do not count as administrators.
 
 ![Members tab](../../test-reports/img/1.7-pt-membros.png)
 

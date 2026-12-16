@@ -40,9 +40,12 @@ A aba **Membros** mostra a tabela de participações ativas. Use a opção **Mos
 encerradas** para ver o histórico (só administradores veem essas linhas).
 
 - **Adicionar:** o formulário busca contas e grupos do Nextcloud. Escolha o papel e, para papéis
-  de equipe, a equipe.
+  de equipe, a equipe. A busca do Nextcloud nunca mostra a sua própria conta; para entrar numa
+  equipe, use **Adicionar a mim mesmo** (ou digite o seu nome: o app põe a sua conta no topo, com
+  "Você"). Contas desativadas não aparecem na busca.
 - **Encerrar:** pede um motivo obrigatório (por exemplo, "fim do contrato"). A participação não é
-  apagada; fica no histórico.
+  apagada; fica no histórico. A **última** participação de administrador da obra não pode ser
+  encerrada: adicione outro administrador antes. Contas desativadas não contam como administrador.
 
 ![Aba Membros](../../test-reports/img/1.7-pt-membros.png)
 
