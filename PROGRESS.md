@@ -86,7 +86,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 
 ## Pendências pós-0.5 — Reabilitação do app depois de uma atualização do Nextcloud
 
-- [ ] P.1 — Reconciliação automática ao reabilitar/atualizar o app. Hoje não há nenhum passo de reparo em `appinfo/info.xml` além do de instalação (`ProvisionServiceAccount`), e `occ bimcde:repair` ignora obras legadas (`mode=legacy`). Quando o Nextcloud desabilita o app (`max-version=35`), a máscara de storage some (fail-open, R-11) e o que acontece no intervalo não passa pela auditoria nem pela sincronização de grupos. Escopo a definir:
+- [x] P.1 — Reconciliação automática ao reabilitar/atualizar o app. Hoje não há nenhum passo de reparo em `appinfo/info.xml` além do de instalação (`ProvisionServiceAccount`), e `occ bimcde:repair` ignora obras legadas (`mode=legacy`). Quando o Nextcloud desabilita o app (`max-version=35`), a máscara de storage some (fail-open, R-11) e o que acontece no intervalo não passa pela auditoria nem pela sincronização de grupos. Escopo a definir:
   - passo de reparo `post-migration` (ou ao habilitar o app) que rode, sem intervenção, `consistency:check`, `access:check`, `integrity:verify` e o reparo das obras ISO, e registre na auditoria a janela em que o app ficou desabilitado;
   - obras legadas: detectar compartilhamentos cujas permissões divergem das regras da máscara (edição feita no intervalo), listar para revisão e religar a máscara só se ela já estava ligada;
   - aviso ao administrador (setup check/notificação) quando o app volta de uma desabilitação, com o resumo do que foi encontrado;

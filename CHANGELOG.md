@@ -5,6 +5,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+### Added
+- Reconciliação ao reabilitar ou atualizar o app (pendência P.1, [ADR-010](docs/adr/ADR-010-reconciliacao.md)): novo passo `post-migration` registra a janela em que o app ficou desativado (`app.reenabled`; início pelo `disabled_at` gravado ao desativar ou pelo novo `HeartbeatJob`) e agenda `ReconcileJob`, que corrige as obras ISO como o `repair`, roda a verificação de integridade e, nas obras legadas, lista os arquivos alterados na janela (marcando os de fora das pastas das equipes; nada é desfeito). Resultado em `app.reconciled`, notificação aos administradores do Nextcloud e setup check até `occ bimcde:reconcile --ack`. Novo comando `occ bimcde:reconcile [obra] [--since] [--ack] [--json]`.
+
 ### Fixed
 - Correções da revisão do roteiro de QA (`docs/qa-manual.md`, C5c, C5g, C7b, F13, P2b):
   - o gestor consegue se adicionar como membro pela interface: botão **Adicionar a mim mesmo** e a própria conta no topo da busca (o autocompletar do núcleo do Nextcloud sempre a omite);

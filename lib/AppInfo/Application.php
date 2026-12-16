@@ -40,6 +40,7 @@ use OCA\BimCde\Listener\SensitiveDirectDownloadListener;
 use OCA\BimCde\Listener\SensitiveShareListener;
 use OCA\BimCde\Notification\Notifier;
 use OCA\BimCde\SetupCheck\BackupCheck;
+use OCA\BimCde\SetupCheck\ReconciliationCheck;
 use OCA\BimCde\SetupCheck\ServiceAccountCheck;
 use OCA\Files\Event\LoadSidebar;
 use OCP\App\Events\AppDisableEvent;
@@ -133,6 +134,7 @@ class Application extends App implements IBootstrap {
 
 		$context->registerSetupCheck(ServiceAccountCheck::class);
 		$context->registerSetupCheck(BackupCheck::class);
+		$context->registerSetupCheck(ReconciliationCheck::class);
 		// aba "CDE" na barra lateral do Files (1.8)
 		$context->registerEventListener(LoadSidebar::class, LoadSidebarListener::class);
 		// máscara de storage das obras legadas (camada 2, ADR-001)

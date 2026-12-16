@@ -14,6 +14,8 @@ use OCA\BimCde\Service\AuditService;
 use OCA\BimCde\Service\ProtectedAccounts;
 use OCA\BimCde\Service\ServiceAccount;
 use OCP\App\Events\AppDisableEvent;
+use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -24,6 +26,7 @@ use RuntimeException;
 final class AppDisabledListenerTest extends TestCase {
 	private AuditService&MockObject $audit;
 	private LoggerInterface&MockObject $logger;
+	private IAppConfig&MockObject $config;
 	private AppDisabledListener $listener;
 
 	protected function setUp(): void {
@@ -37,7 +40,10 @@ final class AppDisabledListenerTest extends TestCase {
 		$session->method('getUser')->willReturn($admin);
 		$this->audit = $this->createMock(AuditService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->listener = new AppDisabledListener($protected, $service, $this->audit, $session, $this->logger);
+		$this->config = $this->createMock(IAppConfig::class);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getTime')->willReturn(1234);
+		$this->listener = new AppDisabledListener($protected, $service, $this->audit, $session, $this->config, $time, $this->logger);
 	}
 
 	public function testOwnDisableIsAuditedAndLoggedAsCritical(): void {
@@ -45,6 +51,7 @@ final class AppDisabledListenerTest extends TestCase {
 			->with(null, 'admin', 'app.disabled', 'app', 'bimcde', ['unprotected_accounts' => ['cde', 'dono-legado']]);
 		$this->logger->expects($this->once())->method('critical')
 			->with($this->stringContains('NÃO'), $this->callback(static fn (array $c) => $c['accounts'] === 'cde, dono-legado'));
+		$this->config->expects($this->once())->method('setValueInt')->with('bimcde', 'disabled_at', 1234);
 		$this->listener->handle(new AppDisableEvent('bimcde'));
 	}
 

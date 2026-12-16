@@ -12,10 +12,13 @@ namespace OCA\BimCde\Listener;
 use OCA\BimCde\AppInfo\Application;
 use OCA\BimCde\Service\AuditService;
 use OCA\BimCde\Service\ProtectedAccounts;
+use OCA\BimCde\Service\ReconciliationService;
 use OCA\BimCde\Service\ServiceAccount;
 use OCP\App\Events\AppDisableEvent;
+use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -29,7 +32,8 @@ use Throwable;
  * com ela, os arquivos de todas as obras. O que dá para fazer é deixar rastro e alertar:
  *
  * - entrada `app.disabled` na auditoria (cadeia global), com quem desativou e as contas que ficam
- *   sem proteção; marca o início da janela sem o app (útil para a reconciliação ao reabilitar);
+ *   sem proteção, e `disabled_at` na configuração: o início da janela sem o app, que a reconciliação
+ *   ao reabilitar usa (P.1);
  * - mensagem **crítica** no log do Nextcloud, que aparece em Administração › Registro, dizendo
  *   para não excluir as contas e reativar o app.
  *
@@ -46,6 +50,8 @@ class AppDisabledListener implements IEventListener {
 		private readonly ServiceAccount $serviceAccount,
 		private readonly AuditService $audit,
 		private readonly IUserSession $session,
+		private readonly IAppConfig $config,
+		private readonly ITimeFactory $time,
 		private readonly LoggerInterface $logger,
 	) {
 	}
@@ -63,6 +69,8 @@ class AppDisabledListener implements IEventListener {
 				. 'Não as exclua e reative o app assim que possível (occ app:enable bimcde).',
 				['app' => Application::APP_ID, 'accounts' => implode(', ', $accounts)],
 			);
+			// início da janela sem o app, lido pela reconciliação ao reabilitar (P.1)
+			$this->config->setValueInt(Application::APP_ID, ReconciliationService::KEY_DISABLED_AT, $this->time->getTime(), lazy: true);
 			$this->audit->log(null, $actor, 'app.disabled', 'app', Application::APP_ID, ['unprotected_accounts' => $accounts]);
 		} catch (Throwable $e) {
 			$this->logger->error('bimcde: falha ao registrar a desativação do app', ['app' => Application::APP_ID, 'exception' => $e]);
