@@ -102,7 +102,7 @@ msgid_plural "%n files changed recently and were left for the next run."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/NamingTab.vue:341
+#: src/views/NamingTab.vue:342
 msgid "%n item imported."
 msgid_plural "%n items imported."
 msgstr[0] ""
@@ -378,7 +378,7 @@ msgid "Add current view"
 msgstr ""
 
 #: src/views/DeliverablesTab.vue:55
-#: src/views/DeliverablesTab.vue:155
+#: src/views/DeliverablesTab.vue:156
 msgid "Add deliverable"
 msgstr ""
 
@@ -386,9 +386,17 @@ msgstr ""
 msgid "Add field"
 msgstr ""
 
-#: src/components/MemberForm.vue:74
+#: src/components/MemberForm.vue:76
 #: src/views/MembersTab.vue:72
 msgid "Add member"
+msgstr ""
+
+#: src/views/TeamsTab.vue:38
+msgid "Add members"
+msgstr ""
+
+#: src/views/TeamsTab.vue:36
+msgid "Add members to team {code}"
 msgstr ""
 
 #: src/components/MemberForm.vue:14
@@ -464,8 +472,8 @@ msgstr ""
 msgid "Another service account was created and protected."
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:148
-#: src/views/MetadataTab.vue:68
+#: src/views/DeliverablesTab.vue:149
+#: src/views/MetadataTab.vue:69
 msgid "Apply import"
 msgstr ""
 
@@ -550,7 +558,7 @@ msgstr ""
 #: src/components/IssueDetail.vue:48
 #: src/views/IssuesTab.vue:72
 #: src/views/IssuesTab.vue:94
-#: src/views/IssuesTab.vue:289
+#: src/views/IssuesTab.vue:290
 msgid "Assignee"
 msgstr ""
 
@@ -598,7 +606,7 @@ msgstr ""
 msgid "Authorized, waiting for acceptance"
 msgstr ""
 
-#: src/views/IssuesTab.vue:208
+#: src/views/IssuesTab.vue:209
 msgid "Authors are matched to project participants by e-mail only when you manage the project or the e-mail is yours; otherwise the name from the file is kept as text."
 msgstr ""
 
@@ -622,7 +630,7 @@ msgstr ""
 msgid "BCF file (.bcfzip)"
 msgstr ""
 
-#: src/views/IssuesTab.vue:221
+#: src/views/IssuesTab.vue:222
 msgid "BCF {version}: {topics} issue(s) read; {created} created, {updated} updated, {duplicated} imported again, {skipped} skipped, {denied} not allowed, {failed} failed. {comments} comment(s) and {viewpoints} viewpoint(s) added."
 msgstr ""
 
@@ -662,7 +670,7 @@ msgstr ""
 #: src/components/IssueDetail.vue:114
 #: src/components/IssueDetail.vue:295
 #: src/views/ArchiveTab.vue:151
-#: src/views/DeliverablesTab.vue:182
+#: src/views/DeliverablesTab.vue:183
 #: src/views/MembersTab.vue:123
 #: src/views/PermissionsTab.vue:156
 msgid "Cancel"
@@ -689,7 +697,7 @@ msgstr ""
 msgid "Capital letters, digits, - or _, up to 16 characters, not repeated."
 msgstr ""
 
-#: src/views/TeamsTab.vue:38
+#: src/views/TeamsTab.vue:66
 msgid "Capital letters, digits, - or _, up to 16 characters."
 msgstr ""
 
@@ -873,7 +881,7 @@ msgid "Click the second point."
 msgstr ""
 
 #: src/views/ArchiveTab.vue:130
-#: src/views/IssuesTab.vue:254
+#: src/views/IssuesTab.vue:255
 #: src/views/PackagesTab.vue:127
 #: src/views/PackagesTab.vue:151
 #: src/views/ReviewsTab.vue:149
@@ -922,7 +930,7 @@ msgid "Code"
 msgstr ""
 
 #: src/views/ProjectWizard.vue:78
-#: src/views/TeamsTab.vue:36
+#: src/views/TeamsTab.vue:64
 msgid "Code (e.g. ELE)"
 msgstr ""
 
@@ -1019,7 +1027,7 @@ msgstr ""
 #: lib/Service/PackageService.php:999
 #: lib/Service/ProjectClosureService.php:312
 #: src/views/DeliverablesTab.vue:69
-#: src/views/DeliverablesTab.vue:158
+#: src/views/DeliverablesTab.vue:159
 msgid "Container ID"
 msgstr ""
 
@@ -1050,7 +1058,7 @@ msgstr ""
 msgid "Continuity"
 msgstr ""
 
-#: src/views/NamingTab.vue:295
+#: src/views/NamingTab.vue:296
 msgid "Convention saved."
 msgstr ""
 
@@ -1108,7 +1116,7 @@ msgstr ""
 msgid "Create another service account"
 msgstr ""
 
-#: src/views/IssuesTab.vue:296
+#: src/views/IssuesTab.vue:297
 msgid "Create issue"
 msgstr ""
 
@@ -1116,7 +1124,7 @@ msgstr ""
 msgid "Create project"
 msgstr ""
 
-#: src/views/TeamsTab.vue:44
+#: src/views/TeamsTab.vue:72
 msgid "Create team"
 msgstr ""
 
@@ -1128,7 +1136,7 @@ msgstr ""
 msgid "Created"
 msgstr ""
 
-#: src/views/IssuesTab.vue:419
+#: src/views/IssuesTab.vue:420
 msgid "created"
 msgstr ""
 
@@ -1144,7 +1152,7 @@ msgstr ""
 msgid "created the issue"
 msgstr ""
 
-#: src/views/TeamsTab.vue:31
+#: src/views/TeamsTab.vue:59
 msgid "Creating a team creates its work in progress folder, its group and its share."
 msgstr ""
 
@@ -1219,11 +1227,11 @@ msgstr ""
 msgid "Deliverable not found."
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:312
+#: src/views/DeliverablesTab.vue:313
 msgid "Deliverable removed"
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:294
+#: src/views/DeliverablesTab.vue:295
 msgid "Deliverable saved"
 msgstr ""
 
@@ -1269,7 +1277,7 @@ msgstr ""
 #: lib/Service/MetadataExchangeService.php:380
 #: src/components/IssueDetail.vue:57
 #: src/services/metadata.ts:74
-#: src/views/IssuesTab.vue:273
+#: src/views/IssuesTab.vue:274
 msgid "Description"
 msgstr ""
 
@@ -1287,7 +1295,7 @@ msgstr ""
 
 #: lib/Naming/NamingMessages.php:47
 #: src/views/NamingTab.vue:86
-#: src/views/NamingTab.vue:228
+#: src/views/NamingTab.vue:229
 msgid "digits only"
 msgstr ""
 
@@ -1338,9 +1346,9 @@ msgstr ""
 #: lib/Service/DeliverableService.php:638
 #: src/components/IssueDetail.vue:51
 #: src/views/DeliverablesTab.vue:72
-#: src/views/DeliverablesTab.vue:175
+#: src/views/DeliverablesTab.vue:176
 #: src/views/IssuesTab.vue:95
-#: src/views/IssuesTab.vue:291
+#: src/views/IssuesTab.vue:292
 msgid "Due date"
 msgstr ""
 
@@ -1372,7 +1380,7 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:155
+#: src/views/DeliverablesTab.vue:156
 msgid "Edit deliverable"
 msgstr ""
 
@@ -1531,7 +1539,7 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#: src/views/IssuesTab.vue:424
+#: src/views/IssuesTab.vue:425
 msgid "failed"
 msgstr ""
 
@@ -1778,7 +1786,7 @@ msgstr ""
 msgid "If \"{uid}\" belongs to a person, leave it alone: the app can create and use another account."
 msgstr ""
 
-#: src/views/IssuesTab.vue:185
+#: src/views/IssuesTab.vue:186
 msgid "If an issue already exists in this project"
 msgstr ""
 
@@ -1802,7 +1810,7 @@ msgstr ""
 msgid "Ignored folder (read only for everyone): %s"
 msgstr ""
 
-#: src/views/IssuesTab.vue:215
+#: src/views/IssuesTab.vue:216
 msgid "Import"
 msgstr ""
 
@@ -1810,11 +1818,11 @@ msgstr ""
 msgid "Import BCF"
 msgstr ""
 
-#: src/views/MetadataTab.vue:35
+#: src/views/MetadataTab.vue:36
 msgid "Import done: {changed} containers changed, {unchanged} unchanged."
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:126
+#: src/views/DeliverablesTab.vue:127
 msgid "Import done: {created} created, {updated} updated, {unchanged} unchanged."
 msgstr ""
 
@@ -1826,7 +1834,7 @@ msgstr ""
 msgid "Import issues from a BCF file"
 msgstr ""
 
-#: src/views/IssuesTab.vue:205
+#: src/views/IssuesTab.vue:206
 msgid "Import it again as a new issue"
 msgstr ""
 
@@ -1834,7 +1842,7 @@ msgstr ""
 msgid "Import metadata"
 msgstr ""
 
-#: src/views/IssuesTab.vue:421
+#: src/views/IssuesTab.vue:422
 msgid "imported as a new issue"
 msgstr ""
 
@@ -1842,7 +1850,7 @@ msgstr ""
 msgid "imported this issue from a BCF file"
 msgstr ""
 
-#: src/views/IssuesTab.vue:215
+#: src/views/IssuesTab.vue:216
 msgid "Importing…"
 msgstr ""
 
@@ -2153,13 +2161,13 @@ msgstr ""
 
 #: lib/Naming/NamingMessages.php:49
 #: src/views/NamingTab.vue:95
-#: src/views/NamingTab.vue:231
+#: src/views/NamingTab.vue:232
 msgid "letters and digits"
 msgstr ""
 
 #: lib/Naming/NamingMessages.php:48
 #: src/views/NamingTab.vue:89
-#: src/views/NamingTab.vue:229
+#: src/views/NamingTab.vue:230
 msgid "letters only"
 msgstr ""
 
@@ -2187,8 +2195,8 @@ msgstr ""
 msgid "Line %d: the description has more than %d characters."
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:135
-#: src/views/MetadataTab.vue:44
+#: src/views/DeliverablesTab.vue:136
+#: src/views/MetadataTab.vue:45
 msgid "Line {line}"
 msgstr ""
 
@@ -2318,6 +2326,7 @@ msgstr ""
 #: src/views/ProjectView.vue:80
 #: src/views/ProjectWizard.vue:131
 #: src/views/ProjectWizard.vue:182
+#: src/views/TeamsTab.vue:14
 msgid "Members"
 msgstr ""
 
@@ -2329,7 +2338,7 @@ msgstr ""
 msgid "Metadata exchange"
 msgstr ""
 
-#: src/views/MetadataTab.vue:152
+#: src/views/MetadataTab.vue:153
 msgid "Metadata imported"
 msgstr ""
 
@@ -2337,7 +2346,7 @@ msgstr ""
 #: lib/Service/PackageService.php:992
 #: src/views/DeliverablesTab.vue:26
 #: src/views/DeliverablesTab.vue:71
-#: src/views/DeliverablesTab.vue:173
+#: src/views/DeliverablesTab.vue:174
 msgid "Milestone"
 msgstr ""
 
@@ -2410,7 +2419,7 @@ msgstr ""
 #: src/views/ProjectWizard.vue:28
 #: src/views/ProjectWizard.vue:82
 #: src/views/TeamsTab.vue:12
-#: src/views/TeamsTab.vue:40
+#: src/views/TeamsTab.vue:68
 #: src/views/TrashTab.vue:20
 msgid "Name"
 msgstr ""
@@ -2428,7 +2437,7 @@ msgid "New criterion"
 msgstr ""
 
 #: src/views/IssuesTab.vue:56
-#: src/views/IssuesTab.vue:263
+#: src/views/IssuesTab.vue:264
 msgid "New issue"
 msgstr ""
 
@@ -2454,7 +2463,7 @@ msgstr ""
 msgid "New rule"
 msgstr ""
 
-#: src/views/TeamsTab.vue:29
+#: src/views/TeamsTab.vue:57
 msgid "New team"
 msgstr ""
 
@@ -2505,7 +2514,7 @@ msgid "No cached fragments for this version of the file."
 msgstr ""
 
 #: src/services/deliverables.ts:175
-#: src/views/MetadataTab.vue:53
+#: src/views/MetadataTab.vue:54
 msgid "No change"
 msgstr ""
 
@@ -2539,6 +2548,10 @@ msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:743
 msgid "No matches"
+msgstr ""
+
+#: src/views/TeamsTab.vue:30
+msgid "No members yet."
 msgstr ""
 
 #: src/views/DeliverablesTab.vue:34
@@ -2598,7 +2611,7 @@ msgstr ""
 msgid "Normal"
 msgstr ""
 
-#: src/views/IssuesTab.vue:423
+#: src/views/IssuesTab.vue:424
 msgid "not allowed"
 msgstr ""
 
@@ -2719,7 +2732,7 @@ msgid "Organization (company) of the team"
 msgstr ""
 
 #: src/views/ProjectWizard.vue:83
-#: src/views/TeamsTab.vue:41
+#: src/views/TeamsTab.vue:69
 msgid "Organization (optional)"
 msgstr ""
 
@@ -2947,7 +2960,7 @@ msgstr ""
 
 #: src/components/IssueDetail.vue:42
 #: src/views/IssuesTab.vue:93
-#: src/views/IssuesTab.vue:284
+#: src/views/IssuesTab.vue:285
 msgid "Priority"
 msgstr ""
 
@@ -3316,7 +3329,7 @@ msgid "Resolved"
 msgstr ""
 
 #: lib/Service/DeliverableService.php:639
-#: src/views/DeliverablesTab.vue:178
+#: src/views/DeliverablesTab.vue:179
 msgid "Responsible"
 msgstr ""
 
@@ -3489,7 +3502,7 @@ msgstr ""
 #: src/components/IssueDetail.vue:111
 #: src/views/AdminSetup.vue:93
 #: src/views/ArchiveTab.vue:28
-#: src/views/DeliverablesTab.vue:189
+#: src/views/DeliverablesTab.vue:190
 #: src/views/PackagesTab.vue:134
 msgid "Save"
 msgstr ""
@@ -3526,7 +3539,7 @@ msgstr ""
 msgid "Search accounts or groups"
 msgstr ""
 
-#: src/views/NamingTab.vue:175
+#: src/views/NamingTab.vue:176
 msgid "Search by code or description"
 msgstr ""
 
@@ -3726,11 +3739,11 @@ msgstr ""
 msgid "Simulate"
 msgstr ""
 
-#: src/views/MetadataTab.vue:38
+#: src/views/MetadataTab.vue:39
 msgid "Simulation: {changed} to change, {unchanged} unchanged, {errors} with errors."
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:129
+#: src/views/DeliverablesTab.vue:130
 msgid "Simulation: {created} to create, {updated} to update, {unchanged} unchanged, {errors} with errors."
 msgstr ""
 
@@ -3746,11 +3759,11 @@ msgstr ""
 msgid "Size and checksum recorded"
 msgstr ""
 
-#: src/views/IssuesTab.vue:191
+#: src/views/IssuesTab.vue:192
 msgid "Skip it (keep what is here)"
 msgstr ""
 
-#: src/views/IssuesTab.vue:422
+#: src/views/IssuesTab.vue:423
 msgid "skipped (already exists)"
 msgstr ""
 
@@ -3767,8 +3780,8 @@ msgstr ""
 msgid "Some characters of this report are outside the alphabet of the PDF and were replaced by \"?\". The records in the CDE keep the original text."
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:121
-#: src/views/MetadataTab.vue:30
+#: src/views/DeliverablesTab.vue:122
+#: src/views/MetadataTab.vue:31
 msgid "Spreadsheet file (CSV or XLSX)"
 msgstr ""
 
@@ -3936,7 +3949,7 @@ msgstr ""
 
 #: lib/Service/DeliverableService.php:640
 #: src/views/DeliverablesTab.vue:73
-#: src/views/DeliverablesTab.vue:167
+#: src/views/DeliverablesTab.vue:168
 msgid "Target state"
 msgstr ""
 
@@ -3963,7 +3976,7 @@ msgstr ""
 #: src/views/ArchiveTab.vue:39
 #: src/views/DeliverablesTab.vue:44
 #: src/views/DeliverablesTab.vue:70
-#: src/views/DeliverablesTab.vue:161
+#: src/views/DeliverablesTab.vue:162
 #: src/views/MembersTab.vue:22
 #: src/views/PackagesTab.vue:37
 #: src/views/ReviewsTab.vue:18
@@ -4020,7 +4033,7 @@ msgid "Team not found."
 msgstr ""
 
 #: src/views/ProjectWizard.vue:245
-#: src/views/TeamsTab.vue:93
+#: src/views/TeamsTab.vue:170
 msgid "Team {code} created."
 msgstr ""
 
@@ -4992,7 +5005,7 @@ msgstr ""
 msgid "The team name must have between 1 and 255 characters."
 msgstr ""
 
-#: src/views/TeamsTab.vue:51
+#: src/views/TeamsTab.vue:79
 msgid "The teams of a legacy project come from its folder map and cannot be added here."
 msgstr ""
 
@@ -5223,7 +5236,7 @@ msgstr ""
 msgid "This permission cannot be set for this role and area."
 msgstr ""
 
-#: src/views/TeamsTab.vue:25
+#: src/views/TeamsTab.vue:51
 msgid "This project has no teams."
 msgstr ""
 
@@ -5269,9 +5282,9 @@ msgstr ""
 #: src/components/IssueDetail.vue:22
 #: src/files/SidebarTab.vue:55
 #: src/services/metadata.ts:73
-#: src/views/DeliverablesTab.vue:159
+#: src/views/DeliverablesTab.vue:160
 #: src/views/IssuesTab.vue:90
-#: src/views/IssuesTab.vue:270
+#: src/views/IssuesTab.vue:271
 #: src/views/PackagesTab.vue:110
 msgid "Title"
 msgstr ""
@@ -5322,7 +5335,7 @@ msgstr ""
 
 #: src/components/IssueDetail.vue:35
 #: src/views/IssuesTab.vue:92
-#: src/views/IssuesTab.vue:278
+#: src/views/IssuesTab.vue:279
 msgid "Type"
 msgstr ""
 
@@ -5395,11 +5408,11 @@ msgstr ""
 msgid "Unsupported BCF version. Use 3.0 or 2.1."
 msgstr ""
 
-#: src/views/IssuesTab.vue:198
+#: src/views/IssuesTab.vue:199
 msgid "Update its fields and add missing comments and viewpoints"
 msgstr ""
 
-#: src/views/IssuesTab.vue:420
+#: src/views/IssuesTab.vue:421
 msgid "updated"
 msgstr ""
 
@@ -5409,7 +5422,7 @@ msgstr ""
 
 #: lib/Naming/NamingMessages.php:50
 #: src/views/NamingTab.vue:92
-#: src/views/NamingTab.vue:230
+#: src/views/NamingTab.vue:231
 msgid "uppercase letters and digits"
 msgstr ""
 
@@ -5525,7 +5538,7 @@ msgstr ""
 msgid "warning"
 msgstr ""
 
-#: src/views/IssuesTab.vue:245
+#: src/views/IssuesTab.vue:246
 msgid "Warnings"
 msgstr ""
 
@@ -5762,6 +5775,7 @@ msgstr ""
 
 #: src/views/MembersTab.vue:191
 #: src/views/ProjectWizard.vue:251
+#: src/views/TeamsTab.vue:149
 msgid "{name} added."
 msgstr ""
 

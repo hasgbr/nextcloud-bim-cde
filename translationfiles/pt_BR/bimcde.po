@@ -309,6 +309,12 @@ msgstr "Adicionar campo"
 msgid "Add member"
 msgstr "Adicionar membro"
 
+msgid "Add members"
+msgstr "Adicionar membros"
+
+msgid "Add members to team {code}"
+msgstr "Adicionar membros à equipe {code}"
+
 msgid "Add myself"
 msgstr "Adicionar a mim mesmo"
 
@@ -1787,6 +1793,9 @@ msgstr "Nenhum apontamento atribuído a você"
 
 msgid "No matches"
 msgstr "Nenhuma ocorrência"
+
+msgid "No members yet."
+msgstr "Nenhum membro ainda."
 
 msgid "No milestone"
 msgstr "Sem marco"

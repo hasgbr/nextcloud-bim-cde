@@ -109,16 +109,104 @@ onMounted(loadProjects)
 	gap: calc(var(--default-grid-baseline) * 2);
 	margin-block: calc(var(--default-grid-baseline) * 2);
 
+	/* Campos não precisam da largura da página inteira; tabelas, avisos e textos longos sim. */
 	> * {
 		flex: 1 1 200px;
+		max-width: 480px;
+	}
+
+	> table,
+	> .bimcde-table,
+	> .notecard,
+	> .textarea,
+	> fieldset {
+		flex-basis: 100%;
+		max-width: none;
 	}
 
 	> .bimcde-form__actions {
 		flex: 0 0 auto;
+		max-width: none;
 	}
+}
+
+/* Grupos de botões lado a lado: espaço entre eles (sem isso ficam colados). */
+.bimcde-form__actions,
+.bimcde-wizard__nav,
+.bimcde-issue__comment-actions,
+.bimcde-packages__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: calc(var(--default-grid-baseline) * 2);
+}
+
+/* Botões dentro de células de tabela (ex.: aprovar/rejeitar, subir/descer/remover). */
+.bimcde-table td > .button-vue {
+	margin-inline-end: calc(var(--default-grid-baseline) * 2);
+	margin-block-end: var(--default-grid-baseline);
 }
 
 .bimcde-muted {
 	color: var(--color-text-maxcontrast);
+}
+
+/* Rótulo acima do campo (rótulo + select/textarea nativos), como nos campos do Nextcloud. */
+.bimcde-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--default-grid-baseline);
+	min-width: 0;
+
+	> span {
+		color: var(--color-text-maxcontrast);
+	}
+
+	select,
+	textarea,
+	input:not([type='file'], [type='checkbox'], [type='radio']) {
+		width: 100%;
+		margin: 0;
+	}
+}
+
+/* Campo sozinho em uma linha (ex.: delimitador): não estica até a largura da página. */
+.bimcde-field--compact {
+	align-self: flex-start;
+	flex: 0 0 auto;
+	width: min(100%, 240px);
+}
+
+/* Campo de arquivo com o botão no estilo dos botões do Nextcloud. */
+/* Seletor repetido de propósito: o CSS global do Nextcloud (input:not(...)) tem especificidade igual ou maior. */
+input.bimcde-file.bimcde-file {
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background: none;
+	color: var(--color-text-maxcontrast);
+
+	&::file-selector-button {
+		min-height: var(--default-clickable-area);
+		margin-inline-end: calc(var(--default-grid-baseline) * 2);
+		padding-inline: calc(var(--default-grid-baseline) * 4);
+		border: none;
+		border-radius: var(--border-radius-element);
+		background-color: var(--color-primary-element-light);
+		color: var(--color-primary-element-light-text);
+		font-family: inherit;
+		font-size: inherit;
+		font-weight: bold;
+		cursor: pointer;
+	}
+
+	&::file-selector-button:hover {
+		background-color: var(--color-primary-element-light-hover);
+	}
 }
 </style>

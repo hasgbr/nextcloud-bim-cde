@@ -176,6 +176,7 @@
 				<label class="bimcde-date">
 					<span>{{ t('bimcde', 'BCF file (.bcfzip)') }}</span>
 					<input
+						class="bimcde-file"
 						type="file"
 						accept=".bcfzip,.bcf,.zip,application/zip"
 						data-cy="import-file"

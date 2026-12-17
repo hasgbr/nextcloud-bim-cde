@@ -11,6 +11,7 @@
 					<th>{{ t('bimcde', 'Code') }}</th>
 					<th>{{ t('bimcde', 'Name') }}</th>
 					<th>{{ t('bimcde', 'Organization') }}</th>
+					<th>{{ t('bimcde', 'Members') }}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -18,12 +19,39 @@
 					<td>{{ team.code }}</td>
 					<td>{{ team.name }}</td>
 					<td>{{ team.organization ?? '' }}</td>
+					<td>
+						<ul class="bimcde-team-members">
+							<li v-for="m in membersOf(team.id)" :key="m.id">
+								{{ m.displayName }}
+								<span class="bimcde-muted">({{ roleLabel(m.role) }})</span>
+							</li>
+						</ul>
+						<p v-if="membersOf(team.id).length === 0" class="bimcde-muted">
+							{{ t('bimcde', 'No members yet.') }}
+						</p>
+						<NcButton
+							v-if="canAddMembers"
+							variant="tertiary"
+							data-cy="team-add-member"
+							:aria-label="t('bimcde', 'Add members to team {code}', { code: team.code })"
+							@click="adding = adding === team.id ? null : team.id">
+							{{ t('bimcde', 'Add members') }}
+						</NcButton>
+						<MemberForm
+							v-if="canAddMembers && adding === team.id"
+							:teams="project.teams"
+							:fixedTeamId="team.id"
+							:saving="savingMember"
+							@submit="addMember" />
+					</td>
 				</tr>
 			</tbody>
 		</table>
 		<p v-else class="bimcde-muted">
 			{{ t('bimcde', 'This project has no teams.') }}
 		</p>
+
+		<NcNoteCard v-if="memberError" type="error" :text="memberError" />
 
 		<template v-if="isAdmin && project.mode === 'iso' && project.status === 'active'">
 			<h3>{{ t('bimcde', 'New team') }}</h3>
@@ -55,17 +83,20 @@
 
 <script setup lang="ts">
 /**
- * Aba "Equipes": lista as equipes de tarefa; o administrador cria novas (obra ISO ativa).
+ * Aba "Equipes": lista as equipes de tarefa; o administrador cria novas (obra ISO ativa) e,
+ * também o administrador, adiciona membros direto na equipe.
  */
-import type { Project } from '../types.ts'
+import type { Member, MemberDraft, Project } from '../types.ts'
 
 import { showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import MemberForm from '../components/MemberForm.vue'
 import { api } from '../services/api.ts'
+import { roleLabel } from '../services/labels.ts'
 import { TEAM_CODE } from '../services/validation.ts'
 
 const props = defineProps<{ project: Project, isAdmin: boolean }>()
@@ -77,8 +108,54 @@ const organization = ref('')
 const saving = ref(false)
 const error = ref('')
 
+const members = ref<Member[]>([])
+const adding = ref<number | null>(null)
+const savingMember = ref(false)
+const memberError = ref('')
+const canAddMembers = computed(() => props.isAdmin && props.project.status === 'active')
+
 const codeValid = computed(() => TEAM_CODE.test(code.value))
 const canSubmit = computed(() => codeValid.value && name.value.trim() !== '')
+
+/**
+ * Participações ativas de uma equipe.
+ *
+ * @param teamId id da equipe
+ */
+function membersOf(teamId: number): Member[] {
+	return members.value.filter((m) => m.teamId === teamId && m.endedAt === null)
+}
+
+/** Lê as participações da obra (a lista de membros por equipe). */
+async function loadMembers(): Promise<void> {
+	memberError.value = ''
+	try {
+		members.value = await api.members(props.project.id, false)
+	} catch (e: unknown) {
+		memberError.value = (e as Error).message
+	}
+}
+
+/**
+ * Adiciona a participação na equipe escolhida.
+ *
+ * @param d dados do formulário
+ */
+async function addMember(d: MemberDraft): Promise<void> {
+	savingMember.value = true
+	memberError.value = ''
+	try {
+		await api.addMember(props.project.id, { principalType: d.principal.type, principalId: d.principal.id, role: d.role, teamId: d.teamId })
+		showSuccess(t('bimcde', '{name} added.', { name: d.principal.label }))
+		await loadMembers()
+	} catch (e: unknown) {
+		memberError.value = (e as Error).message
+	} finally {
+		savingMember.value = false
+	}
+}
+
+watch(() => props.project.id, loadMembers, { immediate: true })
 
 /** Cria a equipe e recarrega a obra. */
 async function submit(): Promise<void> {
@@ -102,3 +179,11 @@ async function submit(): Promise<void> {
 	}
 }
 </script>
+
+<style scoped>
+.bimcde-team-members {
+	margin: 0 0 4px;
+	padding: 0;
+	list-style: none;
+}
+</style>

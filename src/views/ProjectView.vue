@@ -114,15 +114,24 @@ watch(() => props.id, () => {
 
 .bimcde-tabs {
 	display: flex;
-	flex-wrap: wrap;
-	gap: calc(var(--default-grid-baseline) * 2);
+	flex-wrap: nowrap;
+	gap: var(--default-grid-baseline);
+	overflow-x: auto;
+	scrollbar-width: thin;
 	border-block-end: 1px solid var(--color-border);
 	margin-block: calc(var(--default-grid-baseline) * 3);
 
 	a {
+		flex: 0 0 auto;
+		white-space: nowrap;
+		border-radius: var(--border-radius-element) var(--border-radius-element) 0 0;
 		padding: calc(var(--default-grid-baseline) * 2) calc(var(--default-grid-baseline) * 3);
 		border-block-end: 3px solid transparent;
 		color: var(--color-main-text);
+
+		&:hover {
+			background-color: var(--color-background-hover);
+		}
 
 		&.router-link-active {
 			border-block-end-color: var(--color-primary-element);
