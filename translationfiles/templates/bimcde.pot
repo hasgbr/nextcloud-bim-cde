@@ -386,9 +386,17 @@ msgstr ""
 msgid "Add field"
 msgstr ""
 
-#: src/components/MemberForm.vue:74
+#: src/components/MemberForm.vue:76
 #: src/views/MembersTab.vue:72
 msgid "Add member"
+msgstr ""
+
+#: src/views/TeamsTab.vue:38
+msgid "Add members"
+msgstr ""
+
+#: src/views/TeamsTab.vue:36
+msgid "Add members to team {code}"
 msgstr ""
 
 #: src/components/MemberForm.vue:14
@@ -684,7 +692,7 @@ msgstr ""
 msgid "Capital letters, digits, - or _, up to 16 characters, not repeated."
 msgstr ""
 
-#: src/views/TeamsTab.vue:38
+#: src/views/TeamsTab.vue:66
 msgid "Capital letters, digits, - or _, up to 16 characters."
 msgstr ""
 
@@ -905,7 +913,7 @@ msgid "Code"
 msgstr ""
 
 #: src/views/ProjectWizard.vue:78
-#: src/views/TeamsTab.vue:36
+#: src/views/TeamsTab.vue:64
 msgid "Code (e.g. ELE)"
 msgstr ""
 
@@ -1099,7 +1107,7 @@ msgstr ""
 msgid "Create project"
 msgstr ""
 
-#: src/views/TeamsTab.vue:44
+#: src/views/TeamsTab.vue:72
 msgid "Create team"
 msgstr ""
 
@@ -1127,7 +1135,7 @@ msgstr ""
 msgid "created the issue"
 msgstr ""
 
-#: src/views/TeamsTab.vue:31
+#: src/views/TeamsTab.vue:59
 msgid "Creating a team creates its work in progress folder, its group and its share."
 msgstr ""
 
@@ -2285,6 +2293,7 @@ msgstr ""
 #: src/views/ProjectView.vue:80
 #: src/views/ProjectWizard.vue:131
 #: src/views/ProjectWizard.vue:182
+#: src/views/TeamsTab.vue:14
 msgid "Members"
 msgstr ""
 
@@ -2377,7 +2386,7 @@ msgstr ""
 #: src/views/ProjectWizard.vue:28
 #: src/views/ProjectWizard.vue:82
 #: src/views/TeamsTab.vue:12
-#: src/views/TeamsTab.vue:40
+#: src/views/TeamsTab.vue:68
 #: src/views/TrashTab.vue:20
 msgid "Name"
 msgstr ""
@@ -2421,7 +2430,7 @@ msgstr ""
 msgid "New rule"
 msgstr ""
 
-#: src/views/TeamsTab.vue:29
+#: src/views/TeamsTab.vue:57
 msgid "New team"
 msgstr ""
 
@@ -2505,6 +2514,10 @@ msgstr ""
 
 #: src/viewer/pdf/PdfViewer.ts:743
 msgid "No matches"
+msgstr ""
+
+#: src/views/TeamsTab.vue:30
+msgid "No members yet."
 msgstr ""
 
 #: src/views/DeliverablesTab.vue:34
@@ -2681,7 +2694,7 @@ msgid "Organization (company) of the team"
 msgstr ""
 
 #: src/views/ProjectWizard.vue:83
-#: src/views/TeamsTab.vue:41
+#: src/views/TeamsTab.vue:69
 msgid "Organization (optional)"
 msgstr ""
 
@@ -3961,7 +3974,7 @@ msgid "Team not found."
 msgstr ""
 
 #: src/views/ProjectWizard.vue:245
-#: src/views/TeamsTab.vue:93
+#: src/views/TeamsTab.vue:170
 msgid "Team {code} created."
 msgstr ""
 
@@ -4925,7 +4938,7 @@ msgstr ""
 msgid "The team name must have between 1 and 255 characters."
 msgstr ""
 
-#: src/views/TeamsTab.vue:51
+#: src/views/TeamsTab.vue:79
 msgid "The teams of a legacy project come from its folder map and cannot be added here."
 msgstr ""
 
@@ -5148,7 +5161,7 @@ msgstr ""
 msgid "This participation has already ended."
 msgstr ""
 
-#: src/views/TeamsTab.vue:25
+#: src/views/TeamsTab.vue:51
 msgid "This project has no teams."
 msgstr ""
 
@@ -5683,6 +5696,7 @@ msgstr ""
 
 #: src/views/MembersTab.vue:191
 #: src/views/ProjectWizard.vue:251
+#: src/views/TeamsTab.vue:149
 msgid "{name} added."
 msgstr ""
 
