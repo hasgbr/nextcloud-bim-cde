@@ -118,3 +118,20 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
   - matriz de PHP (8.3, 8.4, 8.5) nos workflows de testes unitários, lint e integração;
   - documentar na instalação manual (guia do administrador) que é preciso reiniciar o PHP-FPM depois de copiar ou atualizar os arquivos do app, e ativar com o modo de manutenção ligado;
   - se os travamentos voltarem, obter o backtrace do core (`coredumpctl gdb php-fpm8.5`) e testar com `opcache.jit=off`.
+
+## Pendências pós-0.5 — Apontamentos e visualizador
+
+- [ ] P.4 — Exportar relatório de apontamentos (issues) com filtros em PDF. Hoje os apontamentos só podem ser consultados na tela e exportados como BCF; falta um relatório legível para reuniões e entrega. Escopo a definir:
+  - filtros: status, prioridade, tipo, responsável, autor, etiquetas, período (criação e prazo) e disciplina/pavimento quando houver; o PDF deve refletir exatamente o filtro aplicado na lista;
+  - conteúdo: cabeçalho da obra (sem dados pessoais além do necessário), resumo com contagens por status e prioridade, e uma ficha por apontamento com título, descrição, responsável, datas, comentários e miniatura do viewpoint (captura do BCF);
+  - geração no servidor (biblioteca PHP já aceita pelas regras de dependências, ou HTML para PDF), respeitando as permissões do usuário: só entram apontamentos que ele pode ver, e a exportação vai para a auditoria;
+  - limites de tamanho e paginação para obras grandes (exportar em segundo plano quando passar de N apontamentos);
+  - testes: filtro vazio, filtro combinado, usuário sem acesso a parte dos apontamentos e PDF com imagens ausentes.
+
+- [ ] P.5 — Sobrepor PDFs (pranchas 2D) ao modelo IFC no visualizador, de forma parecida com o que o Dalux faz. Hoje o visualizador mostra só o modelo 3D; a equipe quer conferir o modelo contra as pranchas. Escopo a definir:
+  - carregar um PDF da obra (por exemplo, uma prancha da pasta de documentos) como camada sobre o modelo, escolhendo a página;
+  - alinhamento: calibrar escala e posição por dois ou mais pontos de referência (ponto no PDF ↔ ponto no modelo), com rotação, e salvar a calibração por prancha e por pavimento;
+  - controles: opacidade, mostrar/ocultar, travar a calibração e escolher o pavimento ou plano de corte onde a prancha aparece;
+  - renderização do PDF no navegador (pdf.js ou equivalente) como textura no plano, sem enviar o arquivo a serviços externos; respeitar as permissões do arquivo;
+  - decisão de projeto a registrar em ADR (formato da calibração, onde salvar, desempenho com PDFs grandes);
+  - testes: calibração salva e restaurada, PDF de várias páginas, usuário sem acesso ao PDF.
