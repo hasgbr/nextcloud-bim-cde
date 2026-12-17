@@ -121,4 +121,47 @@ onMounted(loadProjects)
 .bimcde-muted {
 	color: var(--color-text-maxcontrast);
 }
+
+/* Rótulo acima do campo (rótulo + select/textarea nativos), como nos campos do Nextcloud. */
+.bimcde-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--default-grid-baseline);
+	min-width: 0;
+
+	> span {
+		color: var(--color-text-maxcontrast);
+	}
+
+	select,
+	textarea,
+	input:not([type='file'], [type='checkbox'], [type='radio']) {
+		width: 100%;
+		margin: 0;
+	}
+}
+
+/* Campo de arquivo com o botão no estilo dos botões do Nextcloud. */
+.bimcde-file {
+	max-width: 100%;
+	color: var(--color-text-maxcontrast);
+
+	&::file-selector-button {
+		min-height: var(--default-clickable-area);
+		margin-inline-end: calc(var(--default-grid-baseline) * 2);
+		padding-inline: calc(var(--default-grid-baseline) * 4);
+		border: none;
+		border-radius: var(--border-radius-element);
+		background-color: var(--color-primary-element-light);
+		color: var(--color-primary-element-light-text);
+		font-family: inherit;
+		font-size: inherit;
+		font-weight: bold;
+		cursor: pointer;
+	}
+
+	&::file-selector-button:hover {
+		background-color: var(--color-primary-element-light-hover);
+	}
+}
 </style>

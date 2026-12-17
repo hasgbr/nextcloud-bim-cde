@@ -25,6 +25,7 @@
 			</p>
 			<input
 				ref="fileInput"
+				class="bimcde-file"
 				type="file"
 				accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 				:aria-label="t('bimcde', 'Spreadsheet file (CSV or XLSX)')"

@@ -165,6 +165,7 @@
 				<label class="bimcde-field">
 					<span>{{ t('bimcde', 'CSV file') }}</span>
 					<input
+						class="bimcde-file"
 						type="file"
 						accept=".csv,text/csv,text/plain"
 						data-cy="class-file"
@@ -358,7 +359,29 @@ onMounted(load)
 .bimcde-inline {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: flex-end;
 	gap: calc(var(--default-grid-baseline) * 2);
+	margin-block-start: calc(var(--default-grid-baseline) * 2);
+
+	> * {
+		flex: 1 1 140px;
+		min-width: 0;
+	}
+}
+
+[data-cy='naming-fields'] {
+	td:nth-child(1) {
+		min-width: 120px;
+	}
+
+	td:nth-child(2),
+	td:nth-child(3) {
+		min-width: 160px;
+	}
+
+	td:nth-child(5) {
+		min-width: 280px;
+	}
 }
 
 .bimcde-actions {
