@@ -130,6 +130,23 @@ onMounted(loadProjects)
 	}
 }
 
+/* Grupos de botões lado a lado: espaço entre eles (sem isso ficam colados). */
+.bimcde-form__actions,
+.bimcde-wizard__nav,
+.bimcde-issue__comment-actions,
+.bimcde-packages__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: calc(var(--default-grid-baseline) * 2);
+}
+
+/* Botões dentro de células de tabela (ex.: aprovar/rejeitar, subir/descer/remover). */
+.bimcde-table td > .button-vue {
+	margin-inline-end: calc(var(--default-grid-baseline) * 2);
+	margin-block-end: var(--default-grid-baseline);
+}
+
 .bimcde-muted {
 	color: var(--color-text-maxcontrast);
 }
