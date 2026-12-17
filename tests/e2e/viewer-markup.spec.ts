@@ -7,7 +7,7 @@ import type { Locator, Page } from '@playwright/test'
 import { expect, request as playwrightRequest, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync } from 'node:fs'
-import { devPassword, login } from './helpers.ts'
+import { devPassword, login, openProject } from './helpers.ts'
 
 /**
  * Etapa 3.5: marcações sobre PDF. `arq1` marca a página 2 (retângulo, nuvem, seta, pino e nota) com
@@ -190,7 +190,7 @@ test('marca a página 2 com a vista girada, cria o apontamento e reabre a marca�
 test('o link da tela de apontamentos abre o PDF na página marcada', async ({ page }) => {
 	await login(page, 'arq1')
 	await page.goto('/index.php/apps/bimcde/')
-	await page.getByText(CODE).first().click()
+	await openProject(page, CODE)
 	await page.getByRole('link', { name: 'Issues', exact: true }).click()
 	await page.getByRole('link', { name: 'Cota faltando na prancha' }).click()
 	const link = page.locator('[data-cy="viewpoint"]').first()

@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { login } from './helpers.ts'
+import { login, openProject } from './helpers.ts'
 
 /**
  * Etapa 3.6: exportar `.bcfzip` pela aba de apontamentos. O arquivo baixado é aberto com `unzip`.
@@ -51,7 +51,7 @@ test('exporta os apontamentos em BCF 3.0 e 2.1 pela aba', async ({ page }) => {
 	await page.goto('/index.php/apps/bimcde/')
 	await createTopic(page, 'Colisão entre viga e eletroduto', 'clash')
 	await createTopic(page, 'Dúvida sobre o quadro', 'question')
-	await page.getByText(CODE).first().click()
+	await openProject(page, CODE)
 	await page.getByRole('link', { name: 'Issues', exact: true }).click()
 	await expect(page.locator('[data-cy="issue-list"]').getByRole('link', { name: 'Dúvida sobre o quadro' })).toBeVisible()
 

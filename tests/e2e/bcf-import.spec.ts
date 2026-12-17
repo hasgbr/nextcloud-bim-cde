@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { login } from './helpers.ts'
+import { login, openProject } from './helpers.ts'
 
 /**
  * Etapa 3.7: importar `.bcfzip` pela aba de apontamentos (política, relatório e lista atualizada).
@@ -46,7 +46,7 @@ test('importa um .bcfzip: pula os existentes e duplica quando pedido', async ({ 
 	await page.goto('/index.php/apps/bimcde/')
 	await createTopic(page, 'Colisão entre viga e eletroduto')
 	await createTopic(page, 'Dúvida sobre o quadro')
-	await page.getByText(CODE).first().click()
+	await openProject(page, CODE)
 	await page.getByRole('link', { name: 'Issues', exact: true }).click()
 	const list = page.locator('[data-cy="issue-list"]')
 	await expect(list.getByRole('link', { name: 'Dúvida sobre o quadro' })).toBeVisible()

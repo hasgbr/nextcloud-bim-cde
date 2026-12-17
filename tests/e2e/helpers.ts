@@ -26,3 +26,12 @@ export async function login(page: Page, user: string): Promise<void> {
 	await page.locator('button[type="submit"]').first().click()
 	await page.waitForURL((url) => !url.pathname.includes('/login'))
 }
+
+/**
+ * Abre uma obra pelo cartão da lista de obras. Não usar `getByText(CODE).first()`: o código também
+ * aparece em avisos do Nextcloud (ex.: "você foi adicionado à obra <strong>CODE</strong>") que ficam
+ * ocultos antes da lista no DOM, e o clique esperava 30 s por um elemento invisível (LESSONS [CI]).
+ */
+export async function openProject(page: Page, code: string): Promise<void> {
+	await page.locator('.bimcde-card', { hasText: code }).first().click()
+}
