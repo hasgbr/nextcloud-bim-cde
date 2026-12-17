@@ -414,7 +414,7 @@
 
 .bimcde-pdf__thumb-canvas {
 	max-inline-size: 100%;
-	background: #fff;
+	background: #fff; // ui-style: allow (papel do PDF / realce fixo)
 	box-shadow: 0 1px 3px var(--color-box-shadow);
 }
 
@@ -435,7 +435,7 @@
 .bimcde-pdf__page {
 	position: relative;
 	margin: 0 auto 12px;
-	background: #fff;
+	background: #fff; // ui-style: allow (papel do PDF / realce fixo)
 	box-shadow: 0 1px 6px var(--color-box-shadow);
 
 	&--image {
@@ -482,11 +482,11 @@
 
 	.bimcde-pdf__hit {
 		border-radius: 2px;
-		background: rgb(255 210 0 / 45%);
+		background: rgb(255 210 0 / 45%); // ui-style: allow (papel do PDF / realce fixo)
 	}
 
 	::selection {
-		background: rgb(0 90 255 / 30%);
+		background: rgb(0 90 255 / 30%); // ui-style: allow (papel do PDF / realce fixo)
 	}
 }
 
@@ -505,7 +505,7 @@
 .bimcde-pdf__compare-canvas {
 	display: block;
 	margin: 0 auto;
-	background: #fff;
+	background: #fff; // ui-style: allow (papel do PDF / realce fixo)
 
 	&--difference {
 		filter: invert(1);
