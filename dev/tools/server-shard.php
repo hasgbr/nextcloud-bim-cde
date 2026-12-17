@@ -10,22 +10,24 @@ declare(strict_types=1);
  * com os arquivos da parte pedida (o CI roda uma parte por job, em paralelo).
  *
  * Uso: php dev/tools/server-shard.php <parte> <total> [saída.xml]   (parte de 1 a total)
- * Pesos: php dev/tools/server-shard.php --update <junit.xml>
+ * Pesos: php dev/tools/server-shard.php --update <junit.xml> [<junit.xml>...]
  * Imprime o caminho da configuração gerada. Peso de cada arquivo = tempo medido (ver abaixo); distribuição gulosa (maior primeiro, na parte mais leve), determinística: o mesmo
  * conjunto de arquivos sempre dá as mesmas partes. Com `--plan`, imprime o plano de todas as partes.
  */
 if (($argv[1] ?? '') === '--update') {
-	// php dev/tools/server-shard.php --update <junit.xml>: regrava os pesos com os tempos medidos
-	$xml = simplexml_load_file($argv[2] ?? '');
-	if ($xml === false) {
-		fwrite(STDERR, "junit ilegível\n");
-		exit(2);
-	}
+	// php dev/tools/server-shard.php --update <junit.xml>...: regrava os pesos com os tempos medidos
 	$sum = [];
-	foreach ($xml->xpath('//testcase') ?: [] as $c) {
-		$cls = (string)($c['class'] ?: $c['classname']);
-		$k = substr($cls, (int)strrpos($cls, '\\') + ($cls !== '' && str_contains($cls, '\\') ? 1 : 0));
-		$sum[$k] = ($sum[$k] ?? 0) + (float)$c['time'];
+	foreach (array_slice($argv, 2) as $junit) {
+		$xml = simplexml_load_file($junit);
+		if ($xml === false) {
+			fwrite(STDERR, "junit ilegível: $junit\n");
+			exit(2);
+		}
+		foreach ($xml->xpath('//testcase') ?: [] as $c) {
+			$cls = (string)($c['class'] ?: $c['classname']);
+			$k = substr($cls, (int)strrpos($cls, '\\') + (str_contains($cls, '\\') ? 1 : 0));
+			$sum[$k] = ($sum[$k] ?? 0) + (float)$c['time'];
+		}
 	}
 	ksort($sum);
 	file_put_contents(__DIR__ . '/server-shard-weights.json', json_encode(array_map(static fn (float $v): float => round($v, 1), $sum), JSON_PRETTY_PRINT) . "\n");

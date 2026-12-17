@@ -72,6 +72,15 @@ jobs:
         if: always()
         run: php dev/tools/junit-slowest.php /tmp/phpunit-server-junit.xml 15 >>"$GITHUB_STEP_SUMMARY" || true
 
+      # tempos por teste desta parte: servem para regravar os pesos da divisão
+      # (php dev/tools/server-shard.php --update <junit de cada parte>)
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: server-junit-${{ matrix.shard }}
+          path: /tmp/phpunit-server-junit.xml
+          retention-days: 14
+
       - name: Logs em caso de falha
         if: failure()
         run: |
