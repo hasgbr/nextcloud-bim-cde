@@ -110,6 +110,8 @@ gh release upload v0.5.1-beta.1 bimcde-0.5.1-beta.1-signed.tar.gz --repo hasgbr/
 
 O link de download para a loja é `https://github.com/hasgbr/nextcloud-bim-cde/releases/download/v0.5.1-beta.1/bimcde-0.5.1-beta.1-signed.tar.gz`. Versões com sufixo usam o bloco `## [Unreleased]` do `CHANGELOG.md` como texto da versão na loja (seção 1.1).
 
+> **Regra de trabalho:** todo release termina com o envio à loja (item 5 acima); não se instala uma versão em produção sem que ela também tenha sido enviada.
+
 ### 3.6 Conferir a instalação pela loja
 
 Numa instância Nextcloud 35 limpa: *Apps → CDE BIM → Instalar* (ou `occ app:install bimcde`), ative e confira `occ integrity:check-app bimcde` (sem erros), a criação automática da conta de serviço e a lista de [`qa-manual.md`](qa-manual.md) (blocos A e B). Esse teste só é possível depois da primeira publicação.
