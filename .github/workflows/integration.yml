@@ -20,6 +20,10 @@ on:
         description: 'Versão do Nextcloud (padrão 35.0.3; aceita pré-lançamento, ex.: 35.0.4rc2) — compatibilidade, etapa 7.3'
         required: false
         default: '35.0.3'
+      server_filter:
+        description: 'Rodada rápida: só as classes da suíte server que casam com este filtro do PHPUnit (ex.: ProjectCreationTest|PermissionsApiTest), sem integração nem e2e. Vazio = suíte completa'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -85,20 +89,33 @@ jobs:
         run: dev/tools/fetch-bcf-testcases.sh
 
       - name: PHPUnit server (Nextcloud carregado, banco real; como www-data)
+        if: inputs.server_filter == ''
         run: sudo --preserve-env=CI,CRED_FILE dev/tools/test-server.sh
 
+      # Rodada rápida (LESSONS, ADR-011): só os testes afetados pela mudança, em minutos, antes da
+      # suíte completa. O filtro vem por variável de ambiente, nunca interpolado no script.
+      - name: PHPUnit server, só o filtro (rodada rápida)
+        if: inputs.server_filter != ''
+        env:
+          SERVER_FILTER: ${{ inputs.server_filter }}
+        run: sudo --preserve-env=CI,CRED_FILE dev/tools/test-server.sh --filter "$SERVER_FILTER"
+
       - name: PHPUnit (integração)
+        if: inputs.server_filter == ''
         run: composer run test:integration
 
       - name: Playwright (Chromium)
+        if: inputs.server_filter == ''
         run: npx playwright install --with-deps chromium
 
       - name: e2e
+        if: inputs.server_filter == ''
         run: npx playwright test --trace off
 
       # Destrutivo: tenta excluir a conta de serviço real pelas 3 vias e depois a exclui com a
       # destrava em 2 etapas. Só aqui (instância efêmera) e por último: depois dele a conta cde some.
       - name: Trava contra a exclusão da conta de serviço (destrutivo, só no CI)
+        if: inputs.server_filter == ''
         run: sudo --preserve-env=CI,NC_URL,ADMIN_PASS,DEV_USER_PASS bash dev/tools/test-cde-deletion.sh
 
       - name: Logs em caso de falha
