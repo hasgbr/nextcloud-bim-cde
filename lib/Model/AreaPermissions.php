@@ -92,7 +92,7 @@ final class AreaPermissions {
 			return [];
 		}
 		$floor = array_search(self::floor($role, $area), self::LEVELS, true);
-		return array_values(array_slice(self::LEVELS, (int)$floor));
+		return array_slice(self::LEVELS, (int)$floor);
 	}
 
 	public static function isSensitive(string $area): bool {
