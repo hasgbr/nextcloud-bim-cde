@@ -133,5 +133,19 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
   - alinhamento: calibrar escala e posição por dois ou mais pontos de referência (ponto no PDF ↔ ponto no modelo), com rotação, e salvar a calibração por prancha e por pavimento;
   - controles: opacidade, mostrar/ocultar, travar a calibração e escolher o pavimento ou plano de corte onde a prancha aparece;
   - renderização do PDF no navegador (pdf.js ou equivalente) como textura no plano, sem enviar o arquivo a serviços externos; respeitar as permissões do arquivo;
-  - decisão de projeto a registrar em ADR (formato da calibração, onde salvar, desempenho com PDFs grandes);
-  - testes: calibração salva e restaurada, PDF de várias páginas, usuário sem acesso ao PDF.
+  - requisitos do Henrique: dar escala, mover, girar e marcar o ponto de referência; a calibração deve ficar salva (por obra, prancha e página) para nunca ser refeita; seguir o fluxo do manual do Dalux, que funciona muito bem;
+  - recorte (crop) do PDF na visualização conjunta com o modelo, para eliminar a moldura da prancha, o carimbo etc. quando o usuário quiser; o recorte também fica salvo;
+  - decisão de projeto a registrar em ADR (formato da calibração e do recorte, onde salvar, desempenho com PDFs grandes);
+  - testes: calibração e recorte salvos e restaurados, PDF de várias páginas, usuário sem acesso ao PDF.
+
+- [ ] P.6 — Visualizador de PDF 2D com apontamentos e medição. Depende do visualizador de P.5 (pode compartilhar a camada de PDF). Escopo a definir:
+  - criar apontamentos (issues) diretamente sobre a visualização do PDF, com posição na página, comentários e vínculo com a prancha/página; precisa conviver com o BCF (viewpoint 2D) ou definir extensão própria em ADR;
+  - medir sobre o PDF (distância, área, ângulo) usando a escala calibrada, com snap a pontos, extremidades e interseções dos vetores do PDF, como no Dalux;
+  - permissões e auditoria iguais às dos apontamentos do modelo 3D;
+  - testes: medida com escala calibrada, snap, apontamento criado e reaberto na mesma posição.
+
+- [ ] P.7 — Visualizador DWG e DXF com os mesmos recursos do PDF (sobreposição ao modelo com escala, mover, girar, ponto de referência e recorte salvos; apontamentos; medição e snap). Escopo a definir:
+  - leitura de DXF e DWG no navegador ou no servidor (avaliar bibliotecas e licenças; DWG é formato fechado, avaliar conversão para DXF ou SVG/PDF), sem enviar arquivos a serviços externos;
+  - arquivos corrompidos: projetistas costumam entregar DWG que só abrem no AutoCAD depois de rodar o comando AUDIT (resposta Y) duas vezes. O app deve detectar erros de estrutura, tentar recuperar o que for possível (equivalente ao AUDIT/RECOVER), avisar o usuário sobre o que foi descartado e nunca alterar o arquivo original (a versão corrigida é uma cópia derivada);
+  - coletar exemplos de arquivos problemáticos (anonimizados, sem dados de obra reais no repositório público) para os testes;
+  - testes: DXF válido, DXF/DWG corrompido com recuperação, arquivo irrecuperável com mensagem clara.
