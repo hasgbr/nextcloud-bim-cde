@@ -10,7 +10,7 @@ Estas regras vivem **só no repositório** (`CLAUDE.md`, `AGENTS.md`, este arqui
 ## 1. Aprender com os erros
 - **Toda falha de CI ou Integration vira uma entrada em `LESSONS.md`** (formato em `AGENTS.md` §0.4.6), no mesmo PR da correção.
 - Quando possível, a lição vem com uma **checagem rápida** (regra de lint, teste unitário, script em `dev/tools/`) que pegue o mesmo erro antes do CI, e o PR a inclui.
-- **Antes de disparar a Integration** (demora cerca de 15 a 20 min, com a suíte server em 3 jobs paralelos e o e2e à parte, e só roda por `workflow_dispatch` ou conforme o cabeçalho de `.github/workflows/integration.yml`):
+- **Antes de disparar a Integration** (demora cerca de 13 a 17 min, com a suíte server em 3 jobs paralelos e o e2e em 2, e só roda por `workflow_dispatch` ou conforme o cabeçalho de `.github/workflows/integration.yml`):
   1. rode localmente só os testes afetados pela mudança (PHPUnit com `--filter`, `npm run test -- <arquivo>`);
   2. releia as expectativas dos testes novos (valores, textos, ordem, dados de seed) contra o código real;
   3. confira que `composer run lint`, `cs:check`, `psalm`, `npm run lint` e `npm run l10n:check` passam.
