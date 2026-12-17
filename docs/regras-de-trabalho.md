@@ -35,6 +35,9 @@ Estas regras vivem **só no repositório** (`CLAUDE.md`, `AGENTS.md`, este arqui
 - Depois de copiar ou atualizar arquivos do app em um servidor com PHP-FPM, **reinicie o serviço PHP-FPM** antes de ativar o app (o OPcache pode manter código antigo; ver `docs/runbook.md` e o roteiro A16 de `docs/qa-manual.md`).
 - Faça a instalação com o modo de manutenção ligado e confira o log do FPM depois.
 
+## 5b. Release
+- **Todo release segue o fluxo completo de `docs/appstore.md` (passo 3.5):** release de pré-lançamento no GitHub, pacote assinado anexado e **envio da versão à App Store** (*Upload app release*, com o link do `-signed.tar.gz` e a assinatura do arquivo). O envio à loja é feito pelo mantenedor, que tem a conta; o agente entrega os comandos e o link prontos. A instalação em produção usa o mesmo pacote assinado.
+
 ## 6. Dados reais e privacidade (repositório público)
 - **Nunca** vão ao Git: arquivos de teste que venham de obras reais, nomes de obras ou clientes, endereços, hosts, caminhos do servidor de produção, credenciais, texto de normas. Use dados fictícios (`OBR1`, `Obra Exemplo`, `@example.test`).
 - Amostras reais ficam fora do repositório (pasta compartilhada do projeto); testes usam fixtures sintéticas.
