@@ -51,7 +51,7 @@ abstract class BcfApiTestCase extends IntegrationTestCase {
 				'allow_redirects' => false,
 				'timeout' => 60,
 				'cookies' => new CookieJar(),
-				'auth' => [$user, self::password($user)],
+				'auth' => self::authFor($user),
 			]);
 			$token = json_decode((string)$client->get('index.php/csrftoken')->getBody(), true)['token'] ?? '';
 			self::assertNotSame('', $token);
