@@ -141,6 +141,13 @@ onMounted(loadProjects)
 	}
 }
 
+/* Campo sozinho em uma linha (ex.: delimitador): não estica até a largura da página. */
+.bimcde-field--compact {
+	align-self: flex-start;
+	flex: 0 0 auto;
+	width: min(100%, 240px);
+}
+
 /* Campo de arquivo com o botão no estilo dos botões do Nextcloud. */
 .bimcde-file {
 	max-width: 100%;

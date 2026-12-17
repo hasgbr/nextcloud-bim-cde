@@ -20,7 +20,7 @@
 			</p>
 
 			<form class="bimcde-form" @submit.prevent="save">
-				<label v-if="isAdmin" class="bimcde-field">
+				<label v-if="isAdmin" class="bimcde-field bimcde-field--compact">
 					<span>{{ t('bimcde', 'Delimiter') }}</span>
 					<select v-model="draft.delimiter" data-cy="naming-delimiter">
 						<option value="-">
@@ -364,7 +364,7 @@ onMounted(load)
 	margin-block-start: calc(var(--default-grid-baseline) * 2);
 
 	> * {
-		flex: 1 1 140px;
+		flex: 1 1 180px;
 		min-width: 0;
 	}
 }
