@@ -109,12 +109,24 @@ onMounted(loadProjects)
 	gap: calc(var(--default-grid-baseline) * 2);
 	margin-block: calc(var(--default-grid-baseline) * 2);
 
+	/* Campos não precisam da largura da página inteira; tabelas, avisos e textos longos sim. */
 	> * {
 		flex: 1 1 200px;
+		max-width: 480px;
+	}
+
+	> table,
+	> .bimcde-table,
+	> .notecard,
+	> .textarea,
+	> fieldset {
+		flex-basis: 100%;
+		max-width: none;
 	}
 
 	> .bimcde-form__actions {
 		flex: 0 0 auto;
+		max-width: none;
 	}
 }
 
