@@ -161,12 +161,16 @@ onMounted(loadProjects)
 }
 
 /* Campo de arquivo com o botão no estilo dos botões do Nextcloud. */
-.bimcde-file {
+/* Seletor repetido de propósito: o CSS global do Nextcloud (input:not(...)) tem especificidade igual ou maior. */
+input.bimcde-file.bimcde-file {
 	width: auto;
 	max-width: 100%;
+	height: auto;
+	min-height: 0;
 	margin: 0;
 	padding: 0;
 	border: none;
+	border-radius: 0;
 	background: none;
 	color: var(--color-text-maxcontrast);
 
