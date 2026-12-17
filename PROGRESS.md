@@ -118,3 +118,38 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
   - matriz de PHP (8.3, 8.4, 8.5) nos workflows de testes unitários, lint e integração;
   - documentar na instalação manual (guia do administrador) que é preciso reiniciar o PHP-FPM depois de copiar ou atualizar os arquivos do app, e ativar com o modo de manutenção ligado;
   - se os travamentos voltarem, obter o backtrace do core (`coredumpctl gdb php-fpm8.5`) e testar com `opcache.jit=off`.
+
+## Pendências pós-0.5 — Apontamentos e visualizador
+
+- [ ] P.4 — Exportar relatório de apontamentos (issues) com filtros em PDF. Hoje os apontamentos só podem ser consultados na tela e exportados como BCF; falta um relatório legível para reuniões e entrega. Escopo a definir:
+  - filtros: status, prioridade, tipo, responsável, autor, etiquetas, período (criação e prazo) e disciplina/pavimento quando houver; o PDF deve refletir exatamente o filtro aplicado na lista;
+  - conteúdo: cabeçalho da obra (sem dados pessoais além do necessário), resumo com contagens por status e prioridade, e uma ficha por apontamento com título, descrição, responsável, datas, comentários e miniatura do viewpoint (captura do BCF);
+  - geração no servidor (biblioteca PHP já aceita pelas regras de dependências, ou HTML para PDF), respeitando as permissões do usuário: só entram apontamentos que ele pode ver, e a exportação vai para a auditoria;
+  - limites de tamanho e paginação para obras grandes (exportar em segundo plano quando passar de N apontamentos);
+  - testes: filtro vazio, filtro combinado, usuário sem acesso a parte dos apontamentos e PDF com imagens ausentes.
+
+- [ ] P.5 — Sobrepor PDFs (pranchas 2D) ao modelo IFC no visualizador, de forma parecida com o que o Dalux faz. Hoje o visualizador mostra só o modelo 3D; a equipe quer conferir o modelo contra as pranchas. Escopo a definir:
+  - carregar um PDF da obra (por exemplo, uma prancha da pasta de documentos) como camada sobre o modelo, escolhendo a página;
+  - alinhamento: calibrar escala e posição por dois ou mais pontos de referência (ponto no PDF ↔ ponto no modelo), com rotação, e salvar a calibração por prancha e por pavimento;
+  - controles: opacidade, mostrar/ocultar, travar a calibração e escolher o pavimento ou plano de corte onde a prancha aparece;
+  - renderização do PDF no navegador (pdf.js ou equivalente) como textura no plano, sem enviar o arquivo a serviços externos; respeitar as permissões do arquivo;
+  - requisitos do Henrique: dar escala, mover, girar e marcar o ponto de referência; a calibração deve ficar salva (por obra, prancha e página) para nunca ser refeita; seguir o fluxo do manual do Dalux, que funciona muito bem;
+  - recorte (crop) do PDF na visualização conjunta com o modelo, para eliminar a moldura da prancha, o carimbo etc. quando o usuário quiser; o recorte também fica salvo;
+  - decisão de projeto a registrar em ADR (formato da calibração e do recorte, onde salvar, desempenho com PDFs grandes);
+  - testes: calibração e recorte salvos e restaurados, PDF de várias páginas, usuário sem acesso ao PDF.
+
+- [ ] P.6 — Visualizador de PDF 2D com apontamentos e medição. Depende do visualizador de P.5 (pode compartilhar a camada de PDF). Escopo a definir:
+  - criar apontamentos (issues) diretamente sobre a visualização do PDF, com posição na página, comentários e vínculo com a prancha/página; precisa conviver com o BCF (viewpoint 2D) ou definir extensão própria em ADR;
+  - medir sobre o PDF (distância, área, ângulo) usando a escala calibrada, com snap a pontos, extremidades e interseções dos vetores do PDF, como no Dalux;
+  - o apontamento deve poder guardar uma medida, flecha, anotação ou marcação semelhante, desenhada sobre o PDF e vinculada ao issue; essas marcações ficam armazenadas no apontamento, nunca no arquivo, que não pode ser alterado;
+  - permissões e auditoria iguais às dos apontamentos do modelo 3D;
+  - testes: medida com escala calibrada, snap, apontamento criado e reaberto na mesma posição, anotação salva no issue com o PDF original intacto (hash igual).
+
+- [ ] P.7 — Visualizador DWG e DXF com os mesmos recursos do PDF (sobreposição ao modelo com escala, mover, girar, ponto de referência e recorte salvos; apontamentos; medição e snap). Escopo a definir:
+  - leitura de DXF e DWG no navegador ou no servidor (avaliar bibliotecas e licenças; DWG é formato fechado, avaliar conversão para DXF ou SVG/PDF), sem enviar arquivos a serviços externos;
+  - arquivos corrompidos: projetistas costumam entregar DWG que só abrem no AutoCAD depois de rodar o comando AUDIT (resposta Y) duas vezes. O app deve detectar erros de estrutura, tentar recuperar o que for possível (equivalente ao AUDIT/RECOVER), avisar o usuário sobre o que foi descartado e nunca alterar o arquivo original (a versão corrigida é uma cópia derivada);
+  - fluxo abrangente de verificação e correção, no espírito do AUDIT do AutoCAD (não uma lista fixa de defeitos): uma etapa de verificação que percorre o arquivo inteiro (cabeçalho, tabelas, entidades, blocos e objetos) e lista tudo o que está inconsistente, e uma etapa de correção que aplica reparos conhecidos, repete a verificação até chegar a 0 erros e gera um relatório do que foi corrigido, descartado ou não recuperável; o original nunca é alterado, a versão corrigida é uma cópia derivada;
+  - famílias de verificação a cobrir (extensível, uma regra por tipo de erro): contador de handles abaixo do maior handle em uso; referências quebradas (dono, dicionários, estilo de plotagem das camadas); valores fora do intervalo (cor de camada, por exemplo); entidades sem objeto de apoio (hachura associativa sem contorno); estruturas incompletas ou truncadas; e leitura tolerante, que segue adiante em vez de falhar no primeiro erro;
+  - caso de teste inicial (arquivo real de um projetista, guardado fora do Git; no repositório entra só uma versão sintética ou anonimizada reproduzindo os mesmos defeitos): um DXF AC1015 com handle seed baixo, estilo de plotagem inválido em todas as camadas, cor de camada fora do intervalo, hachuras associativas sem contorno e dois dicionários com entradas órfãs. O AUDIT do AutoCAD acusou 231 erros na primeira passada e 0 na segunda; o critério de aceite é a nossa verificação achar os mesmos defeitos, corrigi-los e fechar com 0 erros na segunda passada;
+  - o Henrique fornecerá outros arquivos com problema para ampliar os casos de teste; eles não vão para o repositório público (só versões anonimizadas ou sintéticas, conforme AGENTS.md §0.5), e ficam guardados fora do Git;
+  - testes: DXF válido, DXF/DWG corrompido com recuperação, arquivo irrecuperável com mensagem clara.
