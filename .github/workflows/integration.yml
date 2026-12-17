@@ -118,6 +118,10 @@ jobs:
         if: inputs.server_filter == ''
         run: sudo --preserve-env=CI,NC_URL,ADMIN_PASS,DEV_USER_PASS bash dev/tools/test-cde-deletion.sh
 
+      - name: Testes de servidor mais lentos (resumo do job)
+        if: always()
+        run: php dev/tools/junit-slowest.php /tmp/phpunit-server-junit.xml 15 >>"$GITHUB_STEP_SUMMARY" || true
+
       - name: Logs em caso de falha
         if: failure()
         run: |

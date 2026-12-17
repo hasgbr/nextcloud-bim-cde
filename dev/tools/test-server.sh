@@ -4,6 +4,13 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 cmd=(php vendor/bin/phpunit -c tests/phpunit.server.xml "$@")
+# No CI: tempo por teste (junit, lido por dev/tools/junit-slowest.php) e parada na primeira falha,
+# para não esperar a suíte inteira por um erro que já se sabe (LESSONS [CI] falhar cedo).
+# JUNIT_OUT e SERVER_KEEP_GOING=1 sobrescrevem.
+if [[ "${CI:-0}" == 1 ]]; then
+	cmd+=(--log-junit "${JUNIT_OUT:-/tmp/phpunit-server-junit.xml}")
+	[[ "${SERVER_KEEP_GOING:-0}" == 1 ]] || cmd+=(--stop-on-failure)
+fi
 if [[ "$(id -un)" == www-data ]]; then
 	exec "${cmd[@]}"
 fi

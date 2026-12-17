@@ -35,11 +35,42 @@ abstract class IntegrationTestCase extends TestCase {
 		return $pass;
 	}
 
+	/** @var array<string, string> usuário → senha de aplicativo (uma por processo) */
+	private static array $appPasswords = [];
+
+	/**
+	 * Credenciais Basic de $user para as requisições dos testes. Com a senha da conta, o Nextcloud
+	 * cria uma sessão nova a cada requisição sem cookie, e isso gera um par de chaves RSA de 2048
+	 * bits (~200 ms) por requisição. Uma senha de aplicativo, pedida uma só vez por usuário e por
+	 * processo, evita esse custo (~5x mais rápido por requisição).
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	protected static function authFor(string $user): array {
+		$password = self::password($user);
+		// o admin continua com a senha: as rotas de administração exigem confirmação de senha
+		// (#[PasswordConfirmationRequired]), que uma senha de aplicativo não dá
+		if ($user === (getenv('ADMIN_USER') ?: 'admin')) {
+			return [$user, $password];
+		}
+		if (!isset(self::$appPasswords[$user])) {
+			$res = (new Client(['base_uri' => self::baseUrl() . '/', 'http_errors' => false, 'allow_redirects' => false, 'timeout' => 60]))
+				->request('GET', 'ocs/v2.php/core/getapppassword', [
+					'auth' => [$user, $password],
+					'headers' => ['OCS-APIRequest' => 'true', 'Accept' => 'application/json'],
+				]);
+			$token = json_decode((string)$res->getBody(), true)['ocs']['data']['apppassword'] ?? '';
+			// sem senha de aplicativo (ex.: usuário bloqueado pelo teste): volta para a senha da conta
+			self::$appPasswords[$user] = $res->getStatusCode() === 200 && $token !== '' ? $token : $password;
+		}
+		return [$user, self::$appPasswords[$user]];
+	}
+
 	/** Cliente HTTP autenticado como $user (ou anônimo com null). */
 	protected function asUser(?string $user): Client {
 		$options = ['base_uri' => self::baseUrl() . '/', 'http_errors' => false, 'allow_redirects' => false, 'timeout' => 60];
 		if ($user !== null) {
-			$options['auth'] = [$user, self::password($user)];
+			$options['auth'] = self::authFor($user);
 		}
 		return new Client($options);
 	}

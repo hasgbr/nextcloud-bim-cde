@@ -1,6 +1,6 @@
 # AGENTS.md — Regras para agentes que trabalham neste repositório
 
-> Leia **antes de qualquer tarefa**: este arquivo, `docs/PLANO.md` (plano completo), `PROGRESS.md` e `LESSONS.md`.
+> Leia **antes de qualquer tarefa**: este arquivo, `docs/PLANO.md` (plano completo), `docs/regras-de-trabalho.md` (acordo de trabalho: erros e lições, PRs e merge, comandos, interface, FPM, dados reais), `PROGRESS.md` e `LESSONS.md`.
 > As seções abaixo são cópias literais do plano (§0.4–0.7 e §R). Em caso de divergência, `docs/PLANO.md` prevalece.
 
 ### 0.4 Protocolo do agente executor (vale para TODAS as etapas)

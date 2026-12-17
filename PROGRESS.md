@@ -118,3 +118,49 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
   - matriz de PHP (8.3, 8.4, 8.5) nos workflows de testes unitários, lint e integração;
   - documentar na instalação manual (guia do administrador) que é preciso reiniciar o PHP-FPM depois de copiar ou atualizar os arquivos do app, e ativar com o modo de manutenção ligado;
   - se os travamentos voltarem, obter o backtrace do core (`coredumpctl gdb php-fpm8.5`) e testar com `opcache.jit=off`.
+
+## Pendências pós-0.5 — Apontamentos e visualizador
+
+- [ ] P.4 — Exportar relatório de apontamentos (issues) com filtros em PDF. Hoje os apontamentos só podem ser consultados na tela e exportados como BCF; falta um relatório legível para reuniões e entrega. Escopo a definir:
+  - filtros: status, prioridade, tipo, responsável, autor, etiquetas, período (criação e prazo) e disciplina/pavimento quando houver; o PDF deve refletir exatamente o filtro aplicado na lista;
+  - conteúdo: cabeçalho da obra (sem dados pessoais além do necessário), resumo com contagens por status e prioridade, e uma ficha por apontamento com título, descrição, responsável, datas, comentários e miniatura do viewpoint (captura do BCF);
+  - geração no servidor (biblioteca PHP já aceita pelas regras de dependências, ou HTML para PDF), respeitando as permissões do usuário: só entram apontamentos que ele pode ver, e a exportação vai para a auditoria;
+  - limites de tamanho e paginação para obras grandes (exportar em segundo plano quando passar de N apontamentos);
+  - testes: filtro vazio, filtro combinado, usuário sem acesso a parte dos apontamentos e PDF com imagens ausentes.
+
+- [ ] P.5 — Sobrepor PDFs (pranchas 2D) ao modelo IFC no visualizador, de forma parecida com o que o Dalux faz. Hoje o visualizador mostra só o modelo 3D; a equipe quer conferir o modelo contra as pranchas. Escopo a definir:
+  - carregar um PDF da obra (por exemplo, uma prancha da pasta de documentos) como camada sobre o modelo, escolhendo a página;
+  - alinhamento: calibrar escala e posição por dois ou mais pontos de referência (ponto no PDF ↔ ponto no modelo), com rotação, e salvar a calibração por prancha e por pavimento;
+  - controles: opacidade, mostrar/ocultar, travar a calibração e escolher o pavimento ou plano de corte onde a prancha aparece;
+  - renderização do PDF no navegador (pdf.js ou equivalente) como textura no plano, sem enviar o arquivo a serviços externos; respeitar as permissões do arquivo;
+  - requisitos do Henrique: dar escala, mover, girar e marcar o ponto de referência; a calibração deve ficar salva (por obra, prancha e página) para nunca ser refeita; seguir o fluxo do manual do Dalux, que funciona muito bem;
+  - recorte (crop) do PDF na visualização conjunta com o modelo, para eliminar a moldura da prancha, o carimbo etc. quando o usuário quiser; o recorte também fica salvo;
+  - decisão de projeto a registrar em ADR (formato da calibração e do recorte, onde salvar, desempenho com PDFs grandes);
+  - testes: calibração e recorte salvos e restaurados, PDF de várias páginas, usuário sem acesso ao PDF.
+
+- [ ] P.6 — Visualizador de PDF 2D com apontamentos e medição. Depende do visualizador de P.5 (pode compartilhar a camada de PDF). Escopo a definir:
+  - criar apontamentos (issues) diretamente sobre a visualização do PDF, com posição na página, comentários e vínculo com a prancha/página; precisa conviver com o BCF (viewpoint 2D) ou definir extensão própria em ADR;
+  - medir sobre o PDF (distância, área, ângulo) usando a escala calibrada, com snap a pontos, extremidades e interseções dos vetores do PDF, como no Dalux;
+  - o apontamento deve poder guardar uma medida, flecha, anotação ou marcação semelhante, desenhada sobre o PDF e vinculada ao issue; essas marcações ficam armazenadas no apontamento, nunca no arquivo, que não pode ser alterado;
+  - permissões e auditoria iguais às dos apontamentos do modelo 3D;
+  - testes: medida com escala calibrada, snap, apontamento criado e reaberto na mesma posição, anotação salva no issue com o PDF original intacto (hash igual).
+
+- [ ] P.7 — Visualizador DWG e DXF com os mesmos recursos do PDF (sobreposição ao modelo com escala, mover, girar, ponto de referência e recorte salvos; apontamentos; medição e snap). Escopo a definir:
+  - leitura de DXF e DWG no navegador ou no servidor (avaliar bibliotecas e licenças; DWG é formato fechado, avaliar conversão para DXF ou SVG/PDF), sem enviar arquivos a serviços externos;
+  - arquivos corrompidos: projetistas costumam entregar DWG que só abrem no AutoCAD depois de rodar o comando AUDIT (resposta Y) duas vezes. O app deve detectar erros de estrutura, tentar recuperar o que for possível (equivalente ao AUDIT/RECOVER), avisar o usuário sobre o que foi descartado e nunca alterar o arquivo original (a versão corrigida é uma cópia derivada);
+  - fluxo abrangente de verificação e correção, no espírito do AUDIT do AutoCAD (não uma lista fixa de defeitos): uma etapa de verificação que percorre o arquivo inteiro (cabeçalho, tabelas, entidades, blocos e objetos) e lista tudo o que está inconsistente, e uma etapa de correção que aplica reparos conhecidos, repete a verificação até chegar a 0 erros e gera um relatório do que foi corrigido, descartado ou não recuperável; o original nunca é alterado, a versão corrigida é uma cópia derivada;
+  - famílias de verificação a cobrir (extensível, uma regra por tipo de erro): contador de handles abaixo do maior handle em uso; referências quebradas (dono, dicionários, estilo de plotagem das camadas); valores fora do intervalo (cor de camada, por exemplo); entidades sem objeto de apoio (hachura associativa sem contorno); estruturas incompletas ou truncadas; e leitura tolerante, que segue adiante em vez de falhar no primeiro erro;
+  - caso de teste inicial (arquivo real de um projetista, guardado fora do Git; no repositório entra só uma versão sintética ou anonimizada reproduzindo os mesmos defeitos): um DXF AC1015 com handle seed baixo, estilo de plotagem inválido em todas as camadas, cor de camada fora do intervalo, hachuras associativas sem contorno e dois dicionários com entradas órfãs. O AUDIT do AutoCAD acusou 231 erros na primeira passada e 0 na segunda; o critério de aceite é a nossa verificação achar os mesmos defeitos, corrigi-los e fechar com 0 erros na segunda passada;
+  - o Henrique fornecerá outros arquivos com problema para ampliar os casos de teste; eles não vão para o repositório público (só versões anonimizadas ou sintéticas, conforme AGENTS.md §0.5), e ficam guardados fora do Git;
+  - testes: DXF válido, DXF/DWG corrompido com recuperação, arquivo irrecuperável com mensagem clara.
+
+- [ ] P.8 — Smart views no visualizador, compatíveis com o formato do BIMcollab Zoom (arquivo `.bcsv`). Hoje o visualizador não tem filtros e coloração por regras; a equipe quer reaproveitar os conjuntos de smart views que já existem (inclusive os de validação de IDM) e poder levar os seus para outros programas. Escopo a definir:
+  - formato `.bcsv` (observado em dois conjuntos de exemplo, guardados fora do Git): XML com cabeçalho `bimcollabsmartviewfile` (versão 6) e `SMARTVIEWSETS` > `SMARTVIEWSET` > `SMARTVIEW`, cada um com título, descrição, GUID, criador e datas, e uma lista de `RULE`. Cada regra tem `IFCTYPE` (classe IFC ou `Any`), `PROPERTY` (nome, conjunto de propriedades, tipo, tipo de valor e unidade), `CONDITION` (tipo e valor ou estado) e `ACTION`. Há também um bloco `INFORMATIONTAKEOFF` (extração de quantitativos) por smart view;
+  - vocabulário visto nos exemplos: ações `Add`, `Remove`, `RemoveOthers`, `SetColored`, `AddSetColored`, `SetTransparent`, `AddSetTransparent`, `SetOpaque` e `SetAutoColored` (coloração automática por valor); condições `Is`, `IsNot`, `Equals`, `NotEquals`, `Less`, `LessEqual`, `GreaterEqual`, `StringIsDefined`, `StringIsNotDefined`, `BooleanTrue`, `BooleanFalse`, `BooleanIsDefined`, `BooleanIsNotDefined` e `Or`; valores de texto, número (com unidade) e booleano; propriedades de resumo, de localização e do projeto;
+  - importar e exportar `.bcsv` sem perda, preservando o que o app ainda não executa (campos e ações desconhecidos são mantidos e sinalizados, nunca descartados em silêncio); a documentação oficial do BIMcollab Zoom e os conjuntos baixáveis de exemplo servem de referência, sem copiar o conteúdo deles para o repositório público;
+  - motor de regras no visualizador: aplicar as regras em ordem sobre os elementos do IFC (mostrar, ocultar, colorir, transparência, coloração automática), com a legenda do que foi aplicado e contagem de elementos por regra;
+  - editor de smart views na interface (conjuntos, regras, condições e ações) com os componentes `@nextcloud/vue`, conforme `docs/ui-style.md`;
+  - armazenamento por obra, com escopo pessoal ou compartilhado com a equipe, respeitando as permissões e registrando criação e alteração na auditoria;
+  - usos previstos: validação visual de informação do modelo contra o IDM, filtros recorrentes por disciplina e coloração por status; a integração com P.4 (relatório) e com os apontamentos fica para depois;
+  - decisão a registrar em ADR: modelo interno de regras (próprio, com conversão de e para `.bcsv`) e o que fazer com a extração de quantitativos;
+  - testes: importar e exportar os dois conjuntos de exemplo (versões sintéticas no repositório) e conferir que o resultado é equivalente, cada condição e ação com um caso, e regra com ação desconhecida preservada.
