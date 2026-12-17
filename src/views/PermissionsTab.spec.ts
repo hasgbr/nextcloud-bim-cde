@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn() }))
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'gestor1', displayName: 'Gestor 1' }) }))
-const api = vi.hoisted(() => ({ permissions: vi.fn(), members: vi.fn(async () => []), access: vi.fn(), setRule: vi.fn(), removeRule: vi.fn() }))
+const api = vi.hoisted(() => ({ permissions: vi.fn(), members: vi.fn(async () => []), access: vi.fn(), setRule: vi.fn(), removeRule: vi.fn(), setAreaPermission: vi.fn() }))
 vi.mock('../services/api.ts', () => ({ api }))
 
 const { default: PermissionsTab } = await import('./PermissionsTab.vue')
@@ -73,5 +73,62 @@ describe('PermissionsTab', () => {
 		await flushPromises()
 		expect(member.findAll('button').some((b) => b.text() === 'Remove')).toBe(false)
 		expect(member.text()).not.toContain('New rule')
+	})
+
+	const editable: Permissions = {
+		mode: 'iso',
+		mask: false,
+		rules: [],
+		structural: [],
+		sensitive: ['shared', 'published', 'archived', 'wip_other'],
+		columns: [{ key: 'mgmt', path: 'Obra/00_GESTAO' }, { key: 'published', path: 'Obra/02_PUBLICADO' }],
+		rows: [
+			{ role: 'admin', cells: [15, 1], levels: ['write', 'read'], options: [[], ['read', 'write']] },
+			{ role: 'team_member', cells: [1, 1], levels: ['read', 'read'], options: [['read', 'write'], ['read', 'write']] },
+		],
+	}
+
+	it('obra ISO: só o administrador vê as células editáveis', async () => {
+		api.permissions.mockResolvedValue(editable)
+		const member = mount(PermissionsTab, { props: { project: project('iso'), isAdmin: false } })
+		await flushPromises()
+		expect(member.findAll('select')).toHaveLength(0)
+
+		const admin = mount(PermissionsTab, { props: { project: project('iso'), isAdmin: true } })
+		await flushPromises()
+		expect(admin.findAll('select')).toHaveLength(3)
+		expect(admin.find('[data-cy="cell-admin-mgmt"]').exists()).toBe(false)
+	})
+
+	it('Gestão muda sem diálogo', async () => {
+		api.permissions.mockResolvedValue(editable)
+		api.setAreaPermission.mockResolvedValue(editable)
+		const w = mount(PermissionsTab, { props: { project: project('iso'), isAdmin: true }, attachTo: document.body })
+		await flushPromises()
+		await w.find('[data-cy="cell-team_member-mgmt"]').setValue('write')
+		await flushPromises()
+		expect(api.setAreaPermission).toHaveBeenCalledWith(7, { role: 'team_member', area: 'mgmt', level: 'write', confirmed: false })
+		w.unmount()
+	})
+
+	it('área sensível só muda depois da confirmação expressa', async () => {
+		api.setAreaPermission.mockClear()
+		api.permissions.mockResolvedValue(editable)
+		api.setAreaPermission.mockResolvedValue(editable)
+		const w = mount(PermissionsTab, { props: { project: project('iso'), isAdmin: true }, attachTo: document.body })
+		await flushPromises()
+		await w.find('[data-cy="cell-team_member-published"]').setValue('write')
+		await flushPromises()
+		expect(api.setAreaPermission).not.toHaveBeenCalled()
+		expect(document.body.textContent).toContain('Change a protected area?')
+		const confirm = document.querySelector('[data-cy="sensitive-confirm"]') as HTMLButtonElement
+		expect(confirm.disabled).toBe(true)
+		;(document.querySelector('[data-cy="sensitive-confirm-check"] input, input[type="checkbox"]') as HTMLInputElement).click()
+		await flushPromises()
+		expect(confirm.disabled).toBe(false)
+		confirm.click()
+		await flushPromises()
+		expect(api.setAreaPermission).toHaveBeenCalledWith(7, { role: 'team_member', area: 'published', level: 'write', confirmed: true })
+		w.unmount()
 	})
 })

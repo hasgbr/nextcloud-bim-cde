@@ -53,7 +53,18 @@ to see the history (only administrators see these rows).
 The **Permissions** tab depends on the project type:
 
 - **ISO project:** a matrix of role × area. Each cell shows what the role can do in that area,
-  according to the shares created by the app itself.
+  according to the shares created by the app itself. The **project administrator** changes the
+  cells that have a list (no access, read, read and write). Management and Reference change at
+  once. Shared, Published, Archived and the work in progress of the other teams show a warning,
+  and the change only applies after ticking "I understand the risks" and confirming: write access
+  there lets people change files outside the ISO 19650 review workflow. Every change goes to the
+  audit trail. Some cells are fixed: the administrator always writes in Management and Reference,
+  a team always writes in its own work in progress and everyone but readers always reads the
+  project areas. The granted write access shows in the area's own mount (for example
+  `OBR1 – Gestão`).
+- **Administrator of one project only:** the "CDE administrator" role applies only to the project
+  where it was given. To make someone administer only `OBR1`, add the person in the **Members**
+  tab of `OBR1` with that role. Being a Nextcloud administrator gives no role in any project.
 - **Legacy project:** lists the mask rules. The administrator can add and remove rules.
 
 The matrix is a scrollable region; it receives keyboard focus.

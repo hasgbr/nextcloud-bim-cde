@@ -18,6 +18,7 @@ use OCA\BimCde\Db\ProjectShareMapper;
 use OCA\BimCde\Db\Team;
 use OCA\BimCde\Db\TeamMapper;
 use OCA\BimCde\Exception\ProjectException;
+use OCA\BimCde\Model\AreaPermissions;
 use OCA\BimCde\Model\Permission;
 use OCA\BimCde\Model\ProjectTemplate;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -129,14 +130,23 @@ class ProjectService {
 
 			$gMembers = $this->builder->group(ManagedGroups::members($pid), $code . ' – ' . $template->groups['members'], $comp);
 			$gReaders = $this->builder->group(ManagedGroups::readers($pid), $code . ' – ' . $template->groups['readers'], $comp);
-			$gMgmt = $this->builder->group(ManagedGroups::management($pid), $code . ' – ' . $template->groups['mgmt'], $comp);
 
 			$settings = $project->getSettings() ?? [];
 			$rootPerms = Permission::READ | (($settings['allow_reshare'] ?? false) === true ? Permission::SHARE : 0);
 			$this->builder->share($project, ProjectShare::KIND_ROOT, null, $tree, $gMembers, $rootPerms, $template->mounts['root'], $comp);
 			$this->builder->share($project, ProjectShare::KIND_PUBLISHED, null, $areas['published'], $gReaders, Permission::READ, $template->mounts['published'], $comp);
-			$this->builder->share($project, ProjectShare::KIND_MGMT, null, $areas['mgmt'], $gMgmt, self::PERMS_WORK, $template->mounts['mgmt'], $comp);
-			$this->builder->share($project, ProjectShare::KIND_REF, null, $areas['reference'], $gMgmt, self::PERMS_WORK, $template->mounts['reference'], $comp);
+			// escrita de Gestão e Referência (e o que mais a configuração der): shares por papel, ADR-011
+			$roleGroups = [];
+			foreach (AreaPermissions::rolesWithGrants($settings) as $role) {
+				$roleGroups[$role->value] = $this->builder->group(ManagedGroups::role($pid, $role), $code . ' – ' . $template->roleGroupLabel($role), $comp);
+			}
+			foreach (AreaPermissions::grants($settings) as $g) {
+				$kind = self::shareKindOf($g['area']);
+				if ($kind === ProjectShare::KIND_WIP) {
+					continue; // ainda não há equipes; createTeam cria
+				}
+				$this->builder->share($project, $kind, null, $areas[$g['area']], $roleGroups[$g['role']->value], $g['bits'], $this->builder->mountLabel($template, $kind, null), $comp);
+			}
 
 			foreach ($template->teams as $t) {
 				$this->createTeam($project, $template, $t['code'], $t['name'], null, $wip, $areas, $comp);
@@ -283,6 +293,23 @@ class ProjectService {
 		return $this->templateOf($project)->structuralPaths($codes);
 	}
 
+	/**
+	 * Tipo de share (`bimcde_shares.kind`) de uma área da matriz de permissões.
+	 *
+	 * @throws \InvalidArgumentException área desconhecida
+	 */
+	public static function shareKindOf(string $area): string {
+		return match ($area) {
+			'mgmt' => ProjectShare::KIND_MGMT,
+			'shared' => ProjectShare::KIND_SHARED,
+			'published' => ProjectShare::KIND_PUBLISHED,
+			'archived' => ProjectShare::KIND_ARCHIVED,
+			'reference' => ProjectShare::KIND_REF,
+			'wip_other' => ProjectShare::KIND_WIP,
+			default => throw new \InvalidArgumentException('área desconhecida: ' . $area),
+		};
+	}
+
 	/** Template gravado na obra. */
 	public function templateOf(Project $project): ProjectTemplate {
 		return ProjectTemplate::fromArray($project->getTemplate() ?? []);
@@ -318,6 +345,18 @@ class ProjectService {
 		});
 
 		$this->builder->share($project, ProjectShare::KIND_WIP, $team->getId(), $wipTeam, $group, self::PERMS_WORK, $template->wipMountLabel($code), $comp);
+		// papéis com acesso ao WIP das outras equipes (aba "Permissões", ADR-011)
+		foreach (AreaPermissions::grants($project->getSettings()) as $g) {
+			if ($g['area'] !== 'wip_other') {
+				continue;
+			}
+			$roleGroup = $this->groups->get(ManagedGroups::role($pid, $g['role']));
+			if ($roleGroup === null) {
+				continue; // o repair recria o grupo e o share
+			}
+			$row = $this->builder->share($project, ProjectShare::KIND_WIP, $team->getId(), $wipTeam, $roleGroup, $g['bits'], $template->wipMountLabel($code), $comp);
+			$this->groupSync->placeShareForGroup((int)$row->getNcShareId(), $roleGroup->getGID());
+		}
 		return $team;
 	}
 

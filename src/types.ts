@@ -123,9 +123,23 @@ export interface Permissions {
 	mode: 'iso' | 'legacy'
 	mask: boolean
 	columns: MatrixColumn[]
-	rows: { role: Role, cells: (number | null)[] }[]
+	rows: MatrixRow[]
 	rules: Rule[]
 	structural: string[]
+	/** Áreas que só mudam com confirmação expressa (obra ISO). */
+	sensitive?: string[]
+}
+
+/** Nível de permissão de uma célula editável da matriz ISO (ADR-011). */
+export type AreaLevel = 'none' | 'read' | 'write'
+
+/** Linha da matriz ISO: bits efetivos, nível configurado e níveis que o administrador pode escolher. */
+export interface MatrixRow {
+	role: Role
+	cells: (number | null)[]
+	levels?: (AreaLevel | null)[]
+	/** Vazio = célula não editável. */
+	options?: AreaLevel[][]
 }
 
 /** Conta ou grupo escolhido na interface (busca do núcleo). */

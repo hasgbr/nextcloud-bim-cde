@@ -98,6 +98,8 @@ class StructureBuilder {
 			ProjectShare::KIND_PUBLISHED => $template->mounts['published'],
 			ProjectShare::KIND_MGMT => $template->mounts['mgmt'],
 			ProjectShare::KIND_REF => $template->mounts['reference'],
+			ProjectShare::KIND_SHARED => $template->areas['shared'],
+			ProjectShare::KIND_ARCHIVED => $template->areas['archived'],
 			ProjectShare::KIND_WIP => $template->wipMountLabel($team?->getCode() ?? '?'),
 			default => throw new \InvalidArgumentException('tipo de share desconhecido: ' . $kind),
 		};
@@ -112,6 +114,8 @@ class StructureBuilder {
 			ProjectShare::KIND_PUBLISHED => $template->root . '/' . $template->areas['published'],
 			ProjectShare::KIND_MGMT => $template->root . '/' . $template->areas['mgmt'],
 			ProjectShare::KIND_REF => $template->root . '/' . $template->areas['reference'],
+			ProjectShare::KIND_SHARED => $template->root . '/' . $template->areas['shared'],
+			ProjectShare::KIND_ARCHIVED => $template->root . '/' . $template->areas['archived'],
 			ProjectShare::KIND_WIP => $template->wip . '/' . ($team?->getCode() ?? '?'),
 			default => throw new \InvalidArgumentException('tipo de share desconhecido: ' . $kind),
 		};

@@ -37,6 +37,11 @@ final class ProjectTemplateTest extends TestCase {
 		$t = ProjectTemplate::fromArray(self::valid());
 		self::assertSame('Em andamento – ELE', $t->wipMountLabel('ELE'));
 		self::assertSame('Equipe ELE', $t->teamGroupLabel('ELE'));
+		$en = ProjectTemplate::fromArray(['language' => 'en'] + self::valid());
+		foreach (\OCA\BimCde\Model\Role::cases() as $role) {
+			self::assertNotSame('', $t->roleGroupLabel($role));
+			self::assertStringStartsWith('Role ', $en->roleGroupLabel($role));
+		}
 		$paths = $t->structuralPaths(['ELE']);
 		foreach (['Obra', 'WIP', '_STAGING', 'Obra/00_GESTAO', 'Obra/04_REFERENCIA', 'WIP/ELE', 'Obra/01_COMPARTILHADO/ELE', 'Obra/03_ARQUIVADO/ELE'] as $p) {
 			self::assertContains($p, $paths);

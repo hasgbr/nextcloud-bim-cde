@@ -99,6 +99,46 @@ class PermissionsApiTest extends IntegrationTestCase {
 		self::assertSame(403, $this->api('externo1', 'GET', "/projects/{$p->getId()}/permissions")[0]);
 	}
 
+	/** ADR-011: edição da matriz ISO pelo administrador da obra. */
+	public function testIsoMatrixIsEditableByTheProjectAdmin(): void {
+		$p = $this->createProject();
+		$pid = $p->getId();
+		$ms = Server::get(MemberService::class);
+		$ms->add($pid, Member::PRINCIPAL_USER, 'gestor1', Role::Admin, null, 'test');
+		$ms->add($pid, Member::PRINCIPAL_USER, 'ele1', Role::TeamMember, $this->team($pid, 'ELE'), 'test');
+		$url = "/projects/$pid/permissions";
+
+		[, $m] = $this->api('gestor1', 'GET', $url);
+		self::assertSame(['shared', 'published', 'archived', 'wip_other'], $m['sensitive']);
+		$keys = array_column($m['columns'], 'key');
+		$byRole = array_column($m['rows'], null, 'role');
+		$col = array_flip($keys);
+		self::assertSame([], $byRole['admin']['options'][$col['mgmt']], 'admin sempre escreve em Gestão');
+		self::assertSame(['read', 'write'], $byRole['team_member']['options'][$col['reference']]);
+		self::assertSame('read', $byRole['team_member']['levels'][$col['reference']]);
+		self::assertSame([], $byRole['team_member']['options'][$col['wip_own']]);
+
+		$cell = ['role' => 'team_member', 'area' => 'reference', 'level' => 'write'];
+		self::assertSame(403, $this->api('ele1', 'PUT', $url, $cell)[0], 'só o administrador da obra');
+		[$status, $m] = $this->api('gestor1', 'PUT', $url, $cell);
+		self::assertSame(200, $status, json_encode($m));
+		self::assertSame(15, self::row($m, 'team_member')['reference'] & 15);
+
+		// fora de Gestão e Referência: exige confirmação expressa
+		$sensitive = ['role' => 'team_member', 'area' => 'published', 'level' => 'write'];
+		self::assertSame(400, $this->api('gestor1', 'PUT', $url, $sensitive)[0]);
+		self::assertSame(400, $this->api('gestor1', 'PUT', $url, ['confirmed' => false] + $sensitive)[0]);
+		[$status, $m] = $this->api('gestor1', 'PUT', $url, ['confirmed' => true] + $sensitive);
+		self::assertSame(200, $status, json_encode($m));
+		self::assertSame(15, self::row($m, 'team_member')['published'] & 15);
+
+		// limites fixos
+		self::assertSame(400, $this->api('gestor1', 'PUT', $url, ['role' => 'admin', 'area' => 'mgmt', 'level' => 'read'])[0]);
+		self::assertSame(400, $this->api('gestor1', 'PUT', $url, ['role' => 'team_member', 'area' => 'shared', 'level' => 'none', 'confirmed' => true])[0]);
+		self::assertSame(400, $this->api('gestor1', 'PUT', $url, ['role' => 'team_member', 'area' => 'wip_own', 'level' => 'read'])[0]);
+		self::assertSame(400, $this->api('gestor1', 'PUT', $url, ['role' => 'chefe', 'area' => 'mgmt', 'level' => 'write'])[0]);
+	}
+
 	public function testLegacyRules(): void {
 		$home = Server::get(ServiceAccount::class)->folder();
 		$obras = $home->nodeExists('Obras') ? $home->get('Obras') : $home->newFolder('Obras');

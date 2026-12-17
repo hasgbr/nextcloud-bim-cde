@@ -15,6 +15,7 @@ use OCA\BimCde\Db\Project;
 use OCA\BimCde\Db\ProjectMapper;
 use OCA\BimCde\Db\ProjectShareMapper;
 use OCA\BimCde\Db\TeamMapper;
+use OCA\BimCde\Model\AreaPermissions;
 use OCA\BimCde\Model\Role;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -93,15 +94,19 @@ class GroupSyncService {
 	 */
 	public function desired(int $projectId): array {
 		// obras legadas não têm grupos gerenciados (o acesso vem do share existente + máscara, 1.6)
-		if ($this->projects->find($projectId)->getMode() !== Project::MODE_ISO) {
+		$project = $this->projects->find($projectId);
+		if ($project->getMode() !== Project::MODE_ISO) {
 			return [];
 		}
 		$teamGroup = [];
 		$desired = [
 			ManagedGroups::members($projectId) => [],
 			ManagedGroups::readers($projectId) => [],
-			ManagedGroups::management($projectId) => [],
 		];
+		// grupos de papel: só os que recebem algum share pela aba "Permissões" (ADR-011)
+		foreach (AreaPermissions::rolesWithGrants($project->getSettings()) as $role) {
+			$desired[ManagedGroups::role($projectId, $role)] = [];
+		}
 		foreach ($this->teams->findByProject($projectId) as $team) {
 			$gid = $team->getGroupId() ?? ManagedGroups::team($projectId, $team->getCode());
 			$teamGroup[$team->getId()] = $gid;
@@ -116,7 +121,7 @@ class GroupSyncService {
 			if ($role === null) {
 				continue;
 			}
-			$gids = ManagedGroups::forRole($projectId, $role);
+			$gids = array_values(array_filter(ManagedGroups::forRole($projectId, $role), static fn (string $g): bool => isset($desired[$g])));
 			if ($role->requiresTeam() && isset($teamGroup[$m->getTeamId() ?? -1])) {
 				$gids[] = $teamGroup[$m->getTeamId()];
 			}

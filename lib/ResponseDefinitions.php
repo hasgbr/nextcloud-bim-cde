@@ -140,6 +140,8 @@ namespace OCA\BimCde;
  * @psalm-type BimCdeMatrixRow = array{
  *     role: string,
  *     cells: list<?int>,
+ *     levels: list<?string>,
+ *     options: list<list<string>>,
  * }
  *
  * @psalm-type BimCdeRule = array{
@@ -155,6 +157,7 @@ namespace OCA\BimCde;
  *     rows: list<BimCdeMatrixRow>,
  *     rules: list<BimCdeRule>,
  *     structural: list<string>,
+ *     sensitive: list<string>,
  * }
  */
 class ResponseDefinitions {

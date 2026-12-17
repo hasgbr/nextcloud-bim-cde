@@ -54,7 +54,17 @@ encerradas** para ver o histórico (só administradores veem essas linhas).
 A aba **Permissões** depende do tipo da obra:
 
 - **Obra ISO:** matriz de papel × área. Cada célula mostra o que o papel pode fazer naquela área,
-  conforme os compartilhamentos do próprio app.
+  conforme os compartilhamentos do próprio app. O **administrador da obra** muda as células que
+  têm uma lista (sem acesso, leitura, leitura e escrita). Gestão e Referência mudam na hora. Em
+  Compartilhado, Publicado, Arquivado e no WIP das outras equipes aparece um alerta, e a mudança só
+  vale depois de marcar "Entendo os riscos" e confirmar: escrita nessas áreas permite alterar
+  arquivos fora do fluxo de revisão da ISO 19650. Toda mudança fica na auditoria. Algumas células
+  são fixas: o administrador sempre escreve em Gestão e Referência, a equipe sempre escreve no
+  próprio WIP e quem não é leitor sempre lê as áreas da obra. A escrita concedida aparece na
+  montagem própria da área (por exemplo `OBR1 – Gestão`).
+- **Administrador só de uma obra:** o papel "Administrador do CDE" vale só na obra em que foi
+  dado. Para alguém administrar só a obra `OBR1`, adicione a pessoa na aba **Membros** de `OBR1`
+  com esse papel. Ser administrador do Nextcloud não dá papel em obra nenhuma.
 - **Obra legada:** lista as regras da máscara. O administrador pode adicionar e remover regras.
 
 A matriz é uma região com rolagem; ela recebe foco pelo teclado.
