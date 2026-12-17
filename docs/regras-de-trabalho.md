@@ -4,9 +4,8 @@ Acordo de trabalho do mantenedor com qualquer agente ou colaborador. Complementa
 (protocolo por etapa, privacidade, roteamento de modelos, política de documentação) e `docs/PLANO.md`.
 Em caso de divergência, o plano prevalece; para estas regras, vale o que está aqui.
 
-## 0. Sincronia com o harness
-Este arquivo é a **fonte da verdade**. O harness de agentes (memória do projeto) guarda um espelho resumido.
-Quem alterar estas regras no repositório atualiza o espelho na mesma tarefa; quem alterar o espelho a pedido do mantenedor abre PR aqui. Na divergência, vale o repositório.
+## 0. Fonte única e sincronia com o harness
+Estas regras vivem **só no repositório** (`CLAUDE.md`, `AGENTS.md`, este arquivo e `LESSONS.md`, na `main`). O harness de agentes aponta para elas por referência, sem cópia, e toda sessão as lê antes de trabalhar. Regra nova ou alterada entra por PR nestes arquivos; nada de regra só no chat ou só na memória. Assim repositório e harness não divergem.
 
 ## 1. Aprender com os erros
 - **Toda falha de CI ou Integration vira uma entrada em `LESSONS.md`** (formato em `AGENTS.md` §0.4.6), no mesmo PR da correção.
