@@ -417,6 +417,9 @@ msgstr "Seta"
 msgid "As built"
 msgstr "Como construído"
 
+msgid "As project administrator, you can change the cells with a list. Changes outside Management and Reference bypass the ISO 19650 workflow and ask for an express confirmation."
+msgstr "Como administrador da obra, você pode mudar as células com lista. Mudanças fora de Gestão e Referência contornam o fluxo da ISO 19650 e pedem confirmação expressa."
+
 msgid "Assigned to me"
 msgstr "Atribuídos a mim"
 
@@ -561,6 +564,12 @@ msgstr "CDE: Em andamento"
 msgid "change"
 msgstr "alterar"
 
+msgid "Change a protected area?"
+msgstr "Mudar uma área protegida?"
+
+msgid "Change permission"
+msgstr "Mudar permissão"
+
 msgid "changed the assignee"
 msgstr "alterou o responsável"
 
@@ -572,6 +581,9 @@ msgstr "alterou os apontamentos relacionados"
 
 msgid "changed the status"
 msgstr "alterou o status"
+
+msgid "Changing this area bypasses the ISO 19650 workflow and needs an express confirmation."
+msgstr "Mudar esta área contorna o fluxo da ISO 19650 e exige confirmação expressa."
 
 msgid "Characters"
 msgstr "Caracteres"
@@ -1209,6 +1221,9 @@ msgstr "Grupo"
 msgid "group"
 msgstr "grupo"
 
+msgid "Group %s is no longer needed and is removed."
+msgstr "O grupo %s não é mais necessário e foi removido."
+
 msgid "Group not found, members not checked: %s"
 msgstr "Grupo não encontrado, membros não verificados: %s"
 
@@ -1238,6 +1253,9 @@ msgstr "Corte horizontal"
 
 msgid "I am <strong>mentioned</strong> in a comment"
 msgstr "Sou <strong>mencionado</strong> em um comentário"
+
+msgid "I understand the risks and want to make this change"
+msgstr "Entendo os riscos e quero fazer esta mudança"
 
 msgid "ID"
 msgstr "ID"
@@ -1301,6 +1319,9 @@ msgstr "Importando…"
 
 msgid "Imports issues from a .bcfzip file (BCF 2.0, 2.1 or 3.0)."
 msgstr "Importa apontamentos de um arquivo .bcfzip (BCF 2.0, 2.1 ou 3.0)."
+
+msgid "In ISO 19650, files reach this area only through the review workflow, with checksum and audit. With write access, this role can change or delete them directly, and the integrity check will report these changes."
+msgstr "Na ISO 19650, os arquivos só chegam a esta área pelo fluxo de revisão, com checksum e auditoria. Com escrita, este papel pode alterar ou excluir os arquivos diretamente, e a verificação de integridade vai apontar essas alterações."
 
 msgid "In progress"
 msgstr "Em andamento"
@@ -1388,6 +1409,9 @@ msgstr "Corpo da requisição inválido."
 
 msgid "Invalid role \"%1$s\". Use one of: %2$s."
 msgstr "Papel inválido \"%1$s\". Use um destes: %2$s."
+
+msgid "Invalid role, area or permission level."
+msgstr "Papel, área ou nível de permissão inválido."
 
 msgid "Invalid subject \"%s\". Use team:<TEAM>, role:<role> or role:<role>@team:<TEAM>."
 msgstr "Sujeito inválido \"%s\". Use team:<EQUIPE>, role:<papel> ou role:<papel>@team:<EQUIPE>."
@@ -1848,6 +1872,9 @@ msgstr "Só um contêiner compartilhado, sem pedido em andamento, pode voltar ao
 msgid "Only files in the work in progress folder of a team can be sent for review."
 msgstr "Só arquivos da pasta de trabalho em andamento de uma equipe podem ser enviados para revisão."
 
+msgid "Only ISO projects have permissions by role and area. In legacy projects, use the storage mask rules."
+msgstr "Só obras ISO têm permissões por papel e área. Em obras legadas, use as regras da máscara."
+
 msgid "Only Nextcloud administrators can create projects. Use --creators=<group>[,<group>] to allow a group."
 msgstr "Só os administradores do Nextcloud podem criar obras. Use --creators=<grupo>[,<grupo>] para permitir um grupo."
 
@@ -1994,6 +2021,15 @@ msgstr "Pendente"
 
 msgid "Period checked: from %s to %s (UTC)."
 msgstr "Período conferido: de %s a %s (UTC)."
+
+msgid "Permission by role and area changed"
+msgstr "Permissão por papel e área alterada"
+
+msgid "Permission changed."
+msgstr "Permissão alterada."
+
+msgid "Permission of {role} in {area}"
+msgstr "Permissão de {role} em {area}"
 
 msgid "Permissions"
 msgstr "Permissões"
@@ -2168,6 +2204,9 @@ msgstr "ler"
 
 msgid "Read and hash every file (the daily job reads a sample and what changed)"
 msgstr "Lê e calcula o hash de todos os arquivos (o job diário lê uma amostra e o que mudou)"
+
+msgid "read and write"
+msgstr "leitura e escrita"
 
 msgid "Read auditing is only available for sensitive projects."
 msgstr "A auditoria de leituras só existe em obras sensíveis."
@@ -2519,6 +2558,9 @@ msgstr "SHA-256"
 
 msgid "share"
 msgstr "compartilhar"
+
+msgid "Share \"%1$s\" for group %2$s is no longer needed and is removed."
+msgstr "O compartilhamento \"%1$s\" do grupo %2$s não é mais necessário e foi removido."
 
 msgid "Share \"%1$s\" has permissions %2$s instead of %3$s."
 msgstr "O compartilhamento \"%1$s\" tem permissões %2$s em vez de %3$s."
@@ -2885,6 +2927,9 @@ msgstr "O app CDE BIM estava desativado desde %s (UTC). Uma reconciliação das 
 
 msgid "The CDE BIM setup is not finished: the service account or the trash bin and versions retention still need attention."
 msgstr "A configuração inicial do CDE BIM não está concluída: a conta de serviço ou a retenção da lixeira e das versões ainda precisam de atenção."
+
+msgid "The change is recorded in the audit trail with your name."
+msgstr "A mudança fica registrada na trilha de auditoria com o seu nome."
 
 msgid "The classification code is not in the classification table of the project."
 msgstr "O código de classificação não está na tabela de classificação da obra."
@@ -3261,6 +3306,9 @@ msgstr "A obra já está encerrada."
 msgid "The project is closed."
 msgstr "A obra está encerrada."
 
+msgid "The project is closed: its permissions can no longer be changed."
+msgstr "A obra está encerrada: as permissões não podem mais ser alteradas."
+
 msgid "The project is closed: nothing can be restored."
 msgstr "A obra está encerrada: nada pode ser restaurado."
 
@@ -3489,6 +3537,9 @@ msgstr "Não foi possível iniciar o visualizador. Recarregue a página ou fale 
 msgid "The work in progress could not be archived completely. Run the close action again."
 msgstr "Não foi possível arquivar todo o trabalho em andamento. Execute o encerramento de novo."
 
+msgid "The work in progress of a team is private to it in ISO 19650. With this change, this role sees (or changes) the work in progress of every team."
+msgstr "Na ISO 19650, o WIP de uma equipe é privado dela. Com esta mudança, este papel vê (ou altera) o WIP de todas as equipes."
+
 msgid "There are no containers to archive."
 msgstr "Não há contêineres para arquivar."
 
@@ -3596,6 +3647,9 @@ msgstr "Esta participação já existe."
 
 msgid "This participation has already ended."
 msgstr "Esta participação já foi encerrada."
+
+msgid "This permission cannot be set for this role and area."
+msgstr "Esta permissão não pode ser definida para este papel e área."
 
 msgid "This project has no teams."
 msgstr "Esta obra não tem equipes."
@@ -3854,6 +3908,9 @@ msgstr "Sim"
 
 msgid "You ({uid})"
 msgstr "Você ({uid})"
+
+msgid "You are about to set {role} to \"{level}\" in {area}."
+msgstr "Você vai definir {role} como \"{level}\" em {area}."
 
 msgid "You are not allowed to change this issue."
 msgstr "Você não tem permissão para alterar este apontamento."

@@ -29,6 +29,7 @@
 | Ler obra, equipes e participações ativas | qualquer participante da obra |
 | Simular o próprio acesso | qualquer participante. Para quem não é `admin` da obra, `exists`/`isDir` só são verdadeiros se o próprio usuário enxerga o item, para que o simulador não revele o conteúdo do WIP de outras equipes |
 | Ver a matriz de permissões (`GET …/permissions`) | qualquer participante |
+| Mudar a matriz de permissões (`PUT …/permissions`) | papel `admin` na obra; só obra ISO ativa |
 | Criar ou remover regra da máscara (`PUT`/`DELETE …/rules`) | papel `admin` na obra; só obra legada |
 | Alterar a obra, criar equipe, adicionar ou encerrar participação, ver participações encerradas, simular outra pessoa, ver a auditoria | papel `admin` na obra |
 | Ver o contexto CDE de um arquivo (`GET /files/{fileId}/context`, etapa 1.8) | o próprio usuário, só para itens que ele enxerga; item inexistente ou invisível dá 404 |
@@ -222,6 +223,25 @@ A forma abaixo é ilustrativa (uma obra legada com a máscara ligada); o contrat
 {"mode": "legacy", "mask": true, "columns": [], "rows": [],
  "rules": [{"subject": "team:ELE", "path": "ELE", "permissions": "rwc"}],
  "structural": ["ELE", "ARQ"]}
+```
+
+Nas obras ISO, cada linha traz também `levels` (nível configurado por coluna: `none`, `read`,
+`write` ou `null` na coluna não editável) e `options` (níveis que o administrador pode escolher;
+vazio = célula travada ou obra encerrada); `sensitive` lista as áreas que exigem confirmação.
+
+### `PUT /projects/{id}/permissions`
+Muda o nível de um papel numa área (ADR-011). Só `admin`, só obra ISO ativa. Parâmetros:
+
+- `role`: papel; `area`: `mgmt`, `shared`, `published`, `archived`, `reference` ou `wip_other`;
+- `level`: `none`, `read` ou `write`, dentro de `options` da célula (fora disso, 400);
+- `confirmed`: obrigatório e `true` nas áreas de `sensitive` (sem ele, 400).
+
+Resposta 200 com o mesmo objeto de `GET …/permissions`, já aplicado (shares e grupos de papel).
+Obra encerrada dá 409. Gera a auditoria `project.permissions_changed` (`role`, `area`, `from`,
+`to`, `confirmed`).
+
+```json
+{"role": "team_member", "area": "published", "level": "write", "confirmed": true}
 ```
 
 ### `PUT /projects/{id}/rules`

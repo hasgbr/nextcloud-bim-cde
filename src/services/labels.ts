@@ -145,6 +145,7 @@ export function actionLabel(action: string): string {
 		case 'project.create_failed': return t('bimcde', 'Project creation failed')
 		case 'project.updated': return t('bimcde', 'Project changed')
 		case 'project.repaired': return t('bimcde', 'Project repaired')
+		case 'project.permissions_changed': return t('bimcde', 'Permission by role and area changed')
 		case 'project.imported': return t('bimcde', 'Legacy project registered')
 		case 'project.mask_enabled': return t('bimcde', 'Storage mask enabled')
 		case 'project.mask_disabled': return t('bimcde', 'Storage mask disabled')

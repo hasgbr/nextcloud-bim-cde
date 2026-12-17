@@ -23,6 +23,7 @@ use OCA\BimCde\Model\Role;
 use OCA\BimCde\ResponseDefinitions;
 use OCA\BimCde\Service\AccessCheckService;
 use OCA\BimCde\Service\AclService;
+use OCA\BimCde\Service\AreaPermissionService;
 use OCA\BimCde\Service\MemberService;
 use OCA\BimCde\Service\PermissionMatrixService;
 use OCA\BimCde\Service\ProjectAccessService;
@@ -89,6 +90,7 @@ class ProjectApiController extends OCSController {
 		private readonly IGroupManager $groups,
 		private readonly ProjectCreators $creators,
 		private readonly PermissionMatrixService $matrix,
+		private readonly AreaPermissionService $areaPermissions,
 		private readonly AclService $acl,
 		private readonly IL10N $l,
 		private readonly LoggerInterface $logger,
@@ -424,6 +426,37 @@ class ProjectApiController extends OCSController {
 	public function permissions(int $id): DataResponse {
 		return $this->guard(function () use ($id): DataResponse {
 			$p = $this->memberProject($id);
+			return new DataResponse($this->matrix->matrix($p), Http::STATUS_OK);
+		});
+	}
+
+	/**
+	 * Muda a permissão de um papel numa área (obra ISO; administrador da obra)
+	 *
+	 * Compartilhado, Publicado, Arquivado e o WIP das outras equipes exigem `confirmed=true`:
+	 * mudar essas áreas contorna o fluxo ISO 19650 (ADR-011). A mudança fica na auditoria.
+	 *
+	 * @param int $id Id da obra
+	 * @param string $role Papel (admin, appointing, lead, team_lead, team_member, reader)
+	 * @param string $area Área (mgmt, shared, published, archived, reference, wip_other)
+	 * @param string $level Nível (none, read, write)
+	 * @param bool $confirmed Confirmação expressa (obrigatória nas áreas sensíveis)
+	 * @return DataResponse<Http::STATUS_OK, BimCdePermissions, array{}>|DataResponse<Http::STATUS_BAD_REQUEST|Http::STATUS_FORBIDDEN|Http::STATUS_NOT_FOUND|Http::STATUS_CONFLICT|Http::STATUS_INTERNAL_SERVER_ERROR, BimCdeError, array{}>
+	 *
+	 * 200: Permissão gravada e aplicada; matriz atualizada
+	 * 400: Papel, área ou nível inválidos; falta a confirmação; obra legada
+	 * 403: Sem permissão
+	 * 404: Não encontrado
+	 * 409: Obra encerrada
+	 * 500: Erro do servidor
+	 */
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 600, period: 3600)]
+	#[ApiRoute(verb: 'PUT', url: '/api/v1/projects/{id}/permissions')]
+	public function setAreaPermission(int $id, string $role, string $area, string $level, bool $confirmed = false): DataResponse {
+		return $this->guard(function () use ($id, $role, $area, $level, $confirmed): DataResponse {
+			$p = $this->adminProject($id);
+			$p = $this->areaPermissions->set($p, $role, $area, $level, $confirmed, $this->uid());
 			return new DataResponse($this->matrix->matrix($p), Http::STATUS_OK);
 		});
 	}

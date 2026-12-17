@@ -15,8 +15,10 @@ use OCA\BimCde\Db\ProjectShareMapper;
 use OCA\BimCde\Db\Team;
 use OCA\BimCde\Db\TeamMapper;
 use OCA\BimCde\Exception\ProjectException;
+use OCA\BimCde\Model\AreaPermissions;
 use OCA\BimCde\Model\Permission;
 use OCA\BimCde\Model\ProjectTemplate;
+use OCA\BimCde\Model\Role;
 use OCP\Files\Folder;
 use OCP\IGroupManager;
 use OCP\IL10N;
@@ -64,9 +66,11 @@ class RepairService {
 	 * Verifica (e, sem `$dryRun`, corrige) uma obra.
 	 *
 	 * @param string $actor quem pediu (auditoria, só quando algo foi corrigido)
+	 * @param bool $audit false quando quem chama registra a própria auditoria (ex.: mudança de
+	 *                    permissões pela aba "Permissões", que aplica a configuração por aqui)
 	 * @return list<array{check: string, status: string, detail: string}> só as divergências; vazio = obra íntegra
 	 */
-	public function repair(Project $project, bool $dryRun, bool $fixMounts, string $actor): array {
+	public function repair(Project $project, bool $dryRun, bool $fixMounts, string $actor, bool $audit = true): array {
 		$out = [];
 		$add = static function (string $check, string $status, string $detail) use (&$out): void {
 			$out[] = ['check' => $check, 'status' => $status, 'detail' => $detail];
@@ -117,7 +121,9 @@ class RepairService {
 
 		// 3. shares
 		$rows = $this->projectShares->findByProject($pid);
-		foreach ($this->expectedShares($project, $template, $teams) as $spec) {
+		$expected = $this->expectedShares($project, $template, $teams);
+		$claimed = [];
+		foreach ($expected as $spec) {
 			[$kind, $team, $gid, $perms] = $spec;
 			$label = $this->builder->mountLabel($template, $kind, $team);
 			$name = $kind . ($team !== null ? ' ' . $team->getCode() : '');
@@ -131,11 +137,24 @@ class RepairService {
 				}
 				continue;
 			}
+			// a linha é a do mesmo tipo, equipe e grupo; sem uma assim, uma do mesmo tipo e equipe
+			// ainda não reclamada e sem grupo de papel (linha antiga cujo grupo divergiu)
 			$row = null;
 			foreach ($rows as $r) {
-				if ($r->getKind() === $kind && $r->getTeamId() === $team?->getId()) {
+				if ($r->getKind() === $kind && $r->getTeamId() === $team?->getId() && $r->getGroupId() === $gid) {
 					$row = $r;
 				}
+			}
+			if ($row === null && !self::isRoleGrant($pid, $gid)) {
+				foreach ($rows as $r) {
+					if ($r->getKind() === $kind && $r->getTeamId() === $team?->getId() && !isset($claimed[$r->getId()])
+						&& !self::isRoleGrant($pid, (string)$r->getGroupId()) && !self::isExpected($expected, $r)) {
+						$row = $r;
+					}
+				}
+			}
+			if ($row !== null) {
+				$claimed[$row->getId()] = true;
 			}
 			$native = $this->findNative($project, $row, $folder, $gid);
 			$created = false;
@@ -168,6 +187,52 @@ class RepairService {
 			}
 		}
 
+		// 3b. shares que a obra não deve mais ter: os do antigo grupo de gestão e os de papel que a
+		// aba "Permissões" retirou. Só linhas do app; o share nativo some junto.
+		foreach ($rows as $r) {
+			if (isset($claimed[$r->getId()]) || self::isExpected($expected, $r)) {
+				continue;
+			}
+			$gid = (string)$r->getGroupId();
+			if ($gid !== ManagedGroups::management($pid) && !self::isRoleGrant($pid, $gid)) {
+				continue; // linha de outro tipo sem par: não é deste passo decidir
+			}
+			$add('shares', $fixStatus, $this->l->t('Share "%1$s" for group %2$s is no longer needed and is removed.', [$r->getKind(), $gid]));
+			if ($dryRun) {
+				continue;
+			}
+			$id = $r->getNcShareId();
+			if ($id !== null) {
+				try {
+					$native = $this->shares->getShareById('ocinternal:' . $id);
+					if ($native->getShareType() === IShare::TYPE_GROUP && $native->getSharedWith() === $gid) {
+						$this->shares->deleteShare($native);
+					}
+				} catch (Throwable) {
+					// já não existe
+				}
+			}
+			$this->projectShares->delete($r);
+		}
+		// grupos gerenciados que sobraram: o antigo de gestão e os de papel sem share
+		$stale = [ManagedGroups::management($pid)];
+		foreach (Role::cases() as $role) {
+			$stale[] = ManagedGroups::role($pid, $role);
+		}
+		foreach ($stale as $gid) {
+			if (isset($groups[$gid])) {
+				continue;
+			}
+			$group = $this->groups->get($gid);
+			if ($group === null) {
+				continue;
+			}
+			$add('groups', $fixStatus, $this->l->t('Group %s is no longer needed and is removed.', [$gid]));
+			if (!$dryRun) {
+				GroupSyncService::asApp(static fn () => $group->delete());
+			}
+		}
+
 		// 4. composição dos grupos (sem grupos ausentes no dry-run, o cálculo os trata como vazios)
 		$changes = $this->groupSync->sync($pid, !$dryRun);
 		foreach ($changes['added'] as $entry) {
@@ -189,7 +254,7 @@ class RepairService {
 		}
 
 		$fixed = array_values(array_filter($out, static fn (array $f) => $f['status'] === self::FIXED));
-		if ($fixed !== []) {
+		if ($fixed !== [] && $audit) {
 			$this->audit->log($pid, $actor, 'project.repaired', 'project', (string)$pid, [
 				'fixed' => array_map(static fn (array $f) => $f['check'] . ': ' . $f['detail'], $fixed),
 			]);
@@ -236,8 +301,10 @@ class RepairService {
 		$g = [
 			ManagedGroups::members($pid) => $code . ' – ' . $template->groups['members'],
 			ManagedGroups::readers($pid) => $code . ' – ' . $template->groups['readers'],
-			ManagedGroups::management($pid) => $code . ' – ' . $template->groups['mgmt'],
 		];
+		foreach (AreaPermissions::rolesWithGrants($project->getSettings()) as $role) {
+			$g[ManagedGroups::role($pid, $role)] = $code . ' – ' . $template->roleGroupLabel($role);
+		}
 		foreach ($teams as $t) {
 			$g[ManagedGroups::team($pid, $t->getCode())] = $code . ' – ' . $template->teamGroupLabel($t->getCode());
 		}
@@ -257,11 +324,22 @@ class RepairService {
 		$s = [
 			[ProjectShare::KIND_ROOT, null, ManagedGroups::members($pid), $rootPerms],
 			[ProjectShare::KIND_PUBLISHED, null, ManagedGroups::readers($pid), Permission::READ],
-			[ProjectShare::KIND_MGMT, null, ManagedGroups::management($pid), ProjectService::PERMS_WORK],
-			[ProjectShare::KIND_REF, null, ManagedGroups::management($pid), ProjectService::PERMS_WORK],
 		];
 		foreach ($teams as $t) {
 			$s[] = [ProjectShare::KIND_WIP, $t, ManagedGroups::team($pid, $t->getCode()), ProjectService::PERMS_WORK];
+		}
+		// shares de papel da aba "Permissões" (ADR-011): o padrão dá a escrita de Gestão e Referência
+		// a admin e lead, como o antigo grupo de gestão
+		foreach (AreaPermissions::grants($settings) as $g) {
+			$kind = ProjectService::shareKindOf($g['area']);
+			$gid = ManagedGroups::role($pid, $g['role']);
+			if ($kind === ProjectShare::KIND_WIP) {
+				foreach ($teams as $t) {
+					$s[] = [$kind, $t, $gid, $g['bits']];
+				}
+			} else {
+				$s[] = [$kind, null, $gid, $g['bits']];
+			}
 		}
 		if ($project->getStatus() !== Project::STATUS_ACTIVE) {
 			// obra encerrada: todos os compartilhamentos só leem, e o reparo não desfaz isso
@@ -292,6 +370,30 @@ class RepairService {
 			}
 		}
 		return null;
+	}
+
+	/** Se o grupo é um grupo de papel desta obra. */
+	private static function isRoleGrant(int $pid, string $gid): bool {
+		foreach (Role::cases() as $role) {
+			if ($gid === ManagedGroups::role($pid, $role)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Se a linha corresponde exatamente a um share esperado (tipo, equipe e grupo).
+	 *
+	 * @param list<array{0: string, 1: ?Team, 2: string, 3: int}> $expected
+	 */
+	private static function isExpected(array $expected, ProjectShare $row): bool {
+		foreach ($expected as [$kind, $team, $gid]) {
+			if ($row->getKind() === $kind && $row->getTeamId() === $team?->getId() && $row->getGroupId() === $gid) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private function saveRow(?ProjectShare $row, Project $project, string $kind, ?Team $team, int $shareId, string $gid, int $perms): void {

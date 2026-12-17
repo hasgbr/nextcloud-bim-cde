@@ -10,6 +10,20 @@ Como o app decide quem lê e quem escreve. São duas camadas (D3, ADR-001):
 ## Camada 1 (obras ISO)
 Cada área da obra é uma pasta da conta de serviço compartilhada com um grupo gerenciado (`bimcde-<id>-*`). A composição dos grupos é derivada das participações. A estrutura e a tabela de shares estão em [`architecture.md`](architecture.md#criação-de-obra-e-participações-etapa-13-camada-1). Nada desta camada depende de código do app no caminho de leitura e escrita.
 
+### Matriz editável (ADR-011)
+O administrador da obra muda, na aba **Permissões**, o nível de cada papel em Gestão, Compartilhado, Publicado, Arquivado, Referência e no WIP das outras equipes (`none`, `read` ou `write`). Cada célula acima do que os shares fixos já dão vira um share do grupo do papel (`bimcde-<id>-papel-<papel>`) na pasta da área. Como shares só somam:
+
+| Limite | Por quê |
+|---|---|
+| quem não é leitor sempre lê as áreas de `Obra/` | o share de `Obra/` para `membros` dá essa leitura |
+| o leitor sempre lê o Publicado | é a montagem dele |
+| o `admin` sempre escreve em Gestão e Referência | não se tranca fora |
+| a equipe sempre escreve no próprio WIP | é o que define a equipe de tarefa |
+
+Compartilhado, Publicado, Arquivado e o WIP das outras equipes são **sensíveis**: a interface mostra um alerta e o servidor exige `confirmed=true`. Escrita nessas áreas permite alterar arquivos fora do fluxo de revisão (ISO-06); a verificação de integridade aponta, mas não impede. A escrita concedida aparece na montagem própria da área (ex.: `OBR1 – Gestão`); dentro de `OBR1 – CDE` a mesma pasta segue só leitura.
+
+Exemplo: o administrador dá escrita em Referência ao papel `team_member`. O app cria o grupo `bimcde-7-papel-team_member` (se ainda não existe), coloca nele todos os membros de equipe da obra e compartilha `Obra/04_REFERENCIA` com ele (`READ|UPDATE|CREATE|DELETE`). Voltar ao padrão remove o share e, sem outros shares, o grupo.
+
 ## Camada 2 (obras legadas)
 Uma obra legada é uma pasta que já existe na home de algum usuário (o "dono") e já está compartilhada com todos, com edição (ADR-004). A máscara restringe o que cada pessoa pode fazer **dentro** desses compartilhamentos, conforme as regras da obra.
 

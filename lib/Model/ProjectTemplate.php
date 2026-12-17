@@ -127,6 +127,22 @@ final class ProjectTemplate {
 		];
 	}
 
+	/**
+	 * Nome exibido do grupo de um papel (sem o código da obra), no idioma do template. Os templates
+	 * gravados antes da 0.5.2 não têm esse rótulo, então ele não vem do JSON.
+	 */
+	public function roleGroupLabel(Role $role): string {
+		$pt = str_starts_with(strtolower($this->language), 'pt');
+		return match ($role) {
+			Role::Admin => $pt ? 'Papel Administrador' : 'Role Administrator',
+			Role::Appointing => $pt ? 'Papel Contratante' : 'Role Appointing party',
+			Role::Lead => $pt ? 'Papel Coordenação' : 'Role Lead appointed party',
+			Role::TeamLead => $pt ? 'Papel Líder de equipe' : 'Role Team leader',
+			Role::TeamMember => $pt ? 'Papel Membro de equipe' : 'Role Team member',
+			Role::Reader => $pt ? 'Papel Leitor' : 'Role Reader',
+		};
+	}
+
 	/** Rótulo da montagem WIP de uma equipe. */
 	public function wipMountLabel(string $teamCode): string {
 		return str_replace('{team}', $teamCode, $this->mounts['wip']);

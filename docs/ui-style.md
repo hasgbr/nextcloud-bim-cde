@@ -38,6 +38,12 @@ Nextcloud já oferece. Vale para `src/` (views, componentes, aba do Files) e par
 
 Rodar sozinho: `npm run lint:style`.
 
+## Exceções aceitas
+
+- Matriz da aba **Permissões** (`PermissionsTab.vue`, ADR-011): cada célula editável é um `select` nativo
+  sem `<label>` visível, com `aria-label` ("Permissão de <papel> em <área>"). Um `NcSelect` ou um rótulo
+  por célula não cabem numa tabela de 6 × 7 células.
+
 ## Pendências conhecidas
 
 - `select`, `textarea` e `input` de data nativos ainda existem em várias views (estilizados pelo CSS global
