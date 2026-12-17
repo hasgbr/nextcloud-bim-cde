@@ -195,7 +195,9 @@ class ProjectCreationTest extends IntegrationTestCase {
 		$cde = "CDE/$c – CDE";
 
 		// membro de equipe passa a escrever em Referência (sem confirmação)
-		self::assertSame(403, $this->put('ele1', "CDE/$c – Referência/r.txt", 'x'));
+		// sem escrita, ele1 nem recebe a montagem de Referência (só a vê, só leitura, dentro de "– CDE")
+		self::assertSame(403, $this->put('ele1', "$cde/04_REFERENCIA/r.txt", 'x'));
+		self::assertNull($this->listing('ele1', "CDE/$c – Referência"));
 		$p = $svc->set($p, 'team_member', 'reference', 'write', false, 'gestor1');
 		self::assertSame(201, $this->put('ele1', "CDE/$c – Referência/r.txt", 'x'));
 		self::assertSame(['arq1', 'ele1'], self::groupUsers(ManagedGroups::role($pid, Role::TeamMember)));
@@ -279,7 +281,7 @@ class ProjectCreationTest extends IntegrationTestCase {
 			self::assertSame(ProjectException::CONFLICT, $e->getKind());
 		}
 		self::assertSame($groups, count(Server::get(IGroupManager::class)->search(ManagedGroups::PREFIX)));
-		self::assertCount(8, Server::get(ProjectShareMapper::class)->findByProject($p->getId()));
+		self::assertCount(10, Server::get(ProjectShareMapper::class)->findByProject($p->getId()));
 	}
 
 	public function testInvalidInputHasNoSideEffects(): void {
