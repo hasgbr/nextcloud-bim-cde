@@ -125,7 +125,9 @@ occ config:system:set trusted_domains 1 --value=127.0.0.1 >/dev/null
 occ config:system:set trusted_domains 2 --value="localhost:${NC_PORT}" >/dev/null
 occ config:system:set overwrite.cli.url --value="http://localhost:${NC_PORT}" >/dev/null
 occ config:system:set debug --value=true --type=boolean >/dev/null
-occ config:system:set loglevel --value=0 --type=integer >/dev/null
+# no CI o log em nível debug custa ~15% do tempo da suíte (milhares de requisições e operações de
+# arquivo); lá basta warning. No dev local continua em debug.
+occ config:system:set loglevel --value="$([[ "${CI:-0}" == 1 ]] && echo 2 || echo 0)" --type=integer >/dev/null
 occ config:system:set memcache.local --value='\OC\Memcache\APCu' >/dev/null
 occ config:system:set memcache.locking --value='\OC\Memcache\Redis' >/dev/null
 occ config:system:set redis host --value=localhost >/dev/null

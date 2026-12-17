@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: 2026 nextcloud-bim-cde contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Preparo comum dos jobs do workflow Integration: frontend compilado, Nextcloud real no runner
+# (dev/setup-nextcloud.sh com CI=1), app ativo, dados de exemplo (dev/seed.sh) e Composer.
+# Cada job do workflow é uma máquina nova, então este passo roda em todos (~4 min).
+# Pré-requisitos do job: actions/checkout e as variáveis CI, CRED_FILE e NC_VERSION no `env`.
+name: Nextcloud pronto para testes
+description: Compila o frontend, instala o Nextcloud 35 e o app e carrega os dados de exemplo
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '22'
+        cache: npm
+    - name: npm 11 (ver LESSONS [0.5])
+      shell: bash
+      run: npm install -g npm@11
+    - name: npm ci
+      shell: bash
+      run: npm ci --no-audit --no-fund
+    - name: Build do frontend (o app precisa de js/ e css/)
+      shell: bash
+      run: npm run build
+
+    - name: Nextcloud 35 (dev/setup-nextcloud.sh, CI=1)
+      shell: bash
+      run: sudo --preserve-env=CI,CRED_FILE,NC_VERSION bash dev/setup-nextcloud.sh
+
+    - name: Credenciais geradas → ambiente do job (mascaradas)
+      shell: bash
+      run: |
+        sudo chown "$(id -u)" "$CRED_FILE"
+        set -a; source "$CRED_FILE"; set +a
+        for v in DB_PASS ADMIN_PASS DEV_USER_PASS; do echo "::add-mask::${!v}"; done
+        { echo "NC_URL=$NC_URL"; echo "ADMIN_PASS=$ADMIN_PASS"; echo "DEV_USER_PASS=$DEV_USER_PASS"; } >>"$GITHUB_ENV"
+
+    - name: Ativar o app
+      shell: bash
+      run: |
+        # o seed cria a conta `cde` com senha conhecida (estrutura legada via WebDAV): sem a criação automática
+        sudo dev/occ config:app:set bimcde auto_provision --value=0
+        sudo dev/occ app:enable bimcde
+
+    - name: Migrations reexecutáveis (desativar/ativar) e status
+      shell: bash
+      run: |
+        sudo dev/occ app:disable bimcde
+        sudo dev/occ app:enable bimcde
+        sudo dev/occ migrations:status bimcde | grep -q 'Pending Migrations: *None'
+
+    - name: Dados de exemplo (dev/seed.sh)
+      shell: bash
+      run: sudo --preserve-env=CI,CRED_FILE bash dev/seed.sh
+
+    - name: Composer (PHP do sistema)
+      shell: bash
+      run: composer install --no-interaction --no-progress

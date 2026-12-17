@@ -6,10 +6,16 @@
 # O PHP do sistema é usado de propósito: o mod_php do Apache e o CLI precisam ser a mesma versão.
 name: Integration
 
-# Demora cerca de 17 minutos, então não roda em todo PR (decisão do usuário, 2026-12-05): nos PRs
-# valem Lint, Unit e Privacy, e a suíte server e o e2e são rodados no ambiente de desenvolvimento
-# antes do merge (registrados em docs/test-reports). Este job roda depois do merge na main, em toda
-# tag e sob demanda (Actions → Integration → Run workflow, ou o rótulo manual em qualquer branch).
+# Não roda em todo PR (decisão do usuário, 2026-12-05): nos PRs valem Lint, Unit e Privacy, e a suíte
+# server e o e2e são rodados no ambiente de desenvolvimento antes do merge (registrados em
+# docs/test-reports). Roda depois do merge na main, em toda tag e sob demanda (Actions → Integration
+# → Run workflow, ou o rótulo manual em qualquer branch).
+#
+# Jobs em paralelo, cada um numa máquina própria com o mesmo preparo (.github/actions/nextcloud-up):
+#   server (3 partes) → suíte PHPUnit server, dividida por tempo medido (dev/tools/server-shard.php)
+#   e2e               → PHPUnit de integração, Playwright e o teste destrutivo da conta de serviço
+#   quick             → só com `server_filter`: as classes server que casam com o filtro
+# Antes: um job só levava 40 a 60 min; em paralelo o tempo é o do job mais lento (~15 a 20 min).
 on:
   push:
     branches: [main]
@@ -33,94 +39,70 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  nextcloud:
+  server:
+    if: inputs.server_filter == ''
+    name: server (${{ matrix.shard }}/3)
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     env:
       CI: '1'
       CRED_FILE: ${{ github.workspace }}/../nc-dev-credentials
       NC_VERSION: ${{ inputs.nc_version || '35.0.3' }}
     steps:
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-      - name: npm 11 (ver LESSONS [0.5])
-        run: npm install -g npm@11
-      - run: npm ci --no-audit --no-fund
-      - name: Build do frontend (o app precisa de js/ e css/)
-        run: npm run build
-
-      - name: Nextcloud 35 (dev/setup-nextcloud.sh, CI=1)
-        run: sudo --preserve-env=CI,CRED_FILE,NC_VERSION bash dev/setup-nextcloud.sh
-
-      - name: Credenciais geradas → ambiente do job (mascaradas)
-        run: |
-          sudo chown "$(id -u)" "$CRED_FILE"
-          set -a; source "$CRED_FILE"; set +a
-          for v in DB_PASS ADMIN_PASS DEV_USER_PASS; do echo "::add-mask::${!v}"; done
-          { echo "NC_URL=$NC_URL"; echo "ADMIN_PASS=$ADMIN_PASS"; echo "DEV_USER_PASS=$DEV_USER_PASS"; } >>"$GITHUB_ENV"
-
-      - name: Ativar o app
-        run: |
-          # o seed cria a conta `cde` com senha conhecida (estrutura legada via WebDAV): sem a criação automática
-          sudo dev/occ config:app:set bimcde auto_provision --value=0
-          sudo dev/occ app:enable bimcde
-
-      - name: Migrations reexecutáveis (desativar/ativar) e status
-        run: |
-          sudo dev/occ app:disable bimcde
-          sudo dev/occ app:enable bimcde
-          sudo dev/occ migrations:status bimcde | grep -q 'Pending Migrations: *None'
-
-      - name: Dados de exemplo (dev/seed.sh)
-        run: sudo --preserve-env=CI,CRED_FILE bash dev/seed.sh
-
-      - name: Composer (PHP do sistema)
-        run: composer install --no-interaction --no-progress
+      - uses: ./.github/actions/nextcloud-up
 
       - name: Schemas oficiais da BCF-API 3.0 (teste de contrato; não ficam no repositório)
         run: dev/tools/fetch-bcf-schemas.sh
-
       - name: XSD oficiais do BCF-XML (validação do .bcfzip exportado; não ficam no repositório)
         run: dev/tools/fetch-bcf-xsd.sh
       - name: Casos de teste oficiais do BCF-XML (corpus da importação; não ficam no repositório)
         run: dev/tools/fetch-bcf-testcases.sh
 
-      - name: PHPUnit server (Nextcloud carregado, banco real; como www-data)
-        if: inputs.server_filter == ''
-        run: sudo --preserve-env=CI,CRED_FILE dev/tools/test-server.sh
-
-      # Rodada rápida (LESSONS, ADR-011): só os testes afetados pela mudança, em minutos, antes da
-      # suíte completa. O filtro vem por variável de ambiente, nunca interpolado no script.
-      - name: PHPUnit server, só o filtro (rodada rápida)
-        if: inputs.server_filter != ''
+      - name: PHPUnit server, parte ${{ matrix.shard }} de 3 (Nextcloud carregado, banco real; como www-data)
         env:
-          SERVER_FILTER: ${{ inputs.server_filter }}
-        run: sudo --preserve-env=CI,CRED_FILE dev/tools/test-server.sh --filter "$SERVER_FILTER"
+          SERVER_SHARD: ${{ matrix.shard }}/3
+        run: sudo --preserve-env=CI,CRED_FILE,SERVER_SHARD dev/tools/test-server.sh
+
+      - name: Testes de servidor mais lentos (resumo do job)
+        if: always()
+        run: php dev/tools/junit-slowest.php /tmp/phpunit-server-junit.xml 15 >>"$GITHUB_STEP_SUMMARY" || true
+
+      - name: Logs em caso de falha
+        if: failure()
+        run: |
+          sudo tail -n 200 /var/www/nc-data/nextcloud.log || true
+          sudo tail -n 100 /var/log/apache2/nextcloud-dev-error.log || true
+
+  e2e:
+    if: inputs.server_filter == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CI: '1'
+      CRED_FILE: ${{ github.workspace }}/../nc-dev-credentials
+      NC_VERSION: ${{ inputs.nc_version || '35.0.3' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/nextcloud-up
 
       - name: PHPUnit (integração)
-        if: inputs.server_filter == ''
         run: composer run test:integration
 
       - name: Playwright (Chromium)
-        if: inputs.server_filter == ''
         run: npx playwright install --with-deps chromium
 
       - name: e2e
-        if: inputs.server_filter == ''
         run: npx playwright test --trace off
 
       # Destrutivo: tenta excluir a conta de serviço real pelas 3 vias e depois a exclui com a
       # destrava em 2 etapas. Só aqui (instância efêmera) e por último: depois dele a conta cde some.
       - name: Trava contra a exclusão da conta de serviço (destrutivo, só no CI)
-        if: inputs.server_filter == ''
         run: sudo --preserve-env=CI,NC_URL,ADMIN_PASS,DEV_USER_PASS bash dev/tools/test-cde-deletion.sh
-
-      - name: Testes de servidor mais lentos (resumo do job)
-        if: always()
-        run: php dev/tools/junit-slowest.php /tmp/phpunit-server-junit.xml 15 >>"$GITHUB_STEP_SUMMARY" || true
 
       - name: Logs em caso de falha
         if: failure()
@@ -134,3 +116,35 @@ jobs:
           name: playwright-report
           path: test-results/
           retention-days: 7
+
+  # Rodada rápida (LESSONS, ADR-011): só os testes afetados pela mudança, antes da suíte completa.
+  # O filtro vem por variável de ambiente, nunca interpolado no script.
+  quick:
+    if: inputs.server_filter != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CI: '1'
+      CRED_FILE: ${{ github.workspace }}/../nc-dev-credentials
+      NC_VERSION: ${{ inputs.nc_version || '35.0.3' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/nextcloud-up
+
+      - name: Schemas oficiais da BCF-API 3.0 (teste de contrato; não ficam no repositório)
+        run: dev/tools/fetch-bcf-schemas.sh
+      - name: XSD oficiais do BCF-XML (validação do .bcfzip exportado; não ficam no repositório)
+        run: dev/tools/fetch-bcf-xsd.sh
+      - name: Casos de teste oficiais do BCF-XML (corpus da importação; não ficam no repositório)
+        run: dev/tools/fetch-bcf-testcases.sh
+
+      - name: PHPUnit server, só o filtro (rodada rápida)
+        env:
+          SERVER_FILTER: ${{ inputs.server_filter }}
+        run: sudo --preserve-env=CI,CRED_FILE dev/tools/test-server.sh --filter "$SERVER_FILTER"
+
+      - name: Logs em caso de falha
+        if: failure()
+        run: |
+          sudo tail -n 200 /var/www/nc-data/nextcloud.log || true
+          sudo tail -n 100 /var/log/apache2/nextcloud-dev-error.log || true
