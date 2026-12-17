@@ -141,11 +141,12 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [ ] P.6 — Visualizador de PDF 2D com apontamentos e medição. Depende do visualizador de P.5 (pode compartilhar a camada de PDF). Escopo a definir:
   - criar apontamentos (issues) diretamente sobre a visualização do PDF, com posição na página, comentários e vínculo com a prancha/página; precisa conviver com o BCF (viewpoint 2D) ou definir extensão própria em ADR;
   - medir sobre o PDF (distância, área, ângulo) usando a escala calibrada, com snap a pontos, extremidades e interseções dos vetores do PDF, como no Dalux;
+  - o apontamento deve poder guardar uma medida, flecha, anotação ou marcação semelhante, desenhada sobre o PDF e vinculada ao issue; essas marcações ficam armazenadas no apontamento, nunca no arquivo, que não pode ser alterado;
   - permissões e auditoria iguais às dos apontamentos do modelo 3D;
-  - testes: medida com escala calibrada, snap, apontamento criado e reaberto na mesma posição.
+  - testes: medida com escala calibrada, snap, apontamento criado e reaberto na mesma posição, anotação salva no issue com o PDF original intacto (hash igual).
 
 - [ ] P.7 — Visualizador DWG e DXF com os mesmos recursos do PDF (sobreposição ao modelo com escala, mover, girar, ponto de referência e recorte salvos; apontamentos; medição e snap). Escopo a definir:
   - leitura de DXF e DWG no navegador ou no servidor (avaliar bibliotecas e licenças; DWG é formato fechado, avaliar conversão para DXF ou SVG/PDF), sem enviar arquivos a serviços externos;
   - arquivos corrompidos: projetistas costumam entregar DWG que só abrem no AutoCAD depois de rodar o comando AUDIT (resposta Y) duas vezes. O app deve detectar erros de estrutura, tentar recuperar o que for possível (equivalente ao AUDIT/RECOVER), avisar o usuário sobre o que foi descartado e nunca alterar o arquivo original (a versão corrigida é uma cópia derivada);
-  - coletar exemplos de arquivos problemáticos (anonimizados, sem dados de obra reais no repositório público) para os testes;
+  - o Henrique fornecerá um arquivo com problema para teste; ele não vai para o repositório público (só uma versão anonimizada ou sintética, conforme AGENTS.md §0.5), e fica guardado fora do Git;
   - testes: DXF válido, DXF/DWG corrompido com recuperação, arquivo irrecuperável com mensagem clara.
