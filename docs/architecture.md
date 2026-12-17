@@ -86,13 +86,13 @@ cde:/CDE/<CÓDIGO>/
    WIP/<EQ>/                 → share RW (sem SHARE) para bimcde-<id>-eq-<EQ>
    _STAGING/                 → nunca compartilhado
    Obra/                     → share READ para bimcde-<id>-membros
-      00_GESTAO/             → share RW para bimcde-<id>-gestao
+      00_GESTAO/             → share RW para bimcde-<id>-papel-admin e -papel-lead (padrão; editável, ADR-011)
       01_COMPARTILHADO/<EQ>/
       02_PUBLICADO/<EQ>/     (02_PUBLICADO → share READ para bimcde-<id>-leitores)
       03_ARQUIVADO/<EQ>/
-      04_REFERENCIA/         → share RW para bimcde-<id>-gestao
+      04_REFERENCIA/         → share RW para bimcde-<id>-papel-admin e -papel-lead (padrão; editável, ADR-011)
 ```
-Grupos por papel: `reader` → leitores; os demais → membros; `admin` e `lead` → também gestão; `team_lead` e `team_member` → também o grupo da equipe. A conta de serviço é membro de todos (ADR-003) e não recebe montagem. Cada membro vê as montagens em `/CDE/<CÓDIGO> – CDE`, `– Publicado`, `– Gestão`, `– Referência` e `– Em andamento – <EQ>`.
+Grupos por papel: `reader` → leitores; os demais → membros; cada papel com algum share configurado na aba Permissões → também `bimcde-<id>-papel-<papel>` (por padrão só `admin` e `lead`, que escrevem em Gestão e Referência; ADR-011); `team_lead` e `team_member` → também o grupo da equipe. A conta de serviço é membro de todos (ADR-003) e não recebe montagem. Cada membro vê as montagens em `/CDE/<CÓDIGO> – CDE`, `– Publicado`, `– Gestão`, `– Referência` e `– Em andamento – <EQ>`.
 
 Ordem da criação: validações e conflitos **antes** de qualquer efeito → linha da obra (o código único protege contra corrida) → pastas → grupos → shares (com linha em `bimcde_shares`) → equipes → auditoria `project.created`. Em qualquer falha, a compensação desfaz tudo em ordem inversa e audita `project.create_failed`.
 

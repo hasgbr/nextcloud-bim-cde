@@ -96,7 +96,9 @@ class ProjectCreationTest extends IntegrationTestCase {
 		self::assertSame("$code – Equipe ELE", $groups->get(ManagedGroups::team($pid, 'ELE'))?->getDisplayName());
 
 		$rows = Server::get(ProjectShareMapper::class)->findByProject($pid);
-		self::assertCount(8, $rows); // root, published, mgmt, ref + 4 WIP
+		self::assertCount(10, $rows); // root, published, mgmt e ref para admin e lead (ADR-011) + 4 WIP
+		self::assertSame("$code – Papel Administrador", $groups->get(ManagedGroups::role($pid, Role::Admin))?->getDisplayName());
+		self::assertNull($groups->get(ManagedGroups::management($pid)), 'o antigo grupo de gestão não é mais criado');
 		$shares = Server::get(IShareManager::class);
 		$targets = [];
 		foreach ($rows as $row) {
@@ -130,7 +132,7 @@ class ProjectCreationTest extends IntegrationTestCase {
 
 		self::assertSame(['arq1', 'contratante1', 'coord1', 'ele1', 'ele_lider'], self::groupUsers(ManagedGroups::members($pid)));
 		self::assertSame(['leitor1'], self::groupUsers(ManagedGroups::readers($pid)));
-		self::assertSame(['coord1'], self::groupUsers(ManagedGroups::management($pid)));
+		self::assertSame(['coord1'], self::groupUsers(ManagedGroups::role($pid, Role::Lead)));
 		self::assertSame(['ele1', 'ele_lider'], self::groupUsers(ManagedGroups::team($pid, 'ELE')));
 
 		$cde = "CDE/$c – CDE";
@@ -180,6 +182,95 @@ class ProjectCreationTest extends IntegrationTestCase {
 		self::assertNull($this->listing('ele1', $cde));
 	}
 
+	/** ADR-011: o que o administrador muda na aba "Permissões" vale no WebDAV. */
+	public function testEditedPermissionsOverWebDav(): void {
+		self::password('ele1');
+		$p = $this->create();
+		$pid = $p->getId();
+		$c = $p->getCode();
+		$this->addMember($pid, 'ele1', Role::TeamMember, 'ELE');
+		$this->addMember($pid, 'arq1', Role::TeamMember, 'ARQ');
+		$this->addMember($pid, 'coord1', Role::Lead);
+		$svc = Server::get(\OCA\BimCde\Service\AreaPermissionService::class);
+		$cde = "CDE/$c – CDE";
+
+		// membro de equipe passa a escrever em Referência (sem confirmação)
+		// sem escrita, ele1 nem recebe a montagem de Referência (só a vê, só leitura, dentro de "– CDE")
+		self::assertSame(403, $this->put('ele1', "$cde/04_REFERENCIA/r.txt", 'x'));
+		self::assertNull($this->listing('ele1', "CDE/$c – Referência"));
+		$p = $svc->set($p, 'team_member', 'reference', 'write', false, 'gestor1');
+		self::assertSame(201, $this->put('ele1', "CDE/$c – Referência/r.txt", 'x'));
+		self::assertSame(['arq1', 'ele1'], self::groupUsers(ManagedGroups::role($pid, Role::TeamMember)));
+
+		// a coordenação deixa de escrever em Gestão
+		self::assertSame(201, $this->put('coord1', "CDE/$c – Gestão/a.txt", 'a'));
+		$p = $svc->set($p, 'lead', 'mgmt', 'read', false, 'gestor1');
+		self::assertSame(403, $this->put('coord1', "$cde/00_GESTAO/b.txt", 'b'));
+		self::assertNull($this->listing('coord1', "CDE/$c – Gestão"));
+
+		// área sensível: sem confirmação, recusa; com confirmação, aplica e audita
+		try {
+			$svc->set($p, 'team_member', 'wip_other', 'read', false, 'gestor1');
+			self::fail('esperava recusa sem confirmação');
+		} catch (ProjectException $e) {
+			self::assertSame(ProjectException::INVALID, $e->getKind());
+		}
+		self::assertSame(201, $this->put('ele1', "CDE/$c – Em andamento – ELE/n.txt", 'wip'));
+		self::assertNull($this->get('arq1', "CDE/$c – Em andamento – ELE/n.txt"));
+		$p = $svc->set($p, 'team_member', 'wip_other', 'read', true, 'gestor1');
+		self::assertSame('wip', $this->get('arq1', "CDE/$c – Em andamento – ELE/n.txt"));
+		self::assertSame(403, $this->put('arq1', "CDE/$c – Em andamento – ELE/m.txt", 'x'));
+		self::assertSame(201, $this->put('ele1', "CDE/$c – Em andamento – ELE/n2.txt", 'ainda escreve no próprio WIP'));
+		$audit = array_values(array_filter(Server::get(AuditEntryMapper::class)->findByProject($pid), static fn ($e) => $e->getAction() === 'project.permissions_changed'));
+		self::assertCount(3, $audit);
+
+		// voltar ao padrão remove os shares e o grupo de papel que sobrou
+		$p = $svc->set($p, 'team_member', 'wip_other', 'none', true, 'gestor1');
+		$p = $svc->set($p, 'team_member', 'reference', 'read', false, 'gestor1');
+		self::assertNull(Server::get(IGroupManager::class)->get(ManagedGroups::role($pid, Role::TeamMember)));
+		self::assertNull($this->get('arq1', "CDE/$c – Em andamento – ELE/n.txt"));
+		self::assertSame([], Server::get(\OCA\BimCde\Service\RepairService::class)->repair($p, true, false, 'test'), 'obra íntegra depois das mudanças');
+	}
+
+	/** Obras de antes da 0.5.2 (grupo de gestão) migram no repair sem perder a escrita de admin e lead. */
+	public function testRepairMigratesTheOldManagementGroup(): void {
+		$p = $this->create();
+		$pid = $p->getId();
+		$this->addMember($pid, 'coord1', Role::Lead);
+		$rows = Server::get(ProjectShareMapper::class);
+		$shares = Server::get(IShareManager::class);
+		$builder = Server::get(\OCA\BimCde\Service\StructureBuilder::class);
+		// volta ao modelo antigo: sem shares de papel, com o grupo de gestão
+		foreach ($rows->findByProject($pid) as $row) {
+			if (in_array($row->getKind(), ['mgmt', 'ref'], true)) {
+				$shares->deleteShare($shares->getShareById('ocinternal:' . $row->getNcShareId()));
+				$rows->delete($row);
+			}
+		}
+		foreach ([Role::Admin, Role::Lead] as $r) {
+			Server::get(IGroupManager::class)->get(ManagedGroups::role($pid, $r))?->delete();
+		}
+		$template = $this->projects()->templateOf($p);
+		$root = $builder->projectRoot($p);
+		$old = $builder->group(ManagedGroups::management($pid), $p->getCode() . ' – Gestão');
+		GroupSyncService::asApp(static fn () => $old->addUser(Server::get(IUserManager::class)->get('coord1')));
+		$builder->share($p, 'mgmt', null, $root->get('Obra/00_GESTAO'), $old, ProjectService::PERMS_WORK, $template->mounts['mgmt']);
+		$builder->share($p, 'ref', null, $root->get('Obra/04_REFERENCIA'), $old, ProjectService::PERMS_WORK, $template->mounts['reference']);
+
+		$report = Server::get(\OCA\BimCde\Service\RepairService::class)->repair($p, false, false, 'test');
+		self::assertNotSame([], $report);
+		self::assertNull(Server::get(IGroupManager::class)->get(ManagedGroups::management($pid)));
+		self::assertSame(['coord1'], self::groupUsers(ManagedGroups::role($pid, Role::Lead)));
+		$kinds = [];
+		foreach ($rows->findByProject($pid) as $row) {
+			$kinds[] = $row->getKind() . ':' . $row->getGroupId();
+		}
+		self::assertContains('mgmt:' . ManagedGroups::role($pid, Role::Lead), $kinds);
+		self::assertContains('ref:' . ManagedGroups::role($pid, Role::Admin), $kinds);
+		self::assertNotContains('mgmt:' . ManagedGroups::management($pid), $kinds);
+		self::assertSame([], Server::get(\OCA\BimCde\Service\RepairService::class)->repair($p, true, false, 'test'), 'segunda passada sem divergências');
+	}
+
 	public function testDuplicateCodeIsCleanConflict(): void {
 		$p = $this->create();
 		$groups = count(Server::get(IGroupManager::class)->search(ManagedGroups::PREFIX));
@@ -190,7 +281,7 @@ class ProjectCreationTest extends IntegrationTestCase {
 			self::assertSame(ProjectException::CONFLICT, $e->getKind());
 		}
 		self::assertSame($groups, count(Server::get(IGroupManager::class)->search(ManagedGroups::PREFIX)));
-		self::assertCount(8, Server::get(ProjectShareMapper::class)->findByProject($p->getId()));
+		self::assertCount(10, Server::get(ProjectShareMapper::class)->findByProject($p->getId()));
 	}
 
 	public function testInvalidInputHasNoSideEffects(): void {
@@ -213,7 +304,7 @@ class ProjectCreationTest extends IntegrationTestCase {
 		$failing->method('newShare')->willReturnCallback(static fn () => $real->newShare());
 		$failing->method('deleteShare')->willReturnCallback(static fn (IShare $s) => $real->deleteShare($s));
 		$failing->method('createShare')->willReturnCallback(static function (IShare $s) use ($real, &$calls) {
-			if (++$calls === 6) { // depois dos 4 shares da obra e do WIP da 1ª equipe
+			if (++$calls === 8) { // depois dos 6 shares da obra (2 fixos + 4 de papel) e do WIP da 1ª equipe
 				throw new \RuntimeException('falha injetada');
 			}
 			return $real->createShare($s);
@@ -241,7 +332,7 @@ class ProjectCreationTest extends IntegrationTestCase {
 			self::assertSame(ProjectException::FAILED, $e->getKind());
 			self::assertStringContainsString('all changes were undone', $e->getMessage());
 		}
-		self::assertSame(6, $calls);
+		self::assertSame(8, $calls);
 		try {
 			Server::get(ProjectMapper::class)->findByCode($code);
 			self::fail('a linha da obra ficou');

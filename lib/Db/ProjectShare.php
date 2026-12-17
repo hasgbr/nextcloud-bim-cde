@@ -35,6 +35,9 @@ class ProjectShare extends Entity implements JsonSerializable {
 	public const KIND_WIP = 'wip';
 	public const KIND_MGMT = 'mgmt';
 	public const KIND_REF = 'ref';
+	/** Compartilhado e Arquivado só têm share quando a aba "Permissões" dá algo além do padrão (ADR-011). */
+	public const KIND_SHARED = 'shared';
+	public const KIND_ARCHIVED = 'archived';
 
 	protected int $projectId = 0;
 	protected string $kind = '';

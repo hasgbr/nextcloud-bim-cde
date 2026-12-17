@@ -28,12 +28,12 @@ final class ManagedGroupsTest extends TestCase {
 	}
 
 	public function testGroupsPerRole(): void {
-		self::assertSame(['bimcde-1-leitores'], ManagedGroups::forRole(1, Role::Reader));
-		self::assertSame(['bimcde-1-membros', 'bimcde-1-gestao'], ManagedGroups::forRole(1, Role::Admin));
-		self::assertSame(['bimcde-1-membros', 'bimcde-1-gestao'], ManagedGroups::forRole(1, Role::Lead));
-		foreach ([Role::Appointing, Role::TeamLead, Role::TeamMember] as $r) {
-			self::assertSame(['bimcde-1-membros'], ManagedGroups::forRole(1, $r), $r->value);
+		self::assertSame(['bimcde-1-leitores', 'bimcde-1-papel-reader'], ManagedGroups::forRole(1, Role::Reader));
+		self::assertSame(['bimcde-1-membros', 'bimcde-1-papel-admin'], ManagedGroups::forRole(1, Role::Admin));
+		foreach ([Role::Appointing, Role::Lead, Role::TeamLead, Role::TeamMember] as $r) {
+			self::assertSame(['bimcde-1-membros', 'bimcde-1-papel-' . $r->value], ManagedGroups::forRole(1, $r), $r->value);
 		}
+		self::assertSame(1, ManagedGroups::projectIdOf(ManagedGroups::role(1, Role::TeamLead)));
 	}
 
 	public function testCompensationRunsInReverseAndContinuesOnError(): void {

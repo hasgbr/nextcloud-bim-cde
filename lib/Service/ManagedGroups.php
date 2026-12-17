@@ -32,8 +32,20 @@ final class ManagedGroups {
 		return self::PREFIX . $projectId . '-leitores';
 	}
 
+	/**
+	 * Grupo antigo de gestão (admin e lead), que dava escrita em Gestão e Referência até a 0.5.1.
+	 * Hoje essa escrita vem dos grupos de papel (ADR-011); o repair remove os shares e o grupo.
+	 */
 	public static function management(int $projectId): string {
 		return self::PREFIX . $projectId . '-gestao';
+	}
+
+	/**
+	 * Grupo de um papel na obra (todos os participantes com esse papel). Recebe os shares que a
+	 * aba "Permissões" configura por papel e área (ADR-011).
+	 */
+	public static function role(int $projectId, Role $role): string {
+		return self::PREFIX . $projectId . '-papel-' . $role->value;
 	}
 
 	public static function team(int $projectId, string $teamCode): string {
@@ -49,20 +61,16 @@ final class ManagedGroups {
 	 * Grupos (sem o de equipe) a que um papel dá direito. A equipe é tratada à parte, porque
 	 * depende do código da equipe.
 	 *
-	 * - reader: só o publicado (`leitores`);
+	 * - reader: o publicado (`leitores`);
 	 * - demais: a árvore da obra (`membros`);
-	 * - admin e lead: também gestão e referência (`gestao`).
+	 * - todos: o grupo do papel, que recebe os shares configurados na aba "Permissões".
 	 *
 	 * @return list<string>
 	 */
 	public static function forRole(int $projectId, Role $role): array {
-		if ($role === Role::Reader) {
-			return [self::readers($projectId)];
-		}
-		$g = [self::members($projectId)];
-		if ($role->isManagement()) {
-			$g[] = self::management($projectId);
-		}
-		return $g;
+		return [
+			$role === Role::Reader ? self::readers($projectId) : self::members($projectId),
+			self::role($projectId, $role),
+		];
 	}
 }

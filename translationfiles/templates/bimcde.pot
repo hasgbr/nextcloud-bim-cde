@@ -12,7 +12,7 @@ msgstr ""
 msgid "\"%1$s\" was restored in project %2$s"
 msgstr ""
 
-#: lib/Service/RepairService.php:97
+#: lib/Service/RepairService.php:101
 msgid "\"%s\" exists but is not a folder."
 msgstr ""
 
@@ -102,7 +102,7 @@ msgid_plural "%n files changed recently and were left for the next run."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/NamingTab.vue:341
+#: src/views/NamingTab.vue:342
 msgid "%n item imported."
 msgid_plural "%n items imported."
 msgstr[0] ""
@@ -250,8 +250,8 @@ msgid "A project can have up to %d own review criteria."
 msgstr ""
 
 #: lib/Service/LegacyService.php:93
-#: lib/Service/ProjectService.php:105
-#: lib/Service/ProjectService.php:365
+#: lib/Service/ProjectService.php:106
+#: lib/Service/ProjectService.php:404
 msgid "A project with the code \"%s\" already exists."
 msgstr ""
 
@@ -336,7 +336,7 @@ msgid "Account to protect (default: the service account)"
 msgstr ""
 
 #: src/views/MembersTab.vue:25
-#: src/views/PermissionsTab.vue:61
+#: src/views/PermissionsTab.vue:78
 #: src/views/TrashTab.vue:24
 msgid "Actions"
 msgstr ""
@@ -378,7 +378,7 @@ msgid "Add current view"
 msgstr ""
 
 #: src/views/DeliverablesTab.vue:55
-#: src/views/DeliverablesTab.vue:155
+#: src/views/DeliverablesTab.vue:156
 msgid "Add deliverable"
 msgstr ""
 
@@ -407,7 +407,7 @@ msgstr ""
 msgid "Add team"
 msgstr ""
 
-#: lib/Service/RepairService.php:174
+#: lib/Service/RepairService.php:239
 msgid "Add to group: %s"
 msgstr ""
 
@@ -472,8 +472,8 @@ msgstr ""
 msgid "Another service account was created and protected."
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:148
-#: src/views/MetadataTab.vue:68
+#: src/views/DeliverablesTab.vue:149
+#: src/views/MetadataTab.vue:69
 msgid "Apply import"
 msgstr ""
 
@@ -547,6 +547,10 @@ msgstr ""
 msgid "As built"
 msgstr ""
 
+#: src/views/PermissionsTab.vue:15
+msgid "As project administrator, you can change the cells with a list. Changes outside Management and Reference bypass the ISO 19650 workflow and ask for an express confirmation."
+msgstr ""
+
 #: src/views/IssuesTab.vue:75
 msgid "Assigned to me"
 msgstr ""
@@ -554,7 +558,7 @@ msgstr ""
 #: src/components/IssueDetail.vue:48
 #: src/views/IssuesTab.vue:72
 #: src/views/IssuesTab.vue:94
-#: src/views/IssuesTab.vue:289
+#: src/views/IssuesTab.vue:290
 msgid "Assignee"
 msgstr ""
 
@@ -602,7 +606,7 @@ msgstr ""
 msgid "Authorized, waiting for acceptance"
 msgstr ""
 
-#: src/views/IssuesTab.vue:208
+#: src/views/IssuesTab.vue:209
 msgid "Authors are matched to project participants by e-mail only when you manage the project or the e-mail is yours; otherwise the name from the file is kept as text."
 msgstr ""
 
@@ -626,7 +630,7 @@ msgstr ""
 msgid "BCF file (.bcfzip)"
 msgstr ""
 
-#: src/views/IssuesTab.vue:221
+#: src/views/IssuesTab.vue:222
 msgid "BCF {version}: {topics} issue(s) read; {created} created, {updated} updated, {duplicated} imported again, {skipped} skipped, {denied} not allowed, {failed} failed. {comments} comment(s) and {viewpoints} viewpoint(s) added."
 msgstr ""
 
@@ -639,7 +643,7 @@ msgstr ""
 msgid "Being published"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:95
+#: src/views/PermissionsTab.vue:112
 msgid "Besides reading"
 msgstr ""
 
@@ -666,8 +670,9 @@ msgstr ""
 #: src/components/IssueDetail.vue:114
 #: src/components/IssueDetail.vue:295
 #: src/views/ArchiveTab.vue:151
-#: src/views/DeliverablesTab.vue:182
+#: src/views/DeliverablesTab.vue:183
 #: src/views/MembersTab.vue:123
+#: src/views/PermissionsTab.vue:156
 msgid "Cancel"
 msgstr ""
 
@@ -761,8 +766,16 @@ msgid "CDE: Work in progress"
 msgstr ""
 
 #: src/services/labels.ts:78
-#: src/views/PermissionsTab.vue:97
+#: src/views/PermissionsTab.vue:114
 msgid "change"
+msgstr ""
+
+#: src/views/PermissionsTab.vue:136
+msgid "Change a protected area?"
+msgstr ""
+
+#: src/views/PermissionsTab.vue:163
+msgid "Change permission"
 msgstr ""
 
 #: src/services/issueLabels.ts:66
@@ -779,6 +792,10 @@ msgstr ""
 
 #: src/services/issueLabels.ts:65
 msgid "changed the status"
+msgstr ""
+
+#: lib/Service/AreaPermissionService.php:68
+msgid "Changing this area bypasses the ISO 19650 workflow and needs an express confirmation."
 msgstr ""
 
 #: src/views/NamingTab.vue:83
@@ -864,7 +881,7 @@ msgid "Click the second point."
 msgstr ""
 
 #: src/views/ArchiveTab.vue:130
-#: src/views/IssuesTab.vue:254
+#: src/views/IssuesTab.vue:255
 #: src/views/PackagesTab.vue:127
 #: src/views/PackagesTab.vue:151
 #: src/views/ReviewsTab.vue:149
@@ -1010,7 +1027,7 @@ msgstr ""
 #: lib/Service/PackageService.php:999
 #: lib/Service/ProjectClosureService.php:312
 #: src/views/DeliverablesTab.vue:69
-#: src/views/DeliverablesTab.vue:158
+#: src/views/DeliverablesTab.vue:159
 msgid "Container ID"
 msgstr ""
 
@@ -1041,7 +1058,7 @@ msgstr ""
 msgid "Continuity"
 msgstr ""
 
-#: src/views/NamingTab.vue:295
+#: src/views/NamingTab.vue:296
 msgid "Convention saved."
 msgstr ""
 
@@ -1079,7 +1096,7 @@ msgid "Could not write the file: %s"
 msgstr ""
 
 #: src/services/labels.ts:81
-#: src/views/PermissionsTab.vue:100
+#: src/views/PermissionsTab.vue:117
 msgid "create"
 msgstr ""
 
@@ -1099,7 +1116,7 @@ msgstr ""
 msgid "Create another service account"
 msgstr ""
 
-#: src/views/IssuesTab.vue:296
+#: src/views/IssuesTab.vue:297
 msgid "Create issue"
 msgstr ""
 
@@ -1119,7 +1136,7 @@ msgstr ""
 msgid "Created"
 msgstr ""
 
-#: src/views/IssuesTab.vue:419
+#: src/views/IssuesTab.vue:420
 msgid "created"
 msgstr ""
 
@@ -1164,7 +1181,7 @@ msgid "Delete"
 msgstr ""
 
 #: src/services/labels.ts:84
-#: src/views/PermissionsTab.vue:103
+#: src/views/PermissionsTab.vue:120
 msgid "delete"
 msgstr ""
 
@@ -1210,11 +1227,11 @@ msgstr ""
 msgid "Deliverable not found."
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:312
+#: src/views/DeliverablesTab.vue:313
 msgid "Deliverable removed"
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:294
+#: src/views/DeliverablesTab.vue:295
 msgid "Deliverable saved"
 msgstr ""
 
@@ -1260,7 +1277,7 @@ msgstr ""
 #: lib/Service/MetadataExchangeService.php:380
 #: src/components/IssueDetail.vue:57
 #: src/services/metadata.ts:74
-#: src/views/IssuesTab.vue:273
+#: src/views/IssuesTab.vue:274
 msgid "Description"
 msgstr ""
 
@@ -1278,7 +1295,7 @@ msgstr ""
 
 #: lib/Naming/NamingMessages.php:47
 #: src/views/NamingTab.vue:86
-#: src/views/NamingTab.vue:228
+#: src/views/NamingTab.vue:229
 msgid "digits only"
 msgstr ""
 
@@ -1329,9 +1346,9 @@ msgstr ""
 #: lib/Service/DeliverableService.php:638
 #: src/components/IssueDetail.vue:51
 #: src/views/DeliverablesTab.vue:72
-#: src/views/DeliverablesTab.vue:175
+#: src/views/DeliverablesTab.vue:176
 #: src/views/IssuesTab.vue:95
-#: src/views/IssuesTab.vue:291
+#: src/views/IssuesTab.vue:292
 msgid "Due date"
 msgstr ""
 
@@ -1363,7 +1380,7 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:155
+#: src/views/DeliverablesTab.vue:156
 msgid "Edit deliverable"
 msgstr ""
 
@@ -1522,7 +1539,7 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#: src/views/IssuesTab.vue:424
+#: src/views/IssuesTab.vue:425
 msgid "failed"
 msgstr ""
 
@@ -1620,7 +1637,7 @@ msgstr ""
 msgid "fixed"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:57
+#: src/views/PermissionsTab.vue:74
 #: src/views/TrashTab.vue:21
 msgid "Folder"
 msgstr ""
@@ -1637,7 +1654,7 @@ msgstr ""
 msgid "Folder \"%s\" not found in the legacy project."
 msgstr ""
 
-#: src/views/PermissionsTab.vue:93
+#: src/views/PermissionsTab.vue:110
 msgid "Folder (relative to the project folder)"
 msgstr ""
 
@@ -1700,7 +1717,7 @@ msgid "Give the permissions or use --remove."
 msgstr ""
 
 #: src/components/PrincipalSelect.vue:58
-#: src/services/api.ts:104
+#: src/services/api.ts:105
 msgid "Group"
 msgstr ""
 
@@ -1708,7 +1725,11 @@ msgstr ""
 msgid "group"
 msgstr ""
 
-#: lib/Service/RepairService.php:180
+#: lib/Service/RepairService.php:230
+msgid "Group %s is no longer needed and is removed."
+msgstr ""
+
+#: lib/Service/RepairService.php:245
 msgid "Group not found, members not checked: %s"
 msgstr ""
 
@@ -1749,6 +1770,10 @@ msgstr ""
 msgid "I am <strong>mentioned</strong> in a comment"
 msgstr ""
 
+#: src/views/PermissionsTab.vue:152
+msgid "I understand the risks and want to make this change"
+msgstr ""
+
 #: src/files/SidebarTab.vue:40
 msgid "ID"
 msgstr ""
@@ -1761,7 +1786,7 @@ msgstr ""
 msgid "If \"{uid}\" belongs to a person, leave it alone: the app can create and use another account."
 msgstr ""
 
-#: src/views/IssuesTab.vue:185
+#: src/views/IssuesTab.vue:186
 msgid "If an issue already exists in this project"
 msgstr ""
 
@@ -1785,7 +1810,7 @@ msgstr ""
 msgid "Ignored folder (read only for everyone): %s"
 msgstr ""
 
-#: src/views/IssuesTab.vue:215
+#: src/views/IssuesTab.vue:216
 msgid "Import"
 msgstr ""
 
@@ -1793,11 +1818,11 @@ msgstr ""
 msgid "Import BCF"
 msgstr ""
 
-#: src/views/MetadataTab.vue:35
+#: src/views/MetadataTab.vue:36
 msgid "Import done: {changed} containers changed, {unchanged} unchanged."
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:126
+#: src/views/DeliverablesTab.vue:127
 msgid "Import done: {created} created, {updated} updated, {unchanged} unchanged."
 msgstr ""
 
@@ -1809,7 +1834,7 @@ msgstr ""
 msgid "Import issues from a BCF file"
 msgstr ""
 
-#: src/views/IssuesTab.vue:205
+#: src/views/IssuesTab.vue:206
 msgid "Import it again as a new issue"
 msgstr ""
 
@@ -1817,7 +1842,7 @@ msgstr ""
 msgid "Import metadata"
 msgstr ""
 
-#: src/views/IssuesTab.vue:421
+#: src/views/IssuesTab.vue:422
 msgid "imported as a new issue"
 msgstr ""
 
@@ -1825,12 +1850,16 @@ msgstr ""
 msgid "imported this issue from a BCF file"
 msgstr ""
 
-#: src/views/IssuesTab.vue:215
+#: src/views/IssuesTab.vue:216
 msgid "Importing…"
 msgstr ""
 
 #: src/views/IssuesTab.vue:47
 msgid "Imports issues from a .bcfzip file (BCF 2.0, 2.1 or 3.0)."
+msgstr ""
+
+#: src/views/PermissionsTab.vue:147
+msgid "In ISO 19650, files reach this area only through the review workflow, with checksum and audit. With write access, this role can change or delete them directly, and the integrity check will report these changes."
 msgstr ""
 
 #: lib/Notification/MessageBuilder.php:177
@@ -1941,7 +1970,7 @@ msgid "Invalid permissions \"%s\". Use letters r, w, c, d or the words read and 
 msgstr ""
 
 #: lib/Service/LegacyService.php:73
-#: lib/Service/ProjectService.php:96
+#: lib/Service/ProjectService.php:97
 msgid "Invalid project code \"%s\". Use 2 to 16 capital letters, digits or hyphens, starting and ending with a letter or digit."
 msgstr ""
 
@@ -1959,8 +1988,12 @@ msgid "Invalid request body."
 msgstr ""
 
 #: lib/Command/Base.php:61
-#: lib/Controller/ProjectApiController.php:250
+#: lib/Controller/ProjectApiController.php:252
 msgid "Invalid role \"%1$s\". Use one of: %2$s."
+msgstr ""
+
+#: lib/Service/AreaPermissionService.php:58
+msgid "Invalid role, area or permission level."
 msgstr ""
 
 #: lib/Service/AclService.php:247
@@ -1968,7 +2001,7 @@ msgid "Invalid subject \"%s\". Use team:<TEAM>, role:<role> or role:<role>@team:
 msgstr ""
 
 #: lib/Service/LegacyService.php:186
-#: lib/Service/ProjectService.php:326
+#: lib/Service/ProjectService.php:365
 msgid "Invalid team code \"%s\". Use up to 16 capital letters, digits, hyphens or underscores."
 msgstr ""
 
@@ -2112,11 +2145,11 @@ msgstr ""
 msgid "Legacy project %1$s registered (id %2$d). The existing shares were not changed. The storage mask is disabled: add the participations, check them with bimcde:access:check and then run bimcde:project:mask %1$s --enable."
 msgstr ""
 
-#: src/services/labels.ts:151
+#: src/services/labels.ts:152
 msgid "Legacy project migrated"
 msgstr ""
 
-#: src/services/labels.ts:148
+#: src/services/labels.ts:149
 msgid "Legacy project registered"
 msgstr ""
 
@@ -2128,13 +2161,13 @@ msgstr ""
 
 #: lib/Naming/NamingMessages.php:49
 #: src/views/NamingTab.vue:95
-#: src/views/NamingTab.vue:231
+#: src/views/NamingTab.vue:232
 msgid "letters and digits"
 msgstr ""
 
 #: lib/Naming/NamingMessages.php:48
 #: src/views/NamingTab.vue:89
-#: src/views/NamingTab.vue:229
+#: src/views/NamingTab.vue:230
 msgid "letters only"
 msgstr ""
 
@@ -2162,8 +2195,8 @@ msgstr ""
 msgid "Line %d: the description has more than %d characters."
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:135
-#: src/views/MetadataTab.vue:44
+#: src/views/DeliverablesTab.vue:136
+#: src/views/MetadataTab.vue:45
 msgid "Line {line}"
 msgstr ""
 
@@ -2233,7 +2266,7 @@ msgstr ""
 msgid "Low"
 msgstr ""
 
-#: src/services/labels.ts:154
+#: src/services/labels.ts:155
 msgid "Managed group changed outside the app"
 msgstr ""
 
@@ -2305,7 +2338,7 @@ msgstr ""
 msgid "Metadata exchange"
 msgstr ""
 
-#: src/views/MetadataTab.vue:152
+#: src/views/MetadataTab.vue:153
 msgid "Metadata imported"
 msgstr ""
 
@@ -2313,7 +2346,7 @@ msgstr ""
 #: lib/Service/PackageService.php:992
 #: src/views/DeliverablesTab.vue:26
 #: src/views/DeliverablesTab.vue:71
-#: src/views/DeliverablesTab.vue:173
+#: src/views/DeliverablesTab.vue:174
 msgid "Milestone"
 msgstr ""
 
@@ -2325,16 +2358,16 @@ msgstr ""
 msgid "Minimum length"
 msgstr ""
 
-#: lib/Service/RepairService.php:94
+#: lib/Service/RepairService.php:98
 msgid "Missing folder: %s"
 msgstr ""
 
-#: lib/Service/RepairService.php:108
+#: lib/Service/RepairService.php:112
 msgid "Missing group: %s"
 msgstr ""
 
-#: lib/Service/RepairService.php:130
-#: lib/Service/RepairService.php:143
+#: lib/Service/RepairService.php:136
+#: lib/Service/RepairService.php:162
 msgid "Missing share \"%1$s\" for group %2$s."
 msgstr ""
 
@@ -2358,7 +2391,7 @@ msgstr ""
 msgid "Most of these can be fixed in Administration › CDE BIM."
 msgstr ""
 
-#: lib/Service/RepairService.php:188
+#: lib/Service/RepairService.php:253
 msgid "Mount outside the standard place: %s"
 msgstr ""
 
@@ -2404,7 +2437,7 @@ msgid "New criterion"
 msgstr ""
 
 #: src/views/IssuesTab.vue:56
-#: src/views/IssuesTab.vue:263
+#: src/views/IssuesTab.vue:264
 msgid "New issue"
 msgstr ""
 
@@ -2426,7 +2459,7 @@ msgstr ""
 msgid "New project"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:85
+#: src/views/PermissionsTab.vue:102
 msgid "New rule"
 msgstr ""
 
@@ -2468,6 +2501,7 @@ msgid "No 3D viewpoints yet."
 msgstr ""
 
 #: src/services/labels.ts:74
+#: src/views/PermissionsTab.vue:241
 msgid "no access"
 msgstr ""
 
@@ -2480,7 +2514,7 @@ msgid "No cached fragments for this version of the file."
 msgstr ""
 
 #: src/services/deliverables.ts:175
-#: src/views/MetadataTab.vue:53
+#: src/views/MetadataTab.vue:54
 msgid "No change"
 msgstr ""
 
@@ -2577,7 +2611,7 @@ msgstr ""
 msgid "Normal"
 msgstr ""
 
-#: src/views/IssuesTab.vue:423
+#: src/views/IssuesTab.vue:424
 msgid "not allowed"
 msgstr ""
 
@@ -2597,7 +2631,7 @@ msgstr ""
 msgid "Nothing waiting for review"
 msgstr ""
 
-#: lib/Service/RepairService.php:87
+#: lib/Service/RepairService.php:91
 msgid "Nothing was recreated: restore the folder from the trash bin or from a backup."
 msgstr ""
 
@@ -2622,6 +2656,10 @@ msgstr ""
 #: lib/Service/ReviewService.php:127
 #: lib/Service/ReviewService.php:132
 msgid "Only files in the work in progress folder of a team can be sent for review."
+msgstr ""
+
+#: lib/Service/AreaPermissionService.php:51
+msgid "Only ISO projects have permissions by role and area. In legacy projects, use the storage mask rules."
 msgstr ""
 
 #: lib/Command/Setup.php:102
@@ -2765,19 +2803,19 @@ msgstr ""
 msgid "Participation %1$d ended (%2$s:%3$s, %4$s)."
 msgstr ""
 
-#: src/services/labels.ts:155
+#: src/services/labels.ts:156
 msgid "Participation added"
 msgstr ""
 
-#: src/services/labels.ts:156
+#: src/services/labels.ts:157
 msgid "Participation ended"
 msgstr ""
 
 #: lib/Command/MemberRemove.php:73
 #: lib/Controller/AuditController.php:125
 #: lib/Controller/AuditController.php:128
-#: lib/Controller/ProjectApiController.php:284
-#: lib/Controller/ProjectApiController.php:287
+#: lib/Controller/ProjectApiController.php:286
+#: lib/Controller/ProjectApiController.php:289
 #: lib/Service/MemberService.php:125
 msgid "Participation not found."
 msgstr ""
@@ -2833,14 +2871,26 @@ msgstr ""
 msgid "Period checked: from %s to %s (UTC)."
 msgstr ""
 
+#: src/services/labels.ts:148
+msgid "Permission by role and area changed"
+msgstr ""
+
+#: src/views/PermissionsTab.vue:314
+msgid "Permission changed."
+msgstr ""
+
+#: src/views/PermissionsTab.vue:45
+msgid "Permission of {role} in {area}"
+msgstr ""
+
 #: lib/Command/AclList.php:59
-#: src/views/PermissionsTab.vue:59
+#: src/views/PermissionsTab.vue:76
 #: src/views/ProjectView.vue:82
 msgid "Permissions"
 msgstr ""
 
 #: src/views/PermissionsTab.vue:10
-#: src/views/PermissionsTab.vue:18
+#: src/views/PermissionsTab.vue:21
 msgid "Permissions by role and area"
 msgstr ""
 
@@ -2910,7 +2960,7 @@ msgstr ""
 
 #: src/components/IssueDetail.vue:42
 #: src/views/IssuesTab.vue:93
-#: src/views/IssuesTab.vue:284
+#: src/views/IssuesTab.vue:285
 msgid "Priority"
 msgstr ""
 
@@ -2930,7 +2980,7 @@ msgstr ""
 msgid "Project \"%s\" is not a legacy project."
 msgstr ""
 
-#: lib/Service/ProjectService.php:228
+#: lib/Service/ProjectService.php:238
 msgid "Project \"%s\" not found."
 msgstr ""
 
@@ -3019,7 +3069,7 @@ msgstr ""
 msgid "Project name (default: the folder name)"
 msgstr ""
 
-#: lib/Service/ProjectService.php:211
+#: lib/Service/ProjectService.php:221
 msgid "Project not found."
 msgstr ""
 
@@ -3066,7 +3116,7 @@ msgstr ""
 msgid "Protected folder"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:82
+#: src/views/PermissionsTab.vue:99
 msgid "Protected folders (cannot be renamed or deleted): {list}"
 msgstr ""
 
@@ -3091,11 +3141,16 @@ msgid "Question"
 msgstr ""
 
 #: src/services/labels.ts:76
+#: src/views/PermissionsTab.vue:239
 msgid "read"
 msgstr ""
 
 #: lib/Command/IntegrityVerify.php:45
 msgid "Read and hash every file (the daily job reads a sample and what changed)"
+msgstr ""
+
+#: src/views/PermissionsTab.vue:237
+msgid "read and write"
 msgstr ""
 
 #: lib/Service/SensitiveProjectService.php:89
@@ -3196,7 +3251,7 @@ msgstr ""
 #: src/views/ChecklistSettings.vue:48
 #: src/views/DeliverablesTab.vue:104
 #: src/views/NamingTab.vue:115
-#: src/views/PermissionsTab.vue:75
+#: src/views/PermissionsTab.vue:92
 #: src/views/ProjectWizard.vue:71
 #: src/views/ProjectWizard.vue:108
 msgid "Remove"
@@ -3214,7 +3269,7 @@ msgstr ""
 msgid "Remove field"
 msgstr ""
 
-#: lib/Service/RepairService.php:177
+#: lib/Service/RepairService.php:242
 msgid "Remove from group: %s"
 msgstr ""
 
@@ -3226,7 +3281,7 @@ msgstr ""
 msgid "Remove the rule instead of setting it"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:73
+#: src/views/PermissionsTab.vue:90
 msgid "Remove the rule of {who} on {path}"
 msgstr ""
 
@@ -3274,7 +3329,7 @@ msgid "Resolved"
 msgstr ""
 
 #: lib/Service/DeliverableService.php:639
-#: src/views/DeliverablesTab.vue:178
+#: src/views/DeliverablesTab.vue:179
 msgid "Responsible"
 msgstr ""
 
@@ -3282,11 +3337,11 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
-#: src/services/labels.ts:161
+#: src/services/labels.ts:162
 msgid "Restore from the trash failed"
 msgstr ""
 
-#: src/services/labels.ts:159
+#: src/services/labels.ts:160
 msgid "Restore from the trash requested"
 msgstr ""
 
@@ -3298,7 +3353,7 @@ msgstr ""
 msgid "Restore {name}"
 msgstr ""
 
-#: src/services/labels.ts:160
+#: src/services/labels.ts:161
 msgid "Restored from the trash"
 msgstr ""
 
@@ -3403,7 +3458,7 @@ msgstr ""
 #: lib/Command/MemberList.php:70
 #: src/components/MemberForm.vue:20
 #: src/views/MembersTab.vue:21
-#: src/views/PermissionsTab.vue:23
+#: src/views/PermissionsTab.vue:26
 msgid "Role"
 msgstr ""
 
@@ -3423,20 +3478,20 @@ msgstr ""
 msgid "Rule"
 msgstr ""
 
-#: src/services/labels.ts:158
+#: src/services/labels.ts:159
 msgid "Rule removed"
 msgstr ""
 
 #: lib/Command/AclSet.php:49
-#: src/views/PermissionsTab.vue:207
+#: src/views/PermissionsTab.vue:365
 msgid "Rule removed."
 msgstr ""
 
-#: src/services/labels.ts:157
+#: src/services/labels.ts:158
 msgid "Rule saved"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:190
+#: src/views/PermissionsTab.vue:348
 msgid "Rule saved."
 msgstr ""
 
@@ -3447,7 +3502,7 @@ msgstr ""
 #: src/components/IssueDetail.vue:111
 #: src/views/AdminSetup.vue:93
 #: src/views/ArchiveTab.vue:28
-#: src/views/DeliverablesTab.vue:189
+#: src/views/DeliverablesTab.vue:190
 #: src/views/PackagesTab.vue:134
 msgid "Save"
 msgstr ""
@@ -3464,7 +3519,7 @@ msgstr ""
 msgid "Save convention"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:108
+#: src/views/PermissionsTab.vue:125
 msgid "Save rule"
 msgstr ""
 
@@ -3484,7 +3539,7 @@ msgstr ""
 msgid "Search accounts or groups"
 msgstr ""
 
-#: src/views/NamingTab.vue:175
+#: src/views/NamingTab.vue:176
 msgid "Search by code or description"
 msgstr ""
 
@@ -3611,11 +3666,15 @@ msgstr ""
 msgid "share"
 msgstr ""
 
-#: lib/Service/RepairService.php:154
+#: lib/Service/RepairService.php:200
+msgid "Share \"%1$s\" for group %2$s is no longer needed and is removed."
+msgstr ""
+
+#: lib/Service/RepairService.php:173
 msgid "Share \"%1$s\" has permissions %2$s instead of %3$s."
 msgstr ""
 
-#: lib/Service/RepairService.php:151
+#: lib/Service/RepairService.php:170
 msgid "Share \"%s\" points to another folder. Check it manually."
 msgstr ""
 
@@ -3680,11 +3739,11 @@ msgstr ""
 msgid "Simulate"
 msgstr ""
 
-#: src/views/MetadataTab.vue:38
+#: src/views/MetadataTab.vue:39
 msgid "Simulation: {changed} to change, {unchanged} unchanged, {errors} with errors."
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:129
+#: src/views/DeliverablesTab.vue:130
 msgid "Simulation: {created} to create, {updated} to update, {unchanged} unchanged, {errors} with errors."
 msgstr ""
 
@@ -3700,11 +3759,11 @@ msgstr ""
 msgid "Size and checksum recorded"
 msgstr ""
 
-#: src/views/IssuesTab.vue:191
+#: src/views/IssuesTab.vue:192
 msgid "Skip it (keep what is here)"
 msgstr ""
 
-#: src/views/IssuesTab.vue:422
+#: src/views/IssuesTab.vue:423
 msgid "skipped (already exists)"
 msgstr ""
 
@@ -3721,8 +3780,8 @@ msgstr ""
 msgid "Some characters of this report are outside the alphabet of the PDF and were replaced by \"?\". The records in the CDE keep the original text."
 msgstr ""
 
-#: src/views/DeliverablesTab.vue:121
-#: src/views/MetadataTab.vue:30
+#: src/views/DeliverablesTab.vue:122
+#: src/views/MetadataTab.vue:31
 msgid "Spreadsheet file (CSV or XLSX)"
 msgstr ""
 
@@ -3803,11 +3862,11 @@ msgstr ""
 msgid "Stop recording file reads"
 msgstr ""
 
-#: src/services/labels.ts:150
+#: src/services/labels.ts:151
 msgid "Storage mask disabled"
 msgstr ""
 
-#: src/services/labels.ts:149
+#: src/services/labels.ts:150
 msgid "Storage mask enabled"
 msgstr ""
 
@@ -3825,7 +3884,7 @@ msgstr ""
 msgid "Storage mask rule"
 msgstr ""
 
-#: src/views/PermissionsTab.vue:45
+#: src/views/PermissionsTab.vue:62
 msgid "Storage mask rules"
 msgstr ""
 
@@ -3890,7 +3949,7 @@ msgstr ""
 
 #: lib/Service/DeliverableService.php:640
 #: src/views/DeliverablesTab.vue:73
-#: src/views/DeliverablesTab.vue:167
+#: src/views/DeliverablesTab.vue:168
 msgid "Target state"
 msgstr ""
 
@@ -3917,7 +3976,7 @@ msgstr ""
 #: src/views/ArchiveTab.vue:39
 #: src/views/DeliverablesTab.vue:44
 #: src/views/DeliverablesTab.vue:70
-#: src/views/DeliverablesTab.vue:161
+#: src/views/DeliverablesTab.vue:162
 #: src/views/MembersTab.vue:22
 #: src/views/PackagesTab.vue:37
 #: src/views/ReviewsTab.vue:18
@@ -3948,11 +4007,11 @@ msgstr ""
 msgid "Team code (required for team_lead and team_member)"
 msgstr ""
 
-#: src/services/labels.ts:152
+#: src/services/labels.ts:153
 msgid "Team created"
 msgstr ""
 
-#: src/services/labels.ts:153
+#: src/services/labels.ts:154
 msgid "Team creation failed"
 msgstr ""
 
@@ -4091,7 +4150,7 @@ msgstr ""
 msgid "The app did not choose an alternative service account."
 msgstr ""
 
-#: lib/Service/RepairService.php:163
+#: lib/Service/RepairService.php:182
 msgid "The app record of share \"%s\" is out of date."
 msgstr ""
 
@@ -4153,6 +4212,10 @@ msgstr ""
 
 #: src/views/ProjectList.vue:9
 msgid "The CDE BIM setup is not finished: the service account or the trash bin and versions retention still need attention."
+msgstr ""
+
+#: src/views/PermissionsTab.vue:149
+msgid "The change is recorded in the audit trail with your name."
 msgstr ""
 
 #: lib/Service/MetadataExchangeService.php:234
@@ -4291,7 +4354,7 @@ msgstr ""
 msgid "The description is too long."
 msgstr ""
 
-#: lib/Service/ProjectService.php:255
+#: lib/Service/ProjectService.php:265
 msgid "The description must have at most %d characters."
 msgstr ""
 
@@ -4319,7 +4382,7 @@ msgstr ""
 msgid "The file changed while it was being archived. Nothing was archived."
 msgstr ""
 
-#: src/services/api.ts:123
+#: src/services/api.ts:124
 msgid "The file could not be downloaded."
 msgstr ""
 
@@ -4446,7 +4509,7 @@ msgstr ""
 msgid "The final report could not be created. Run the close action again."
 msgstr ""
 
-#: lib/Service/ProjectService.php:108
+#: lib/Service/ProjectService.php:109
 msgid "The folder \"%s\" already exists in the service account. Choose another code or move the folder away."
 msgstr ""
 
@@ -4454,7 +4517,7 @@ msgstr ""
 msgid "The folder \"%s\" already exists."
 msgstr ""
 
-#: lib/Service/StructureBuilder.php:132
+#: lib/Service/StructureBuilder.php:136
 msgid "The folder of project \"%s\" was not found."
 msgstr ""
 
@@ -4471,7 +4534,7 @@ msgid "The folder overlaps the folder of project \"%s\"."
 msgstr ""
 
 #: lib/Service/LegacyService.php:251
-#: lib/Service/ProjectService.php:187
+#: lib/Service/ProjectService.php:197
 msgid "The folder structure of project \"%s\" is incomplete. Run the repair command."
 msgstr ""
 
@@ -4491,7 +4554,7 @@ msgstr ""
 msgid "The group \"%s\" is managed by the app and cannot be used here."
 msgstr ""
 
-#: lib/Service/ProjectService.php:337
+#: lib/Service/ProjectService.php:376
 msgid "The group for team \"%s\" already exists. Run the repair command."
 msgstr ""
 
@@ -4603,11 +4666,11 @@ msgstr ""
 msgid "The Nextcloud configuration is read-only: set these values in config.php."
 msgstr ""
 
-#: lib/Service/ProjectService.php:402
+#: lib/Service/ProjectService.php:441
 msgid "The operation failed and all changes were undone. See the server log for details."
 msgstr ""
 
-#: lib/Service/ProjectService.php:403
+#: lib/Service/ProjectService.php:442
 msgid "The operation failed and some changes could not be undone. Run the repair command and see the server log."
 msgstr ""
 
@@ -4659,7 +4722,7 @@ msgid "The person who accepted this package is no longer the appointing party. A
 msgstr ""
 
 #: lib/Service/AclService.php:283
-#: lib/Service/ProjectService.php:214
+#: lib/Service/ProjectService.php:224
 msgid "The project \"%s\" is closed."
 msgstr ""
 
@@ -4679,13 +4742,17 @@ msgstr ""
 msgid "The project is closed."
 msgstr ""
 
+#: lib/Service/AreaPermissionService.php:54
+msgid "The project is closed: its permissions can no longer be changed."
+msgstr ""
+
 #: lib/Service/ProjectTrashService.php:119
 #: lib/Service/ProjectTrashService.php:149
 msgid "The project is closed: nothing can be restored."
 msgstr ""
 
-#: lib/Service/ProjectService.php:99
-#: lib/Service/ProjectService.php:245
+#: lib/Service/ProjectService.php:100
+#: lib/Service/ProjectService.php:255
 msgid "The project name must have between 1 and 255 characters."
 msgstr ""
 
@@ -4886,7 +4953,7 @@ msgstr ""
 msgid "The size of the file of the container %s differs from the recorded one."
 msgstr ""
 
-#: src/views/PermissionsTab.vue:51
+#: src/views/PermissionsTab.vue:68
 msgid "The storage mask is disabled: the existing shares apply and everyone they reach can write. A server administrator enables it with occ (see the administrator guide)."
 msgstr ""
 
@@ -4894,7 +4961,7 @@ msgstr ""
 msgid "The storage mask is enabled in at least one legacy project. If the app is disabled (for example by a Nextcloud upgrade), the restrictions stop applying. Update the app before the server and migrate the legacy projects."
 msgstr ""
 
-#: src/views/PermissionsTab.vue:48
+#: src/views/PermissionsTab.vue:65
 msgid "The storage mask is enabled: inside the shared folder, only these rules allow writing. Without a matching rule, a path is read-only."
 msgstr ""
 
@@ -4922,7 +4989,7 @@ msgstr ""
 msgid "The target state must be shared or published."
 msgstr ""
 
-#: lib/Service/ProjectService.php:333
+#: lib/Service/ProjectService.php:372
 msgid "The team \"%s\" already exists in this project."
 msgstr ""
 
@@ -4934,7 +5001,7 @@ msgstr ""
 msgid "The team is required."
 msgstr ""
 
-#: lib/Service/ProjectService.php:329
+#: lib/Service/ProjectService.php:368
 msgid "The team name must have between 1 and 255 characters."
 msgstr ""
 
@@ -4942,7 +5009,7 @@ msgstr ""
 msgid "The teams of a legacy project come from its folder map and cannot be added here."
 msgstr ""
 
-#: lib/Service/ProjectService.php:171
+#: lib/Service/ProjectService.php:181
 msgid "The teams of a legacy project come from the folder map of the import."
 msgstr ""
 
@@ -5006,6 +5073,10 @@ msgstr ""
 
 #: lib/Service/ProjectClosureService.php:171
 msgid "The work in progress could not be archived completely. Run the close action again."
+msgstr ""
+
+#: src/views/PermissionsTab.vue:144
+msgid "The work in progress of a team is private to it in ISO 19650. With this change, this role sees (or changes) the work in progress of every team."
 msgstr ""
 
 #: src/views/ArchiveTab.vue:62
@@ -5161,6 +5232,10 @@ msgstr ""
 msgid "This participation has already ended."
 msgstr ""
 
+#: lib/Service/AreaPermissionService.php:61
+msgid "This permission cannot be set for this role and area."
+msgstr ""
+
 #: src/views/TeamsTab.vue:51
 msgid "This project has no teams."
 msgstr ""
@@ -5207,9 +5282,9 @@ msgstr ""
 #: src/components/IssueDetail.vue:22
 #: src/files/SidebarTab.vue:55
 #: src/services/metadata.ts:73
-#: src/views/DeliverablesTab.vue:159
+#: src/views/DeliverablesTab.vue:160
 #: src/views/IssuesTab.vue:90
-#: src/views/IssuesTab.vue:270
+#: src/views/IssuesTab.vue:271
 #: src/views/PackagesTab.vue:110
 msgid "Title"
 msgstr ""
@@ -5260,7 +5335,7 @@ msgstr ""
 
 #: src/components/IssueDetail.vue:35
 #: src/views/IssuesTab.vue:92
-#: src/views/IssuesTab.vue:278
+#: src/views/IssuesTab.vue:279
 msgid "Type"
 msgstr ""
 
@@ -5297,7 +5372,7 @@ msgstr ""
 #: lib/Controller/ModelApiController.php:85
 #: lib/Controller/NamingController.php:174
 #: lib/Controller/PackageController.php:243
-#: lib/Controller/ProjectApiController.php:561
+#: lib/Controller/ProjectApiController.php:594
 #: lib/Controller/ReviewController.php:341
 #: lib/Controller/TrashApiController.php:139
 msgid "Unexpected error. See the server log."
@@ -5333,11 +5408,11 @@ msgstr ""
 msgid "Unsupported BCF version. Use 3.0 or 2.1."
 msgstr ""
 
-#: src/views/IssuesTab.vue:198
+#: src/views/IssuesTab.vue:199
 msgid "Update its fields and add missing comments and viewpoints"
 msgstr ""
 
-#: src/views/IssuesTab.vue:420
+#: src/views/IssuesTab.vue:421
 msgid "updated"
 msgstr ""
 
@@ -5347,7 +5422,7 @@ msgstr ""
 
 #: lib/Naming/NamingMessages.php:50
 #: src/views/NamingTab.vue:92
-#: src/views/NamingTab.vue:230
+#: src/views/NamingTab.vue:231
 msgid "uppercase letters and digits"
 msgstr ""
 
@@ -5463,7 +5538,7 @@ msgstr ""
 msgid "warning"
 msgstr ""
 
-#: src/views/IssuesTab.vue:245
+#: src/views/IssuesTab.vue:246
 msgid "Warnings"
 msgstr ""
 
@@ -5490,8 +5565,8 @@ msgstr ""
 
 #: lib/Service/PackageService.php:1014
 #: src/views/AuditTab.vue:65
-#: src/views/PermissionsTab.vue:58
-#: src/views/PermissionsTab.vue:91
+#: src/views/PermissionsTab.vue:75
+#: src/views/PermissionsTab.vue:108
 msgid "Who"
 msgstr ""
 
@@ -5558,11 +5633,15 @@ msgstr ""
 msgid "You ({uid})"
 msgstr ""
 
+#: src/views/PermissionsTab.vue:141
+msgid "You are about to set {role} to \"{level}\" in {area}."
+msgstr ""
+
 #: lib/Service/Bcf/BcfImportService.php:200
 msgid "You are not allowed to change this issue."
 msgstr ""
 
-#: lib/Controller/ProjectApiController.php:140
+#: lib/Controller/ProjectApiController.php:142
 #: src/views/ProjectWizard.vue:8
 msgid "You are not allowed to create projects."
 msgstr ""
@@ -5582,7 +5661,7 @@ msgstr ""
 #: lib/Controller/ModelApiController.php:80
 #: lib/Controller/NamingController.php:163
 #: lib/Controller/PackageController.php:230
-#: lib/Controller/ProjectApiController.php:551
+#: lib/Controller/ProjectApiController.php:584
 #: lib/Controller/ReviewController.php:328
 #: lib/Controller/TrashApiController.php:129
 msgid "You do not have access to this project or action."

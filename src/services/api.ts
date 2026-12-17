@@ -74,6 +74,7 @@ export const api = {
 	models: (project: string) => call<ModelFile[]>('GET', '/models', { project }),
 	fileContext: (fileId: number) => call<FileContext>('GET', `/files/${fileId}/context`),
 	permissions: (id: number) => call<Permissions>('GET', `/projects/${id}/permissions`),
+	setAreaPermission: (id: number, p: { role: string, area: string, level: string, confirmed: boolean }) => call<Permissions>('PUT', `/projects/${id}/permissions`, p),
 	setRule: (id: number, r: { subject: string, path: string, permissions: string }) => call<Permissions>('PUT', `/projects/${id}/rules`, r),
 	removeRule: (id: number, r: { subject: string, path: string }) => call<Permissions>('DELETE', `/projects/${id}/rules`, r),
 }
