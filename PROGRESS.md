@@ -110,7 +110,7 @@ Cada etapa concluída deve ter relatório em `docs/test-reports/<etapa>.md`.
 - [x] 7.2 — Segurança
 - [x] 7.3 — Atualização e compatibilidade
 - [x] 7.4 — Documentação final
-- [ ] 7.5 — App Store (preparação pronta em `docs/appstore.md`; certificado emitido e app registrado na loja; versão do primeiro envio `0.5.1-beta.1`, falta assinar e enviar, que só o dono do app faz)
+- [ ] 7.5 — App Store (preparação pronta em `docs/appstore.md`; certificado emitido e app registrado na loja; versão do primeiro envio `0.5.1-beta.1` publicada; `0.6.0-beta.1` em preparação, falta assinar e enviar, que só o dono do app faz)
 
 ## Pendências pós-0.5 — Compatibilidade com PHP 8.5
 
