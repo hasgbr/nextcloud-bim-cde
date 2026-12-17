@@ -7,7 +7,7 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 import { expect, request as playwrightRequest, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync } from 'node:fs'
-import { devPassword, login } from './helpers.ts'
+import { devPassword, login, openProject } from './helpers.ts'
 
 /**
  * Etapa 3.4: pontos de vista 3D. `arq1` seleciona um elemento, oculta outro, move a câmera e cria
@@ -153,7 +153,7 @@ test('cria um apontamento a partir da vista e reabre o ponto de vista', async ({
 test('o link da tela de apontamentos abre o visualizador na vista gravada', async ({ page }) => {
 	await login(page, 'arq1')
 	await page.goto('/index.php/apps/bimcde/')
-	await page.getByText(CODE).first().click()
+	await openProject(page, CODE)
 	await page.getByRole('link', { name: 'Issues', exact: true }).click()
 	await page.getByRole('link', { name: 'Interferência na laje' }).click()
 	const link = page.locator('[data-cy="viewpoint"]').first()

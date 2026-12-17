@@ -7,7 +7,7 @@ import type { Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
-import { login } from './helpers.ts'
+import { login, openProject } from './helpers.ts'
 
 /**
  * Etapa 3.3: apontamentos na interface (lista, quadro, detalhe, comentários com menção).
@@ -36,7 +36,7 @@ async function serious(page: Page): Promise<unknown[]> {
 async function openIssues(page: Page, user: string, tab: string): Promise<void> {
 	await login(page, user)
 	await page.goto('/index.php/apps/bimcde/')
-	await page.getByText(CODE).first().click()
+	await openProject(page, CODE)
 	await page.getByRole('link', { name: tab, exact: true }).click()
 }
 
@@ -116,7 +116,7 @@ test('ele1 (pt_BR), responsável, comenta com menção e só muda o status', asy
 test('leitor1 não vê a aba e a API recusa', async ({ page }) => {
 	await login(page, 'leitor1')
 	await page.goto('/index.php/apps/bimcde/')
-	await page.getByText(CODE).first().click()
+	await openProject(page, CODE)
 	await expect(page.getByRole('link', { name: /Equipes|Teams/ })).toBeVisible()
 	await expect(page.getByRole('link', { name: /Apontamentos|Issues/ })).toHaveCount(0)
 	const token = await page.evaluate(() => (window as unknown as { OC: { requestToken: string } }).OC.requestToken)

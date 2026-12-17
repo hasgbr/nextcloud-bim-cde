@@ -13,6 +13,7 @@
 /coverage/
 /tests/fixtures/large/
 .phpunit.result.cache
+/tests/.phpunit.server.shard.xml
 .php-cs-fixer.cache
 
 # Segredos e dados locais — NUNCA versionar

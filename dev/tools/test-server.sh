@@ -3,12 +3,22 @@
 # Uso: dev/tools/test-server.sh [args do phpunit]   (como root ou www-data)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
-cmd=(php vendor/bin/phpunit -c tests/phpunit.server.xml "$@")
+config=tests/phpunit.server.xml
+# SERVER_SHARD=<parte>/<total> (ex.: 2/3): só a parte da suíte, para rodar em jobs paralelos no CI
+# (dev/tools/server-shard.php; pesos por tempo medido em dev/tools/server-shard-weights.json).
+if [[ -n "${SERVER_SHARD:-}" ]]; then
+	[[ "$SERVER_SHARD" =~ ^[1-9][0-9]*/[1-9][0-9]*$ ]] || { echo "SERVER_SHARD inválido: $SERVER_SHARD (use parte/total, ex.: 2/3)" >&2; exit 2; }
+	config=$(php dev/tools/server-shard.php "${SERVER_SHARD%/*}" "${SERVER_SHARD#*/}")
+	chmod a+r "$config"
+fi
+cmd=(php vendor/bin/phpunit -c "$config" "$@")
 # No CI: tempo por teste (junit, lido por dev/tools/junit-slowest.php) e parada na primeira falha,
 # para não esperar a suíte inteira por um erro que já se sabe (LESSONS [CI] falhar cedo).
 # JUNIT_OUT e SERVER_KEEP_GOING=1 sobrescrevem.
 if [[ "${CI:-0}" == 1 ]]; then
-	cmd+=(--log-junit "${JUNIT_OUT:-/tmp/phpunit-server-junit.xml}")
+	# linhas curtas de progresso (~10 testes por linha em vez de 61): o log do GitHub só mostra uma linha
+	# depois que ela fecha, e parecia parado por vários minutos
+	cmd+=(--columns 29 --log-junit "${JUNIT_OUT:-/tmp/phpunit-server-junit.xml}")
 	[[ "${SERVER_KEEP_GOING:-0}" == 1 ]] || cmd+=(--stop-on-failure)
 fi
 if [[ "$(id -un)" == www-data ]]; then
