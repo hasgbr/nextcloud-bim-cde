@@ -150,7 +150,12 @@ onMounted(loadProjects)
 
 /* Campo de arquivo com o botão no estilo dos botões do Nextcloud. */
 .bimcde-file {
+	width: auto;
 	max-width: 100%;
+	margin: 0;
+	padding: 0;
+	border: none;
+	background: none;
 	color: var(--color-text-maxcontrast);
 
 	&::file-selector-button {
