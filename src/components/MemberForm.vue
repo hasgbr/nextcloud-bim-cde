@@ -20,7 +20,7 @@
 			:inputLabel="t('bimcde', 'Role')"
 			:clearable="false" />
 		<NcSelect
-			v-if="needsTeam"
+			v-if="needsTeam && fixedTeamId === undefined"
 			v-model="team"
 			:options="teamOptions"
 			label="label"
@@ -57,18 +57,20 @@ const props = withDefaults(defineProps<{
 	teams: Pick<Team, 'id' | 'code' | 'name'>[]
 	saving?: boolean
 	submitLabel?: string
+	/** Equipe fixa (tela Equipes): só os papéis de equipe e sem escolha de equipe. */
+	fixedTeamId?: number
 }>(), {
 	saving: false,
+	fixedTeamId: undefined,
 	submitLabel: undefined,
 })
 const emit = defineEmits<{ submit: [draft: MemberDraft] }>()
 
 const principal = ref<Principal | null>(null)
-const roleOptions = ROLES.map((r) => ({ id: r, label: roleLabel(r) }))
+const roleOptions = (props.fixedTeamId === undefined ? ROLES : TEAM_ROLES).map((r) => ({ id: r, label: roleLabel(r) }))
 const role = ref(roleOptions.find((r) => r.id === 'team_member') ?? roleOptions[0])
-const team = ref<{ id: number, code: string, label: string } | null>(null)
-
 const teamOptions = computed(() => props.teams.map((x) => ({ id: x.id, code: x.code, label: `${x.code} – ${x.name}` })))
+const team = ref<{ id: number, code: string, label: string } | null>(teamOptions.value.find((x) => x.id === props.fixedTeamId) ?? null)
 const needsTeam = computed(() => TEAM_ROLES.includes(role.value.id))
 const canSubmit = computed(() => principal.value !== null && (!needsTeam.value || team.value !== null))
 const submitLabel = computed(() => props.submitLabel ?? t('bimcde', 'Add member'))
