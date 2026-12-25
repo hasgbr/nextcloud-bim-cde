@@ -117,6 +117,7 @@ onMounted(loadProjects)
 
 	> table,
 	> .bimcde-table,
+	> .bimcde-table-scroll,
 	> .notecard,
 	> .textarea,
 	> fieldset {
@@ -149,6 +150,18 @@ onMounted(loadProjects)
 
 .bimcde-muted {
 	color: var(--color-text-maxcontrast);
+}
+
+/* o botão fica do tamanho do texto, ao lado do seletor de conta, e não estica como um campo */
+.bimcde-form .bimcde-form__self {
+	flex: 0 0 auto;
+	max-width: none;
+}
+
+/* tabelas largas rolam dentro da própria área, em vez de cortar a coluna da direita */
+.bimcde-table-scroll {
+	overflow-x: auto;
+	max-width: 100%;
 }
 
 /* Rótulo acima do campo (rótulo + select/textarea nativos), como nos campos do Nextcloud. */

@@ -114,10 +114,8 @@ watch(() => props.id, () => {
 
 .bimcde-tabs {
 	display: flex;
-	flex-wrap: nowrap;
+	flex-wrap: wrap;
 	gap: var(--default-grid-baseline);
-	overflow-x: auto;
-	scrollbar-width: thin;
 	border-block-end: 1px solid var(--color-border);
 	margin-block: calc(var(--default-grid-baseline) * 3);
 

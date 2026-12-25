@@ -4,10 +4,12 @@
  * Checagem de estilo da interface (docs/ui-style.md). Falha se:
  *  1. uma classe `bimcde-*` usada num template não tem nenhum CSS que a defina (ex.: `.bimcde-field` sem regra);
  *  2. há cor fixa (#hex, rgb(), rgba(), hsl()) em CSS/SCSS/<style>, fora das linhas marcadas com `ui-style: allow`;
- *  3. há `<input type="file">` sem a classe `bimcde-file`.
+ *  3. há `<input type="file">` sem a classe `bimcde-file`;
+ *  4. uma página PHP registra um script (`Util::addScript`) sem o CSS do mesmo pacote (`Util::addStyle`): o Vite
+ *     extrai o CSS para `css/<pacote>.css` e, sem ele, os componentes do Nextcloud aparecem sem estilo.
  * Uso: node dev/tools/check-ui-style.mjs
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 const root = new URL('../../', import.meta.url).pathname
@@ -36,7 +38,6 @@ const HOOKS = new Set([
 	'bimcde-issue__comments',
 	'bimcde-issue__new-comment',
 	'bimcde-issue__history',
-	'bimcde-form__self',
 	'bimcde-checklist',
 	'bimcde-issues',
 	'bimcde-board__move',
@@ -128,6 +129,30 @@ for (const { file, text } of templates) {
 	for (const m of text.matchAll(/<input\b[^>]*>/g)) {
 		if (/type="file"/.test(m[0]) && !/bimcde-file/.test(m[0])) {
 			errors.push(`${relative(root, file)}: <input type="file"> sem a classe "bimcde-file"`)
+		}
+	}
+}
+
+// Regra 4: todo addScript de página tem o addStyle correspondente (se o build gerou css/<pacote>.css, ou sempre).
+function phpFiles(dir) {
+	return readdirSync(dir).flatMap((name) => {
+		const p = join(dir, name)
+		if (statSync(p).isDirectory()) {
+			return phpFiles(p)
+		}
+		return name.endsWith('.php') ? [p] : []
+	})
+}
+const libDir = join(root, 'lib')
+if (existsSync(libDir)) {
+	for (const file of phpFiles(libDir)) {
+		const text = readFileSync(file, 'utf8')
+		const args = (fn) => [...text.matchAll(new RegExp(`Util::${fn}\\(\\s*[^,]+,\\s*([^)]+?)\\s*\\)`, 'g'))].map((m) => m[1])
+		const styles = new Set(args('addStyle'))
+		for (const bundle of args('addScript')) {
+			if (!styles.has(bundle)) {
+				errors.push(`${relative(root, file)}: Util::addScript(${bundle}) sem Util::addStyle(${bundle}) (a página fica sem o CSS do pacote)`)
+			}
 		}
 	}
 }
