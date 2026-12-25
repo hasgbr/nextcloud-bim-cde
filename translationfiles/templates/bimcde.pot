@@ -102,13 +102,13 @@ msgid_plural "%n files changed recently and were left for the next run."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/NamingTab.vue:342
+#: src/views/NamingTab.vue:344
 msgid "%n item imported."
 msgid_plural "%n items imported."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/NamingTab.vue:162
+#: src/views/NamingTab.vue:164
 msgid "%n item in the table."
 msgid_plural "%n items in the table."
 msgstr[0] ""
@@ -314,7 +314,7 @@ msgstr ""
 msgid "Accepted by {name}"
 msgstr ""
 
-#: src/views/NamingTab.vue:74
+#: src/views/NamingTab.vue:75
 msgid "Accepted codes (one per line; empty = use the character rule)"
 msgstr ""
 
@@ -382,7 +382,7 @@ msgstr ""
 msgid "Add deliverable"
 msgstr ""
 
-#: src/views/NamingTab.vue:123
+#: src/views/NamingTab.vue:125
 msgid "Add field"
 msgstr ""
 
@@ -798,15 +798,15 @@ msgstr ""
 msgid "Changing this area bypasses the ISO 19650 workflow and needs an express confirmation."
 msgstr ""
 
-#: src/views/NamingTab.vue:83
+#: src/views/NamingTab.vue:84
 msgid "Characters"
 msgstr ""
 
-#: src/views/NamingTab.vue:140
+#: src/views/NamingTab.vue:142
 msgid "Check"
 msgstr ""
 
-#: src/views/NamingTab.vue:135
+#: src/views/NamingTab.vue:137
 msgid "Check a file name"
 msgstr ""
 
@@ -848,7 +848,7 @@ msgstr ""
 msgid "Classification"
 msgstr ""
 
-#: src/views/NamingTab.vue:157
+#: src/views/NamingTab.vue:159
 msgid "Classification table"
 msgstr ""
 
@@ -1058,7 +1058,7 @@ msgstr ""
 msgid "Continuity"
 msgstr ""
 
-#: src/views/NamingTab.vue:296
+#: src/views/NamingTab.vue:298
 msgid "Convention saved."
 msgstr ""
 
@@ -1164,7 +1164,7 @@ msgstr ""
 msgid "Critical"
 msgstr ""
 
-#: src/views/NamingTab.vue:166
+#: src/views/NamingTab.vue:168
 msgid "CSV file"
 msgstr ""
 
@@ -1285,7 +1285,7 @@ msgstr ""
 msgid "Description (optional)"
 msgstr ""
 
-#: src/views/AuditTab.vue:67
+#: src/views/AuditTab.vue:68
 msgid "Details"
 msgstr ""
 
@@ -1294,8 +1294,8 @@ msgid "Difference"
 msgstr ""
 
 #: lib/Naming/NamingMessages.php:47
-#: src/views/NamingTab.vue:86
-#: src/views/NamingTab.vue:229
+#: src/views/NamingTab.vue:87
+#: src/views/NamingTab.vue:231
 msgid "digits only"
 msgstr ""
 
@@ -1543,7 +1543,7 @@ msgstr ""
 msgid "failed"
 msgstr ""
 
-#: src/views/NamingTab.vue:37
+#: src/views/NamingTab.vue:38
 msgid "Field"
 msgstr ""
 
@@ -1563,7 +1563,7 @@ msgstr ""
 msgid "File integrity"
 msgstr ""
 
-#: src/views/NamingTab.vue:137
+#: src/views/NamingTab.vue:139
 msgid "File name"
 msgstr ""
 
@@ -2033,10 +2033,6 @@ msgstr ""
 msgid "Isometric"
 msgstr ""
 
-#: src/views/IssuesTab.vue:153
-msgid "Issue"
-msgstr ""
-
 #: lib/Service/Bcf/BcfImportService.php:604
 msgid "Issue \"%s\" has more comments than the limit; the rest was ignored."
 msgstr ""
@@ -2088,17 +2084,17 @@ msgstr ""
 msgid "Keep the other side"
 msgstr ""
 
-#: src/views/NamingTab.vue:48
+#: src/views/NamingTab.vue:49
 msgid "Key"
 msgstr ""
 
-#: src/views/NamingTab.vue:39
-#: src/views/NamingTab.vue:58
+#: src/views/NamingTab.vue:40
+#: src/views/NamingTab.vue:59
 msgid "Label (English)"
 msgstr ""
 
-#: src/views/NamingTab.vue:38
-#: src/views/NamingTab.vue:52
+#: src/views/NamingTab.vue:39
+#: src/views/NamingTab.vue:53
 msgid "Label (pt_BR)"
 msgstr ""
 
@@ -2160,14 +2156,14 @@ msgid "Legacy structure"
 msgstr ""
 
 #: lib/Naming/NamingMessages.php:49
-#: src/views/NamingTab.vue:95
-#: src/views/NamingTab.vue:232
+#: src/views/NamingTab.vue:96
+#: src/views/NamingTab.vue:234
 msgid "letters and digits"
 msgstr ""
 
 #: lib/Naming/NamingMessages.php:48
-#: src/views/NamingTab.vue:89
-#: src/views/NamingTab.vue:230
+#: src/views/NamingTab.vue:90
+#: src/views/NamingTab.vue:232
 msgid "letters only"
 msgstr ""
 
@@ -2306,7 +2302,7 @@ msgstr ""
 msgid "Matches: {count} · Pages: {pages}"
 msgstr ""
 
-#: src/views/NamingTab.vue:100
+#: src/views/NamingTab.vue:101
 msgid "Maximum length"
 msgstr ""
 
@@ -2354,7 +2350,7 @@ msgstr ""
 msgid "Milestone (optional)"
 msgstr ""
 
-#: src/views/NamingTab.vue:99
+#: src/views/NamingTab.vue:100
 msgid "Minimum length"
 msgstr ""
 
@@ -2395,11 +2391,11 @@ msgstr ""
 msgid "Mount outside the standard place: %s"
 msgstr ""
 
-#: src/views/NamingTab.vue:111
+#: src/views/NamingTab.vue:112
 msgid "Move down"
 msgstr ""
 
-#: src/views/NamingTab.vue:108
+#: src/views/NamingTab.vue:109
 msgid "Move up"
 msgstr ""
 
@@ -2467,7 +2463,7 @@ msgstr ""
 msgid "New team"
 msgstr ""
 
-#: src/views/AuditTab.vue:83
+#: src/views/AuditTab.vue:85
 #: src/views/TrashTab.vue:49
 msgid "Newer"
 msgstr ""
@@ -2492,7 +2488,7 @@ msgid "Nextcloud administrators always can. Choose groups to allow more people."
 msgstr ""
 
 #: src/viewer/engine/IfcEngine.ts:414
-#: src/views/NamingTab.vue:68
+#: src/views/NamingTab.vue:69
 msgid "No"
 msgstr ""
 
@@ -2639,7 +2635,7 @@ msgstr ""
 msgid "Number"
 msgstr ""
 
-#: src/views/AuditTab.vue:87
+#: src/views/AuditTab.vue:89
 #: src/views/TrashTab.vue:53
 msgid "Older"
 msgstr ""
@@ -2785,12 +2781,12 @@ msgstr ""
 msgid "Page {page}"
 msgstr ""
 
-#: src/views/AuditTab.vue:85
+#: src/views/AuditTab.vue:87
 #: src/views/TrashTab.vue:51
 msgid "Page {page} of {pages}"
 msgstr ""
 
-#: src/views/AuditTab.vue:81
+#: src/views/AuditTab.vue:83
 #: src/views/TrashTab.vue:47
 msgid "Pages"
 msgstr ""
@@ -3250,7 +3246,7 @@ msgstr ""
 #: src/viewer/ui/ToolsPanels.ts:141
 #: src/views/ChecklistSettings.vue:48
 #: src/views/DeliverablesTab.vue:104
-#: src/views/NamingTab.vue:115
+#: src/views/NamingTab.vue:116
 #: src/views/PermissionsTab.vue:92
 #: src/views/ProjectWizard.vue:71
 #: src/views/ProjectWizard.vue:108
@@ -3265,7 +3261,7 @@ msgstr ""
 msgid "Remove every usable credential of the service account and block its login (the account stays enabled)"
 msgstr ""
 
-#: src/views/NamingTab.vue:114
+#: src/views/NamingTab.vue:115
 msgid "Remove field"
 msgstr ""
 
@@ -3314,8 +3310,8 @@ msgstr ""
 
 #: src/views/ChecklistSettings.vue:32
 #: src/views/ChecklistSettings.vue:44
-#: src/views/NamingTab.vue:40
-#: src/views/NamingTab.vue:65
+#: src/views/NamingTab.vue:41
+#: src/views/NamingTab.vue:66
 msgid "Required"
 msgstr ""
 
@@ -3474,7 +3470,7 @@ msgstr ""
 msgid "Rotate"
 msgstr ""
 
-#: src/views/NamingTab.vue:41
+#: src/views/NamingTab.vue:42
 msgid "Rule"
 msgstr ""
 
@@ -3515,7 +3511,7 @@ msgstr ""
 msgid "Save checklist"
 msgstr ""
 
-#: src/views/NamingTab.vue:130
+#: src/views/NamingTab.vue:132
 msgid "Save convention"
 msgstr ""
 
@@ -3539,7 +3535,7 @@ msgstr ""
 msgid "Search accounts or groups"
 msgstr ""
 
-#: src/views/NamingTab.vue:176
+#: src/views/NamingTab.vue:178
 msgid "Search by code or description"
 msgstr ""
 
@@ -4650,7 +4646,7 @@ msgstr ""
 msgid "The model could not be loaded. You may not have access to it, or the file is not a valid IFC."
 msgstr ""
 
-#: src/views/NamingTab.vue:147
+#: src/views/NamingTab.vue:149
 msgid "The name follows the convention."
 msgstr ""
 
@@ -4768,7 +4764,7 @@ msgstr ""
 msgid "The project was created, but not everything was set up: {error}"
 msgstr ""
 
-#: src/views/NamingTab.vue:159
+#: src/views/NamingTab.vue:161
 msgid "The project's own classification table (for example, the Brazilian construction classification), imported from a CSV file with the columns \"code;description\". Importing replaces the whole table."
 msgstr ""
 
@@ -5421,8 +5417,8 @@ msgid "Updated on"
 msgstr ""
 
 #: lib/Naming/NamingMessages.php:50
-#: src/views/NamingTab.vue:92
-#: src/views/NamingTab.vue:231
+#: src/views/NamingTab.vue:93
+#: src/views/NamingTab.vue:233
 msgid "uppercase letters and digits"
 msgstr ""
 
@@ -5542,7 +5538,7 @@ msgstr ""
 msgid "Warnings"
 msgstr ""
 
-#: src/views/AuditTab.vue:66
+#: src/views/AuditTab.vue:67
 msgid "What"
 msgstr ""
 
@@ -5551,7 +5547,7 @@ msgid "What the app needs before the first project. Each item can be done here; 
 msgstr ""
 
 #: lib/Service/PackageService.php:1014
-#: src/views/AuditTab.vue:64
+#: src/views/AuditTab.vue:65
 msgid "When"
 msgstr ""
 
@@ -5564,7 +5560,7 @@ msgid "Where the person sees it"
 msgstr ""
 
 #: lib/Service/PackageService.php:1014
-#: src/views/AuditTab.vue:65
+#: src/views/AuditTab.vue:66
 #: src/views/PermissionsTab.vue:75
 #: src/views/PermissionsTab.vue:108
 msgid "Who"
@@ -5625,7 +5621,7 @@ msgid "Write a CSV report to this file on the server"
 msgstr ""
 
 #: src/viewer/engine/IfcEngine.ts:414
-#: src/views/NamingTab.vue:68
+#: src/views/NamingTab.vue:69
 msgid "Yes"
 msgstr ""
 
