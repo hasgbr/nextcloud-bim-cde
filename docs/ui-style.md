@@ -34,7 +34,9 @@ Nextcloud já oferece. Vale para `src/` (views, componentes, aba do Files) e par
 
 - uma classe `bimcde-*` do template não tem CSS (foi o que deixou `.bimcde-field` sem estilo);
 - há cor fixa em CSS/SCSS/`<style>` sem `ui-style: allow`;
-- há `<input type="file">` sem a classe `bimcde-file`.
+- há `<input type="file">` sem a classe `bimcde-file`;
+- uma página PHP faz `Util::addScript` de um pacote sem o `Util::addStyle` do mesmo pacote (a página de
+  Administração ficou sem estilo por isso).
 
 Rodar sozinho: `npm run lint:style`.
 

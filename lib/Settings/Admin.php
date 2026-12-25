@@ -30,6 +30,8 @@ class Admin implements ISettings {
 	public function getForm(): TemplateResponse {
 		$this->initialState->provideInitialState('setup', $this->setup->status());
 		Util::addScript(Application::APP_ID, 'bimcde-admin');
+		// sem o CSS da página os componentes do Nextcloud aparecem sem estilo (botões e caixas nativos)
+		Util::addStyle(Application::APP_ID, 'bimcde-admin');
 		return new TemplateResponse(Application::APP_ID, 'admin', [], '');
 	}
 
