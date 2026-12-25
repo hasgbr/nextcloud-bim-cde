@@ -150,7 +150,7 @@
 		<NcModal
 			v-if="guid"
 			size="large"
-			:name="t('bimcde', 'Issue')"
+			label-id="bimcde-issue-title"
 			@close="closeDetail">
 			<IssueDetail
 				v-if="extensions"

@@ -9,7 +9,7 @@
 		<template v-else-if="topic">
 			<header class="bimcde-issue__header">
 				<span class="bimcde-muted">{{ topic.server_assigned_id }}</span>
-				<h3>{{ topic.title }}</h3>
+				<h3 id="bimcde-issue-title">{{ topic.title }}</h3>
 				<p class="bimcde-muted">
 					{{ t('bimcde', 'Created by {user} on {date}', { user: nameOf(topic.creation_author), date: dateTime(topic.creation_date) }) }}
 				</p>
@@ -508,6 +508,14 @@ watch(() => props.guid, load)
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 	gap: 12px;
+}
+
+/* o NcSelect tem largura mínima própria e invadia a coluna vizinha */
+.bimcde-issue__fields > *,
+.bimcde-issue__fields :deep(.v-select.select) {
+	min-width: 0;
+	width: 100%;
+	max-width: none;
 }
 
 .bimcde-issue__fields > :is(.bimcde-form__actions, p, :deep(.textarea)) {
