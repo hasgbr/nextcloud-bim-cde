@@ -1440,9 +1440,6 @@ msgstr "Isolar"
 msgid "Isometric"
 msgstr "Isométrica"
 
-msgid "Issue"
-msgstr "Apontamento"
-
 msgid "Issue \"%s\" has more comments than the limit; the rest was ignored."
 msgstr "O apontamento \"%s\" tem mais comentários que o limite; o restante foi ignorado."
 

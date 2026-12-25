@@ -542,7 +542,6 @@ OC.L10N.register(
         "ISO 19650 – folder names in Portuguese": "ISO 19650 – nomes de pasta em português",
         "Isolate": "Isolar",
         "Isometric": "Isométrica",
-        "Issue": "Apontamento",
         "Issue \"%s\" has more comments than the limit; the rest was ignored.": "O apontamento \"%s\" tem mais comentários que o limite; o restante foi ignorado.",
         "Issue \"%s\" has more viewpoints than the limit; the rest was ignored.": "O apontamento \"%s\" tem mais pontos de vista que o limite; o restante foi ignorado.",
         "Issue not found.": "Apontamento não encontrado.",
