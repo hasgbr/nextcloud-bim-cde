@@ -635,6 +635,13 @@ watch(() => props.project.code, init)
 	margin: 12px 0;
 }
 
+/* sem isso o NcSelect (largura mínima própria) invade a coluna do vizinho */
+.bimcde-issues__filters > *,
+.bimcde-issues__filters :deep(.v-select) {
+	min-width: 0;
+	width: 100%;
+}
+
 .bimcde-board {
 	display: grid;
 	grid-auto-flow: column;

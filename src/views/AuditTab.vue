@@ -58,26 +58,28 @@
 		<p v-if="integrity && integrity.checked && integrity.incomplete" class="bimcde-muted" data-cy="integrity-incomplete">
 			{{ t('bimcde', 'The search for unregistered files stopped at its limit in this project; the teams checked rotate every day.') }}
 		</p>
-		<table class="bimcde-table">
-			<thead>
-				<tr>
-					<th>{{ t('bimcde', 'When') }}</th>
-					<th>{{ t('bimcde', 'Who') }}</th>
-					<th>{{ t('bimcde', 'What') }}</th>
-					<th>{{ t('bimcde', 'Details') }}</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr v-for="e in entries" :key="e.id">
-					<td>{{ dateTime(e.createdAt) }}</td>
-					<td>{{ e.actor ?? '' }}</td>
-					<td>{{ actionLabel(e.action) }}</td>
-					<td class="bimcde-details">
-						{{ details(e) }}
-					</td>
-				</tr>
-			</tbody>
-		</table>
+		<div class="bimcde-table-scroll">
+			<table class="bimcde-table">
+				<thead>
+					<tr>
+						<th>{{ t('bimcde', 'When') }}</th>
+						<th>{{ t('bimcde', 'Who') }}</th>
+						<th>{{ t('bimcde', 'What') }}</th>
+						<th>{{ t('bimcde', 'Details') }}</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr v-for="e in entries" :key="e.id">
+						<td>{{ dateTime(e.createdAt) }}</td>
+						<td>{{ e.actor ?? '' }}</td>
+						<td>{{ actionLabel(e.action) }}</td>
+						<td class="bimcde-details">
+							{{ details(e) }}
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
 		<nav v-if="pages > 1" class="bimcde-pager" :aria-label="t('bimcde', 'Pages')">
 			<NcButton :disabled="page === 0" @click="go(page - 1)">
 				{{ t('bimcde', 'Newer') }}

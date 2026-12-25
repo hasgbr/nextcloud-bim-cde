@@ -31,93 +31,95 @@
 						</option>
 					</select>
 				</label>
-				<table class="bimcde-table" data-cy="naming-fields">
-					<thead>
-						<tr>
-							<th>{{ t('bimcde', 'Field') }}</th>
-							<th>{{ t('bimcde', 'Label (pt_BR)') }}</th>
-							<th>{{ t('bimcde', 'Label (English)') }}</th>
-							<th>{{ t('bimcde', 'Required') }}</th>
-							<th>{{ t('bimcde', 'Rule') }}</th>
-							<th v-if="isAdmin" />
-						</tr>
-					</thead>
-					<tbody>
-						<tr v-for="(f, i) in draft.fields" :key="i" data-cy="naming-field">
-							<td>
-								<NcTextField v-if="isAdmin" v-model="f.key" :label="t('bimcde', 'Key')" />
-								<code v-else>{{ f.key }}</code>
-							</td>
-							<td>
-								<NcTextField v-if="isAdmin" v-model="f.label_pt" :label="t('bimcde', 'Label (pt_BR)')" />
-								<template v-else>
-									{{ f.label_pt }}
-								</template>
-							</td>
-							<td>
-								<NcTextField v-if="isAdmin" v-model="f.label_en" :label="t('bimcde', 'Label (English)')" />
-								<template v-else>
-									{{ f.label_en }}
-								</template>
-							</td>
-							<td>
-								<NcCheckboxRadioSwitch v-if="isAdmin" v-model="f.required">
-									{{ t('bimcde', 'Required') }}
-								</NcCheckboxRadioSwitch>
-								<template v-else>
-									{{ f.required ? t('bimcde', 'Yes') : t('bimcde', 'No') }}
-								</template>
-							</td>
-							<td>
-								<template v-if="isAdmin">
-									<label class="bimcde-field">
-										<span>{{ t('bimcde', 'Accepted codes (one per line; empty = use the character rule)') }}</span>
-										<textarea
-											:value="f.codes.join('\n')"
-											rows="3"
-											data-cy="naming-codes"
-											@input="f.codes = parseCodes(($event.target as HTMLTextAreaElement).value)" />
-									</label>
-									<div v-if="f.codes.length === 0" class="bimcde-inline">
+				<div class="bimcde-table-scroll">
+					<table class="bimcde-table" data-cy="naming-fields">
+						<thead>
+							<tr>
+								<th>{{ t('bimcde', 'Field') }}</th>
+								<th>{{ t('bimcde', 'Label (pt_BR)') }}</th>
+								<th>{{ t('bimcde', 'Label (English)') }}</th>
+								<th>{{ t('bimcde', 'Required') }}</th>
+								<th>{{ t('bimcde', 'Rule') }}</th>
+								<th v-if="isAdmin" />
+							</tr>
+						</thead>
+						<tbody>
+							<tr v-for="(f, i) in draft.fields" :key="i" data-cy="naming-field">
+								<td>
+									<NcTextField v-if="isAdmin" v-model="f.key" :label="t('bimcde', 'Key')" />
+									<code v-else>{{ f.key }}</code>
+								</td>
+								<td>
+									<NcTextField v-if="isAdmin" v-model="f.label_pt" :label="t('bimcde', 'Label (pt_BR)')" />
+									<template v-else>
+										{{ f.label_pt }}
+									</template>
+								</td>
+								<td>
+									<NcTextField v-if="isAdmin" v-model="f.label_en" :label="t('bimcde', 'Label (English)')" />
+									<template v-else>
+										{{ f.label_en }}
+									</template>
+								</td>
+								<td>
+									<NcCheckboxRadioSwitch v-if="isAdmin" v-model="f.required">
+										{{ t('bimcde', 'Required') }}
+									</NcCheckboxRadioSwitch>
+									<template v-else>
+										{{ f.required ? t('bimcde', 'Yes') : t('bimcde', 'No') }}
+									</template>
+								</td>
+								<td>
+									<template v-if="isAdmin">
 										<label class="bimcde-field">
-											<span>{{ t('bimcde', 'Characters') }}</span>
-											<select v-model="f.charset">
-												<option value="digits">
-													{{ t('bimcde', 'digits only') }}
-												</option>
-												<option value="letters">
-													{{ t('bimcde', 'letters only') }}
-												</option>
-												<option value="upper_alnum">
-													{{ t('bimcde', 'uppercase letters and digits') }}
-												</option>
-												<option value="alnum">
-													{{ t('bimcde', 'letters and digits') }}
-												</option>
-											</select>
+											<span>{{ t('bimcde', 'Accepted codes (one per line; empty = use the character rule)') }}</span>
+											<textarea
+												:value="f.codes.join('\n')"
+												rows="3"
+												data-cy="naming-codes"
+												@input="f.codes = parseCodes(($event.target as HTMLTextAreaElement).value)" />
 										</label>
-										<NcTextField v-model.number="f.min" type="number" :label="t('bimcde', 'Minimum length')" />
-										<NcTextField v-model.number="f.max" type="number" :label="t('bimcde', 'Maximum length')" />
-									</div>
-								</template>
-								<template v-else>
-									{{ ruleText(f) }}
-								</template>
-							</td>
-							<td v-if="isAdmin" class="bimcde-actions">
-								<NcButton :disabled="i === 0" :aria-label="t('bimcde', 'Move up')" @click="move(i, -1)">
-									↑
-								</NcButton>
-								<NcButton :disabled="i === draft.fields.length - 1" :aria-label="t('bimcde', 'Move down')" @click="move(i, 1)">
-									↓
-								</NcButton>
-								<NcButton :aria-label="t('bimcde', 'Remove field')" @click="remove(i)">
-									{{ t('bimcde', 'Remove') }}
-								</NcButton>
-							</td>
-						</tr>
-					</tbody>
-				</table>
+										<div v-if="f.codes.length === 0" class="bimcde-inline">
+											<label class="bimcde-field">
+												<span>{{ t('bimcde', 'Characters') }}</span>
+												<select v-model="f.charset">
+													<option value="digits">
+														{{ t('bimcde', 'digits only') }}
+													</option>
+													<option value="letters">
+														{{ t('bimcde', 'letters only') }}
+													</option>
+													<option value="upper_alnum">
+														{{ t('bimcde', 'uppercase letters and digits') }}
+													</option>
+													<option value="alnum">
+														{{ t('bimcde', 'letters and digits') }}
+													</option>
+												</select>
+											</label>
+											<NcTextField v-model.number="f.min" type="number" :label="t('bimcde', 'Minimum length')" />
+											<NcTextField v-model.number="f.max" type="number" :label="t('bimcde', 'Maximum length')" />
+										</div>
+									</template>
+									<template v-else>
+										{{ ruleText(f) }}
+									</template>
+								</td>
+								<td v-if="isAdmin" class="bimcde-actions">
+									<NcButton :disabled="i === 0" :aria-label="t('bimcde', 'Move up')" @click="move(i, -1)">
+										↑
+									</NcButton>
+									<NcButton :disabled="i === draft.fields.length - 1" :aria-label="t('bimcde', 'Move down')" @click="move(i, 1)">
+										↓
+									</NcButton>
+									<NcButton :aria-label="t('bimcde', 'Remove field')" @click="remove(i)">
+										{{ t('bimcde', 'Remove') }}
+									</NcButton>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
 				<div v-if="isAdmin" class="bimcde-form__actions">
 					<NcButton data-cy="naming-add" @click="add">
 						{{ t('bimcde', 'Add field') }}

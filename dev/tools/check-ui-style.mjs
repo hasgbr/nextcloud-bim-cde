@@ -38,7 +38,6 @@ const HOOKS = new Set([
 	'bimcde-issue__comments',
 	'bimcde-issue__new-comment',
 	'bimcde-issue__history',
-	'bimcde-form__self',
 	'bimcde-checklist',
 	'bimcde-issues',
 	'bimcde-board__move',
