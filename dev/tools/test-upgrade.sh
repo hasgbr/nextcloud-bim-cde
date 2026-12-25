@@ -132,6 +132,26 @@ for code, p in before.items():
 print('depois:', sorted(after), '— nada mudou nas obras existentes')
 PY
 
+# A atualização só AGENDA a reconciliação (passo post-migration, P.1): estrutura que mudou de uma versão para
+# outra (ex.: grupos por papel no lugar de `-gestao`, ADR-011) é corrigida quando ela roda, no próximo cron
+# ou com `occ bimcde:reconcile`. Por isso a conferência de consistência vem DEPOIS dela. Antes, o acesso de
+# quem já participava tem de continuar valendo (é o que vale na janela entre atualizar e a reconciliação).
+if [[ "$OLD_VERSION" != "$NEW_VERSION" ]]; then
+	pending="$("$OCC" config:app:get bimcde reconcile_pending 2>/dev/null || true)"
+	[[ -n "$pending" ]] || fail "a atualização não agendou a reconciliação (reconcile_pending vazio)"
+	"$OCC" bimcde:access:check ele1 UPG1 "WIP/ELE" >/dev/null || fail "access:check falhou para um membro da obra antiga antes da reconciliação"
+	step "Reconciliação agendada pela atualização (occ bimcde:reconcile)"
+	# sai com 1 quando corrigiu algo (esperado aqui); o que importa é não haver erro e a pendência sumir
+	"$OCC" bimcde:reconcile --json >"$WORK/reconcile.json" || true
+	python3 - "$WORK/reconcile.json" <<'PY' || exit 1
+import json, sys
+r = json.load(open(sys.argv[1]))
+assert not r['errors'], ('reconciliação com erro', r['errors'])
+print('reconciliação: corrigido', {k: len(v) for k, v in r['iso'].items()}, '— integridade', r['integrity'])
+PY
+	[[ -z "$("$OCC" config:app:get bimcde reconcile_pending 2>/dev/null || true)" ]] || fail "a reconciliação rodou mas continua pendente"
+fi
+
 "$OCC" bimcde:consistency:check UPG1 || fail "consistency:check acusou problema na obra criada pela versão antiga"
 "$OCC" bimcde:audit:verify || fail "a cadeia de auditoria não verifica depois da atualização"
 "$OCC" bimcde:integrity:verify UPG1 || fail "integrity:verify acusou problema"
