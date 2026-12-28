@@ -4,12 +4,13 @@
 -->
 <template>
 	<div class="bimcde-issue">
+		<span id="bimcde-issue-title" class="hidden-visually">{{ t('bimcde', 'Issue') }}</span>
 		<NcNoteCard v-if="error" type="error" :text="error" />
 		<NcLoadingIcon v-if="!topic && !error" :name="t('bimcde', 'Loading issue')" />
 		<template v-else-if="topic">
 			<header class="bimcde-issue__header">
 				<span class="bimcde-muted">{{ topic.server_assigned_id }}</span>
-				<h3 id="bimcde-issue-title">{{ topic.title }}</h3>
+				<h3>{{ topic.title }}</h3>
 				<p class="bimcde-muted">
 					{{ t('bimcde', 'Created by {user} on {date}', { user: nameOf(topic.creation_author), date: dateTime(topic.creation_date) }) }}
 				</p>
