@@ -31,7 +31,7 @@
 						</option>
 					</select>
 				</label>
-				<div class="bimcde-table-scroll">
+				<div class="bimcde-table-scroll" tabindex="0">
 					<table class="bimcde-table" data-cy="naming-fields">
 						<thead>
 							<tr>

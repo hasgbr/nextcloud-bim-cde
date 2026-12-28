@@ -58,7 +58,7 @@
 		<p v-if="integrity && integrity.checked && integrity.incomplete" class="bimcde-muted" data-cy="integrity-incomplete">
 			{{ t('bimcde', 'The search for unregistered files stopped at its limit in this project; the teams checked rotate every day.') }}
 		</p>
-		<div class="bimcde-table-scroll">
+		<div class="bimcde-table-scroll" tabindex="0">
 			<table class="bimcde-table">
 				<thead>
 					<tr>

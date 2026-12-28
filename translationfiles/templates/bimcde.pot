@@ -78,7 +78,7 @@ msgid_plural "%n archived containers reach the end of their retention period wit
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/IssueDetail.vue:98
+#: src/components/IssueDetail.vue:99
 msgid "%n comment"
 msgid_plural "%n comments"
 msgstr[0] ""
@@ -205,7 +205,7 @@ msgstr ""
 msgid "2 to 16 capital letters, digits or hyphens. It names the folders and cannot be changed later."
 msgstr ""
 
-#: src/components/IssueDetail.vue:91
+#: src/components/IssueDetail.vue:92
 msgid "3D viewpoint"
 msgstr ""
 
@@ -349,7 +349,7 @@ msgstr ""
 msgid "Active participations: %d. Whoever receives the shares of this folder without a participation can only read."
 msgstr ""
 
-#: src/components/IssueDetail.vue:132
+#: src/components/IssueDetail.vue:133
 msgid "Add a comment (use @ to mention someone)"
 msgstr ""
 
@@ -555,7 +555,7 @@ msgstr ""
 msgid "Assigned to me"
 msgstr ""
 
-#: src/components/IssueDetail.vue:48
+#: src/components/IssueDetail.vue:49
 #: src/views/IssuesTab.vue:72
 #: src/views/IssuesTab.vue:94
 #: src/views/IssuesTab.vue:290
@@ -667,8 +667,8 @@ msgstr ""
 msgid "Calculated from the shares of the project. Only the app changes them."
 msgstr ""
 
-#: src/components/IssueDetail.vue:114
-#: src/components/IssueDetail.vue:295
+#: src/components/IssueDetail.vue:115
+#: src/components/IssueDetail.vue:296
 #: src/views/ArchiveTab.vue:151
 #: src/views/DeliverablesTab.vue:183
 #: src/views/MembersTab.vue:123
@@ -964,7 +964,7 @@ msgid "Comma-separated group ids allowed to create projects (replaces the curren
 msgstr ""
 
 #: lib/Service/PackageService.php:1014
-#: src/components/IssueDetail.vue:108
+#: src/components/IssueDetail.vue:109
 #: src/services/issueLabels.ts:36
 msgid "Comment"
 msgstr ""
@@ -1140,7 +1140,7 @@ msgstr ""
 msgid "created"
 msgstr ""
 
-#: src/components/IssueDetail.vue:14
+#: src/components/IssueDetail.vue:15
 msgid "Created by {user} on {date}"
 msgstr ""
 
@@ -1176,7 +1176,7 @@ msgstr ""
 msgid "Decisions"
 msgstr ""
 
-#: src/components/IssueDetail.vue:124
+#: src/components/IssueDetail.vue:125
 msgid "Delete"
 msgstr ""
 
@@ -1189,9 +1189,9 @@ msgstr ""
 msgid "Delete draft"
 msgstr ""
 
-#: src/components/IssueDetail.vue:72
-#: src/components/IssueDetail.vue:164
-#: src/components/IssueDetail.vue:296
+#: src/components/IssueDetail.vue:73
+#: src/components/IssueDetail.vue:165
+#: src/components/IssueDetail.vue:297
 msgid "Delete issue"
 msgstr ""
 
@@ -1275,7 +1275,7 @@ msgid "Delivery plan"
 msgstr ""
 
 #: lib/Service/MetadataExchangeService.php:380
-#: src/components/IssueDetail.vue:57
+#: src/components/IssueDetail.vue:58
 #: src/services/metadata.ts:74
 #: src/views/IssuesTab.vue:274
 msgid "Description"
@@ -1344,7 +1344,7 @@ msgid "Dry run: nothing was changed."
 msgstr ""
 
 #: lib/Service/DeliverableService.php:638
-#: src/components/IssueDetail.vue:51
+#: src/components/IssueDetail.vue:52
 #: src/views/DeliverablesTab.vue:72
 #: src/views/DeliverablesTab.vue:176
 #: src/views/IssuesTab.vue:95
@@ -1374,7 +1374,7 @@ msgstr ""
 msgid "Each field needs a valid character set and a length between 1 and 64."
 msgstr ""
 
-#: src/components/IssueDetail.vue:121
+#: src/components/IssueDetail.vue:122
 #: src/views/DeliverablesTab.vue:101
 #: src/views/PackagesTab.vue:73
 msgid "Edit"
@@ -1388,7 +1388,7 @@ msgstr ""
 msgid "Edit package"
 msgstr ""
 
-#: src/components/IssueDetail.vue:104
+#: src/components/IssueDetail.vue:105
 msgid "edited"
 msgstr ""
 
@@ -1753,7 +1753,7 @@ msgstr ""
 msgid "High"
 msgstr ""
 
-#: src/components/IssueDetail.vue:150
+#: src/components/IssueDetail.vue:151
 #: src/files/SidebarTab.vue:59
 msgid "History"
 msgstr ""
@@ -2033,6 +2033,10 @@ msgstr ""
 msgid "Isometric"
 msgstr ""
 
+#: src/components/IssueDetail.vue:7
+msgid "Issue"
+msgstr ""
+
 #: lib/Service/Bcf/BcfImportService.php:604
 msgid "Issue \"%s\" has more comments than the limit; the rest was ignored."
 msgstr ""
@@ -2226,7 +2230,7 @@ msgstr ""
 msgid "Loading CDE information"
 msgstr ""
 
-#: src/components/IssueDetail.vue:8
+#: src/components/IssueDetail.vue:9
 msgid "Loading issue"
 msgstr ""
 
@@ -2707,7 +2711,7 @@ msgstr ""
 msgid "Open in BIM viewer"
 msgstr ""
 
-#: src/components/IssueDetail.vue:84
+#: src/components/IssueDetail.vue:85
 msgid "Open in the viewer"
 msgstr ""
 
@@ -2853,7 +2857,7 @@ msgstr ""
 msgid "Path: %s"
 msgstr ""
 
-#: src/components/IssueDetail.vue:91
+#: src/components/IssueDetail.vue:92
 msgid "PDF markup"
 msgstr ""
 
@@ -2915,7 +2919,7 @@ msgstr ""
 msgid "Planned versus delivered, by milestone"
 msgstr ""
 
-#: src/components/IssueDetail.vue:143
+#: src/components/IssueDetail.vue:144
 msgid "Post comment"
 msgstr ""
 
@@ -2954,7 +2958,7 @@ msgstr ""
 msgid "Print the result as JSON"
 msgstr ""
 
-#: src/components/IssueDetail.vue:42
+#: src/components/IssueDetail.vue:43
 #: src/views/IssuesTab.vue:93
 #: src/views/IssuesTab.vue:285
 msgid "Priority"
@@ -3495,7 +3499,7 @@ msgstr ""
 msgid "Rule saved: %1$s on \"%2$s\" = %3$s."
 msgstr ""
 
-#: src/components/IssueDetail.vue:111
+#: src/components/IssueDetail.vue:112
 #: src/views/AdminSetup.vue:93
 #: src/views/ArchiveTab.vue:28
 #: src/views/DeliverablesTab.vue:190
@@ -3503,7 +3507,7 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: src/components/IssueDetail.vue:65
+#: src/components/IssueDetail.vue:66
 msgid "Save changes"
 msgstr ""
 
@@ -3767,7 +3771,7 @@ msgstr ""
 msgid "Snapshot not found."
 msgstr ""
 
-#: src/components/IssueDetail.vue:89
+#: src/components/IssueDetail.vue:90
 msgid "Snapshot of the viewpoint by {user}"
 msgstr ""
 
@@ -3824,7 +3828,7 @@ msgstr ""
 #: lib/Service/DeliverableService.php:641
 #: lib/Service/PackageService.php:994
 #: lib/Service/ProjectClosureService.php:312
-#: src/components/IssueDetail.vue:28
+#: src/components/IssueDetail.vue:29
 #: src/views/ArchiveTab.vue:42
 #: src/views/DeliverablesTab.vue:74
 #: src/views/IssuesTab.vue:66
@@ -4586,7 +4590,7 @@ msgstr ""
 msgid "The import limit of viewpoints was reached; the rest was ignored."
 msgstr ""
 
-#: src/components/IssueDetail.vue:167
+#: src/components/IssueDetail.vue:168
 msgid "The issue, its comments and its viewpoints will be deleted. This cannot be undone."
 msgstr ""
 
@@ -5275,7 +5279,7 @@ msgstr ""
 
 #: lib/Service/DeliverableService.php:635
 #: lib/Service/MetadataExchangeService.php:379
-#: src/components/IssueDetail.vue:22
+#: src/components/IssueDetail.vue:23
 #: src/files/SidebarTab.vue:55
 #: src/services/metadata.ts:73
 #: src/views/DeliverablesTab.vue:160
@@ -5329,7 +5333,7 @@ msgstr ""
 msgid "Tree"
 msgstr ""
 
-#: src/components/IssueDetail.vue:35
+#: src/components/IssueDetail.vue:36
 #: src/views/IssuesTab.vue:92
 #: src/views/IssuesTab.vue:279
 msgid "Type"
@@ -5508,7 +5512,7 @@ msgstr ""
 msgid "Viewpoint not found."
 msgstr ""
 
-#: src/components/IssueDetail.vue:78
+#: src/components/IssueDetail.vue:79
 msgid "Viewpoints"
 msgstr ""
 
@@ -5612,7 +5616,7 @@ msgstr ""
 msgid "would fix"
 msgstr ""
 
-#: src/components/IssueDetail.vue:133
+#: src/components/IssueDetail.vue:134
 msgid "Write a comment"
 msgstr ""
 
