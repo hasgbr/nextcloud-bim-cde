@@ -5,6 +5,8 @@
 # o manifesto é a segunda trava.
 # Uso: dev/tools/fetch-bcf-testcases.sh [--update-manifest]
 set -euo pipefail
+# shellcheck source=dev/tools/lib-fetch.sh
+source "$(dirname "$0")/lib-fetch.sh"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 DEST="$ROOT/tests/contract/bcf-testcases"
 MANIFEST="$ROOT/tests/contract/bcf-testcases.sha256"
@@ -15,7 +17,7 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 git init -q "$TMP/repo"
 git -C "$TMP/repo" remote add origin "$REPO"
-git -C "$TMP/repo" fetch -q --depth 1 origin "$SHA_30"
+retry_cmd git -C "$TMP/repo" fetch -q --depth 1 origin "$SHA_30"
 git -C "$TMP/repo" checkout -q FETCH_HEAD
 rm -rf "$DEST"
 mkdir -p "$DEST"
